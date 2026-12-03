@@ -1,7 +1,10 @@
 <template>
   <div class="h-[calc(100vh-120px)] w-full relative flex">
     <!-- Sidebar -->
-    <div class="w-52 flex-shrink-0 bg-[#0d0d0d] border-r border-[#222] overflow-y-auto z-10 flex flex-col">
+    <div
+      class="w-52 flex-shrink-0 bg-[#0d0d0d] border-r border-[#222] overflow-y-auto z-20 flex-col md:flex md:static absolute inset-y-0 left-0"
+      :class="showNodes ? 'flex' : 'hidden'"
+    >
       <div class="p-2 space-y-3">
         <div class="relative">
           <Search class="w-3 h-3 text-[#666] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -26,7 +29,7 @@
               class="w-full px-2.5 py-1.5 rounded text-[10px] font-bold text-left transition-colors flex items-center gap-2"
               :style="buttonStyle(n)"
               :aria-disabled="isLocked(n) ? 'true' : undefined"
-              @click="isLocked(n) ? (showProModal = true) : addNode(n.type)"
+              @click="isLocked(n) ? (showProModal = true) : (addNode(n.type), showNodes = false)"
               @mouseenter="showTip(n, $event)"
               @mouseleave="hideTip"
               @focus="showTip(n, $event)"
@@ -44,7 +47,7 @@
 
     <div class="flex-1 relative">
       <!-- Toolbar -->
-      <div class="absolute top-2 right-2 z-10 flex items-center gap-1.5 bg-[#0d0d0d]/80 backdrop-blur-sm border border-[#222] rounded-lg px-2 py-1.5">
+      <div class="absolute top-2 right-2 left-2 md:left-auto z-10 flex flex-wrap justify-end items-center gap-1.5 bg-[#0d0d0d]/80 backdrop-blur-sm border border-[#222] rounded-lg px-2 py-1.5">
         <span
           v-if="nodes.length > 0"
           class="px-1.5 text-[10px] font-mono whitespace-nowrap"
@@ -58,6 +61,14 @@
 
         <div v-if="nodes.length > 0" class="w-px h-4 bg-[#333] mx-0.5" />
 
+        <button
+          type="button"
+          class="md:hidden px-2 py-1 rounded text-[10px] font-bold bg-[#1a1a1a] text-[#bbb] hover:text-white"
+          :aria-expanded="showNodes"
+          @click.stop="showNodes = !showNodes"
+        >
+          Nodes
+        </button>
         <button
           class="px-2 py-1 rounded text-[10px] font-bold transition-all"
           :class="eraserMode ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-[#1a1a1a] text-[#bbb] hover:text-white border border-transparent'"
@@ -109,7 +120,8 @@
           title="Generate pipeline with AI"
           @click="showAI = !showAI"
         >
-          <Sparkles class="w-3.5 h-3.5" />
+          <Sparkles class="w-3.5 h-3.5 inline -mt-px" />
+          <span class="ml-1">Generate with AI</span>
         </button>
         <button
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
@@ -129,6 +141,7 @@
           :delete-key-code="['Backspace', 'Delete']"
           :is-valid-connection="isValidConnection"
           fit-view-on-init
+          :min-zoom="0.15"
           :node-types="nodeTypes"
           @connect="onConnect"
         >
@@ -143,7 +156,14 @@
         class="absolute inset-0 z-[5] flex items-center justify-center p-4 pointer-events-none"
       >
         <div class="pointer-events-auto w-full max-w-md bg-[#111] border border-[#333] rounded-2xl p-5 shadow-xl">
-          <h2 class="text-white text-sm font-bold mb-1">Start from a template</h2>
+          <button
+            type="button"
+            class="w-full mb-4 flex items-center justify-center gap-2 bg-[#00c853] hover:bg-[#00e863] text-black text-[11px] font-bold rounded-lg py-2.5 transition-colors"
+            @click.stop="showAI = true"
+          >
+            <Sparkles class="w-3.5 h-3.5" /> Describe a pipeline and generate it with AI
+          </button>
+          <h2 class="text-white text-sm font-bold mb-1">Or start from a template</h2>
           <p class="text-[#999] text-[10px] mb-4 leading-relaxed">Load a working pipeline, then change its symbol or settings. Or add nodes from the sidebar.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
@@ -164,14 +184,40 @@
         </div>
       </div>
 
-      <div class="absolute bottom-3 left-3 z-10 flex items-center gap-2 text-[10px] text-[#bbb] font-mono bg-[#111]/80 border border-[#222] rounded-lg px-3 py-1.5">
+      <div class="absolute bottom-3 left-3 z-10 hidden lg:flex items-center gap-2 text-[10px] text-[#bbb] font-mono bg-[#111]/80 border border-[#222] rounded-lg px-3 py-1.5">
         <MousePointer2 class="w-3 h-3 text-[#00c853] flex-shrink-0" />
         <span>Drag from an output to an input to connect · Select a node or edge and press Backspace to delete</span>
       </div>
     </div>
 
     <ProModal v-model="showProModal" />
-    <PipelineAI v-model="showAI" @apply="applyPlan" />
+
+    <div
+      v-if="lockedNotice.length && showProModal"
+      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] bg-[#161616] border border-[#ff69b4]/40 text-[11px] text-[#ddd] rounded-lg px-3 py-2"
+      role="status"
+    >
+      This pipeline uses Pro nodes: {{ lockedNotice.join(', ') }}.
+    </div>
+
+    <div v-if="pendingPlan" class="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="plan-mode-title">
+      <div class="w-full max-w-sm bg-[#111] border border-[#333] rounded-2xl p-5">
+        <h2 id="plan-mode-title" class="text-white text-sm font-bold mb-1">Your canvas already has nodes</h2>
+        <p class="text-[#999] text-[11px] mb-4">Replace the current pipeline (you can undo this), or add the new one next to it.</p>
+        <div class="flex flex-wrap gap-2 justify-end">
+          <button type="button" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="pendingPlan = null">Cancel</button>
+          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#1a1a1a] text-white border border-[#333]" @click="choosePlanMode('add')">Add next to it</button>
+          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black" @click="choosePlanMode('replace')">Replace</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="undoGraph" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-[#161616] border border-[#333] rounded-lg px-3 py-2 text-[11px] text-[#ddd]" role="status">
+      Pipeline replaced.
+      <button type="button" class="font-bold text-[#00c853] hover:underline" @click="undoReplace">Undo</button>
+      <button type="button" class="text-[#888] hover:text-white" aria-label="Dismiss" @click="undoGraph = null">×</button>
+    </div>
+    <PipelineAI v-model="showAI" @apply="requestPlan" />
     <PipelineSaver v-if="showSaver" @load="onPipelineLoad" @close="showSaver = false" />
 
     <Teleport to="body">
@@ -214,7 +260,8 @@
 
 <script setup lang="ts">
 import { VueFlow, useVueFlow } from '@vue-flow/core'
-import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
+import { layoutPlan, lockedTypes, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
 import { nodeDefinitions } from '../../utils/pipeline/nodeDefinitions'
@@ -240,7 +287,6 @@ import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search } fr
 const STORAGE_KEY = 'kalmate-pipeline'
 const AUTO_RUN_DELAY_MS = 400
 const SAVE_DELAY_MS = 300
-const CANVAS_COLUMN_GAP = 320
 
 const nodeTypes = { custom: CustomNode, chart: ChartNode, candle: CandleNode }
 const flowContainer = ref<HTMLElement | null>(null)
@@ -255,6 +301,7 @@ const autorun = ref(true)
 const isPro = ref(false)
 const eraserMode = ref(false)
 const showProModal = ref(false)
+const showNodes = ref(false)
 const showAI = ref(false)
 const showSaver = ref(false)
 const query = ref('')
@@ -549,26 +596,67 @@ function confirmClear() {
 type PlanNode = { type: string; data?: Record<string, any>; position?: { x: number; y: number } }
 type PlanEdge = { source: number; target: number; sourceHandle: string; targetHandle: string }
 
-function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }) {
+const NODE_HEIGHT: Record<string, number> = { chart: 340, candle: 360, custom: 180 }
+const pendingPlan = ref<{ nodes: PlanNode[]; edges: PlanEdge[] } | null>(null)
+const undoGraph = ref<{ nodes: any[]; edges: any[] } | null>(null)
+const lockedNotice = ref<string[]>([])
+watch(showProModal, v => { if (!v) lockedNotice.value = [] })
+const { fitView } = useVueFlow()
+
+/** Entry point for AI plans and templates: gates Pro nodes, then asks Replace or Add. */
+function requestPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }) {
+  if (!isPro.value) {
+    const locked = lockedTypes(plan.nodes.map(n => n.type), t => !!nodeDefinitions.find(d => d.type === t)?.pro)
+    if (locked.length) {
+      lockedNotice.value = locked.map(t => nodeDefinitions.find(d => d.type === t)?.label ?? t)
+      showProModal.value = true
+      return
+    }
+  }
+  if (nodes.value.length === 0) return applyPlan(plan, 'add')
+  pendingPlan.value = plan
+}
+
+function choosePlanMode(mode: 'replace' | 'add') {
+  const plan = pendingPlan.value
+  pendingPlan.value = null
+  if (plan) applyPlan(plan, mode)
+}
+
+function undoReplace() {
+  if (!undoGraph.value) return
+  nodes.value = undoGraph.value.nodes
+  edges.value = undoGraph.value.edges
+  undoGraph.value = null
+  syncPortfolioInputs()
+  scheduleRun(300)
+  nextTick(() => fitView({ padding: 0.15 }))
+}
+
+function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replace' | 'add' = 'add') {
+  if (mode === 'replace') {
+    undoGraph.value = { nodes: structuredClone(toRaw(nodes.value).map((n: any) => ({ ...n }))), edges: [...edges.value] }
+    nodes.value = []
+    edges.value = []
+  } else {
+    undoGraph.value = null
+  }
   const idMap = new Map<number, string>()
   const newNodes: any[] = []
-  const catCount: Record<string, number> = { input: 0, process: 0, output: 0 }
-  const catY: Record<string, number> = { input: 80, process: 300, output: 520 }
   const existingMaxX = nodes.value.length
     ? Math.max(...nodes.value.map(n => n.position?.x ?? 0))
     : null
-  const originX = existingMaxX === null ? 80 : existingMaxX + CANVAS_COLUMN_GAP
+  const originX = existingMaxX === null ? 80 : existingMaxX + LAYOUT_COLUMN_GAP
+  const defs = plan.nodes.map(spec => nodeDefinitions.find(n => n.type === spec.type))
+  const positions = layoutPlan(plan.nodes.length, plan.edges, i => NODE_HEIGHT[nodeTypeFor(plan.nodes[i].type)] ?? 200, { x: originX, y: 80 })
 
   plan.nodes.forEach((spec, i) => {
-    const def = nodeDefinitions.find(n => n.type === spec.type)
+    const def = defs[i]
     if (!def) return
     nodeCounter++
     const id = `${spec.type}-${nodeCounter}`
     idMap.set(i, id)
-    const col = catCount[def.category] ?? 0
-    catCount[def.category] = col + 1
-    const position = spec.position || { x: originX + col * CANVAS_COLUMN_GAP, y: catY[def.category] }
-    newNodes.push(makeNode(def, id, position, { ...structuredClone(def.defaultData), ...(spec.data ?? {}) }))
+    newNodes.push(makeNode(def, id, positions[i], { ...structuredClone(def.defaultData), ...(spec.data ?? {}) }))
   })
 
   const allNodes = [...nodes.value, ...newNodes]
@@ -585,6 +673,7 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }) {
   edges.value = nextEdges
   syncPortfolioInputs()
   scheduleRun(300)
+  setTimeout(() => fitView({ padding: 0.15, duration: 300 }), 50)
 }
 
 function applyTemplate(t: PipelineTemplate) {
@@ -592,7 +681,7 @@ function applyTemplate(t: PipelineTemplate) {
     showProModal.value = true
     return
   }
-  applyPlan(t.plan)
+  requestPlan(t.plan)
 }
 </script>
 
