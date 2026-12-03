@@ -28,7 +28,7 @@ const ICONS: Record<string, string> = {
 const { data, pending, error, refresh } = await useAsyncData<ChileIndicator[]>(
   'indicadores-chile',
   () => $fetch('/api/indicadores-chile'),
-  { default: () => [] }
+  { default: () => [], server: false, lazy: true }
 )
 
 const indicators = computed(() => data.value || [])

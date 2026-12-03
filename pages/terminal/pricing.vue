@@ -64,7 +64,7 @@ const methods = [
     icon: '₿',
     color: '#00c853',
     bgColor: '#00c85310',
-    details: 'Send $9.990 CLP in BTC, ETH or USDC to this link and activate Pro forever.',
+    details: 'Send USD 9.99 in BTC, ETH or USDC to this link and activate Pro forever.',
     action: 'https://www.buda.com/link/eanorambuena',
     actionLabel: 'Donate with Buda',
   },
@@ -75,7 +75,7 @@ const methods = [
     icon: 'M',
     color: '#00a3ff',
     bgColor: '#00a3ff10',
-    details: 'Pay $9.990 CLP with MACH from any bank (Santander, BCI, BancoEstado, etc.).',
+    details: 'Pay USD 9.99 with MACH from any bank (Santander, BCI, BancoEstado, etc.).',
     action: 'https://app.soymach.com/rF2V/vv4l7jpk',
     actionLabel: 'Pay with MACH',
     email: 'eanorambuena@uc.cl',
@@ -87,7 +87,7 @@ const methods = [
     icon: '♥',
     color: '#ff69b4',
     bgColor: '#ff69b410',
-    details: 'One-time donation of $9.990 CLP (≈ $9 USD) as a GitHub sponsor. Pro activated forever.',
+    details: 'One-time donation of USD 9.99 as a GitHub sponsor. Pro activated forever.',
     action: 'https://github.com/sponsors/eanorambuena',
     actionLabel: 'Sponsor on GitHub',
   },
@@ -142,7 +142,7 @@ const features = [
               PRO
             </div>
             <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">PRO</p>
-            <p class="text-4xl font-bold text-white mb-1">$9.990</p>
+            <p class="text-4xl font-bold text-white mb-1">USD 9.99</p>
             <p class="text-[#aaa] text-sm mb-1">Once, forever.</p>
             <p class="text-[#aaa] text-sm mb-6">Unlock all pro nodes and features.</p>
             <button
@@ -221,7 +221,7 @@ const features = [
             <img src="/qr-mach.jpg" alt="QR MACH" class="w-48 h-48 mx-auto rounded-lg mb-4">
             <p class="text-[#aaa] text-xs mb-1 text-center">Or transfer manually to:</p>
             <p class="text-white font-mono text-sm break-all text-center">eanorambuena@uc.cl</p>
-            <p class="text-[#aaa] text-xs mt-2 text-center">Amount: $9.990 CLP (any bank)</p>
+            <p class="text-[#aaa] text-xs mt-2 text-center">Amount: USD 9.99 (any bank)</p>
           </div>
 
           <a

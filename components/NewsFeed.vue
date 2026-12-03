@@ -13,7 +13,7 @@ const { data, pending, refresh } = await useAsyncData(
     const result = await $fetch('/api/news')
     return (result as NewsItem[]).slice(0, 8)
   },
-  { default: () => [] }
+  { default: () => [], server: false, lazy: true }
 )
 
 const news = computed(() => data.value)

@@ -20,7 +20,7 @@
 
         <h2 class="text-2xl font-bold text-white mt-8 mb-4">Free vs Pro</h2>
         <p><strong class="text-[#00c853]">Free</strong> nodes (17 types) cover the basics: symbols, prices, Kalman filter, z-score, rebasing, fundamentals, fair value, charts and display.</p>
-        <p><strong class="text-[#ff69b4]">Pro</strong> nodes (4 types) add SMA, EMA, RSI and Forecast. $9.990 CLP once, forever.</p>
+        <p><strong class="text-[#ff69b4]">Pro</strong> nodes (4 types) add SMA, EMA, RSI and Forecast. USD 9.99 once, forever.</p>
 
         <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
           <h3 class="text-[#2979ff] text-sm font-mono tracking-widest mb-3">INPUT NODES</h3>

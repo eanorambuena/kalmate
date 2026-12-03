@@ -29,7 +29,7 @@ const { data, pending, error } = await useAsyncData(
   async () => {
     return await $fetch<KalmanData>(`/api/kalman?symbol=${encodeURIComponent(props.symbol)}&range=1y&predict=${STEPS}`)
   },
-  { default: () => null as KalmanData | null }
+  { default: () => null as KalmanData | null, server: false, lazy: true }
 )
 
 /** Median spacing of the last points, so forecast steps land on trading days. */

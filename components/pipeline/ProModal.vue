@@ -24,7 +24,7 @@
         <div class="text-center mb-6 animate-fade-in" style="animation-delay: 0.4s">
           <p class="text-3xl font-bold text-white">
             <span class="text-[#aaa] line-through text-xl">$0</span>
-            <span class="bg-gradient-to-r from-[#ff69b4] to-[#ffd700] bg-clip-text text-transparent"> $9.990</span>
+            <span class="bg-gradient-to-r from-[#ff69b4] to-[#ffd700] bg-clip-text text-transparent"> USD 9.99</span>
           </p>
           <p class="text-[#aaa] text-xs">Once, forever. No subscription.</p>
         </div>
