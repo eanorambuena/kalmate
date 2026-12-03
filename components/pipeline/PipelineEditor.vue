@@ -362,6 +362,7 @@ function makeNode(def: NodeDefinition, id: string, position: { x: number; y: num
 }
 
 function addNode(type: string) {
+  undoGraph.value = null // edits after a Replace make Undo unsafe
   const def = nodeDefinitions.find(n => n.type === type)
   if (!def) return
   nodeCounter++
@@ -381,6 +382,7 @@ function isValidConnection(conn: any) {
 }
 
 function onConnect(connection: any) {
+  undoGraph.value = null // edits after a Replace make Undo unsafe
   if (!connectionAllowed(connection, nodes.value, edges.value)) return
   edges.value = withConnection(edges.value, connection)
   syncPortfolioInputs()
@@ -600,6 +602,8 @@ const NODE_HEIGHT: Record<string, number> = { chart: 340, candle: 360, custom: 1
 const pendingPlan = ref<{ nodes: PlanNode[]; edges: PlanEdge[] } | null>(null)
 const undoGraph = ref<{ nodes: any[]; edges: any[] } | null>(null)
 const lockedNotice = ref<string[]>([])
+const UNDO_WINDOW_MS = 10_000
+let undoTimer: ReturnType<typeof setTimeout> | null = null
 watch(showProModal, v => { if (!v) lockedNotice.value = [] })
 const { fitView } = useVueFlow()
 
@@ -638,6 +642,8 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
     undoGraph.value = { nodes: structuredClone(toRaw(nodes.value).map((n: any) => ({ ...n }))), edges: [...edges.value] }
     nodes.value = []
     edges.value = []
+    if (undoTimer) clearTimeout(undoTimer)
+    undoTimer = setTimeout(() => { undoGraph.value = null }, UNDO_WINDOW_MS)
   } else {
     undoGraph.value = null
   }

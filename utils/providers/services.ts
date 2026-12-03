@@ -103,17 +103,42 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
     return { ticker, facts }
   }
 
-  /** Fills a missing marketCap from SEC share counts; failures keep the quote as is. */
-  async function withMarketCaps(quotes: any): Promise<any> {
-    const list = Array.isArray(quotes) ? quotes : [quotes]
-    await Promise.all(list.map(async (q: any) => {
-      if (!q || q.marketCap || q.quoteType !== 'EQUITY') return
-      try {
-        const { facts } = await loadFacts(q.symbol)
+  const MCAP_TIMEOUT_MS = 4000
+  const MCAP_MAX_FILLS = 10
+  const MCAP_CONCURRENCY = 3
+
+  /** Share count for a symbol from SEC, cached a week; a failure is cached as null for an hour. */
+  async function sharesFor(symbol: string): Promise<number | null> {
+    const key = `mcap:shares:${symbol.toUpperCase()}`
+    const hit = await durable.get<number | null>(key)
+    if (hit && hit.expiresAt > Date.now()) return hit.value
+    let shares: number | null = null
+    let ttlMs = 60 * MIN
+    try {
+      const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('SEC timeout')), MCAP_TIMEOUT_MS))
+      shares = await Promise.race([(async () => {
+        const { facts } = await loadFacts(symbol)
         const today = new Date().toISOString().slice(0, 10)
-        q.marketCap = marketCapFrom(q.regularMarketPrice, snapshotAt(facts, today, await splitsFor(q.symbol)).shares)
-      } catch { /* not an SEC filer, or SEC unavailable */ }
-    }))
+        return snapshotAt(facts, today, await splitsFor(symbol)).shares
+      })(), timeout])
+      if (shares) ttlMs = WEEK_MS
+    } catch { /* not an SEC filer, SEC slow or unavailable */ }
+    await durable.put(key, shares, { source: 'sec', ttlMs }).catch(() => {})
+    return shares
+  }
+
+  /**
+   * Fills a missing marketCap from SEC share counts. At most MCAP_MAX_FILLS
+   * symbols per call, MCAP_CONCURRENCY at a time, to respect SEC and Workers limits.
+   */
+  async function withMarketCaps<T>(quotes: T): Promise<T> {
+    const list = (Array.isArray(quotes) ? quotes : [quotes]) as any[]
+    const todo = list.filter(q => q && !q.marketCap && q.quoteType === 'EQUITY').slice(0, MCAP_MAX_FILLS)
+    for (let i = 0; i < todo.length; i += MCAP_CONCURRENCY) {
+      await Promise.all(todo.slice(i, i + MCAP_CONCURRENCY).map(async q => {
+        q.marketCap = marketCapFrom(q.regularMarketPrice, await sharesFor(q.symbol))
+      }))
+    }
     return quotes
   }
 
@@ -128,7 +153,7 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
       const list = symbols.map(s => s.trim()).filter(Boolean).sort()
       const key = `yahoo:quotes:${list.join(',')}`
       return cached(storeFor(MIN), key, { source: 'yahoo', ttlMs: MIN },
-        () => (list.length === 1 ? up.quote(list[0]).then(q => q) : up.quotes(list)).then(withMarketCaps))
+        () => list.length === 1 ? up.quote(list[0]).then(withMarketCaps) : up.quotes(list))
     },
 
     search(query) {
