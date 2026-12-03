@@ -1,6 +1,7 @@
 // Data services. Routes ask for market data and get the same shape whether it
 // came from a cache or from the upstream API.
 import * as yahoo from '../yahoo.ts'
+import { universeFor, marketCapFrom } from '../screenerUniverse.ts'
 import { snapshotAt, reduceCompanyFacts, quarterEnds, type CompanyFacts, type FundamentalsSnapshot, type StockSplit } from '../fundamentals.ts'
 import { SEC_CIKS } from '../secCiks.ts'
 import { getStoredTicker, saveTicker, type D1Like } from '../tickerStore.ts'
@@ -102,6 +103,20 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
     return { ticker, facts }
   }
 
+  /** Fills a missing marketCap from SEC share counts; failures keep the quote as is. */
+  async function withMarketCaps(quotes: any): Promise<any> {
+    const list = Array.isArray(quotes) ? quotes : [quotes]
+    await Promise.all(list.map(async (q: any) => {
+      if (!q || q.marketCap || q.quoteType !== 'EQUITY') return
+      try {
+        const { facts } = await loadFacts(q.symbol)
+        const today = new Date().toISOString().slice(0, 10)
+        q.marketCap = marketCapFrom(q.regularMarketPrice, snapshotAt(facts, today, await splitsFor(q.symbol)).shares)
+      } catch { /* not an SEC filer, or SEC unavailable */ }
+    }))
+    return quotes
+  }
+
   const self: Services = {
     history(symbol, range, interval) {
       const ttlMs = interval === '1d' ? 6 * 60 * MIN : 5 * MIN
@@ -113,7 +128,7 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
       const list = symbols.map(s => s.trim()).filter(Boolean).sort()
       const key = `yahoo:quotes:${list.join(',')}`
       return cached(storeFor(MIN), key, { source: 'yahoo', ttlMs: MIN },
-        () => list.length === 1 ? up.quote(list[0]).then(q => q) : up.quotes(list))
+        () => (list.length === 1 ? up.quote(list[0]).then(q => q) : up.quotes(list)).then(withMarketCaps))
     },
 
     search(query) {
@@ -126,13 +141,12 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
 
     async screener(params) {
       const { q = 'stock market', minPrice, maxPrice, sortBy = 'change', sortDir = 'desc' } = params
-      const results = await self.search(q)
-      const symbols = results
+      const symbols = universeFor(q) ?? (await self.search(q))
         .filter((r: any) => r.quoteType === 'EQUITY')
         .slice(0, 30)
         .map((r: any) => r.symbol)
       if (symbols.length === 0) return []
-      const quotes = await self.quotes(symbols)
+      const quotes = await withMarketCaps(await self.quotes(symbols) as any)
       const filtered = (quotes as any[]).filter(item => {
         if (minPrice !== undefined && (item.regularMarketPrice ?? 0) < minPrice) return false
         if (maxPrice !== undefined && (item.regularMarketPrice ?? 0) > maxPrice) return false

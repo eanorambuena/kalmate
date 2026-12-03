@@ -13,6 +13,7 @@ export default defineEventHandler(async () => {
   try {
     const res = await fetch(MINDICADOR_URL, {
       headers: { 'User-Agent': 'Kalmate/1.0' },
+      signal: AbortSignal.timeout(8000),
     })
     if (!res.ok) throw new Error(`mindicador.cl ${res.status}: ${res.statusText}`)
     const data = await res.json()
