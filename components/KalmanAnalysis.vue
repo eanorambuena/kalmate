@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import PipelineChart, { type ChartLine } from './pipeline/PipelineChart.vue'
 
 interface KalmanData {
@@ -43,8 +44,8 @@ const lines = computed<ChartLine[]>(() => {
   if (!d || d.error || !d.prices?.length) return []
   const ms = d.timestamps.map(t => t * 1000)
   const out: ChartLine[] = [
-    { key: 'price', label: 'Price', unit: 'price', color: '#9e9e9e', points: d.prices.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
-    { key: 'trend', label: 'Kalman trend', unit: 'price', color: '#00c853', points: d.smoothed.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
+    { key: 'price', label: t('kalman.price'), unit: 'price', color: '#9e9e9e', points: d.prices.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
+    { key: 'trend', label: t('kalman.trend'), unit: 'price', color: '#00c853', points: d.smoothed.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
   ]
   if (d.predicted.length) {
     const last = ms[ms.length - 1]!
@@ -52,7 +53,7 @@ const lines = computed<ChartLine[]>(() => {
     const step = stepMs(d.timestamps)
     out.push({
       key: 'forecast',
-      label: 'Forecast (95% band)',
+      label: t('kalman.band'),
       unit: 'price',
       color: '#2979ff',
       points: [
@@ -74,16 +75,16 @@ function pct(v: number | null | undefined, digits = 1): string {
 
 const positionLabel = computed(() => {
   const p = data.value?.position
-  return p === 'above' ? 'Above trend' : p === 'below' ? 'Below trend' : '-'
+  return p === 'above' ? t('kalman.above') : p === 'below' ? t('kalman.below') : '-'
 })
 
 const skillText = computed(() => {
   const b = data.value?.backtest
-  if (!b?.n) return 'Not enough history to validate the forecast'
+  if (!b?.n) return t('kalman.noHistory')
   const verdict = b.skill > 0
-    ? `beat "no change" by ${(b.skill * 100).toFixed(1)}%`
-    : `did not beat "no change" (${(b.skill * 100).toFixed(1)}%)`
-  return `Over ${b.n} past ${STEPS}-day forecasts the model ${verdict}; direction right ${(b.hitRate * 100).toFixed(0)}% of the time, ${(b.coverage * 100).toFixed(0)}% inside the band.`
+    ? t('kalman.beat', { v: (b.skill * 100).toFixed(1) })
+    : t('kalman.notBeat', { v: (b.skill * 100).toFixed(1) })
+  return t('kalman.skill', { n: b.n, steps: STEPS, verdict, hit: (b.hitRate * 100).toFixed(0), cov: (b.coverage * 100).toFixed(0) })
 })
 </script>
 
@@ -97,26 +98,26 @@ const skillText = computed(() => {
   </div>
 
   <div v-else-if="error || data?.error" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5 text-[#aaa] text-sm">
-    {{ error?.message || data?.error || 'No data available' }}
+    {{ error?.message || data?.error || $t('common.noData') }}
   </div>
 
   <div v-else-if="data" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5">
     <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
       <div>
-        <h3 class="text-white font-bold text-base">Kalman Analysis</h3>
-        <p class="text-[#aaa] text-xs font-mono">{{ symbol }} · Local-trend Kalman filter · validated forecast</p>
+        <h3 class="text-white font-bold text-base">{{ $t('kalman.title') }}</h3>
+        <p class="text-[#aaa] text-xs font-mono">{{ symbol }} · {{ $t('kalman.subtitle') }}</p>
       </div>
       <div class="flex items-center gap-4 text-xs">
         <div class="text-center">
-          <p class="text-[#aaa]">Price</p>
+          <p class="text-[#aaa]">{{ $t('kalman.price') }}</p>
           <p class="text-white font-bold">{{ formatPrice(data.lastPrice) }}</p>
         </div>
         <div class="text-center">
-          <p class="text-[#aaa]">Forecast ({{ STEPS }}d)</p>
+          <p class="text-[#aaa]">{{ $t('kalman.forecastD', { n: STEPS }) }}</p>
           <p class="text-white font-bold">{{ formatPrice(data.predictedPrice) }}</p>
         </div>
         <div class="text-center">
-          <p class="text-[#aaa]">Vs. trend</p>
+          <p class="text-[#aaa]">{{ $t('kalman.vsTrend') }}</p>
           <p class="font-bold" :class="data.position === 'above' ? 'text-[#ffab40]' : 'text-[#40c4ff]'">
             {{ positionLabel }} <span class="font-mono font-normal">{{ pct(data.deviationPct) }}</span>
           </p>
@@ -129,10 +130,10 @@ const skillText = computed(() => {
       :lines="lines"
       height="280px"
       initial-horizon="6M"
-      :aria-label="`${symbol}: price, Kalman trend and forecast`"
+      :aria-label="$t('kalman.chartAria', { symbol })"
     />
 
     <p class="mt-3 text-[11px] text-[#aaa]">{{ skillText }}</p>
-    <p class="mt-1 text-[10px] text-[#666]">Descriptive analysis, not investment advice.</p>
+    <p class="mt-1 text-[10px] text-[#666]">{{ $t('kalman.disclaimer') }}</p>
   </div>
 </template>

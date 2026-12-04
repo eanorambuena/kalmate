@@ -23,11 +23,11 @@ const maxPrice = ref('')
 const sortBy = ref('regularMarketChange')
 const sortDir = ref('desc')
 const presets = [
-  { label: 'Top Gainers', q: 'stock market', sort: 'regularMarketChangePercent', dir: 'desc' },
-  { label: 'Top Losers', q: 'stock market', sort: 'regularMarketChangePercent', dir: 'asc' },
-  { label: 'Tech Stocks', q: 'technology stocks', sort: 'marketCap', dir: 'desc' },
-  { label: 'Dividend', q: 'dividend stocks', sort: 'regularMarketChangePercent', dir: 'desc' },
-  { label: 'Growth', q: 'growth stocks', sort: 'regularMarketChangePercent', dir: 'desc' },
+  { label: 'gainers', q: 'stock market', sort: 'regularMarketChangePercent', dir: 'desc' },
+  { label: 'losers', q: 'stock market', sort: 'regularMarketChangePercent', dir: 'asc' },
+  { label: 'tech', q: 'technology stocks', sort: 'marketCap', dir: 'desc' },
+  { label: 'dividend', q: 'dividend stocks', sort: 'regularMarketChangePercent', dir: 'desc' },
+  { label: 'growth', q: 'growth stocks', sort: 'regularMarketChangePercent', dir: 'desc' },
 ]
 
 useHead({
@@ -74,7 +74,7 @@ onMounted(search)
 </script>
 
 <template>
-  <div class="text-xs text-[#ccc] mb-3 tracking-wider font-sans">SCREENER</div>
+  <div class="text-xs text-[#ccc] mb-3 tracking-wider font-sans">{{ $t('nav.screener') }}</div>
 
       <!-- Presets -->
       <div class="flex flex-wrap gap-2 mb-4">
@@ -84,26 +84,26 @@ onMounted(search)
           class="bg-[#1a1a1a] text-[#bbb] px-2 py-1 rounded text-xs hover:bg-[#333] transition-colors font-sans"
           @click="applyPreset(p)"
         >
-          {{ p.label }}
+          {{ $t(`screener.presets.${p.label}`) }}
         </button>
       </div>
 
       <!-- Filters -->
-      <div class="bg-[#111] border border-[#333] rounded p-3 mb-4" role="search" aria-label="Stock screener filters">
+      <div class="bg-[#111] border border-[#333] rounded p-3 mb-4" role="search" :aria-label="$t('screener.filtersAria')">
         <div class="flex flex-wrap gap-2 items-end">
           <div>
-            <label for="scr-query" class="text-[#ccc] text-[10px] mb-1 font-sans block">Search</label>
+            <label for="scr-query" class="text-[#ccc] text-[10px] mb-1 font-sans block">{{ $t('screener.search') }}</label>
             <input
               id="scr-query"
               v-model="searchQuery"
               type="text"
-              placeholder="e.g. tech stocks, dividend..."
+              :placeholder="$t('screener.placeholder')"
                class="bg-[#1a1a1a] border border-[#333] rounded px-2 py-1 text-sm w-48 text-white font-sans"
               @keyup.enter="search"
             />
           </div>
           <div>
-            <label for="scr-min" class="text-[#ccc] text-[10px] mb-1 font-sans block">Min Price</label>
+            <label for="scr-min" class="text-[#ccc] text-[10px] mb-1 font-sans block">{{ $t('screener.minPrice') }}</label>
             <input
               id="scr-min"
               v-model="minPrice"
@@ -114,7 +114,7 @@ onMounted(search)
             />
           </div>
           <div>
-            <label for="scr-max" class="text-[#ccc] text-[10px] mb-1 font-sans block">Max Price</label>
+            <label for="scr-max" class="text-[#ccc] text-[10px] mb-1 font-sans block">{{ $t('screener.maxPrice') }}</label>
             <input
               id="scr-max"
               v-model="maxPrice"
@@ -125,35 +125,35 @@ onMounted(search)
             />
           </div>
           <div>
-            <label for="scr-sort" class="text-[#ccc] text-[10px] mb-1 font-sans block">Sort By</label>
+            <label for="scr-sort" class="text-[#ccc] text-[10px] mb-1 font-sans block">{{ $t('screener.sortBy') }}</label>
             <select
               id="scr-sort"
               v-model="sortBy"
               class="bg-[#1a1a1a] border border-[#333] rounded px-2 py-1 text-sm text-white font-sans"
             >
-              <option value="regularMarketChangePercent">Change %</option>
-              <option value="regularMarketChange">Change</option>
-              <option value="regularMarketPrice">Price</option>
-              <option value="marketCap">Mkt Cap</option>
-              <option value="regularMarketVolume">Volume</option>
+              <option value="regularMarketChangePercent">{{ $t('screener.opt.changePct') }}</option>
+              <option value="regularMarketChange">{{ $t('screener.opt.change') }}</option>
+              <option value="regularMarketPrice">{{ $t('screener.opt.price') }}</option>
+              <option value="marketCap">{{ $t('screener.opt.mktCap') }}</option>
+              <option value="regularMarketVolume">{{ $t('screener.opt.volume') }}</option>
             </select>
           </div>
           <div>
-            <label for="scr-dir" class="text-[#ccc] text-[10px] mb-1 font-sans block">Order</label>
+            <label for="scr-dir" class="text-[#ccc] text-[10px] mb-1 font-sans block">{{ $t('screener.order') }}</label>
             <select
               id="scr-dir"
               v-model="sortDir"
               class="bg-[#1a1a1a] border border-[#333] rounded px-2 py-1 text-sm text-white font-sans"
             >
-              <option value="desc">High to Low</option>
-              <option value="asc">Low to High</option>
+              <option value="desc">{{ $t('screener.desc') }}</option>
+              <option value="asc">{{ $t('screener.asc') }}</option>
             </select>
           </div>
           <button
             class="bg-[#2979ff] text-white px-3 py-1 rounded text-sm font-bold hover:bg-[#448aff] transition-colors font-sans"
             @click="search"
           >
-            SCREEN
+            {{ $t('screener.run') }}
           </button>
         </div>
       </div>
@@ -161,21 +161,21 @@ onMounted(search)
       <!-- Results -->
       <div class="bg-[#111] border border-[#333] rounded overflow-hidden">
         <div v-if="loading" class="text-center text-[#ccc] py-8 text-xs animate-pulse-slow">
-          Screening...
+          {{ $t('screener.loading') }}
         </div>
         <div v-else-if="results.length === 0" class="text-center text-[#ccc] py-8 text-xs">
-          No results. Try a different search.
+          {{ $t('screener.empty') }}
         </div>
         <table v-else class="w-full text-sm">
           <thead>
             <tr class="border-b border-[#333] text-[#ccc] text-xs">
-              <th class="text-left px-3 py-2">SYMBOL</th>
-              <th class="text-left px-3 py-2 hidden sm:table-cell">NAME</th>
-              <th class="text-right px-3 py-2">PRICE</th>
-              <th class="text-right px-3 py-2">CHANGE</th>
-              <th class="text-right px-3 py-2 hidden sm:table-cell">CHANGE %</th>
-              <th class="text-right px-3 py-2 hidden md:table-cell">VOLUME</th>
-              <th class="text-right px-3 py-2 hidden lg:table-cell">MKT CAP</th>
+              <th class="text-left px-3 py-2">{{ $t('table.symbol') }}</th>
+              <th class="text-left px-3 py-2 hidden sm:table-cell">{{ $t('table.name') }}</th>
+              <th class="text-right px-3 py-2">{{ $t('table.price') }}</th>
+              <th class="text-right px-3 py-2">{{ $t('table.change') }}</th>
+              <th class="text-right px-3 py-2 hidden sm:table-cell">{{ $t('table.changePct') }}</th>
+              <th class="text-right px-3 py-2 hidden md:table-cell">{{ $t('table.volume') }}</th>
+              <th class="text-right px-3 py-2 hidden lg:table-cell">{{ $t('table.mktCap') }}</th>
             </tr>
           </thead>
           <tbody>

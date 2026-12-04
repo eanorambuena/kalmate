@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import { canonicalUrl } from '../../utils/seo'
 
 const canonical = canonicalUrl('/terminal/pricing')
@@ -56,53 +57,53 @@ function back() {
   selectedMethod.value = ''
 }
 
-const methods = [
+const methods = computed(() => [
   {
     id: 'buda',
-    name: 'Buda (crypto)',
-    desc: 'Donate in crypto via Buda',
+    name: t('pricing.methods.buda.name'),
+    desc: t('pricing.methods.buda.desc'),
     icon: '₿',
     color: '#00c853',
     bgColor: '#00c85310',
-    details: 'Send USD 9.99 in BTC, ETH or USDC to this link and activate Pro forever.',
+    details: t('pricing.methods.buda.details'),
     action: 'https://www.buda.com/link/eanorambuena',
-    actionLabel: 'Donate with Buda',
+    actionLabel: t('pricing.methods.buda.action'),
   },
   {
     id: 'mach',
-    name: 'MACH / Transfer',
-    desc: 'Transfer from any Chilean bank',
+    name: t('pricing.methods.mach.name'),
+    desc: t('pricing.methods.mach.desc'),
     icon: 'M',
     color: '#00a3ff',
     bgColor: '#00a3ff10',
-    details: 'Pay USD 9.99 with MACH from any bank (Santander, BCI, BancoEstado, etc.).',
+    details: t('pricing.methods.mach.details'),
     action: 'https://app.soymach.com/rF2V/vv4l7jpk',
-    actionLabel: 'Pay with MACH',
+    actionLabel: t('pricing.methods.mach.action'),
     email: 'eanorambuena@uc.cl',
   },
   {
     id: 'github',
     name: 'GitHub Sponsors',
-    desc: 'Sponsor me on GitHub',
+    desc: t('pricing.methods.github.desc'),
     icon: '♥',
     color: '#ff69b4',
     bgColor: '#ff69b410',
-    details: 'One-time donation of USD 9.99 as a GitHub sponsor. Pro activated forever.',
+    details: t('pricing.methods.github.details'),
     action: 'https://github.com/sponsors/eanorambuena',
-    actionLabel: 'Sponsor on GitHub',
+    actionLabel: t('pricing.methods.github.action'),
   },
-]
+])
 
-const features = [
-  { free: true, pro: true, label: 'Visual node editor' },
-  { free: true, pro: true, label: 'Basic nodes (Symbol, Price Feed, Chart, Kalman, Fair Value)' },
-  { free: false, pro: true, label: 'Pro nodes (SMA, EMA, RSI, Forecast)' },
-  { free: false, pro: true, label: 'Forecast with a 95% band and accuracy check' },
-  { free: true, pro: true, label: 'Real-time market data' },
-  { free: true, pro: true, label: 'Kalman filter analysis' },
-  { free: false, pro: true, label: 'Unlimited pipeline runs' },
-  { free: true, pro: true, label: 'Stock detail page with charts' },
-]
+const features = computed(() => [
+  { free: true, pro: true, label: t('pricing.features.f0') },
+  { free: true, pro: true, label: t('pricing.features.f1') },
+  { free: false, pro: true, label: t('pricing.features.f2') },
+  { free: false, pro: true, label: t('pricing.features.f3') },
+  { free: true, pro: true, label: t('pricing.features.f4') },
+  { free: true, pro: true, label: t('pricing.features.f5') },
+  { free: false, pro: true, label: t('pricing.features.f6') },
+  { free: true, pro: true, label: t('pricing.features.f7') },
+])
 </script>
 
 <template>
@@ -112,9 +113,9 @@ const features = [
       <!-- Plans -->
       <div v-if="step === 'plans'">
         <div class="text-center mb-12">
-          <p class="text-[#00c853] text-xs font-mono tracking-widest mb-3">PRICING</p>
-          <h1 class="text-4xl font-bold text-white mb-3">Simple Plans for Every Trader</h1>
-          <p class="text-[#aaa] text-sm">Start free, upgrade when you need pro nodes.</p>
+          <p class="text-[#00c853] text-xs font-mono tracking-widest mb-3">{{ $t('nav.pricing') }}</p>
+          <h1 class="text-4xl font-bold text-white mb-3">{{ $t('pricing.title') }}</h1>
+          <p class="text-[#aaa] text-sm">{{ $t('pricing.sub') }}</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
@@ -123,14 +124,14 @@ const features = [
             :class="plan === 'free' ? 'border-[#00c853] ring-1 ring-[#00c853]/30' : 'border-[#222] hover:border-[#333]'"
             @click="setPlan('free')"
           >
-            <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">FREE</p>
+            <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">{{ $t('pricing.free') }}</p>
             <p class="text-4xl font-bold text-white mb-1">$0</p>
-            <p class="text-[#aaa] text-sm mb-6">Forever free for basic usage.</p>
+            <p class="text-[#aaa] text-sm mb-6">{{ $t('pricing.freeNote') }}</p>
             <button
               class="w-full py-2.5 rounded-lg text-sm font-bold transition-all"
               :class="plan === 'free' ? 'bg-[#00c853] text-black' : 'bg-[#1a1a1a] text-[#aaa] hover:text-white'"
             >
-              {{ plan === 'free' ? 'Current Plan' : 'Downgrade' }}
+              {{ plan === 'free' ? $t('pricing.current') : $t('pricing.downgrade') }}
             </button>
           </div>
 
@@ -143,26 +144,26 @@ const features = [
             </div>
             <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">PRO</p>
             <p class="text-4xl font-bold text-white mb-1">USD 9.99</p>
-            <p class="text-[#aaa] text-sm mb-1">Once, forever.</p>
-            <p class="text-[#aaa] text-sm mb-6">Unlock all pro nodes and features.</p>
+            <p class="text-[#aaa] text-sm mb-1">{{ $t('pricing.once') }}</p>
+            <p class="text-[#aaa] text-sm mb-6">{{ $t('pricing.unlock') }}</p>
             <button
               v-if="plan !== 'pro'"
               class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#ff69b4] text-black hover:bg-[#ff85c8] transition-all"
               @click="goToMethods"
             >
-              Upgrade to Pro
+              {{ $t('pricing.upgrade') }}
             </button>
             <button
               v-else
               class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#ff69b4] text-black"
             >
-              Current Plan
+              {{ $t('pricing.current') }}
             </button>
           </div>
         </div>
 
         <div class="max-w-2xl mx-auto mt-10 bg-[#111] border border-[#222] rounded-2xl p-6">
-          <p class="text-white font-bold text-sm mb-4">Feature Comparison</p>
+          <p class="text-white font-bold text-sm mb-4">{{ $t('pricing.comparison') }}</p>
           <div class="space-y-3">
             <div v-for="f in features" :key="f.label" class="flex items-center justify-between text-sm">
               <span class="text-[#ccc]">{{ f.label }}</span>
@@ -173,7 +174,7 @@ const features = [
             </div>
           </div>
           <div class="flex justify-end gap-4 text-[10px] text-[#aaa] mt-3 pt-3 border-t border-[#222]">
-            <span>FREE</span>
+            <span>{{ $t('pricing.free') }}</span>
             <span>PRO</span>
           </div>
         </div>
@@ -181,11 +182,11 @@ const features = [
 
       <!-- Payment Methods -->
       <div v-if="step === 'methods'">
-        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" @click="back">← Back to plans</button>
+        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" @click="back">{{ $t('pricing.backPlans') }}</button>
         <div class="text-center mb-10">
-          <p class="text-[#ff69b4] text-xs font-mono tracking-widest mb-3">UPGRADE</p>
-          <h2 class="text-3xl font-bold text-white mb-2">Choose a payment method</h2>
-          <p class="text-[#aaa] text-sm">Donate any amount via any method below and get Pro activated.</p>
+          <p class="text-[#ff69b4] text-xs font-mono tracking-widest mb-3">{{ $t('pricing.upgradeKicker') }}</p>
+          <h2 class="text-3xl font-bold text-white mb-2">{{ $t('pricing.chooseMethod') }}</h2>
+          <p class="text-[#aaa] text-sm">{{ $t('pricing.methodsSub') }}</p>
         </div>
         <div class="max-w-lg mx-auto space-y-4">
           <div
@@ -209,7 +210,7 @@ const features = [
 
       <!-- Activation -->
       <div v-if="step === 'activate'">
-        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" @click="back">← Back to methods</button>
+        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" @click="back">{{ $t('pricing.backMethods') }}</button>
         <div class="max-w-md mx-auto bg-[#111] border border-[#222] rounded-2xl p-8 text-center">
           <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4" :style="{ background: methods.find(m => m.id === selectedMethod)?.bgColor, color: methods.find(m => m.id === selectedMethod)?.color }">
             {{ methods.find(m => m.id === selectedMethod)?.icon }}
@@ -219,9 +220,9 @@ const features = [
 
           <div v-if="selectedMethod === 'mach'" class="bg-[#0a0a0a] border border-[#333] rounded-xl p-4 mb-6">
             <img src="/qr-mach.jpg" alt="QR MACH" class="w-48 h-48 mx-auto rounded-lg mb-4">
-            <p class="text-[#aaa] text-xs mb-1 text-center">Or transfer manually to:</p>
+            <p class="text-[#aaa] text-xs mb-1 text-center">{{ $t('pricing.manual') }}</p>
             <p class="text-white font-mono text-sm break-all text-center">eanorambuena@uc.cl</p>
-            <p class="text-[#aaa] text-xs mt-2 text-center">Amount: USD 9.99 (any bank)</p>
+            <p class="text-[#aaa] text-xs mt-2 text-center">{{ $t('pricing.amount') }}</p>
           </div>
 
           <a
@@ -236,14 +237,14 @@ const features = [
           </a>
 
           <div class="border-t border-[#222] pt-5 mt-5">
-            <p class="text-[#aaa] text-xs mb-3">Already donated? Activate your Pro:</p>
+            <p class="text-[#aaa] text-xs mb-3">{{ $t('pricing.already') }}</p>
             <button
               class="w-full py-3 rounded-xl text-sm font-bold bg-[#ff69b4] text-black hover:bg-[#ff85c8] transition-all"
               @click="activatePro"
             >
-              I donated, activate Pro 🎉
+              {{ $t('pricing.activate') }}
             </button>
-            <p class="text-[#aaa] text-[10px] mt-3">Honor system for now. Automated payments coming soon.</p>
+            <p class="text-[#aaa] text-[10px] mt-3">{{ $t('pricing.honor') }}</p>
           </div>
         </div>
       </div>

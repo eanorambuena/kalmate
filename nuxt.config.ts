@@ -1,5 +1,16 @@
 export default defineNuxtConfig({
-  modules: ['@nuxtjs/tailwindcss'],
+  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n'],
+  i18n: {
+    locales: [
+      { code: 'en', language: 'en-US', name: 'English', file: 'en.ts' },
+      { code: 'es', language: 'es-ES', name: 'Español', file: 'es.ts' },
+      { code: 'pt', language: 'pt-BR', name: 'Português', file: 'pt.ts' },
+    ],
+    defaultLocale: 'en',
+    // Same URLs for every language; the choice lives in a cookie (browser language on first visit).
+    strategy: 'no_prefix',
+    detectBrowserLanguage: { useCookie: true, cookieKey: 'kalmate-locale', fallbackLocale: 'en' },
+  },
   css: [
     '~/assets/css/main.css',
     '@vue-flow/core/dist/style.css',

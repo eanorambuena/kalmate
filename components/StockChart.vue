@@ -115,5 +115,5 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="chartContainer" style="height: 400px" role="img" aria-label="Stock price chart showing candlestick data with volume histogram" />
+  <div ref="chartContainer" style="height: 400px" role="img" :aria-label="$t('stock.chartAria')" />
 </template>

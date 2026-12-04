@@ -5,7 +5,7 @@
         <div>
           <div class="text-[#00c853] font-bold text-lg tracking-wider">KALMATE⌘</div>
           <p class="text-[#888] text-sm mt-3 leading-relaxed">
-            Real-time financial data at your fingertips. Free open-source financial terminal.
+            {{ $t('footer.tagline') }}
           </p>
           <a href="mailto:a25.eanorambuena@gmail.com" class="inline-block text-[#888] text-xs mt-3 hover:text-white transition-colors">
             a25.eanorambuena@gmail.com
@@ -13,21 +13,21 @@
         </div>
 
         <div>
-          <h4 class="text-white text-xs font-bold tracking-widest uppercase mb-4">Links</h4>
+          <h4 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.links') }}</h4>
           <ul class="space-y-2.5">
-            <li><NuxtLink to="/terminal" class="text-[#888] text-sm hover:text-white transition-colors">Terminal</NuxtLink></li>
-            <li><NuxtLink to="/about" class="text-[#888] text-sm hover:text-white transition-colors">About</NuxtLink></li>
-            <li><NuxtLink to="/contact" class="text-[#888] text-sm hover:text-white transition-colors">Contact</NuxtLink></li>
-            <li><NuxtLink to="/blog" class="text-[#888] text-sm hover:text-white transition-colors">Blog</NuxtLink></li>
+            <li><NuxtLink to="/terminal" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.terminal') }}</NuxtLink></li>
+            <li><NuxtLink to="/about" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.about') }}</NuxtLink></li>
+            <li><NuxtLink to="/contact" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.contact') }}</NuxtLink></li>
+            <li><NuxtLink to="/blog" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.blog') }}</NuxtLink></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="text-white text-xs font-bold tracking-widest uppercase mb-4">Legal</h4>
+          <h4 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.legal') }}</h4>
           <ul class="space-y-2.5">
-            <li><NuxtLink to="/privacy" class="text-[#888] text-sm hover:text-white transition-colors">Privacy Policy</NuxtLink></li>
-            <li><NuxtLink to="/terms" class="text-[#888] text-sm hover:text-white transition-colors">Terms of Service</NuxtLink></li>
-            <li><NuxtLink to="/disclaimer" class="text-[#888] text-sm hover:text-white transition-colors">Disclaimer</NuxtLink></li>
+            <li><NuxtLink to="/privacy" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.privacy') }}</NuxtLink></li>
+            <li><NuxtLink to="/terms" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.terms') }}</NuxtLink></li>
+            <li><NuxtLink to="/disclaimer" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.disclaimer') }}</NuxtLink></li>
           </ul>
         </div>
       </div>
@@ -36,10 +36,10 @@
 
       <div class="mt-10 pt-8 border-t border-[#1a1a1a]">
         <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-[#666]">
-          <span>Data: Yahoo Finance</span>
-          <span>Deploy: Cloudflare Pages</span>
+          <span>{{ $t('footer.data') }}</span>
+          <span>{{ $t('footer.deploy') }}</span>
           <span class="flex items-center gap-2">
-            Currency:
+            {{ $t('footer.currency') }}
             <button
               class="font-mono px-2 py-0.5 rounded transition-colors"
               :class="currency === 'CLP' ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-[#333] hover:text-white'"
@@ -62,7 +62,7 @@
             class="inline-flex items-center gap-2 px-4 py-2 bg-[#ff69b4]/10 text-[#ff69b4] border border-[#ff69b4]/20 rounded-lg text-xs font-medium hover:bg-[#ff69b4]/20 transition-all"
           >
             <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="m8 14.25-.345.666a.75.75 0 0 0 .69 0l-.345-.666Zm0 0 .345.666a.75.75 0 0 1-.69 0L8 14.25ZM4.268 2.47a3.72 3.72 0 0 0-3.31 1.34c-1.27 1.7-1 4.04.64 5.78l.02.02.02.02L8 14.25l6.37-4.62.02-.02.02-.02c1.64-1.74 1.91-4.08.64-5.78a3.72 3.72 0 0 0-3.31-1.34 4.9 4.9 0 0 0-3.3 1.73L8 4.69l-.44-.49a4.9 4.9 0 0 0-3.3-1.73h.02Z"/></svg>
-            Sponsor
+            {{ $t('common.sponsor') }}
           </a>
           <a
             v-if="m.buda.enabled"
@@ -83,7 +83,7 @@
         </div>
 
         <div class="mt-8 text-center text-[10px] text-[#555]">
-          &copy; 2026 Kalmate. Open source under MIT License.
+          &copy; 2026 Kalmate. {{ $t('footer.license') }}
         </div>
       </div>
     </div>
@@ -96,10 +96,10 @@
         <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4 bg-[#6366f1]/10 text-[#6366f1]">F</div>
         <h3 class="text-white font-bold text-lg mb-3">{{ m.fintual.label }}</h3>
         <p class="text-[#ccc] text-sm leading-relaxed mb-4">
-          This site was built by <strong class="text-white">Emmanuel Norambuena</strong>.
+          <i18n-t keypath="footer.fintual.builtBy" tag="span"><template #name><strong class="text-white">Emmanuel Norambuena</strong></template></i18n-t>
         </p>
         <p class="text-[#ccc] text-sm leading-relaxed mb-6">
-          If you want to support me with this referral, when Fintual asks if someone recommended you, just say you know me. It helps me keep building free tools like this one.
+          {{ $t('footer.fintual.body') }}
         </p>
         <a
           :href="m.fintual.url"
@@ -108,7 +108,7 @@
           class="inline-flex items-center gap-2 px-6 py-3 bg-[#6366f1] text-white rounded-xl text-sm font-bold hover:bg-[#6366f1]/90 transition-all no-underline"
           @click="showFintualModal = false"
         >
-          Go to {{ m.fintual.label }} →
+          {{ $t('footer.fintual.go', { name: m.fintual.label }) }}
         </a>
       </div>
     </div>

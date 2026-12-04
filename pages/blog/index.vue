@@ -4,7 +4,7 @@
 
     <main class="max-w-4xl mx-auto px-6 pt-24 pb-24">
       <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Blog</h1>
-      <p class="text-[#888] text-lg mb-12">Market insights, tutorials, and financial education.</p>
+      <p class="text-[#888] text-lg mb-12">{{ $t('blog.tagline') }}</p>
 
       <div class="space-y-8">
         <article v-for="post in posts" :key="post.slug" class="bg-[#111] border border-[#222] rounded-2xl p-8 hover:border-[#00c853]/30 transition-all">
@@ -20,7 +20,7 @@
           </h2>
           <p class="text-[#ccc] leading-relaxed mb-4">{{ post.excerpt }}</p>
           <NuxtLink :to="`/blog/${post.slug}`" class="text-[#00c853] text-sm font-medium hover:underline">
-            Read more →
+            {{ $t('blog.readMore') }}
           </NuxtLink>
         </article>
       </div>

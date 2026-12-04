@@ -1,13 +1,13 @@
 <template>
   <header role="banner" class="bg-[#111] border-b border-[#2a2a2a] px-4 py-2 flex items-center justify-between sticky top-0 z-50 backdrop-blur-xl bg-[#111]/95">
     <div class="flex items-center gap-4 md:gap-6">
-      <NuxtLink to="/" class="text-[#00c853] font-bold text-lg tracking-wider shrink-0" aria-label="Kalmate home">
+      <NuxtLink to="/" class="text-[#00c853] font-bold text-lg tracking-wider shrink-0" :aria-label="$t('header.home')">
         KALMATE<span class="text-[#ccc]" aria-hidden="true">⌘</span>
       </NuxtLink>
       <div class="hidden md:block flex-1 max-w-md">
         <SearchBar />
       </div>
-      <nav class="hidden md:flex gap-1 text-sm" aria-label="Main navigation">
+      <nav class="hidden md:flex gap-1 text-sm" :aria-label="$t('header.mainNav')">
         <NuxtLink
           v-for="link in navLinks" :key="link.to"
           :to="link.to"
@@ -15,16 +15,17 @@
           :class="{ 'text-white bg-white/5': isActive(link.to) }"
           :aria-current="isActive(link.to) ? 'page' : undefined"
         >
-          {{ link.label }}
+          {{ $t(link.label) }}
           <span class="text-[#ccc] text-[10px] font-mono" aria-hidden="true">[{{ link.key }}]</span>
         </NuxtLink>
       </nav>
     </div>
     <div class="flex items-center gap-3">
+      <LanguageSwitcher class="hidden md:block" />
       <button
         class="md:hidden text-[#ccc] hover:text-white transition-colors p-1"
         @click="mobileOpen = !mobileOpen"
-        :aria-label="mobileOpen ? 'Close menu' : 'Open menu'"
+        :aria-label="mobileOpen ? $t('header.closeMenu') : $t('header.openMenu')"
         :aria-expanded="mobileOpen"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -38,13 +39,13 @@
         target="_blank"
         rel="noopener noreferrer"
         class="hidden md:inline-flex items-center gap-1 text-[10px] text-[#ccc] hover:text-[#ff69b4] transition-colors"
-        aria-label="Sponsor Kalmate on GitHub"
+        :aria-label="$t('header.sponsorAria')"
       >
         <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><path d="m8 14.25-.345.666a.75.75 0 0 0 .69 0l-.345-.666Zm0 0 .345.666a.75.75 0 0 1-.69 0L8 14.25ZM4.268 2.47a3.72 3.72 0 0 0-3.31 1.34c-1.27 1.7-1 4.04.64 5.78l.02.02.02.02L8 14.25l6.37-4.62.02-.02.02-.02c1.64-1.74 1.91-4.08.64-5.78a3.72 3.72 0 0 0-3.31-1.34 4.9 4.9 0 0 0-3.3 1.73L8 4.69l-.44-.49a4.9 4.9 0 0 0-3.3-1.73h.02Z"/></svg>
-        Sponsor
+        {{ $t('common.sponsor') }}
       </a>
-      <span class="text-xs text-[#ccc] hidden md:block" aria-live="polite" aria-label="Live connection active">
-        <span class="text-[#2979ff] animate-pulse" aria-hidden="true">●</span> LIVE
+      <span class="text-xs text-[#ccc] hidden md:block" aria-live="polite" :aria-label="$t('header.liveAria')">
+        <span class="text-[#2979ff] animate-pulse" aria-hidden="true">●</span> {{ $t('header.live') }}
       </span>
     </div>
   </header>
@@ -55,7 +56,7 @@
   </div>
 
   <!-- Mobile bottom nav -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#111]/95 backdrop-blur-xl border-t border-[#2a2a2a] flex justify-around py-1.5 safe-area-bottom" aria-label="Mobile navigation">
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#111]/95 backdrop-blur-xl border-t border-[#2a2a2a] flex justify-around py-1.5 safe-area-bottom" :aria-label="$t('header.mobileNav')">
     <NuxtLink
       v-for="link in navLinks" :key="link.to"
       :to="link.to"
@@ -64,7 +65,7 @@
       :aria-current="isActive(link.to) ? 'page' : undefined"
     >
       <span class="text-lg" aria-hidden="true">{{ link.icon }}</span>
-      <span class="text-[10px] font-medium">{{ link.label }}</span>
+      <span class="text-[10px] font-medium">{{ $t(link.label) }}</span>
     </NuxtLink>
   </nav>
 
@@ -86,10 +87,11 @@
             @click="mobileOpen = false"
           >
             <span class="text-lg">{{ link.icon }}</span>
-            <span class="font-medium">{{ link.label }}</span>
+            <span class="font-medium">{{ $t(link.label) }}</span>
             <span class="text-[#ccc] text-xs font-mono ml-auto">[{{ link.key }}]</span>
           </NuxtLink>
         </div>
+        <div class="mt-6 px-4"><LanguageSwitcher /></div>
       </div>
     </div>
   </Transition>
@@ -102,15 +104,15 @@ const route = useRoute()
 const mobileOpen = ref(false)
 
 const navLinks = [
-  { to: '/terminal', label: 'MARKET', key: '1', icon: '📊' },
-  { to: '/terminal/portfolio', label: 'PORTFOLIO', key: '2', icon: '💼' },
-  { to: '/terminal/screener', label: 'SCREENER', key: '4', icon: '🔍' },
-  { to: '/terminal/alerts', label: 'ALERTS', key: '3', icon: '🔔' },
-  { to: '/terminal/pipeline', label: 'PIPELINE', key: '5', icon: '🔀' },
-  { to: '/terminal/pricing', label: 'PRICING', key: '6', icon: '💎' },
-  { to: '/about', label: 'ABOUT', key: '7', icon: 'ℹ️' },
-  { to: '/contact', label: 'CONTACT', key: '8', icon: '✉️' },
-  { to: '/blog', label: 'BLOG', key: '9', icon: '📝' },
+  { to: '/terminal', label: 'nav.market', key: '1', icon: '📊' },
+  { to: '/terminal/portfolio', label: 'nav.portfolio', key: '2', icon: '💼' },
+  { to: '/terminal/screener', label: 'nav.screener', key: '4', icon: '🔍' },
+  { to: '/terminal/alerts', label: 'nav.alerts', key: '3', icon: '🔔' },
+  { to: '/terminal/pipeline', label: 'nav.pipeline', key: '5', icon: '🔀' },
+  { to: '/terminal/pricing', label: 'nav.pricing', key: '6', icon: '💎' },
+  { to: '/about', label: 'nav.about', key: '7', icon: 'ℹ️' },
+  { to: '/contact', label: 'nav.contact', key: '8', icon: '✉️' },
+  { to: '/blog', label: 'nav.blog', key: '9', icon: '📝' },
 ]
 
 function isActive(to: string) {

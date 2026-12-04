@@ -3,58 +3,58 @@
     <Header />
 
     <main class="max-w-3xl mx-auto px-6 pt-24 pb-24">
-      <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">About Kalmate</h1>
+      <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">{{ $t('about.title') }}</h1>
       <p class="text-[#ccc] text-lg leading-relaxed mb-8">
-        Kalmate is a free, professional financial terminal built for modern web. It provides real-time market data, professional charts, portfolio tracking, and advanced tools — all at zero cost.
+        {{ $t('about.intro') }}
       </p>
 
       <section class="mb-12">
-        <h2 class="text-2xl font-bold text-white mb-4">Why Kalmate?</h2>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('about.whyTitle') }}</h2>
         <p class="text-[#ccc] leading-relaxed mb-4">
-          Financial data tools are expensive. Professional terminals cost thousands per year. We built Kalmate to democratize access to real-time market intelligence — completely free, no sign-up required.
+          {{ $t('about.why1') }}
         </p>
         <p class="text-[#ccc] leading-relaxed">
-          Powered by Yahoo Finance and TradingView charts, Kalmate delivers professional-grade market analysis directly in your browser.
+          {{ $t('about.why2') }}
         </p>
       </section>
 
       <section class="mb-12">
-        <h2 class="text-2xl font-bold text-white mb-4">Features</h2>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('about.featuresTitle') }}</h2>
         <ul class="space-y-3 text-[#ccc]">
           <li class="flex items-start gap-3">
             <span class="text-[#00c853] mt-1">&#10003;</span>
-            <span><strong class="text-white">Real-time Data</strong> — Equities, forex, bonds, commodities, and crypto</span>
+            <span><strong class="text-white">{{ $t('about.f.data') }}</strong> — {{ $t('about.f.dataDesc') }}</span>
           </li>
           <li class="flex items-start gap-3">
             <span class="text-[#00c853] mt-1">&#10003;</span>
-            <span><strong class="text-white">Professional Charts</strong> — TradingView-powered with full technical analysis</span>
+            <span><strong class="text-white">{{ $t('about.f.charts') }}</strong> — {{ $t('about.f.chartsDesc') }}</span>
           </li>
           <li class="flex items-start gap-3">
             <span class="text-[#00c853] mt-1">&#10003;</span>
-            <span><strong class="text-white">Portfolio Tracking</strong> — Monitor holdings with real-time P&amp;L</span>
+            <span><strong class="text-white">{{ $t('about.f.portfolio') }}</strong> — {{ $t('about.f.portfolioDesc') }}</span>
           </li>
           <li class="flex items-start gap-3">
             <span class="text-[#00c853] mt-1">&#10003;</span>
-            <span><strong class="text-white">Smart Screener</strong> — Find opportunities across thousands of instruments</span>
+            <span><strong class="text-white">{{ $t('about.f.screener') }}</strong> — {{ $t('about.f.screenerDesc') }}</span>
           </li>
           <li class="flex items-start gap-3">
             <span class="text-[#00c853] mt-1">&#10003;</span>
-            <span><strong class="text-white">Data Pipeline</strong> — Build custom analysis workflows with visual nodes</span>
+            <span><strong class="text-white">{{ $t('about.f.pipeline') }}</strong> — {{ $t('about.f.pipelineDesc') }}</span>
           </li>
         </ul>
       </section>
 
       <section class="mb-12">
-        <h2 class="text-2xl font-bold text-white mb-4">Open Source</h2>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('about.osTitle') }}</h2>
         <p class="text-[#ccc] leading-relaxed">
-          Kalmate is open source and free forever. You can contribute, report issues, or fork the project on GitHub.
+          {{ $t('about.os') }}
         </p>
       </section>
 
       <section>
-        <h2 class="text-2xl font-bold text-white mb-4">Creator</h2>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('about.creatorTitle') }}</h2>
         <p class="text-[#ccc] leading-relaxed">
-          Built by <a href="https://eanorambuena.github.io" target="_blank" rel="noopener noreferrer" class="text-[#00c853] hover:underline">Emmanuel Norambuena</a>.
+          <i18n-t keypath="about.builtBy" tag="span"><template #name><a href="https://eanorambuena.github.io" target="_blank" rel="noopener noreferrer" class="text-[#00c853] hover:underline">Emmanuel Norambuena</a></template></i18n-t>
         </p>
       </section>
     </main>

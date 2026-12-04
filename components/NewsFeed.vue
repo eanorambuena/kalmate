@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 interface NewsItem {
   title: string
   link: string
@@ -23,10 +24,10 @@ function timeAgo(dateStr?: string): string {
   const d = new Date(dateStr)
   const now = new Date()
   const diff = Math.floor((now.getTime() - d.getTime()) / 1000)
-  if (diff < 60) return 'just now'
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`
-  return `${Math.floor(diff / 86400)}d ago`
+  if (diff < 60) return t('news.justNow')
+  if (diff < 3600) return t('news.mAgo', { n: Math.floor(diff / 60) })
+  if (diff < 86400) return t('news.hAgo', { n: Math.floor(diff / 3600) })
+  return t('news.dAgo', { n: Math.floor(diff / 86400) })
 }
 
 onMounted(() => {
@@ -49,11 +50,11 @@ onMounted(() => {
 <template>
   <div>
     <div class="text-xs text-[#ccc] mb-2 tracking-wider font-sans flex items-center gap-2" aria-live="polite">
-      <span>MARKET NEWS</span>
-      <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" aria-label="Loading news" />
+      <span>{{ $t('news.title') }}</span>
+      <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" :aria-label="$t('common.loading')" />
     </div>
-    <div class="bg-[#111] border border-[#2a2a2a] rounded-xl overflow-hidden card-hover" aria-label="Financial news">
-      <div v-if="pending && news.length === 0" class="divide-y divide-[#1a1a1a]" aria-label="Loading news">
+    <div class="bg-[#111] border border-[#2a2a2a] rounded-xl overflow-hidden card-hover" :aria-label="$t('news.aria')">
+      <div v-if="pending && news.length === 0" class="divide-y divide-[#1a1a1a]" :aria-label="$t('common.loading')">
         <div v-for="i in 5" :key="i" class="px-3 py-3">
           <div class="skeleton h-4 w-full mb-2" />
           <div class="skeleton h-4 w-3/4 mb-2" />
@@ -61,7 +62,7 @@ onMounted(() => {
         </div>
       </div>
       <div v-else-if="news.length === 0" class="text-center text-[#888] py-10 text-sm">
-        No news available
+        {{ $t('news.none') }}
       </div>
       <div v-else class="divide-y divide-[#1a1a1a]">
         <a
@@ -71,7 +72,7 @@ onMounted(() => {
           target="_blank"
           rel="noopener noreferrer"
           class="block px-3 py-2.5 hover:bg-[#1a1a1a] transition-colors"
-          :aria-label="`${item.title} - by ${item.publisher || 'unknown'}`"
+          :aria-label="$t('news.itemAria', { title: item.title, publisher: item.publisher || $t('news.unknown') })"
         >
           <div class="text-sm text-white line-clamp-2 font-sans leading-snug">{{ item.title }}</div>
           <div class="flex items-center gap-2 mt-1">

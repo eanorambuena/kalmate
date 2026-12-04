@@ -11,8 +11,8 @@
           <input
             v-model="query"
             type="search"
-            placeholder="Search nodes"
-            aria-label="Search nodes"
+            :placeholder="$t('editor.search')"
+            :aria-label="$t('editor.search')"
             class="w-full bg-[#161616] border border-[#2a2a2a] rounded pl-6 pr-2 py-1.5 text-[10px] text-white placeholder:text-[#666] outline-none focus:border-[#00c853]"
           />
         </div>
@@ -54,7 +54,7 @@
           role="status"
           aria-live="polite"
         >
-          <span v-if="running" class="text-[#2979ff]">Running…</span>
+          <span v-if="running" class="text-[#2979ff]">{{ $t('editor.running') }}</span>
           <span v-else-if="lastRunAt" class="text-[#888]">Updated {{ lastRunLabel }}</span>
           <span v-if="errorCount > 0" class="ml-1.5 text-[#ff1744]">{{ errorCount }} error{{ errorCount === 1 ? '' : 's' }}</span>
         </span>
@@ -73,7 +73,7 @@
           class="px-2 py-1 rounded text-[10px] font-bold transition-all"
           :class="eraserMode ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-[#1a1a1a] text-[#bbb] hover:text-white border border-transparent'"
           :aria-pressed="eraserMode"
-          title="Eraser mode: click nodes or edges to delete them"
+          :title="$t('editor.eraser')"
           @click="eraserMode = !eraserMode"
         >
           <Trash2 class="w-3.5 h-3.5" />
@@ -86,7 +86,7 @@
         </button>
         <button
           class="px-2 py-1 bg-[#1a1a1a] text-[#bbb] text-[10px] font-bold rounded hover:text-white transition-colors border border-transparent"
-          title="Show tutorial"
+          :title="$t('editor.tutorial')"
           @click="$emit('help')"
         >
           ?
@@ -109,7 +109,7 @@
           :disabled="nodes.length === 0 || running || autorun"
           @click="runPipeline"
         >
-          <Play class="w-3 h-3 inline -mt-px" /> Run
+          <Play class="w-3 h-3 inline -mt-px" /> {{ $t('editor.run') }}
         </button>
 
         <div class="w-px h-4 bg-[#333] mx-0.5" />
@@ -117,16 +117,16 @@
         <button
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
           :class="showAI ? 'bg-[#00c853]/20 text-[#00c853] border border-[#00c853]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
-          title="Generate pipeline with AI"
+          :title="$t('editor.generateTitle')"
           @click="showAI = !showAI"
         >
           <Sparkles class="w-3.5 h-3.5 inline -mt-px" />
-          <span class="ml-1">Generate with AI</span>
+          <span class="ml-1">{{ $t('editor.generate') }}</span>
         </button>
         <button
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
           :class="showSaver ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
-          title="Save/Load pipelines"
+          :title="$t('editor.saveLoad')"
           @click="showSaver = !showSaver"
         >
           <Folder class="w-3.5 h-3.5" />
@@ -161,10 +161,10 @@
             class="w-full mb-4 flex items-center justify-center gap-2 bg-[#00c853] hover:bg-[#00e863] text-black text-[11px] font-bold rounded-lg py-2.5 transition-colors"
             @click.stop="showAI = true"
           >
-            <Sparkles class="w-3.5 h-3.5" /> Describe a pipeline and generate it with AI
+            <Sparkles class="w-3.5 h-3.5" /> {{ $t('editor.describe') }}
           </button>
-          <h2 class="text-white text-sm font-bold mb-1">Or start from a template</h2>
-          <p class="text-[#999] text-[10px] mb-4 leading-relaxed">Load a working pipeline, then change its symbol or settings. Or add nodes from the sidebar.</p>
+          <h2 class="text-white text-sm font-bold mb-1">{{ $t('editor.orTemplate') }}</h2>
+          <p class="text-[#999] text-[10px] mb-4 leading-relaxed">{{ $t('editor.templateHint') }}</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               v-for="t in templates"
@@ -186,7 +186,7 @@
 
       <div class="absolute bottom-3 left-3 z-10 hidden lg:flex items-center gap-2 text-[10px] text-[#bbb] font-mono bg-[#111]/80 border border-[#222] rounded-lg px-3 py-1.5">
         <MousePointer2 class="w-3 h-3 text-[#00c853] flex-shrink-0" />
-        <span>Drag from an output to an input to connect · Select a node or edge and press Backspace to delete</span>
+        <span>{{ $t('editor.connectHint') }}</span>
       </div>
     </div>
 
@@ -202,20 +202,20 @@
 
     <div v-if="pendingPlan" class="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="plan-mode-title">
       <div class="w-full max-w-sm bg-[#111] border border-[#333] rounded-2xl p-5">
-        <h2 id="plan-mode-title" class="text-white text-sm font-bold mb-1">Your canvas already has nodes</h2>
-        <p class="text-[#999] text-[11px] mb-4">Replace the current pipeline (you can undo this), or add the new one next to it.</p>
+        <h2 id="plan-mode-title" class="text-white text-sm font-bold mb-1">{{ $t('editor.hasNodes') }}</h2>
+        <p class="text-[#999] text-[11px] mb-4">{{ $t('editor.replaceHint') }}</p>
         <div class="flex flex-wrap gap-2 justify-end">
-          <button type="button" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="pendingPlan = null">Cancel</button>
-          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#1a1a1a] text-white border border-[#333]" @click="choosePlanMode('add')">Add next to it</button>
-          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black" @click="choosePlanMode('replace')">Replace</button>
+          <button type="button" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="pendingPlan = null">{{ $t('common.cancel') }}</button>
+          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#1a1a1a] text-white border border-[#333]" @click="choosePlanMode('add')">{{ $t('editor.addNext') }}</button>
+          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black" @click="choosePlanMode('replace')">{{ $t('editor.replace') }}</button>
         </div>
       </div>
     </div>
 
     <div v-if="undoGraph" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-[#161616] border border-[#333] rounded-lg px-3 py-2 text-[11px] text-[#ddd]" role="status">
-      Pipeline replaced.
-      <button type="button" class="font-bold text-[#00c853] hover:underline" @click="undoReplace">Undo</button>
-      <button type="button" class="text-[#888] hover:text-white" aria-label="Dismiss" @click="undoGraph = null">×</button>
+      {{ $t('editor.replaced') }}
+      <button type="button" class="font-bold text-[#00c853] hover:underline" @click="undoReplace">{{ $t('editor.undo') }}</button>
+      <button type="button" class="text-[#888] hover:text-white" :aria-label="$t('editor.dismiss')" @click="undoGraph = null">×</button>
     </div>
     <PipelineAI v-model="showAI" @apply="requestPlan" />
     <PipelineSaver v-if="showSaver" @load="onPipelineLoad" @close="showSaver = false" />
@@ -232,7 +232,7 @@
           <p class="text-[#bbb] text-[10px] leading-relaxed mb-2">{{ tip.def.description }}</p>
 
           <div v-if="tip.def.inputs.length > 0" class="mb-1.5">
-            <p class="text-[9px] uppercase tracking-wider text-[#888] mb-1">Inputs</p>
+            <p class="text-[9px] uppercase tracking-wider text-[#888] mb-1">{{ $t('editor.inputs') }}</p>
             <div class="space-y-1">
               <div v-for="inp in tip.def.inputs" :key="inp.id" class="flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#2979ff] flex-shrink-0" />
@@ -243,7 +243,7 @@
           </div>
 
           <div v-if="tip.def.outputs.length > 0">
-            <p class="text-[9px] uppercase tracking-wider text-[#888] mb-1">Outputs</p>
+            <p class="text-[9px] uppercase tracking-wider text-[#888] mb-1">{{ $t('editor.outputs') }}</p>
             <div class="space-y-1">
               <div v-for="out in tip.def.outputs" :key="out.id" class="flex items-center gap-1.5">
                 <span class="text-[10px] text-[#ccc]">{{ out.label }}</span>
@@ -259,6 +259,7 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
 import { layoutPlan, lockedTypes, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
@@ -587,7 +588,7 @@ onBeforeUnmount(() => {
 
 function confirmClear() {
   if (nodes.value.length === 0) return
-  if (confirm('Delete all nodes and connections?')) {
+  if (confirm(t('editor.clearConfirm'))) {
     nodes.value = []
     edges.value = []
   }

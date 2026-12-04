@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center gap-1 flex-wrap">
-      <div class="flex items-center gap-0.5 bg-[#161616] rounded-md p-0.5" role="group" aria-label="Range">
+      <div class="flex items-center gap-0.5 bg-[#161616] rounded-md p-0.5" role="group" :aria-label="$t('chart.range')">
         <button
           v-for="h in HORIZONS"
           :key="h"
@@ -17,16 +17,16 @@
         type="button"
         class="nodrag px-1.5 py-0.5 rounded text-[10px] font-medium transition-colors"
         :class="logScale ? 'bg-[#2a2a2a] text-white' : 'text-[#888] hover:text-white'"
-        title="Logarithmic price scale"
+        :title="$t('chart.logTitle')"
         :aria-pressed="logScale"
         @click="logScale = !logScale"
-      >Log</button>
+      >{{ $t('chart.log') }}</button>
       <button
         type="button"
         class="nodrag px-1.5 py-0.5 rounded text-[10px] font-medium text-[#888] hover:text-white"
-        title="Fit all data"
+        :title="$t('chart.fitTitle')"
         @click="fitAll"
-      >Fit</button>
+      >{{ $t('chart.fit') }}</button>
       <slot name="actions" />
     </div>
 
