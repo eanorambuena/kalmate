@@ -19,7 +19,7 @@ async function apiFetch(url: string) {
 }
 
 export async function getQuote(symbol: string): Promise<QuoteData> {
-  const data = await apiFetch(`${BASE}/v8/finance/chart/${symbol}?range=1d&interval=1d`)
+  const data = await apiFetch(`${BASE}/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`)
   const result = data.chart?.result?.[0]
   const meta = result?.meta
   if (!meta) throw new Error(`No quote data for ${symbol}`)
@@ -47,13 +47,22 @@ export async function getQuote(symbol: string): Promise<QuoteData> {
 }
 
 const QUOTE_BATCH = 6
+export const MAX_QUOTE_SYMBOLS = 40
+const MAX_RETRIES = 10
 
 /** Quotes in batches of QUOTE_BATCH with one retry each, so Yahoo is not hit with dozens of parallel calls. */
 export async function getQuotes(symbols: string[]): Promise<QuoteData[]> {
+  let retries = MAX_RETRIES
+  const once = (s: string) => getQuote(s).catch((err) => {
+    // Retry only transient failures, within a per-call budget that keeps subrequests bounded.
+    if (retries <= 0 || (err as Error)?.name === 'TimeoutError') throw err
+    retries--
+    return getQuote(s)
+  })
   const out: (QuoteData | null)[] = []
   for (let i = 0; i < symbols.length; i += QUOTE_BATCH) {
     const batch = symbols.slice(i, i + QUOTE_BATCH)
-    out.push(...await Promise.all(batch.map(s => getQuote(s).catch(() => getQuote(s)).catch(() => null))))
+    out.push(...await Promise.all(batch.map(s => once(s).catch(() => null))))
   }
   const found = out.filter((q): q is QuoteData => q !== null)
   if (symbols.length > 0 && found.length === 0) throw new Error('Yahoo returned no quotes')
