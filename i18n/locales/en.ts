@@ -374,6 +374,7 @@ export default {
     "clearConfirm": "Delete all nodes and connections?"
   },
   "ai": {
+    "ready": "Pipeline ready: {nodes} nodes, {edges} connections",
     "title": "AI Pipeline",
     "generating": "Generating...",
     "eg": "E.g.",

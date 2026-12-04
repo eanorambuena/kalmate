@@ -282,6 +282,7 @@ import ChartNode from './nodes/ChartNode.vue'
 import CandleNode from './nodes/CandleNode.vue'
 import ProModal from './ProModal.vue'
 import PipelineAI from './PipelineAI.vue'
+import { snapshotGraph } from '../../utils/pipeline/snapshot'
 import PipelineSaver from './PipelineSaver.vue'
 import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search } from '@lucide/vue'
 
@@ -372,8 +373,21 @@ function addNode(type: string) {
   if (flowContainer.value) {
     const rect = flowContainer.value.getBoundingClientRect()
     const center = screenToFlowCoordinate({ x: rect.width / 2, y: rect.height / 2 })
-    x = center.x - 100 + nodeCounter * 10
+    x = center.x - 100
     y = center.y - 100
+  }
+  // Move down past any node already occupying this spot so handles stay reachable
+  const h = (t: string) => NODE_HEIGHT[nodeTypeFor(t)] ?? 200
+  let moved = true
+  while (moved) {
+    moved = false
+    for (const n of nodes.value) {
+      const nh = h(n.data?.type ?? n.type ?? '')
+      if (Math.abs(n.position.x - x) < 240 && y < n.position.y + nh + 20 && n.position.y < y + h(type) + 20) {
+        y = n.position.y + nh + 30
+        moved = true
+      }
+    }
   }
   nodes.value = [...nodes.value, makeNode(def, `${type}-${nodeCounter}`, { x, y }, structuredClone(def.defaultData))]
 }
@@ -599,7 +613,8 @@ function confirmClear() {
 type PlanNode = { type: string; data?: Record<string, any>; position?: { x: number; y: number } }
 type PlanEdge = { source: number; target: number; sourceHandle: string; targetHandle: string }
 
-const NODE_HEIGHT: Record<string, number> = { chart: 340, candle: 360, custom: 180 }
+// Rendered heights measured on production (chart 404px, tallest custom node 249px), plus margin.
+const NODE_HEIGHT: Record<string, number> = { chart: 420, candle: 440, custom: 260 }
 const pendingPlan = ref<{ nodes: PlanNode[]; edges: PlanEdge[] } | null>(null)
 const undoGraph = ref<{ nodes: any[]; edges: any[] } | null>(null)
 const lockedNotice = ref<string[]>([])
@@ -640,7 +655,7 @@ function undoReplace() {
 
 function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replace' | 'add' = 'add') {
   if (mode === 'replace') {
-    undoGraph.value = { nodes: structuredClone(toRaw(nodes.value).map((n: any) => ({ ...n }))), edges: [...edges.value] }
+    undoGraph.value = snapshotGraph(toRaw(nodes.value), toRaw(edges.value))
     nodes.value = []
     edges.value = []
     if (undoTimer) clearTimeout(undoTimer)

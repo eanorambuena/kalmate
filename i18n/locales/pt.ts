@@ -374,6 +374,7 @@ export default {
     "clearConfirm": "Excluir todos os nós e conexões?"
   },
   "ai": {
+    "ready": "Pipeline pronto: {nodes} nós, {edges} conexões",
     "title": "Pipeline com IA",
     "generating": "Gerando...",
     "eg": "Ex.",
