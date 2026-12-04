@@ -373,8 +373,21 @@ function addNode(type: string) {
   if (flowContainer.value) {
     const rect = flowContainer.value.getBoundingClientRect()
     const center = screenToFlowCoordinate({ x: rect.width / 2, y: rect.height / 2 })
-    x = center.x - 100 + nodeCounter * 10
+    x = center.x - 100
     y = center.y - 100
+  }
+  // Move down past any node already occupying this spot so handles stay reachable
+  const h = (t: string) => NODE_HEIGHT[nodeTypeFor(t)] ?? 200
+  let moved = true
+  while (moved) {
+    moved = false
+    for (const n of nodes.value) {
+      const nh = h(n.data?.type ?? n.type ?? '')
+      if (Math.abs(n.position.x - x) < 240 && y < n.position.y + nh + 20 && n.position.y < y + h(type) + 20) {
+        y = n.position.y + nh + 30
+        moved = true
+      }
+    }
   }
   nodes.value = [...nodes.value, makeNode(def, `${type}-${nodeCounter}`, { x, y }, structuredClone(def.defaultData))]
 }
