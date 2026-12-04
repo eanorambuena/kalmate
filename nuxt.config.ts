@@ -8,6 +8,7 @@ export default defineNuxtConfig({
   ],
   compatibilityDate: '2024-11-01',
   devtools: { enabled: process.env.NODE_ENV !== 'production' },
+  experimental: { emitRouteChunkError: 'automatic-immediate' },
   nitro: {
     preset: 'cloudflare-pages',
   },

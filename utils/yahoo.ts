@@ -46,8 +46,18 @@ export async function getQuote(symbol: string): Promise<QuoteData> {
   }
 }
 
+const QUOTE_BATCH = 6
+
+/** Quotes in batches of QUOTE_BATCH with one retry each, so Yahoo is not hit with dozens of parallel calls. */
 export async function getQuotes(symbols: string[]): Promise<QuoteData[]> {
-  return Promise.all(symbols.map(s => getQuote(s).catch(() => null))).then(r => r.filter(Boolean))
+  const out: (QuoteData | null)[] = []
+  for (let i = 0; i < symbols.length; i += QUOTE_BATCH) {
+    const batch = symbols.slice(i, i + QUOTE_BATCH)
+    out.push(...await Promise.all(batch.map(s => getQuote(s).catch(() => getQuote(s)).catch(() => null))))
+  }
+  const found = out.filter((q): q is QuoteData => q !== null)
+  if (symbols.length > 0 && found.length === 0) throw new Error('Yahoo returned no quotes')
+  return found
 }
 
 function getPeriod1(range: string): Date {
