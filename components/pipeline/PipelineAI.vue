@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
 import { ref, computed, watch, nextTick, onUnmounted } from 'vue'
 import { useAIPipeline } from '~/composables/useAIPipeline'
 import { Sparkles } from '@lucide/vue'
@@ -135,7 +136,7 @@ async function doGenerate() {
     conversation.value.push({ role: 'assistant', content: plan.error })
   } else {
     result.value = plan
-    const summary = `Pipeline listo: ${plan.nodes.length} nodos, ${plan.edges.length} conexiones`
+    const summary = t('ai.ready', { nodes: plan.nodes.length, edges: plan.edges.length })
     conversation.value.push({ role: 'assistant', content: summary })
     emit('apply', plan)
   }

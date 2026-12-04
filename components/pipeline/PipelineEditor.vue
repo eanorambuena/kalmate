@@ -282,6 +282,7 @@ import ChartNode from './nodes/ChartNode.vue'
 import CandleNode from './nodes/CandleNode.vue'
 import ProModal from './ProModal.vue'
 import PipelineAI from './PipelineAI.vue'
+import { snapshotGraph } from '../../utils/pipeline/snapshot'
 import PipelineSaver from './PipelineSaver.vue'
 import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search } from '@lucide/vue'
 
@@ -641,7 +642,7 @@ function undoReplace() {
 
 function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replace' | 'add' = 'add') {
   if (mode === 'replace') {
-    undoGraph.value = { nodes: structuredClone(toRaw(nodes.value).map((n: any) => ({ ...n }))), edges: [...edges.value] }
+    undoGraph.value = snapshotGraph(toRaw(nodes.value), toRaw(edges.value))
     nodes.value = []
     edges.value = []
     if (undoTimer) clearTimeout(undoTimer)

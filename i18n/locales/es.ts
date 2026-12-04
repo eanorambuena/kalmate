@@ -374,6 +374,7 @@ export default {
     "clearConfirm": "¿Eliminar todos los nodos y conexiones?"
   },
   "ai": {
+    "ready": "Pipeline listo: {nodes} nodos, {edges} conexiones",
     "title": "Pipeline con IA",
     "generating": "Generando...",
     "eg": "Ej.",
