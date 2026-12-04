@@ -18,3 +18,12 @@ test('snapshotGraph is detached from the live graph', () => {
   assert.equal(snap.nodes[0].data.ticker, 'AAPL')
   assert.equal(snap.nodes[0].position.x, 0)
 })
+
+test('snapshotGraph drops run results and survives cyclic data', () => {
+  const data: any = { ticker: 'AAPL', result: { series: [NaN, 1] } }
+  const cyclic: any = { id: 'c', position: { x: 0, y: 0 } }
+  cyclic.data = { self: cyclic }
+  const snap = snapshotGraph([{ id: 'a', position: { x: 0, y: 0 }, data }, cyclic], [])
+  assert.deepEqual(snap.nodes[0].data, { ticker: 'AAPL' })
+  assert.deepEqual(snap.nodes[1], { id: 'c', position: { x: 0, y: 0 } })
+})

@@ -15,7 +15,12 @@ function plain(value: unknown): any {
 
 function pick(obj: any, keys: readonly string[]): any {
   const out: any = {}
-  for (const k of keys) if (obj?.[k] !== undefined) out[k] = plain(obj[k])
+  for (const k of keys) {
+    if (obj?.[k] === undefined) continue
+    // `result` is recomputed by the runner after Undo, and its series can be large or hold NaN.
+    const value = k === 'data' && obj[k] && typeof obj[k] === 'object' ? { ...obj[k], result: undefined } : obj[k]
+    try { out[k] = plain(value) } catch { /* skip fields that cannot be serialised, e.g. cycles */ }
+  }
   return out
 }
 

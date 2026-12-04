@@ -59,10 +59,11 @@
 </template>
 
 <script setup lang="ts">
-const { t } = useI18n()
 import { ref, computed, watch, nextTick, onUnmounted } from 'vue'
 import { useAIPipeline } from '~/composables/useAIPipeline'
 import { Sparkles } from '@lucide/vue'
+
+const { t } = useI18n()
 
 const props = defineProps<{ modelValue: boolean }>()
 const emit = defineEmits<{
