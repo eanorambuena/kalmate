@@ -7,11 +7,11 @@
       <button class="absolute top-4 right-4 text-[#aaa] hover:text-white text-xl transition-colors" @click="open = false">✕</button>
 
         <div class="text-center mt-4">
-          <p class="text-[#ff69b4] text-xs font-mono tracking-[0.2em] mb-2 animate-fade-in">PRO FEATURE</p>
+          <p class="text-[#ff69b4] text-xs font-mono tracking-[0.2em] mb-2 animate-fade-in">{{ $t('pro.feature') }}</p>
           <h2 class="text-3xl font-bold text-white mb-2 animate-fade-in" style="animation-delay: 0.1s">
-            Unlock <span class="bg-gradient-to-r from-[#ff69b4] via-[#ffd700] to-[#00c853] bg-clip-text text-transparent">Pro</span>
+            {{ $t('pro.unlock') }} <span class="bg-gradient-to-r from-[#ff69b4] via-[#ffd700] to-[#00c853] bg-clip-text text-transparent">Pro</span>
           </h2>
-          <p class="text-[#aaa] text-sm mb-6 animate-fade-in" style="animation-delay: 0.2s">Take your analysis to the next level</p>
+          <p class="text-[#aaa] text-sm mb-6 animate-fade-in" style="animation-delay: 0.2s">{{ $t('pro.tagline') }}</p>
         </div>
 
         <div class="space-y-2.5 mb-8 animate-fade-in" style="animation-delay: 0.3s">
@@ -26,7 +26,7 @@
             <span class="text-[#aaa] line-through text-xl">$0</span>
             <span class="bg-gradient-to-r from-[#ff69b4] to-[#ffd700] bg-clip-text text-transparent"> USD 9.99</span>
           </p>
-          <p class="text-[#aaa] text-xs">Once, forever. No subscription.</p>
+          <p class="text-[#aaa] text-xs">{{ $t('pro.once') }}</p>
         </div>
 
         <button
@@ -37,7 +37,7 @@
           <span class="absolute inset-0 bg-gradient-to-r from-[#ff69b4] via-[#ffd700] to-[#00c853] bg-[length:200%_100%] animate-gradient-shift" />
           <span class="absolute inset-0 bg-[rgba(255,255,255,0.1)] opacity-0 group-hover:opacity-100 transition-opacity" />
           <span class="relative z-10 flex items-center justify-center gap-2">
-            <span>Activate Pro Now</span>
+            <span>{{ $t('pro.activate') }}</span>
             <span class="text-lg group-hover:translate-x-1 transition-transform">→</span>
           </span>
         </button>
@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
 import { ref, watch } from 'vue'
 import Modal from '../Modal.vue'
 import { TrendingUp, BarChart3, Sparkles, Activity, Zap } from '@lucide/vue'
@@ -61,13 +62,13 @@ const open = ref(props.modelValue ?? false)
 watch(() => props.modelValue, (v) => { open.value = v ?? false })
 watch(open, (v) => { emit('update:modelValue', v) })
 
-const proFeatures = [
-  { icon: TrendingUp, label: 'RSI — Relative market strength' },
-  { icon: BarChart3, label: 'SMA — Customizable moving averages' },
-  { icon: Activity, label: 'EMA — Exponential moving averages' },
-  { icon: Sparkles, label: 'Forecast — Price projection with a 95% band and an accuracy check' },
-  { icon: Zap, label: 'Unlimited pipeline runs' },
-]
+const proFeatures = computed(() => [
+  { icon: TrendingUp, label: t('pro.f.rsi') },
+  { icon: BarChart3, label: t('pro.f.sma') },
+  { icon: Activity, label: t('pro.f.ema') },
+  { icon: Sparkles, label: t('pro.f.forecast') },
+  { icon: Zap, label: t('pro.f.runs') },
+])
 
 function goPricing() {
   window.location.href = '/terminal/pricing'

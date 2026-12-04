@@ -43,8 +43,8 @@ main#main-content {
     <PipelineTutorial :key="tutorialKey" />
     <template #fallback>
       <div class="max-w-3xl mx-auto px-6 py-24 text-center">
-        <h1 class="text-3xl font-bold text-white mb-4">Visual Pipeline Editor</h1>
-        <p class="text-[#ccc] mb-6">Drag and drop nodes to build custom data pipelines. Connect Symbol → Price Feed → Kalman Filter → Chart for live price smoothing, or combine RSI, SMA and Alert nodes to watch indicator levels.</p>
+        <h1 class="text-3xl font-bold text-white mb-4">{{ $t('pipeline.fallback.title') }}</h1>
+        <p class="text-[#ccc] mb-6">{{ $t('pipeline.fallback.body') }}</p>
         <div class="flex flex-wrap justify-center gap-2 text-sm text-[#888]">
           <span class="bg-[#111] px-3 py-1 rounded">Symbol</span>
           <span class="text-[#555]">→</span>
@@ -52,7 +52,7 @@ main#main-content {
           <span class="text-[#555]">→</span>
           <span class="bg-[#111] px-3 py-1 rounded">Chart</span>
         </div>
-        <p class="text-[#888] text-xs mt-6">Loading editor...</p>
+        <p class="text-[#888] text-xs mt-6">{{ $t('pipeline.fallback.loading') }}</p>
       </div>
     </template>
   </ClientOnly>

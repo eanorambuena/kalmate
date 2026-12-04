@@ -6,14 +6,14 @@
         class="flex items-center justify-between px-4 py-2.5 border-b border-[#222] cursor-grab active:cursor-grabbing select-none"
         @mousedown="startDrag"
       >
-        <span class="text-xs font-bold text-[#00c853] uppercase tracking-wider">AI Pipeline</span>
-        <button class="text-[#888] hover:text-white text-lg leading-none px-1.5 py-0.5 rounded-lg hover:bg-[#222] transition-colors" @click="close" title="Close">✕</button>
+        <span class="text-xs font-bold text-[#00c853] uppercase tracking-wider">{{ $t('ai.title') }}</span>
+        <button class="text-[#888] hover:text-white text-lg leading-none px-1.5 py-0.5 rounded-lg hover:bg-[#222] transition-colors" @click="close" :title="$t('common.close')">✕</button>
       </div>
 
       <div class="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-0" ref="messagesRef">
         <div v-if="!conversation.length" class="text-[#666] text-xs text-center mt-12 leading-relaxed">
           Describe the pipeline you want to build.<br>
-          E.g. <span class="text-[#888] font-mono">chart AAPL with SMA20</span> or <span class="text-[#888] font-mono">is NVDA undervalued</span>
+          {{ $t('ai.eg') }} <span class="text-[#888] font-mono">chart AAPL with SMA20</span> {{ $t('ai.or') }} <span class="text-[#888] font-mono">is NVDA undervalued</span>
         </div>
         <div v-for="(msg, i) in conversation" :key="i" class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
           <div class="text-xs max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed break-words" :class="msg.role === 'user' ? 'bg-[#00c853]/20 text-white' : 'bg-[#222] text-[#ccc]'">
@@ -21,7 +21,7 @@
           </div>
         </div>
         <div v-if="generating" class="flex justify-start">
-          <div class="bg-[#222] rounded-2xl px-3.5 py-2 text-[#666] text-xs animate-pulse">Generating...</div>
+          <div class="bg-[#222] rounded-2xl px-3.5 py-2 text-[#666] text-xs animate-pulse">{{ $t('ai.generating') }}</div>
         </div>
       </div>
 
@@ -38,7 +38,7 @@
           <input
             v-model="query"
             type="text"
-            placeholder="e.g. compare AAPL vs MSFT, forecast BTC-USD 60 days"
+            :placeholder="$t('ai.placeholder')"
             class="flex-1 bg-[#222] border border-[#444] rounded-xl px-3 py-2 text-white text-xs font-mono outline-none focus:border-[#00c853] transition-colors"
             @keydown.enter="doGenerate"
             :disabled="generating"
@@ -47,7 +47,7 @@
             class="bg-[#00c853] hover:bg-[#00e676] text-black font-bold px-3 py-2 rounded-xl transition-colors disabled:opacity-40 flex items-center"
             :disabled="generating || !query.trim()"
             @click="doGenerate"
-            title="Generate"
+            :title="$t('ai.generate')"
           >
             <Sparkles class="w-4 h-4" v-if="!generating" />
             <span v-else class="animate-pulse text-[10px]">...</span>

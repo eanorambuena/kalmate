@@ -6,8 +6,8 @@
     <button
       type="button"
       class="nodrag absolute top-1.5 right-1.5 z-10 w-4 h-4 flex items-center justify-center rounded text-[#888] hover:text-white hover:bg-[#333] text-xs leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
-      title="Remove node"
-      aria-label="Remove node"
+      :title="$t('node.remove')"
+      :aria-label="$t('node.remove')"
       @click.stop="removeSelf"
     >×</button>
 
@@ -69,7 +69,7 @@
     <!-- Currency pair: from and to -->
     <div v-if="def.type === 'currencyInput'" class="mb-2 space-y-1.5">
       <div class="flex items-center gap-1">
-        <span class="text-[9px] text-[#bbb] w-6">From</span>
+        <span class="text-[9px] text-[#bbb] w-6">{{ $t('node.from') }}</span>
         <select
           v-model="data.from"
           class="nodrag flex-1 bg-[#222] border border-[#444] rounded px-1.5 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853] cursor-pointer"
@@ -131,7 +131,7 @@
             type="button"
             class="nodrag text-[9px] text-[#888] hover:text-[#00c853] text-left pl-3"
             @click="addWeight"
-          >+ Add input</button>
+          >+ {{ $t('node.addInput') }}</button>
         </template>
         <template v-else>
           <div v-for="(inp, i) in def.inputs" :key="'in-' + i" class="flex items-center gap-1 relative pl-3">
@@ -153,6 +153,7 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
 import { computed, nextTick, ref } from 'vue'
 import { Handle, Position, useVueFlow } from '@vue-flow/core'
 import { nodeDefinitions, currencies } from '../../../utils/pipeline/nodeDefinitions'
@@ -240,8 +241,8 @@ const extras = computed<Line[]>(() => {
       return parts.length ? [{ text: parts.join(' · '), cls: 'text-[#bbb] line-clamp-2' }] : []
     }
     case 'kalmanFilter':
-      if (r.signal === 1) return [{ text: 'Below trend', cls: GREEN }]
-      if (r.signal === -1) return [{ text: 'Above trend', cls: RED }]
+      if (r.signal === 1) return [{ text: t('kalman.below'), cls: GREEN }]
+      if (r.signal === -1) return [{ text: t('kalman.above'), cls: RED }]
       return []
     default:
       return []

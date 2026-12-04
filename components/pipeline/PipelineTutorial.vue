@@ -17,7 +17,7 @@
 
       <div class="flex items-center justify-between gap-3">
         <button class="text-[#aaa] hover:text-white text-xs transition-colors cursor-pointer" @click="close">
-          Skip tutorial
+          {{ $t('tutorial.skip') }}
         </button>
         <div class="flex items-center gap-2">
           <div v-for="(s, i) in steps" :key="i" class="w-2 h-2 rounded-full transition-colors" :class="i === currentStep ? 'bg-[#00c853]' : 'bg-[#333]'" />
@@ -28,14 +28,14 @@
             class="px-4 py-2 bg-[#222] text-[#ccc] text-sm rounded-xl hover:bg-[#333] transition-colors cursor-pointer"
             @click="prev"
           >
-            Back
+            {{ $t('tutorial.back') }}
           </button>
           <button
             class="px-5 py-2 text-sm font-bold rounded-xl transition-colors cursor-pointer"
             :style="{ background: step.color, color: '#000' }"
             @click="next"
           >
-            {{ currentStep < steps.length - 1 ? 'Next' : 'Done' }}
+            {{ currentStep < steps.length - 1 ? $t('tutorial.next') : $t('tutorial.done') }}
           </button>
         </div>
       </div>
@@ -44,26 +44,27 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
 import { ref, computed, onMounted } from 'vue'
 import Modal from '../Modal.vue'
 import { Shuffle, Plus, Link2, Package, Diamond, Play } from '@lucide/vue'
 
 const show = ref(false)
 
-const steps = [
-  { icon: Shuffle, color: '#2979ff', title: 'Welcome to Pipeline Builder', text: 'Visual pipeline builder for financial analysis. Connect nodes to create strategies without code.' },
-  { icon: Plus, color: '#2979ff', title: 'Add Nodes', text: 'Click the FREE/Pro buttons on the toolbar to add nodes to the canvas. Each node has inputs (blue) and outputs (green).' },
-  { icon: Link2, color: '#00c853', title: 'Connect Nodes', text: 'Drag from an output port (green) to an input port (blue) to connect nodes. The flow goes from left to right.' },
-  { icon: Package, color: '#2979ff', title: 'Available Nodes', text: 'Input: Symbol, Currency, Number, Price Feed. Process: Kalman Filter, Z-Score, Rebase to 100, Fundamentals, Fair Value, Compare to Reference, Math, Weighted Average, News. Output: Chart, Candle Chart, Display, Alert.' },
-  { icon: Diamond, color: '#ff69b4', title: 'Pro Nodes', text: 'SMA, EMA, RSI and Forecast. Forecast projects the price with a 95% band and checks its past accuracy against a no-change forecast. Upgrade on Pricing to unlock.' },
-  { icon: Play, color: '#2979ff', title: 'Run Pipeline', text: 'Press Run to execute the pipeline. Results appear on each node and in the side panel.' },
-]
+const steps = computed(() => [
+  { icon: Shuffle, color: '#2979ff', title: t('tutorial.welcome.title'), text: t('tutorial.welcome.text') },
+  { icon: Plus, color: '#2979ff', title: t('tutorial.add.title'), text: t('tutorial.add.text') },
+  { icon: Link2, color: '#00c853', title: t('tutorial.connect.title'), text: t('tutorial.connect.text') },
+  { icon: Package, color: '#2979ff', title: t('tutorial.nodes.title'), text: t('tutorial.nodes.text') },
+  { icon: Diamond, color: '#ff69b4', title: t('tutorial.pro.title'), text: t('tutorial.pro.text') },
+  { icon: Play, color: '#2979ff', title: t('tutorial.run.title'), text: t('tutorial.run.text') },
+])
 
 const currentStep = ref(0)
-const step = computed(() => steps[currentStep.value])
+const step = computed(() => steps.value[currentStep.value])
 
 function next() {
-  if (currentStep.value < steps.length - 1) {
+  if (currentStep.value < steps.value.length - 1) {
     currentStep.value++
   } else {
     close()

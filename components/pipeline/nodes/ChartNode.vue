@@ -3,14 +3,14 @@
     <button
       type="button"
       class="nodrag absolute top-1.5 right-1.5 z-10 w-4 h-4 flex items-center justify-center rounded text-[#888] hover:text-white hover:bg-[#333] text-xs leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
-      title="Remove node"
-      aria-label="Remove node"
+      :title="$t('node.remove')"
+      :aria-label="$t('node.remove')"
       @click.stop="removeSelf"
     >×</button>
 
     <div class="flex items-center gap-2 mb-1.5 pr-5">
       <div class="w-2 h-2 rounded-full flex-shrink-0" :style="{ backgroundColor: '#ff69b4' }" />
-      <span class="text-[10px] font-bold text-[#aaa] uppercase tracking-wider">Output</span>
+      <span class="text-[10px] font-bold text-[#aaa] uppercase tracking-wider">{{ $t('node.output') }}</span>
     </div>
     <p v-if="!editing" class="nodrag text-white text-xs font-medium mb-2 cursor-pointer hover:text-[#00c853] truncate" :title="displayLabel" @click="startEdit">{{ displayLabel }}</p>
     <input
@@ -28,14 +28,14 @@
         <button
           type="button"
           class="nodrag px-1.5 py-0.5 rounded text-[10px] font-medium text-[#888] hover:text-white"
-          title="Open full screen"
-          aria-label="Expand chart"
+          :title="$t('node.fullscreen')"
+          :aria-label="$t('node.expand')"
           @click="expanded = true"
         >⤢</button>
       </template>
     </PipelineChart>
     <div v-else class="h-[120px] flex items-center justify-center text-center text-[#aaa] text-[10px] px-2">
-      {{ result?.error || 'Connect a series and run the pipeline to see the chart' }}
+      {{ result?.error || $t('node.chartEmpty') }}
     </div>
 
     <ChartExpand :open="expanded" :title="displayLabel" :lines="lines" @close="expanded = false" />
