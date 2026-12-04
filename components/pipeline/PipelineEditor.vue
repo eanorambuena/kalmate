@@ -599,7 +599,8 @@ function confirmClear() {
 type PlanNode = { type: string; data?: Record<string, any>; position?: { x: number; y: number } }
 type PlanEdge = { source: number; target: number; sourceHandle: string; targetHandle: string }
 
-const NODE_HEIGHT: Record<string, number> = { chart: 340, candle: 360, custom: 180 }
+// Rendered heights measured on production (chart 404px, tallest custom node 249px), plus margin.
+const NODE_HEIGHT: Record<string, number> = { chart: 420, candle: 440, custom: 260 }
 const pendingPlan = ref<{ nodes: PlanNode[]; edges: PlanEdge[] } | null>(null)
 const undoGraph = ref<{ nodes: any[]; edges: any[] } | null>(null)
 const lockedNotice = ref<string[]>([])
