@@ -2,7 +2,10 @@
 import { MAJOR_INDICES } from '../utils/constants'
 import { useCurrency } from '~/composables/useCurrency'
 import type { CategoryItem } from '~/utils/quotePoller'
+import { fmtFixed } from '~/utils/format'
 const { formatPrice } = useCurrency()
+const { locale } = useI18n()
+const fx = (v: number | null | undefined) => fmtFixed(Math.abs(v ?? 0), locale.value, 2)
 
 interface IndexDisplay {
   symbol: string
@@ -52,7 +55,7 @@ const indices = computed<IndexDisplay[]>(() => {
         :to="`/terminal/stock/${idx.symbol}`"
         class="block rounded-lg p-3 transition-all duration-200 hover:bg-[#1a1a1a] hover:scale-[1.02] active:scale-[0.98]"
         :style="(idx.change ?? 0) >= 0 ? { '--glow': 'var(--glow-green)' } : { '--glow': 'var(--glow-red)' }"
-        :aria-label="`${idx.name}: ${idx.price?.toFixed(2)} ${(idx.change ?? 0) >= 0 ? $t('markets.up') : $t('markets.down')} ${Math.abs(idx.change ?? 0).toFixed(2)}`"
+        :aria-label="`${idx.name}: ${idx.price != null ? fmtFixed(idx.price, locale, 2) : ''} ${(idx.change ?? 0) >= 0 ? $t('markets.up') : $t('markets.down')} ${fx(idx.change)}`"
       >
         <div class="text-xs text-[#bbb] font-sans font-medium">{{ idx.name }}</div>
         <div class="text-lg font-mono font-bold mt-0.5 tracking-tight">
@@ -64,7 +67,7 @@ const indices = computed<IndexDisplay[]>(() => {
         >
           <span v-if="(idx.change ?? 0) >= 0" aria-hidden="true">▲</span>
           <span v-else aria-hidden="true">▼</span>
-          {{ Math.abs(idx.change ?? 0).toFixed(2) }} ({{ Math.abs(idx.changePercent ?? 0).toFixed(2) }}%)
+          {{ fx(idx.change) }} ({{ fx(idx.changePercent) }}%)
         </div>
       </NuxtLink>
     </div>

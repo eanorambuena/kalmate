@@ -6,38 +6,26 @@ import { canonicalUrl } from '../utils/seo'
 
 const canonical = canonicalUrl('/')
 
-useHead({
-  title: 'Kalmate — Free Open-Source Financial Terminal & Data Pipeline',
-  meta: [
-    { name: 'description', content: 'Kalmate is a free open-source financial terminal with real-time market data, portfolio tracking, price alerts, stock screener, and visual data pipeline with node editor. No sign-up required.' },
-    { name: 'keywords', content: 'kalmate, financial terminal, open source trading platform, visual pipeline, node editor, data pipeline finance, real-time stock quotes, portfolio tracker, stock screener, market analysis, forex, crypto' },
-    { property: 'og:url', content: canonical },
-    { property: 'og:title', content: 'Kalmate — Professional Financial Terminal' },
-    { property: 'og:description', content: 'Free professional financial terminal with real-time market data, portfolio tracking, alerts, and professional charts.' },
-    { property: 'og:type', content: 'website' },
-    { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: 'Kalmate — Professional Financial Terminal' },
-    { name: 'twitter:description', content: 'Free professional financial terminal with real-time market data, portfolio tracking, alerts, and professional charts.' },
-  ],
-  link: [
-    { rel: 'canonical', href: canonical },
-  ],
+usePageSeo('index', {
+  canonical,
+  extra: () => ({
   script: [
-    {
-      type: 'application/ld+json',
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Kalmate",
-        "url": canonical,
-        "applicationCategory": "FinanceApplication",
-        "operatingSystem": "Web",
-        "description": "Free professional financial terminal with real-time market data, portfolio tracking, alerts, and professional charts.",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "author": { "@type": "Person", "name": "Emmanuel Norambuena", "url": "https://eanorambuena.github.io" }
-      })
-    }
-  ]
+      {
+        type: 'application/ld+json',
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          "name": "Kalmate",
+          "url": canonical,
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Web",
+          "description": t('seo.index.ogDescription'),
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "author": { "@type": "Person", "name": "Emmanuel Norambuena", "url": "https://eanorambuena.github.io" }
+        })
+      }
+    ]
+  }),
 })
 
 const { el: featuresEl, visible: featuresVisible } = useScrollReveal(0.1, 100)

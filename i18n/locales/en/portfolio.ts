@@ -12,5 +12,7 @@ export default {
   "value": "VALUE",
   "fill": "Fill in all fields",
   "addFail": "Failed to add position",
-  "deleted": "Position deleted"
+  "deleted": "Position deleted",
+  "addBtn": "ADD",
+  "empty": "No positions. Add one above."
 }

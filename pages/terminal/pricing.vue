@@ -1,24 +1,13 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const PRO = 'PRO'
+const PRICE = 'USD 9.99'
+const MACH_EMAIL = 'eanorambuena@uc.cl'
 import { canonicalUrl } from '../../utils/seo'
 
 const canonical = canonicalUrl('/terminal/pricing')
 
-useHead({
-  title: 'Pricing — Free vs Pro Plan | Kalmate',
-  meta: [
-    { name: 'description', content: 'Kalmate is free forever with no sign-up required. Compare our free and pro plans for the financial terminal with real-time data, pipeline editor, and portfolio tracking.' },
-    { name: 'keywords', content: 'kalmate pricing, free financial terminal, free forever, no sign-up, pro plan, financial terminal pricing' },
-    { property: 'og:title', content: 'Pricing — Free vs Pro Plan | Kalmate' },
-    { property: 'og:description', content: 'Kalmate is free forever with no sign-up required. Compare our free and pro plans.' },
-    { property: 'og:url', content: canonical },
-    { property: 'og:type', content: 'website' },
-    { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: 'Pricing | Kalmate' },
-    { name: 'twitter:description', content: 'Compare Kalmate free and pro plans.' },
-  ],
-  link: [{ rel: 'canonical', href: canonical }],
-})
+usePageSeo('pricing', { canonical })
 
 const plan = ref<'free' | 'pro'>(getPlan())
 const step = ref<'plans' | 'methods' | 'activate'>('plans')
@@ -140,10 +129,10 @@ const features = computed(() => [
             :class="plan === 'pro' ? 'border-[#ff69b4] ring-1 ring-[#ff69b4]/30' : 'border-[#222]'"
           >
             <div class="absolute top-0 right-0 bg-[#ff69b4]/10 text-[#ff69b4] text-[10px] font-bold px-3 py-1 rounded-bl-lg">
-              PRO
+              {{ PRO }}
             </div>
-            <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">PRO</p>
-            <p class="text-4xl font-bold text-white mb-1">USD 9.99</p>
+            <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">{{ PRO }}</p>
+            <p class="text-4xl font-bold text-white mb-1">{{ PRICE }}</p>
             <p class="text-[#aaa] text-sm mb-1">{{ $t('pricing.once') }}</p>
             <p class="text-[#aaa] text-sm mb-6">{{ $t('pricing.unlock') }}</p>
             <button
@@ -175,7 +164,7 @@ const features = computed(() => [
           </div>
           <div class="flex justify-end gap-4 text-[10px] text-[#aaa] mt-3 pt-3 border-t border-[#222]">
             <span>{{ $t('pricing.free') }}</span>
-            <span>PRO</span>
+            <span>{{ PRO }}</span>
           </div>
         </div>
       </div>
@@ -219,9 +208,9 @@ const features = computed(() => [
           <p class="text-[#aaa] text-sm mb-6">{{ methods.find(m => m.id === selectedMethod)?.details }}</p>
 
           <div v-if="selectedMethod === 'mach'" class="bg-[#0a0a0a] border border-[#333] rounded-xl p-4 mb-6">
-            <img src="/qr-mach.jpg" alt="QR MACH" class="w-48 h-48 mx-auto rounded-lg mb-4">
+            <img src="/qr-mach.jpg" :alt="'QR MACH'" class="w-48 h-48 mx-auto rounded-lg mb-4">
             <p class="text-[#aaa] text-xs mb-1 text-center">{{ $t('pricing.manual') }}</p>
-            <p class="text-white font-mono text-sm break-all text-center">eanorambuena@uc.cl</p>
+            <p class="text-white font-mono text-sm break-all text-center">{{ MACH_EMAIL }}</p>
             <p class="text-[#aaa] text-xs mt-2 text-center">{{ $t('pricing.amount') }}</p>
           </div>
 

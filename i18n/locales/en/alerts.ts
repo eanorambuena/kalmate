@@ -13,5 +13,7 @@ export default {
   "createFail": "Failed to create alert",
   "deleted": "Alert deleted",
   "rearmed": "Alert re-armed",
-  "rearmFail": "Failed to re-arm alert"
+  "rearmFail": "Failed to re-arm alert",
+  "createBtn": "CREATE",
+  "empty": "No alerts configured."
 }
