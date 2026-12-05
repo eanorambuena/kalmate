@@ -1,0 +1,30 @@
+export default {
+  "next": "Siguiente",
+  "done": "Listo",
+  "welcome": {
+    "title": "Bienvenido al editor de pipelines",
+    "text": "Editor visual de pipelines para análisis financiero. Conecta nodos para crear estrategias sin programar."
+  },
+  "add": {
+    "title": "Agregar nodos",
+    "text": "Haz clic en los botones FREE/Pro de la barra para agregar nodos al lienzo. Cada nodo tiene entradas (azul) y salidas (verde)."
+  },
+  "connect": {
+    "title": "Conectar nodos",
+    "text": "Arrastra desde un puerto de salida (verde) a uno de entrada (azul) para conectar nodos. El flujo va de izquierda a derecha."
+  },
+  "nodes": {
+    "title": "Nodos disponibles",
+    "text": "Entrada: Symbol, Currency, Number, Price Feed. Proceso: Kalman Filter, Z-Score, Rebase to 100, Fundamentals, Fair Value, Compare to Reference, Math, Weighted Average, News. Salida: Chart, Candle Chart, Display, Alert."
+  },
+  "pro": {
+    "title": "Nodos Pro",
+    "text": "SMA, EMA, RSI y Forecast. Forecast proyecta el precio con una banda del 95% y compara su precisión pasada con un pronóstico sin cambio. Mejora tu plan en Precios para desbloquearlos."
+  },
+  "run": {
+    "title": "Ejecutar el pipeline",
+    "text": "Presiona Ejecutar para correr el pipeline. Los resultados aparecen en cada nodo y en el panel lateral."
+  },
+  "skip": "Saltar tutorial",
+  "back": "Atrás"
+}

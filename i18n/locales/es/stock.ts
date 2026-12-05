@@ -1,0 +1,20 @@
+export default {
+  "loading": "Cargando datos de mercado...",
+  "unavailable": "Datos no disponibles",
+  "noChart": "No hay datos para el gráfico",
+  "open": "Apertura",
+  "high": "Máximo",
+  "low": "Mínimo",
+  "prevClose": "Cierre anterior",
+  "volume": "Volumen",
+  "mktCap": "Cap. bursátil",
+  "high52": "Máx. 52 sem.",
+  "low52": "Mín. 52 sem.",
+  "unavailableBody": "Puede que Yahoo Finance no responda o que {symbol} no sea un símbolo válido.",
+  "quoteAria": "Datos de cotización",
+  "priceAria": "Precio y variación",
+  "currentAria": "Precio actual: {v}",
+  "rangeAria": "Rango de tiempo del gráfico",
+  "rangeOne": "Rango {r}",
+  "chartAria": "Gráfico de velas del precio con histograma de volumen"
+}
