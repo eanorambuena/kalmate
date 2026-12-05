@@ -9,12 +9,13 @@
       <div class="flex gap-1 mb-2">
         <input
           v-model="newName"
+          data-testid="saver-name"
           type="text"
           :placeholder="$t('saver.name')"
           class="flex-1 bg-[#222] border border-[#444] rounded px-2 py-1 text-white text-[10px] font-mono outline-none focus:border-[#2979ff]"
           @keydown.enter="saveCurrent"
         />
-        <button class="bg-[#2979ff] hover:bg-[#2962ff] text-white text-[10px] font-bold px-2 py-1 rounded-lg transition-colors disabled:opacity-40" :disabled="!newName.trim()" @click="saveCurrent">
+        <button data-testid="saver-save" class="bg-[#2979ff] hover:bg-[#2962ff] text-white text-[10px] font-bold px-2 py-1 rounded-lg transition-colors disabled:opacity-40" :disabled="!newName.trim()" @click="saveCurrent">
           {{ $t('saver.save') }}
         </button>
       </div>
@@ -34,7 +35,7 @@
           <button class="text-[#00c853] text-[9px]" @click="doRename(p.name)">OK</button>
         </div>
         <template v-else>
-          <button class="flex-1 text-left text-[10px] text-[#bbb] hover:text-white truncate" @click="loadPipeline(p.name)">
+          <button data-testid="saver-load" class="flex-1 text-left text-[10px] text-[#bbb] hover:text-white truncate" @click="loadPipeline(p.name)">
             {{ p.name }}
           </button>
           <button class="text-[#666] hover:text-[#2979ff] text-[9px] hidden group-hover:inline" @click="startRename(p.name)" :title="$t('saver.rename')">✎</button>
