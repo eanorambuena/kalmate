@@ -78,3 +78,28 @@ test('localizedError translates by code and falls back to English', () => {
   assert.equal(localizedError({ error: 'raw' }, t, te), 'raw')
   assert.equal(localizedError(undefined, t, te), '')
 })
+
+test('rejected plans carry a coded, translatable reason', async () => {
+  const { validatePlan } = await import('../utils/pipeline/plan.ts')
+  const check: any = validatePlan({ nodes: [{ type: 'nope' }], edges: [] })
+  assert.equal(check.reasonCode, 'planUnknownNodeType')
+  assert.equal(check.reason, 'Unknown node type "nope"')
+
+  const err = codedError('aiInvalidPlan', { ...check.reasonParams, reason: check.reason, reasonCode: check.reasonCode })
+  const tr = (lang: Record<string, string>) => (k: string, p: any = {}) =>
+    lang[k.replace('engine.', '')]!.replace(/\{(\w+)\}/g, (_, n) => String(p[n] ?? ''))
+  const te = (k: string) => k.startsWith('engine.')
+  assert.equal(localizedError(err, tr(en), te), 'Invalid pipeline from AI: Unknown node type "nope"')
+  assert.match(localizedError(err, tr(es), te), /Tipo de nodo desconocido "nope"/)
+  assert.match(localizedError(err, tr(pt), te), /Tipo de nó desconhecido "nope"/)
+})
+
+test('server 500 paths carry a code so the UI keeps the upstream message', async () => {
+  const { apiFailure } = await import('../utils/pipeline/errors.ts')
+  const e = apiFailure({ statusMessage: 'Data service error: boom', data: { code: 'upstreamError', params: { message: 'boom' } } }, 500)
+  assert.equal(e.code, 'upstreamError')
+  assert.deepEqual(e.params, { message: 'boom' })
+  for (const f of ['server/utils/services.ts', 'server/api/alerts/check.post.ts', 'server/api/indicadores-chile.get.ts', 'server/api/kalman.get.ts']) {
+    assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /createError\(/, `${f} throws an uncoded error`)
+  }
+})

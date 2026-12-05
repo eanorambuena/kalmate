@@ -37,6 +37,19 @@ export default {
   "aiNoJson": "La respuesta de la IA no contenía JSON",
   "aiInvalidPlan": "Pipeline no válido generado por la IA: {reason}",
   "aiNoModel": "No hay ningún modelo de IA configurado disponible",
+  "planNotObject": "El plan no es un objeto",
+  "planNoNodes": "El plan no tiene nodos",
+  "planNoEdges": "El plan no tiene lista de conexiones",
+  "planNodeNoType": "El nodo {index} no tiene tipo",
+  "planUnknownNodeType": "Tipo de nodo desconocido \"{type}\"",
+  "planNodeDataInvalid": "Los datos del nodo {index} no son un objeto",
+  "planEdgeNotObject": "La conexión {index} no es un objeto",
+  "planEdgeOutOfRange": "La conexión {index} apunta fuera de la lista de nodos",
+  "planEdgeSelf": "La conexión {index} une un nodo consigo mismo",
+  "planNoOutput": "\"{type}\" no tiene la salida \"{handle}\"",
+  "planNoInput": "\"{type}\" no tiene la entrada \"{handle}\"",
+  "planCannotConnect": "No se puede conectar {from} con {to} ({source} → {target})",
+  "planInputTaken": "La entrada \"{handle}\" del nodo {node} tiene dos conexiones",
   "symbolRequired": "Falta el parámetro symbol",
   "symbolsRequired": "Falta el parámetro symbol o symbols",
   "asOfFormat": "asOf debe tener el formato AAAA-MM-DD",
@@ -46,5 +59,6 @@ export default {
   "alertFieldsRequired": "Se requieren symbol, type y targetPrice",
   "alertTypeInvalid": "type debe ser \"above\" o \"below\"",
   "portfolioFieldsRequired": "Se requieren symbol, shares y avgPrice",
-  "notEnoughData": "No hay suficientes datos históricos"
+  "notEnoughData": "No hay suficientes datos históricos",
+  "upstreamError": "Error del servicio de datos: {message}"
 }

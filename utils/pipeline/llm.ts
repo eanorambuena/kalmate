@@ -144,7 +144,7 @@ export async function generateWithLLM(query: string, opts: LLMOptions): Promise<
     if (plan === undefined) return codedError('aiNoJson')
 
     const check = validatePlan(plan)
-    if (!check.ok) return codedError('aiInvalidPlan', { reason: check.reason })
+    if (!check.ok) return codedError('aiInvalidPlan', { ...check.reasonParams, reason: check.reason, reasonCode: check.reasonCode })
     return plan as Plan
   }
 

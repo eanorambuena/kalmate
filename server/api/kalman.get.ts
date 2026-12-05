@@ -31,6 +31,6 @@ export default defineEventHandler(async (event) => {
     setCache(cacheKey, response, 300_000)
     return response
   } catch (error: any) {
-    throw createError({ statusCode: 500, statusMessage: error.message })
+    throw apiError(500, 'upstreamError', { message: String(error?.message ?? 'unknown error') })
   }
 })

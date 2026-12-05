@@ -37,6 +37,19 @@ export default {
   "aiNoJson": "AI response contained no JSON",
   "aiInvalidPlan": "Invalid pipeline from AI: {reason}",
   "aiNoModel": "No configured AI model is available",
+  "planNotObject": "Plan is not an object",
+  "planNoNodes": "Plan has no nodes",
+  "planNoEdges": "Plan has no edge list",
+  "planNodeNoType": "Node {index} has no type",
+  "planUnknownNodeType": "Unknown node type \"{type}\"",
+  "planNodeDataInvalid": "Node {index} data is not an object",
+  "planEdgeNotObject": "Edge {index} is not an object",
+  "planEdgeOutOfRange": "Edge {index} points outside the node list",
+  "planEdgeSelf": "Edge {index} connects a node to itself",
+  "planNoOutput": "\"{type}\" has no output \"{handle}\"",
+  "planNoInput": "\"{type}\" has no input \"{handle}\"",
+  "planCannotConnect": "Cannot connect {from} to {to} ({source} → {target})",
+  "planInputTaken": "Input \"{handle}\" of node {node} has two edges",
   "symbolRequired": "symbol parameter required",
   "symbolsRequired": "symbol or symbols parameter required",
   "asOfFormat": "asOf must be YYYY-MM-DD",
@@ -46,5 +59,6 @@ export default {
   "alertFieldsRequired": "symbol, type, and targetPrice required",
   "alertTypeInvalid": "type must be \"above\" or \"below\"",
   "portfolioFieldsRequired": "symbol, shares, and avgPrice required",
-  "notEnoughData": "Not enough historical data"
+  "notEnoughData": "Not enough historical data",
+  "upstreamError": "Data service error: {message}"
 }

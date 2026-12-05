@@ -47,6 +47,20 @@ export const ENGINE_ERRORS = {
   aiNoJson: 'AI response contained no JSON',
   aiInvalidPlan: 'Invalid pipeline from AI: {reason}',
   aiNoModel: 'No configured AI model is available',
+  // Reasons a generated plan is rejected (shown inside aiInvalidPlan)
+  planNotObject: 'Plan is not an object',
+  planNoNodes: 'Plan has no nodes',
+  planNoEdges: 'Plan has no edge list',
+  planNodeNoType: 'Node {index} has no type',
+  planUnknownNodeType: 'Unknown node type "{type}"',
+  planNodeDataInvalid: 'Node {index} data is not an object',
+  planEdgeNotObject: 'Edge {index} is not an object',
+  planEdgeOutOfRange: 'Edge {index} points outside the node list',
+  planEdgeSelf: 'Edge {index} connects a node to itself',
+  planNoOutput: '"{type}" has no output "{handle}"',
+  planNoInput: '"{type}" has no input "{handle}"',
+  planCannotConnect: 'Cannot connect {from} to {to} ({source} → {target})',
+  planInputTaken: 'Input "{handle}" of node {node} has two edges',
   // API routes
   symbolRequired: 'symbol parameter required',
   symbolsRequired: 'symbol or symbols parameter required',
@@ -58,6 +72,7 @@ export const ENGINE_ERRORS = {
   alertTypeInvalid: 'type must be "above" or "below"',
   portfolioFieldsRequired: 'symbol, shares, and avgPrice required',
   notEnoughData: 'Not enough historical data',
+  upstreamError: 'Data service error: {message}',
 } as const
 
 export type EngineErrorCode = keyof typeof ENGINE_ERRORS
@@ -119,6 +134,12 @@ export function localizedError(
 ): string {
   if (!src) return ''
   const code = src.errorCode
-  if (isEngineErrorCode(code) && te(`engine.${code}`)) return t(`engine.${code}`, src.errorParams ?? {})
+  if (isEngineErrorCode(code) && te(`engine.${code}`)) {
+    const params: Record<string, any> = { ...src.errorParams }
+    // A rejected plan carries its own coded reason; translate it too.
+    const rc = params.reasonCode
+    if (isEngineErrorCode(rc) && te(`engine.${rc}`)) params.reason = t(`engine.${rc}`, params)
+    return t(`engine.${code}`, params)
+  }
   return typeof src.error === 'string' ? src.error : ''
 }
