@@ -1,3 +1,4 @@
+import { apiError } from '../../utils/apiError'
 import { addAlert } from '../../../utils/store'
 
 export default defineEventHandler(async (event) => {
@@ -5,10 +6,10 @@ export default defineEventHandler(async (event) => {
   const { symbol, type, targetPrice } = body
 
   if (!symbol || !type || targetPrice == null) {
-    throw createError({ statusCode: 400, statusMessage: 'symbol, type, and targetPrice required' })
+    throw apiError(400, 'alertFieldsRequired')
   }
   if (type !== 'above' && type !== 'below') {
-    throw createError({ statusCode: 400, statusMessage: 'type must be "above" or "below"' })
+    throw apiError(400, 'alertTypeInvalid')
   }
 
   const alert = {

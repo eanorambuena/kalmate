@@ -6,7 +6,11 @@ const ROOTS = ['app.vue', 'error.vue', 'components', 'layouts', 'pages']
 // Brand names, tickers and symbols that read the same in every language.
 const IGNORE = /^(Kalmate|KALMATE|AAPL|MSFT|GOOGL|TSLA|NVDA|USD|CLP|UF|UTM|IPSA|S&P 500|NASDAQ|DOW|BTC|ETH|GitHub|Groq|Yahoo Finance|Kalman|Vue Flow|Nuxt)$/
 
+// Blog articles are written once per language (components/blog/<slug>/{En,Es,Pt}.vue) by design.
+const SKIP = /(^|[\\/])components[\\/]blog([\\/]|$)/
+
 function files(p: string): string[] {
+  if (SKIP.test(p)) return []
   if (!fs.existsSync(p)) return []
   if (fs.statSync(p).isFile()) return p.endsWith('.vue') ? [p] : []
   return fs.readdirSync(p).flatMap(f => files(path.join(p, f)))

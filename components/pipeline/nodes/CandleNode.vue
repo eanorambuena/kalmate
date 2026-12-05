@@ -42,7 +42,7 @@
       </template>
     </PipelineChart>
     <div v-else class="h-[120px] flex items-center justify-center text-center text-[#aaa] text-[10px] px-2">
-      {{ result?.error || $t('node.candleEmpty') }}
+      {{ engineError(result) || $t('node.candleEmpty') }}
     </div>
 
     <ChartExpand :open="expanded" :title="displayLabel" :lines="overlays" :candles="candles" initial-horizon="6M" @close="expanded = false" />
@@ -70,6 +70,7 @@ const props = defineProps({
   data: { type: Object, default: () => ({}) },
 })
 
+const engineError = useEngineError()
 const { removeNodes } = useVueFlow()
 const nt = useNodeText()
 const { t } = useI18n()
