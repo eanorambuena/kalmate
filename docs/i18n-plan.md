@@ -14,8 +14,15 @@ main ── PR A (foundation) ──┬── PR B  pipeline nodes + editor   (S
                             ├── PR C  engine + server messages  (Sonnet)
                             ├── PR D  pages, legal, formats, SEO (Sonnet)
                             └── PR E  blog articles              (Sonnet)
-                                          └── PR F  lock-down + browser sweep (me, after B–E merge)
+                            ├── PR G  Playwright e2e + visual suite (Sonnet, test files only)
+                                          └── PR F  lock-down + browser sweep (me, after B–E and G merge)
 ```
+
+### Merge order (checked against main bc73e15)
+1. #12 C → 2. #13 B → 3. E (blog) → 4. D (pages) → 5. G (e2e) → 6. F.
+A trial merge of C + B + E on main passes 562 tests; the only conflict is the `package.json`
+test list (one line, expected). D must be rebased on main first (it was branched from the
+pre-squash foundation commit).
 
 - **Why not stacked:** B–E touch different files, so each branches from `main` after A merges
   and merges on its own. Stacking would make a review delay in one block the rest.
@@ -34,6 +41,7 @@ main ── PR A (foundation) ──┬── PR B  pipeline nodes + editor   (S
 | C | `engine` | `utils/pipeline/runner.ts`, `llm.ts`, `composables/useAIPipeline.ts`, `server/api/**` messages |
 | D | `legal`, `common`, `footer`, `about`, `contact`, `pricing`, `portfolio`, `alerts`, `chile`, page `*.ts` for SEO | `pages/*.vue` (not blog), `pages/terminal/*.vue` (not pipeline), `components/*.vue`, `error.vue`, `composables/useCurrency.ts`, `utils/pipeline/values.ts` (formats only) |
 | E | `blog` | `pages/blog/**`, new `components/blog/**` |
+| G | — | `e2e/**`, `playwright.config.ts`, `.github/workflows/e2e.yml`, `docs/e2e-coverage.md` |
 | F | — | `test/i18n-baseline.json` → empty, `scripts/i18n-scan.ts` |
 
 `package.json` (test list) is the only file shared by everyone: each PR appends one test path, so a merge
@@ -90,6 +98,27 @@ conflict there is a one-line fix.
 - [ ] SEO: `hreflang` alternates and `og:locale` per language (review of #11)
 - [ ] AI planner: node labels it generates follow the visitor's language (review of #11)
 - [ ] Production check on kalmate.pages.dev after deploy
+
+### PR G — Playwright (`test/e2e-suite`)
+- [ ] `@playwright/test` config, `pnpm test:e2e`, `test:visual`, `test:visual:update`
+- [ ] `docs/e2e-coverage.md`: MECE map flow → spec; unit test enforces every flow has exactly one spec
+- [ ] Visual snapshots of the main flows at 1280 and 390
+- [ ] CI workflow `e2e.yml`
+
+### Gaps found in self-review (owner)
+- [ ] D touched `pages/terminal/pipeline.vue` (owned by B) → reverted in D
+- [ ] `components/KalmanAnalysis.vue` edited by both C and D → D keeps text-only edits
+- [ ] Chart legend labels and forecast verdict text come from the runner, still English (B left it) → F
+- [ ] Chart legend does not re-render on locale switch (review of #13) → F
+- [ ] Long es/pt currency names and "PROCESAMIENTO" header may truncate in nodes (review of #13) → F, checked by visual tests
+- [ ] Uncoded 500 errors show "HTTP 5xx"; `aiInvalidPlan` reason untranslated (review of #12) → fixed in C
+- [ ] AlertForm toasts → D
+- [ ] es/pt Playwright sweep runs inside G's suite once all PRs merge → F
+- [ ] `package.json` test list: switch to a glob in F so later PRs stop conflicting
+
+## Reviewers for every PR
+Two domain reviewers from `CLAUDE.md` plus the QA reviewer (regressions, runs the tests, checks
+that everything added is tested and that e2e specs are MECE). Merge only when all three approve.
 
 ## Rules for every PR
 - Conventional Commits, `pnpm` only, `pnpm test` + `pnpm build` green before push.
