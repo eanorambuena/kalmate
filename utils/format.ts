@@ -8,17 +8,22 @@ export function intlLocale(code?: string): string {
   return INTL[code ?? 'en'] ?? 'en-US'
 }
 
-export function fmtNumber(v: number, code: string | undefined, min = 0, max = min): string {
+const NONE = '—'
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
+export function fmtNumber(v: number | null | undefined, code: string | undefined, min = 0, max = min): string {
+  if (!isNum(v)) return NONE
   return v.toLocaleString(intlLocale(code), { minimumFractionDigits: min, maximumFractionDigits: max })
 }
 
 /** Fixed number of decimals, like toFixed() but with the locale's separators. */
-export function fmtFixed(v: number, code: string | undefined, digits = 2): string {
+export function fmtFixed(v: number | null | undefined, code: string | undefined, digits = 2): string {
   return fmtNumber(v, code, digits, digits)
 }
 
 /** Market cap in billions, e.g. "$1.25B" / "$1,25B". */
-export function fmtBillions(v: number, code: string | undefined, digits = 2): string {
+export function fmtBillions(v: number | null | undefined, code: string | undefined, digits = 2): string {
+  if (!isNum(v)) return NONE
   return '$' + fmtFixed(v / 1e9, code, digits) + 'B'
 }
 

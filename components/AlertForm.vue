@@ -78,6 +78,13 @@ async function fetchAlerts() {
   finally { loading.value = false }
 }
 
+const engineError = useEngineError()
+/** Server error for a toast: translated by code when the route sent one, else its message, else the generic text. */
+function failText(e: any, fallback: string): string {
+  const body = e?.data
+  return engineError({ errorCode: body?.data?.code ?? body?.code, errorParams: body?.data?.params ?? body?.params, error: body?.statusMessage }) || fallback
+}
+
 async function addAlert() {
   if (!symbol.value || !targetPrice.value) {
     addToast(t('alerts.fill'), 'error')
@@ -97,7 +104,7 @@ async function addAlert() {
     await fetchAlerts()
     addToast(t('alerts.created'), 'success')
   } catch (e: any) {
-    addToast(t('alerts.createFail'), 'error')
+    addToast(failText(e, t('alerts.createFail')), 'error')
     console.error(e)
   }
 }
@@ -117,7 +124,7 @@ async function deleteAlert(id: string) {
     await fetchAlerts()
     addToast(t('alerts.deleted'), 'success')
   } catch (e: any) {
-    addToast(t('common.deleteFail'), 'error')
+    addToast(failText(e, t('common.deleteFail')), 'error')
     console.error(e)
   }
 }
@@ -131,7 +138,7 @@ async function rearmAlert(id: string) {
     await fetchAlerts()
     addToast(t('alerts.rearmed'), 'success')
   } catch (e: any) {
-    addToast(t('alerts.rearmFail'), 'error')
+    addToast(failText(e, t('alerts.rearmFail')), 'error')
     console.error(e)
   }
 }

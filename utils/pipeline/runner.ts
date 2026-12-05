@@ -7,6 +7,7 @@ import { localTrendFilter } from '../kalman.ts'
 import { rollingZScore, compareToReference, fairValueFromMultiples } from '../valuation.ts'
 import { forecastWithBacktest, isForecastModel } from '../forecasting.ts'
 import { averageSentiment } from '../sentiment.ts'
+import { codedError, errorFrom, apiFailure, PipelineError } from './errors.ts'
 
 type Point = { timestamp: number; value: number }
 type Candle = { timestamp: number; open: number; high: number; low: number; close: number }
@@ -91,28 +92,28 @@ export const executors: Record<string, NodeExecutor> = {
     const symbol = String(ctx.inputs.symbol || ctx.data.symbol || 'AAPL')
     const qualified = symbol.includes('.') || symbol.includes('=') || symbol.startsWith('^')
     const targets = qualified ? [symbol] : [symbol, `${symbol}.SN`]
-    let error = 'Fetch failed'
+    let error: Record<string, any> = codedError('fetchFailed')
     for (const target of targets) {
       try {
         const res = await fetch(`/api/history?symbol=${encodeURIComponent(target)}&range=5y&interval=1d`)
         const data = await res.json()
-        if (!res.ok) throw new Error(data?.statusMessage || `HTTP ${res.status}`)
-        if (!Array.isArray(data)) throw new Error('Unexpected response format')
+        if (!res.ok) throw apiFailure(data, res.status)
+        if (!Array.isArray(data)) throw new PipelineError('unexpectedResponse')
         const candles = toCandles(data).filter(c => c.close > 0)
-        if (!candles.length) throw new Error('No price history for this symbol')
+        if (!candles.length) throw new PipelineError('noPriceHistory')
         const priceSeries = candles.map(c => ({ timestamp: c.timestamp, value: c.close }))
         return { price: priceSeries[priceSeries.length - 1]!.value, priceSeries, candleSeries: candles, symbol: target }
       } catch (e: any) {
-        error = e?.message || 'Fetch failed'
+        error = errorFrom(e, 'fetchFailed')
       }
     }
-    return { price: null, priceSeries: [], candleSeries: [], error, symbol }
+    return { price: null, priceSeries: [], candleSeries: [], ...error, symbol }
   },
 
   smaIndicator: async (ctx) => {
     const period = numParam(ctx.data.period, 2, 400, 20, true)
     const s = normalizeSeries(ctx.inputs.priceSeries)
-    if (s.length < period) return { smaSeries: [], last: null, error: `Need at least ${period} price points` }
+    if (s.length < period) return { smaSeries: [], last: null, ...codedError('needPoints', { count: period }) }
     const sma = calcSMA(s.map(p => p.value), period)
     const smaSeries = s.slice(period - 1).map((p, i) => ({ timestamp: p.timestamp, value: sma[i + period - 1]! }))
     return { smaSeries, last: lastOf(smaSeries) }
@@ -121,7 +122,7 @@ export const executors: Record<string, NodeExecutor> = {
   emaIndicator: async (ctx) => {
     const period = numParam(ctx.data.period, 2, 400, 20, true)
     const s = normalizeSeries(ctx.inputs.priceSeries)
-    if (s.length < period) return { emaSeries: [], last: null, error: `Need at least ${period} price points` }
+    if (s.length < period) return { emaSeries: [], last: null, ...codedError('needPoints', { count: period }) }
     const ema = calcEMA(s.map(p => p.value), period)
     const emaSeries = s.slice(period - 1).map((p, i) => ({ timestamp: p.timestamp, value: ema[i + period - 1]! }))
     return { emaSeries, last: lastOf(emaSeries) }
@@ -130,7 +131,7 @@ export const executors: Record<string, NodeExecutor> = {
   rsiIndicator: async (ctx) => {
     const period = numParam(ctx.data.period, 2, 100, 14, true)
     const s = normalizeSeries(ctx.inputs.priceSeries)
-    if (s.length < period + 1) return { rsiSeries: [], rsiValue: null, error: `Need at least ${period + 1} price points` }
+    if (s.length < period + 1) return { rsiSeries: [], rsiValue: null, ...codedError('needPoints', { count: period + 1 }) }
     const rsi = calcRSI(s.map(p => p.value), period)
     const rsiSeries = s.slice(period).map((p, i) => ({ timestamp: p.timestamp, value: rsi[i + period]! }))
     return { rsiValue: lastOf(rsiSeries), rsiSeries }
@@ -139,8 +140,8 @@ export const executors: Record<string, NodeExecutor> = {
   kalmanFilter: async (ctx) => {
     const s = normalizeSeries(ctx.inputs.priceSeries)
     const smoothing = choice(ctx.data.smoothing, ['responsive', 'balanced', 'smooth'] as const, 'balanced')
-    if (s.length < 5) return { smoothed: [], deviation: [], deviationPct: null, signal: 0, error: 'Need at least 5 price points' }
-    if (hasNonPositive(s)) return { smoothed: [], deviation: [], deviationPct: null, signal: 0, error: 'Prices must be positive' }
+    if (s.length < 5) return { smoothed: [], deviation: [], deviationPct: null, signal: 0, ...codedError('needPoints', { count: 5 }) }
+    if (hasNonPositive(s)) return { smoothed: [], deviation: [], deviationPct: null, signal: 0, ...codedError('pricesPositive') }
     const values = s.map(p => p.value)
     const { smoothed, deviation } = localTrendFilter(values, smoothing)
     const last = s.length - 1
@@ -155,8 +156,8 @@ export const executors: Record<string, NodeExecutor> = {
   zScore: async (ctx) => {
     const window = numParam(ctx.data.window, 20, 1260, 252, true)
     const s = normalizeSeries(ctx.inputs.priceSeries)
-    if (s.length < window) return { zSeries: [], zScore: null, error: `Need at least ${window} price points` }
-    if (hasNonPositive(s)) return { zSeries: [], zScore: null, error: 'Prices must be positive' }
+    if (s.length < window) return { zSeries: [], zScore: null, ...codedError('needPoints', { count: window }) }
+    if (hasNonPositive(s)) return { zSeries: [], zScore: null, ...codedError('pricesPositive') }
     const { z } = rollingZScore(s.map(p => p.value), window)
     const zSeries = s.slice(window - 1).map((p, i) => ({ timestamp: p.timestamp, value: z[i + window - 1]! }))
     return { zSeries, zScore: lastOf(zSeries) }
@@ -165,12 +166,12 @@ export const executors: Record<string, NodeExecutor> = {
   normalize: async (ctx) => {
     const window = choice(ctx.data.window, ['1M', '3M', '6M', '1Y', '2Y', 'ALL'] as const, '1Y')
     const s = normalizeSeries(ctx.inputs.priceSeries)
-    if (!s.length) return { normalized: [], changePct: null, error: 'Need a price series' }
+    if (!s.length) return { normalized: [], changePct: null, ...codedError('needPriceSeries') }
     const lastTs = s[s.length - 1]!.timestamp
     const kept = window === 'ALL' ? s : s.filter(p => p.timestamp >= lastTs - NORMALIZE_DAYS[window]! * DAY)
-    if (kept.length < 2) return { normalized: [], changePct: null, error: 'Need at least 2 price points in this window' }
+    if (kept.length < 2) return { normalized: [], changePct: null, ...codedError('needPointsWindow', { count: 2 }) }
     const first = kept[0]!.value
-    if (!(first > 0)) return { normalized: [], changePct: null, error: 'Prices must be positive' }
+    if (!(first > 0)) return { normalized: [], changePct: null, ...codedError('pricesPositive') }
     return {
       normalized: kept.map(p => ({ timestamp: p.timestamp, value: (p.value / first) * 100 })),
       changePct: kept[kept.length - 1]!.value / first - 1,
@@ -183,14 +184,14 @@ export const executors: Record<string, NodeExecutor> = {
     const s = normalizeSeries(ctx.inputs.priceSeries)
     const empty = { forecastSeries: [], expectedReturn: null, skill: null, hitRate: null, coverage: null, n: 0 }
     if (s.length < MIN_FORECAST_POINTS) {
-      return { ...empty, verdict: '', error: `Need at least ${MIN_FORECAST_POINTS} price points to forecast` }
+      return { ...empty, verdict: '', ...codedError('needPointsForecast', { count: MIN_FORECAST_POINTS }) }
     }
-    if (hasNonPositive(s)) return { ...empty, verdict: '', error: 'Prices must be positive' }
+    if (hasNonPositive(s)) return { ...empty, verdict: '', ...codedError('pricesPositive') }
     let fit
     try {
       fit = forecastWithBacktest(s.map(p => p.value), steps, model, 16)
     } catch (e: any) {
-      return { ...empty, verdict: '', error: e?.message || 'Forecast failed' }
+      return { ...empty, verdict: '', ...errorFrom(e, 'forecastFailed') }
     }
     const { path, backtest } = fit
     const last = s[s.length - 1]!
@@ -226,12 +227,12 @@ export const executors: Record<string, NodeExecutor> = {
       eps: null, bookValuePerShare: null, freeCashFlowPerShare: null,
       netIncome: null, freeCashFlow: null, shares: null, coverage: 0,
     }
-    if (!symbol) return { ...nulls, error: 'Need a symbol' }
+    if (!symbol) return { ...nulls, ...codedError('needSymbol') }
     const asOf = /^\d{4}-\d{2}-\d{2}$/.test(String(ctx.data.asOf ?? '')) ? String(ctx.data.asOf) : todayIso()
     try {
       const res = await fetch(`/api/fundamentals?symbol=${encodeURIComponent(String(symbol))}&asOf=${asOf}`)
       const data = await res.json()
-      if (!res.ok) throw new Error(data?.statusMessage || `HTTP ${res.status}`)
+      if (!res.ok) throw apiFailure(data, res.status)
       const num = (x: unknown) => (isFiniteNumber(x) ? x : null)
       return {
         eps: num(data.eps),
@@ -243,7 +244,7 @@ export const executors: Record<string, NodeExecutor> = {
         coverage: isFiniteNumber(data.coverage) ? data.coverage : 0,
       }
     } catch (e: any) {
-      return { ...nulls, error: e?.message || 'Fundamentals fetch failed' }
+      return { ...nulls, ...errorFrom(e, 'fundamentalsFetchFailed') }
     }
   },
 
@@ -251,12 +252,12 @@ export const executors: Record<string, NodeExecutor> = {
     const symbol = ctx.inputs.symbol
     const s = normalizeSeries(ctx.inputs.priceSeries)
     const empty: Record<string, any> = { fairValue: null, upsidePct: null, pe: null, pb: null, fairValueSeries: [] }
-    if (!symbol) return { ...empty, error: 'Connect a symbol' }
-    if (!s.length) return { ...empty, error: 'Connect a price series' }
+    if (!symbol) return { ...empty, ...codedError('connectSymbol') }
+    if (!s.length) return { ...empty, ...codedError('connectPriceSeries') }
     try {
       const res = await fetch(`/api/fundamentals/history?symbol=${encodeURIComponent(String(symbol))}`)
       const data = await res.json()
-      if (!res.ok) throw new Error(data?.statusMessage || `HTTP ${res.status}`)
+      if (!res.ok) throw apiFailure(data, res.status)
       const fv = fairValueFromMultiples(
         s,
         Array.isArray(data?.points) ? data.points : [],
@@ -270,10 +271,10 @@ export const executors: Record<string, NodeExecutor> = {
         fairValueSeries: fv.fairValueSeries,
         observations: fv.observations,
       }
-      if (fv.error) out.error = fv.error
+      if (fv.error) Object.assign(out, { error: fv.error, errorCode: fv.errorCode })
       return out
     } catch (e: any) {
-      return { ...empty, error: e?.message || 'Fair value fetch failed' }
+      return { ...empty, ...errorFrom(e, 'fairValueFetchFailed') }
     }
   },
 
@@ -282,7 +283,7 @@ export const executors: Record<string, NodeExecutor> = {
     const reference = lastValue(ctx.inputs.reference)
     const band = numParam(ctx.data.band, 0, 50, 2) / 100
     if (price == null) {
-      return { diffPct: null, label: 'No reference', undervalued: 0, overvalued: 0, error: 'Connect a price series' }
+      return { diffPct: null, label: 'No reference', undervalued: 0, overvalued: 0, ...codedError('connectPriceSeries') }
     }
     const cmp = compareToReference(price, reference, band)
     return {
@@ -297,10 +298,10 @@ export const executors: Record<string, NodeExecutor> = {
     const a = ctx.inputs.operandA
     const b = ctx.inputs.operandB
     const op = choice(ctx.data.op, ['+', '-', '*', '/'] as const, '+')
-    if (a == null || b == null) return { error: 'Connect two inputs' }
-    if (op === '/' && b === 0) return { error: 'Division by zero' }
+    if (a == null || b == null) return codedError('connectTwoInputs')
+    if (op === '/' && b === 0) return codedError('divisionByZero')
     const r = combine(a, b, op)
-    if (r === null) return { error: 'Cannot combine these inputs' }
+    if (r === null) return codedError('cannotCombine')
     const unitA: Unit = ctx.meta?.operandA?.unit ?? 'number'
     const unitB = ctx.meta?.operandB?.unit
     const unit: Unit = op === '+' || op === '-' ? unitA : unitB === 'number' ? unitA : 'number'
@@ -331,26 +332,26 @@ export const executors: Record<string, NodeExecutor> = {
       connected++
       unit ??= ctx.meta?.[key]?.unit
     }
-    if (connected === 0) return { error: 'Connect at least one input' }
-    if (totalWeight <= 0) return { error: 'Weights must add up to more than zero' }
+    if (connected === 0) return codedError('connectOneInput')
+    if (totalWeight <= 0) return codedError('weightsZero')
     return { scalar: sum / totalWeight, unit: unit ?? 'number' }
   },
 
   newsOutput: async (ctx) => {
     const symbol = ctx.inputs.symbol
-    if (!symbol) return { headlines: [], count: 0, sentiment: 0, error: 'Connect a symbol' }
+    if (!symbol) return { headlines: [], count: 0, sentiment: 0, ...codedError('connectSymbol') }
     try {
       const res = await fetch(`/api/news?symbol=${encodeURIComponent(String(symbol))}`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw apiFailure(null, res.status)
       const articles = await res.json()
-      if (!Array.isArray(articles)) throw new Error('Unexpected news format')
+      if (!Array.isArray(articles)) throw new PipelineError('unexpectedNewsFormat')
       const headlines = articles
         .map((a: any) => (typeof a?.title === 'string' ? a.title.trim() : ''))
         .filter((t: string) => t.length > 0)
         .slice(0, NEWS_HEADLINES)
       return { headlines, count: articles.length, sentiment: averageSentiment(headlines), symbol }
     } catch (e: any) {
-      return { headlines: [], count: 0, sentiment: 0, error: e?.message || 'News fetch failed' }
+      return { headlines: [], count: 0, sentiment: 0, ...errorFrom(e, 'newsFetchFailed') }
     }
   },
 
@@ -415,7 +416,7 @@ export const executors: Record<string, NodeExecutor> = {
 
   alertOutput: async (ctx) => {
     const value = lastValue(ctx.inputs.value ?? ctx.inputs.signal)
-    if (value == null) return { value: null, triggered: false, message: 'No value', error: 'Connect a value' }
+    if (value == null) return { value: null, triggered: false, message: 'No value', ...codedError('connectValue') }
     const threshold = isFiniteNumber(ctx.data.threshold) ? ctx.data.threshold : 0
     const triggered = ctx.data.condition === 'below' ? value < threshold : value > threshold
     return { value, triggered, message: triggered ? 'Triggered' : 'Watching' }
@@ -477,7 +478,7 @@ export async function executePipeline(spec: PipelineSpec): Promise<Record<string
 
   const runNode = async (id: string): Promise<any> => {
     const node = nodeMap.get(id)!
-    if (!Object.prototype.hasOwnProperty.call(executors, node.type)) return { error: 'Unknown node type' }
+    if (!Object.prototype.hasOwnProperty.call(executors, node.type)) return codedError('unknownNodeType')
     const inputs: Record<string, any> = {}
     const meta: Record<string, InputMeta> = {}
     for (const e of incoming.get(id)!) {
@@ -496,7 +497,7 @@ export async function executePipeline(spec: PipelineSpec): Promise<Record<string
     try {
       return (await executors[node.type]!(ctx)) ?? {}
     } catch (e: any) {
-      return { error: e?.message || String(e) }
+      return errorFrom(e, 'unknownError')
     }
   }
 
@@ -514,7 +515,7 @@ export async function executePipeline(spec: PipelineSpec): Promise<Record<string
     const cyclic = stuck.filter(x => onCycle(x, stuckSet))
     const batch = cyclic.length ? cyclic : [stuck[0]!]
     for (const id of batch) {
-      results[id] = { error: 'Circular connection' }
+      results[id] = codedError('circularConnection')
       done.add(id)
     }
     for (const id of batch) release(id)

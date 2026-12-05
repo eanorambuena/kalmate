@@ -47,3 +47,12 @@ test('formatValue keeps en-US by default (stored text) and localizes only when a
   assert.equal(formatValue(1234.5, 'price'), '1,234.50')
   assert.equal(formatValue(1234.5, 'price', 'es-CL'), '1.234,50')
 })
+
+test('number helpers return a dash for missing or non-finite values', () => {
+  for (const bad of [null, undefined, NaN, Infinity, -Infinity]) {
+    assert.equal(fmtNumber(bad, 'en', 2), '—')
+    assert.equal(fmtFixed(bad, 'es', 2), '—')
+    assert.equal(fmtBillions(bad, 'pt', 1), '—')
+  }
+  assert.equal(fmtFixed(0, 'en', 2), '0.00')
+})

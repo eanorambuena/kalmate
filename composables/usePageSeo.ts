@@ -4,7 +4,11 @@
  */
 export function usePageSeo(page: string, opts: { canonical?: string; extra?: (t: (k: string) => string) => Record<string, any> } = {}) {
   const { t, te } = useI18n()
-  const get = (k: string) => (te(`seo.${page}.${k}`) ? t(`seo.${page}.${k}`) : '')
+  const get = (k: string) => {
+    const key = `seo.${page}.${k}`
+    if (te(key)) return t(key)
+    return te(key, 'en') ? t(key, {}, { locale: 'en' }) : ''
+  }
 
   useHead(() => {
     const meta: Array<Record<string, string>> = [

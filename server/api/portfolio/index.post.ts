@@ -1,3 +1,4 @@
+import { apiError } from '../../utils/apiError'
 import { addHolding } from '../../../utils/store'
 
 export default defineEventHandler(async (event) => {
@@ -5,7 +6,7 @@ export default defineEventHandler(async (event) => {
   const { symbol, shares, avgPrice, notes } = body
 
   if (!symbol || shares == null || avgPrice == null) {
-    throw createError({ statusCode: 400, statusMessage: 'symbol, shares, and avgPrice required' })
+    throw apiError(400, 'portfolioFieldsRequired')
   }
 
   const holding = {
