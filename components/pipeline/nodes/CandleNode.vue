@@ -29,7 +29,7 @@
       :candles="candles"
       height="230px"
       initial-horizon="6M"
-      :aria-label="`${displayLabel}: candlestick chart`"
+      :aria-label="$t('node.candleAria', { label: displayLabel })"
     >
       <template #actions>
         <button
@@ -52,7 +52,7 @@
         <Handle type="target" :position="Position.Left" :id="inp.id" class="w-2 h-2 !bg-[#2979ff] !border-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
         <Handle type="source" :position="Position.Left" :id="'left:' + inp.id" class="w-2 h-2 !bg-[#2979ff] !border-0 !opacity-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
         <span v-if="OVERLAY_COLORS[inp.id]" class="w-2 h-2 rounded-sm" :style="{ backgroundColor: OVERLAY_COLORS[inp.id] }" />
-        <span class="text-[9px] text-[#aaa]">{{ overlays.find(o => o.key === inp.id)?.label ?? inp.label }}</span>
+        <span class="text-[9px] text-[#aaa]">{{ overlays.find(o => o.key === inp.id)?.label ?? nt.input('candleChart', inp.id, inp.label) }}</span>
       </div>
     </div>
   </div>
@@ -71,12 +71,14 @@ const props = defineProps({
 })
 
 const { removeNodes } = useVueFlow()
+const nt = useNodeText()
+const { t } = useI18n()
 
 const def = nodeDefinitions.find(n => n.type === 'candleChart')
 const inputs = def?.inputs ?? []
 
 const result = computed<any>(() => props.data?.result)
-const displayLabel = computed(() => props.data?.label || 'Candle Chart')
+const displayLabel = computed(() => nt.displayLabel(props.data?.label || 'Candle Chart'))
 
 const editing = ref(false)
 const editLabel = ref('')
@@ -90,7 +92,9 @@ function startEdit() {
 }
 
 function saveLabel() {
-  if (editLabel.value.trim()) props.data.label = editLabel.value.trim()
+  const next = editLabel.value.trim()
+  // Unchanged text keeps the stored default label, so it stays translatable.
+  if (next && next !== displayLabel.value) props.data.label = next
   editing.value = false
 }
 
@@ -112,7 +116,7 @@ const overlays = computed<ChartLine[]>(() => {
     .filter((o: any) => Array.isArray(o?.points) && o.points.length)
     .map((o: any, k: number) => ({
       key: String(o.handle ?? k),
-      label: String(o.label ?? o.handle ?? `Overlay ${k + 1}`),
+      label: nt.displayLabel(String(o.label ?? o.handle ?? t('node.overlayN', { n: k + 1 }))),
       unit: o.unit ?? 'price',
       color: OVERLAY_COLORS[o.handle] ?? '#ffd600',
       points: o.points,

@@ -10,5 +10,9 @@ export default {
     "ema": "EMA — Medias móviles exponenciales",
     "forecast": "Pronóstico — Proyección del precio con banda del 95% y control de precisión",
     "runs": "Ejecuciones de pipeline ilimitadas"
-  }
+  },
+  "name": "Pro",
+  "badge": "PRO",
+  "price": "USD 9,99",
+  "methods": "MACH · Buda · GitHub Sponsors · Sistema de confianza"
 }

@@ -13,11 +13,11 @@
 
     <div class="flex items-center gap-2 mb-1 pr-5">
       <div class="w-2 h-2 rounded-full flex-shrink-0" :style="{ backgroundColor: color }" />
-      <span class="text-[10px] font-bold text-[#bbb] uppercase tracking-wider">{{ def.category }}</span>
+      <span class="text-[10px] font-bold text-[#bbb] uppercase tracking-wider">{{ $t('editor.groups.' + def.category) }}</span>
       <span
         v-if="def.pro"
         class="ml-auto bg-[#ff69b4] text-black text-[8px] font-bold px-1 py-px rounded leading-tight"
-      >PRO</span>
+      >{{ $t('pro.badge') }}</span>
     </div>
 
     <p v-if="!editing" class="nodrag text-white text-xs font-medium mb-0.5 cursor-pointer hover:text-[#00c853] truncate" :title="label" @click="startEdit">{{ label }}</p>
@@ -30,17 +30,17 @@
       @keydown.enter="saveLabel"
       @keydown.escape="cancelLabel"
     />
-    <p class="text-[#bbb] text-[10px] mb-2 line-clamp-2 leading-snug">{{ def.description }}</p>
+    <p class="text-[#bbb] text-[10px] mb-2 line-clamp-2 leading-snug">{{ nt.description(def.type) }}</p>
 
     <!-- Parameters defined by the node definition -->
     <div v-for="p in def.params ?? []" :key="p.key" class="mb-2">
-      <label class="block text-[9px] text-[#888] mb-0.5">{{ p.label }}</label>
+      <label class="block text-[9px] text-[#888] mb-0.5">{{ nt.field(def.type, p.key) }}</label>
       <select
         v-if="p.kind === 'select'"
         v-model="data[p.key]"
         class="nodrag w-full bg-[#222] border border-[#444] rounded px-1.5 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853] cursor-pointer"
       >
-        <option v-for="o in p.options ?? []" :key="o.value" :value="o.value">{{ o.label }}</option>
+        <option v-for="o in p.options ?? []" :key="o.value" :value="o.value">{{ nt.option(def.type, o.value, o.label) }}</option>
       </select>
       <input
         v-else-if="p.kind === 'number'"
@@ -74,16 +74,16 @@
           v-model="data.from"
           class="nodrag flex-1 bg-[#222] border border-[#444] rounded px-1.5 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853] cursor-pointer"
         >
-          <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.code }}</option>
+          <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.code }} · {{ nt.currencyName(c.code) }}</option>
         </select>
       </div>
       <div class="flex items-center gap-1">
-        <span class="text-[9px] text-[#bbb] w-6">To</span>
+        <span class="text-[9px] text-[#bbb] w-6">{{ $t('node.to') }}</span>
         <select
           v-model="data.to"
           class="nodrag flex-1 bg-[#222] border border-[#444] rounded px-1.5 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853] cursor-pointer"
         >
-          <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.code }}</option>
+          <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.code }} · {{ nt.currencyName(c.code) }}</option>
         </select>
       </div>
       <p class="text-[#bbb] text-[9px] text-center">{{ data.from }}{{ data.to }}=X</p>
@@ -97,7 +97,7 @@
         v-if="alert"
         class="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded border"
         :class="alert.triggered ? 'bg-[#ff1744]/15 text-[#ff1744] border-[#ff1744]/40' : 'bg-[#1a1a1a] text-[#888] border-[#333]'"
-      >{{ alert.triggered ? 'Triggered' : 'Watching' }}</span>
+      >{{ alert.triggered ? $t('node.triggered') : $t('node.watching') }}</span>
     </div>
 
     <div v-if="!result?.error && extras.length" class="mb-1.5 space-y-0.5 min-w-0">
@@ -117,13 +117,13 @@
           <div v-for="(weight, idx) in data.weights" :key="'in-' + idx" class="flex items-center gap-1 relative pl-3">
             <Handle type="target" :position="Position.Left" :id="`in${idx}`" class="w-2 h-2 !bg-[#2979ff] !border-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
             <Handle type="source" :position="Position.Left" :id="`left:in${idx}`" class="w-2 h-2 !bg-[#2979ff] !border-0 !opacity-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
-            <span class="text-[9px] text-[#bbb] w-7 flex-shrink-0">In{{ idx + 1 }}</span>
+            <span class="text-[9px] text-[#bbb] w-7 flex-shrink-0">{{ $t('node.inShort', { n: idx + 1 }) }}</span>
             <input
               v-model.number="data.weights[idx]"
               type="number"
               step="0.1"
               min="0"
-              :title="`Weight of input ${idx + 1}`"
+              :title="$t('node.weightOf', { n: idx + 1 })"
               class="nodrag w-12 bg-[#222] border border-[#444] rounded px-1.5 py-0.5 text-white text-[10px] font-mono outline-none focus:border-[#00c853]"
             />
           </div>
@@ -137,13 +137,13 @@
           <div v-for="(inp, i) in def.inputs" :key="'in-' + i" class="flex items-center gap-1 relative pl-3">
             <Handle type="target" :position="Position.Left" :id="inp.id" class="w-2 h-2 !bg-[#2979ff] !border-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
             <Handle type="source" :position="Position.Left" :id="'left:' + inp.id" class="w-2 h-2 !bg-[#2979ff] !border-0 !opacity-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
-            <span class="text-[9px] text-[#bbb]">{{ inp.label }}</span>
+            <span class="text-[9px] text-[#bbb]">{{ nt.input(def.type, inp.id, inp.label) }}</span>
           </div>
         </template>
       </div>
       <div class="flex flex-col gap-1 items-end flex-shrink-0">
         <div v-for="(out, i) in def.outputs" :key="'out-' + i" class="flex items-center gap-1 relative pr-3">
-          <span class="text-[9px] text-[#bbb]">{{ out.label }}</span>
+          <span class="text-[9px] text-[#bbb]">{{ nt.output(def.type, out.id, out.label) }}</span>
           <Handle type="source" :position="Position.Right" :id="out.id" class="w-2 h-2 !bg-[#00c853] !border-0" :style="{ position: 'absolute', right: '0px', top: '50%' }" />
           <Handle type="target" :position="Position.Right" :id="'right:' + out.id" class="w-2 h-2 !bg-[#00c853] !border-0 !opacity-0" :style="{ position: 'absolute', right: '0px', top: '50%' }" />
         </div>
@@ -165,9 +165,10 @@ const props = defineProps({
 })
 
 const { removeNodes } = useVueFlow()
+const nt = useNodeText()
 
 const def = computed(() => nodeDefinitions.find(n => n.type === props.data.type) || nodeDefinitions[0]!)
-const label = computed(() => props.data.label || def.value.label)
+const label = computed(() => nt.displayLabel(props.data.label || def.value.label))
 const color = computed(() => def.value.color)
 const result = computed<any>(() => props.data?.result)
 
@@ -221,7 +222,7 @@ const extras = computed<Line[]>(() => {
         })
       }
       if (typeof r.n === 'number' && r.n >= 4 && typeof r.hitRate === 'number') {
-        out.push({ text: `hit rate ${Math.round(r.hitRate * 100)}% · n=${r.n}`, cls: 'text-[#888]' })
+        out.push({ text: t('node.hitRate', { pct: Math.round(r.hitRate * 100), n: r.n }), cls: 'text-[#888]' })
       }
       return out
     }
@@ -233,10 +234,10 @@ const extras = computed<Line[]>(() => {
       return r.label ? [{ text: String(r.label), cls: 'text-[#bbb] truncate' }] : []
     case 'fairValue': {
       const parts: string[] = []
-      if (r.fairValue != null) parts.push(`Fair value ${formatValue(r.fairValue, 'price')}`)
+      if (r.fairValue != null) parts.push(t('node.fairValue', { v: formatValue(r.fairValue, 'price') }))
       if (r.pe != null) {
-        const pe = `P/E ${formatValue(r.pe, 'ratio')}`
-        parts.push(r.medianPe != null ? `${pe} vs median ${formatValue(r.medianPe, 'ratio')}` : pe)
+        const v = formatValue(r.pe, 'ratio')
+        parts.push(r.medianPe != null ? t('node.peVsMedian', { v, m: formatValue(r.medianPe, 'ratio') }) : t('node.pe', { v }))
       }
       return parts.length ? [{ text: parts.join(' · '), cls: 'text-[#bbb] line-clamp-2' }] : []
     }
@@ -260,8 +261,10 @@ function startEdit() {
 }
 
 function saveLabel() {
-  if (editLabel.value.trim()) {
-    props.data.label = editLabel.value.trim()
+  const next = editLabel.value.trim()
+  // Unchanged text keeps the stored default label, so it stays translatable.
+  if (next && next !== label.value) {
+    props.data.label = next
   }
   editing.value = false
 }
