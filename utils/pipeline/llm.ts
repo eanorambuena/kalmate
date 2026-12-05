@@ -2,6 +2,7 @@
 // globals so it can be tested with a fake fetch.
 
 import { buildNodeCatalog, validatePlan, type Plan } from './plan.ts'
+import { codedError, type CodedError } from './errors.ts'
 import { estimateTokens, parseResetSeconds, MAX_BLOCK_SEC, type Budget } from './groqBudget.ts'
 
 export const GROQ_API = 'https://api.groq.com/openai/v1/chat/completions'
@@ -28,7 +29,7 @@ export interface LLMOptions {
   budget?: Budget
 }
 
-export type LLMResult = Plan | { error: string; retryAfterSec?: number }
+export type LLMResult = Plan | (CodedError & { retryAfterSec?: number })
 
 export function buildPrompt(query: string): string {
   return `You are an assistant that generates financial pipelines for a visual node editor. These are the only nodes available, with their exact handle ids and params:
@@ -80,10 +81,10 @@ function isModelGone(status: number, body: string): boolean {
 }
 
 export async function generateWithLLM(query: string, opts: LLMOptions): Promise<LLMResult> {
-  if (!opts.apiKey) return { error: 'GROQ_API_KEY not configured' }
+  if (!opts.apiKey) return codedError('aiNotConfigured')
   const q = query?.trim() ?? ''
-  if (q.length < 2) return { error: 'Describe the pipeline you want to build, e.g. "AAPL chart with SMA 20" or "BTC-USD candles"' }
-  if (q.length > MAX_QUERY) return { error: `Query too long (max ${MAX_QUERY} characters)` }
+  if (q.length < 2) return codedError('describePipeline')
+  if (q.length > MAX_QUERY) return codedError('queryTooLong', { max: MAX_QUERY })
 
   const doFetch: FetchLike = opts.fetch ?? (globalThis.fetch as any)
   const models = opts.models?.length ? opts.models : DEFAULT_MODELS
@@ -118,7 +119,7 @@ export async function generateWithLLM(query: string, opts: LLMOptions): Promise<
     } catch (e: any) {
       // The request may have reached Groq before it failed, so keep its estimate counted.
       if (ticket) opts.budget?.settle(ticket, ticket.tokens)
-      return { error: e?.name === 'TimeoutError' ? 'The AI service timed out' : 'Could not reach the AI service' }
+      return codedError(e?.name === 'TimeoutError' ? 'aiTimeout' : 'aiUnreachable')
     }
 
     if (res.headers) opts.budget?.observe(model, res.headers, ticket)
@@ -131,24 +132,24 @@ export async function generateWithLLM(query: string, opts: LLMOptions): Promise<
       if (res.status === 429) {
         const retryAfterSec = Math.min(MAX_BLOCK_SEC, Math.max(1, Math.ceil(parseResetSeconds(res.headers?.get('retry-after')) ?? DEFAULT_RETRY_AFTER_SEC)))
         opts.budget?.penalize(model, retryAfterSec)
-        return { error: 'Rate limited. Try again in a moment.', retryAfterSec }
+        return { ...codedError('aiRateLimited'), retryAfterSec }
       }
-      return { error: `AI service error ${res.status}` }
+      return codedError('aiServiceError', { status: res.status })
     }
 
     const data = await res.json().catch(() => null)
     if (ticket) opts.budget?.settle(ticket, Number(data?.usage?.total_tokens))
     const text: string = data?.choices?.[0]?.message?.content ?? ''
     const plan = extractJson(text)
-    if (plan === undefined) return { error: 'AI response contained no JSON' }
+    if (plan === undefined) return codedError('aiNoJson')
 
     const check = validatePlan(plan)
-    if (!check.ok) return { error: `Invalid pipeline from AI: ${check.reason}` }
+    if (!check.ok) return codedError('aiInvalidPlan', { reason: check.reason })
     return plan as Plan
   }
 
   if (waitSec !== undefined) {
-    return { error: `Rate limited. Try again in about ${waitSec} seconds.`, retryAfterSec: waitSec }
+    return { ...codedError('aiRateLimitedWait', { seconds: waitSec }), retryAfterSec: waitSec }
   }
-  return { error: 'No configured AI model is available' }
+  return codedError('aiNoModel')
 }

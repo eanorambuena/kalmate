@@ -1,3 +1,5 @@
+import { apiError } from '../utils/apiError'
+import { codedError } from '../../utils/pipeline/errors'
 import { getHistory } from '../../utils/yahoo'
 import { analyzeKalman, cleanHistory } from '../../utils/kalmanAnalysis'
 import { getCached, setCache } from '../../utils/cache'
@@ -11,7 +13,7 @@ export default defineEventHandler(async (event) => {
   const predict = Number.parseInt(String(query.predict ?? '10'), 10)
 
   if (!symbol) {
-    throw createError({ statusCode: 400, statusMessage: 'symbol parameter required' })
+    throw apiError(400, 'symbolRequired')
   }
 
   const cacheKey = `kalman:v2:${symbol}:${range}:${predict}`
@@ -22,7 +24,7 @@ export default defineEventHandler(async (event) => {
     const history = await getHistory(symbol, range as any, '1d')
     const { timestamps, prices } = cleanHistory(history ?? [])
     if (prices.length < 10) {
-      return { error: 'Not enough historical data', symbol }
+      return { ...codedError('notEnoughData'), symbol }
     }
 
     const response = { symbol, timestamps, prices, ...analyzeKalman(prices, predict) }

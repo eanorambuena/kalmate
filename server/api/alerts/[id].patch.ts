@@ -1,3 +1,4 @@
+import { apiError } from '../../utils/apiError'
 import { updateAlert } from '../../../utils/store'
 
 export default defineEventHandler(async (event) => {
@@ -5,7 +6,7 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event)
 
   if (!id) {
-    throw createError({ statusCode: 400, statusMessage: 'id parameter required' })
+    throw apiError(400, 'idRequired')
   }
 
   const { type, targetPrice, triggered } = body

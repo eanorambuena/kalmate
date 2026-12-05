@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const engineError = useEngineError()
 import PipelineChart, { type ChartLine } from './pipeline/PipelineChart.vue'
 
 interface KalmanData {
@@ -98,7 +99,7 @@ const skillText = computed(() => {
   </div>
 
   <div v-else-if="error || data?.error" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5 text-[#aaa] text-sm">
-    {{ error?.message || data?.error || $t('common.noData') }}
+    {{ error?.message || engineError(data) || $t('common.noData') }}
   </div>
 
   <div v-else-if="data" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5">
