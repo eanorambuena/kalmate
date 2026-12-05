@@ -20,5 +20,53 @@ export default {
   "generateTitle": "Generate pipeline with AI",
   "saveLoad": "Save/Load pipelines",
   "dismiss": "Dismiss",
-  "clearConfirm": "Delete all nodes and connections?"
+  "clearConfirm": "Delete all nodes and connections?",
+  "groups": {
+    "input": "Input",
+    "process": "Process",
+    "output": "Output",
+    "pro": "Pro"
+  },
+  "portTypes": {
+    "any": "any",
+    "symbol": "symbol",
+    "price": "price",
+    "series": "series",
+    "signal": "signal",
+    "scalar": "number"
+  },
+  "noMatch": "No nodes match \"{query}\".",
+  "updated": "Updated {time}",
+  "errors": "{n} error | {n} errors",
+  "nodesBtn": "Nodes",
+  "clearAll": "Clear All",
+  "auto": "Auto",
+  "pro": "Pro",
+  "proNotice": "This pipeline uses Pro nodes: {nodes}.",
+  "seo": {
+    "title": "Data Pipeline & Visual Node Editor | Kalmate",
+    "description": "Build visual financial data pipelines with Kalmate's node editor. Connect indicators like SMA, EMA, Kalman filters and Z-Score, rebase assets to compare them, and add fair value or forecasts in a drag-and-drop interface. No coding required.",
+    "keywords": "kalmate pipeline, financial pipeline, visual node editor, data pipeline finance, drag and drop trading, technical indicators, SMA, EMA, Kalman filter, no-code finance",
+    "ogDescription": "Build visual financial data pipelines with Kalmate's node editor. Connect indicators like SMA, EMA, Kalman filters and Z-Score, and compare assets in a drag-and-drop interface.",
+    "twitterTitle": "Pipeline | Kalmate",
+    "twitterDescription": "Build and run visual trading pipelines in Kalmate."
+  },
+  "templates": {
+    "price-and-trend": {
+      "name": "Price and trend",
+      "description": "The price of a stock with its smoothed trend line from a Kalman filter."
+    },
+    "forecast": {
+      "name": "Forecast",
+      "description": "The price with a 30-day forecast band and the expected return over that horizon."
+    },
+    "valuation": {
+      "name": "Valuation",
+      "description": "The price against a valuation reference built from the company’s own historical P/E and P/B. A reference point, not a forecast. US-listed tickers only."
+    },
+    "compare-two-assets": {
+      "name": "Compare two assets",
+      "description": "Two stocks rebased to 100 at the start of the year, so their moves can be compared on one chart."
+    }
+  }
 }

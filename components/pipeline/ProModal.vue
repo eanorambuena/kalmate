@@ -9,7 +9,7 @@
         <div class="text-center mt-4">
           <p class="text-[#ff69b4] text-xs font-mono tracking-[0.2em] mb-2 animate-fade-in">{{ $t('pro.feature') }}</p>
           <h2 class="text-3xl font-bold text-white mb-2 animate-fade-in" style="animation-delay: 0.1s">
-            {{ $t('pro.unlock') }} <span class="bg-gradient-to-r from-[#ff69b4] via-[#ffd700] to-[#00c853] bg-clip-text text-transparent">Pro</span>
+            {{ $t('pro.unlock') }} <span class="bg-gradient-to-r from-[#ff69b4] via-[#ffd700] to-[#00c853] bg-clip-text text-transparent">{{ $t('pro.name') }}</span>
           </h2>
           <p class="text-[#aaa] text-sm mb-6 animate-fade-in" style="animation-delay: 0.2s">{{ $t('pro.tagline') }}</p>
         </div>
@@ -24,7 +24,7 @@
         <div class="text-center mb-6 animate-fade-in" style="animation-delay: 0.4s">
           <p class="text-3xl font-bold text-white">
             <span class="text-[#aaa] line-through text-xl">$0</span>
-            <span class="bg-gradient-to-r from-[#ff69b4] to-[#ffd700] bg-clip-text text-transparent"> USD 9.99</span>
+            <span class="bg-gradient-to-r from-[#ff69b4] to-[#ffd700] bg-clip-text text-transparent"> {{ $t('pro.price') }}</span>
           </p>
           <p class="text-[#aaa] text-xs">{{ $t('pro.once') }}</p>
         </div>
@@ -43,7 +43,7 @@
         </button>
 
         <p class="text-[#aaa] text-[10px] text-center mt-4 animate-fade-in" style="animation-delay: 0.6s">
-          MACH · Buda · GitHub Sponsors · Honor system
+          {{ $t('pro.methods') }}
         </p>
     </div>
   </Modal>
