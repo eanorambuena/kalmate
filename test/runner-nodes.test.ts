@@ -362,7 +362,7 @@ describe('mathOp', () => {
 
   it('returns a division-by-zero error for a number divided by zero', async () => {
     const out = await exec('mathOp')(ctx({ inputs: { operandA: 10, operandB: 0 }, data: { op: '/' } }))
-    assert.deepEqual(out, { error: 'Division by zero' })
+    assert.deepEqual(out, { error: 'Division by zero', errorCode: 'divisionByZero' })
   })
 
   it('takes the unit of A for + and -', async () => {
@@ -409,7 +409,7 @@ describe('portfolioInput', () => {
 
   it('reports an error when nothing is connected', async () => {
     const out = await exec('portfolioInput')(ctx({ data: { weights: [1, 1] } }))
-    assert.deepEqual(out, { error: 'Connect at least one input' })
+    assert.deepEqual(out, { error: 'Connect at least one input', errorCode: 'connectOneInput' })
   })
 })
 
@@ -613,7 +613,7 @@ describe('executePipeline', () => {
         nodes: [{ id: 'a', type: 'scalarInput', position: { x: 0, y: 0 }, data: { type: 'scalarInput' } }],
         edges: [],
       } as any)
-      assert.deepEqual(results.a, { error: 'boom' })
+      assert.deepEqual(results.a, { error: 'boom', errorCode: 'unknownError' })
     } finally {
       ;(executors as any).scalarInput = original
     }
@@ -630,8 +630,8 @@ describe('executePipeline', () => {
         { id: 'e2', source: 'm2', target: 'm1', sourceHandle: 'scalar', targetHandle: 'operandA' },
       ],
     } as any)
-    assert.deepEqual(results.m1, { error: 'Circular connection' })
-    assert.deepEqual(results.m2, { error: 'Circular connection' })
+    assert.deepEqual(results.m1, { error: 'Circular connection', errorCode: 'circularConnection' })
+    assert.deepEqual(results.m2, { error: 'Circular connection', errorCode: 'circularConnection' })
   })
 
   it('reports unknown node types', async () => {
@@ -639,7 +639,7 @@ describe('executePipeline', () => {
       nodes: [{ id: 'x', type: 'telegramOutput', position: { x: 0, y: 0 }, data: { type: 'telegramOutput' } }],
       edges: [],
     } as any)
-    assert.deepEqual(results.x, { error: 'Unknown node type' })
+    assert.deepEqual(results.x, { error: 'Unknown node type', errorCode: 'unknownNodeType' })
   })
 })
 

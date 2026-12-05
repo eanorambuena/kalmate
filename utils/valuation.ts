@@ -51,6 +51,7 @@ export interface MultipleFairValueResult {
   observations: number
   fairValueSeries: { timestamp: number; value: number }[]
   error?: string
+  errorCode?: 'needPriceSeries' | 'notEnoughFundamentalHistory'
 }
 
 const MIN_MULTIPLE_OBSERVATIONS = 8
@@ -74,11 +75,11 @@ export function fairValueFromMultiples(
   points: { asOf: string; eps: number | null; bookValuePerShare: number | null }[],
   current: { eps: number | null; bookValuePerShare: number | null },
 ): MultipleFairValueResult {
-  const empty = (error: string, observations = 0): MultipleFairValueResult => ({
+  const empty = (error: string, errorCode: 'needPriceSeries' | 'notEnoughFundamentalHistory', observations = 0): MultipleFairValueResult => ({
     fairValue: null, upsidePct: null, pe: null, pb: null, medianPe: null, medianPb: null,
-    observations, fairValueSeries: [], error,
+    observations, fairValueSeries: [], error, errorCode,
   })
-  if (!prices.length) return empty('Need a price series')
+  if (!prices.length) return empty('Need a price series', 'needPriceSeries')
 
   const sorted = [...prices].sort((a, b) => a.timestamp - b.timestamp)
   const priceAt = (asOf: string): number | null => {
@@ -110,7 +111,7 @@ export function fairValueFromMultiples(
   const byEarnings = medianPe !== null && hasEps ? medianPe * current.eps! : null
   const byBook = medianPb !== null && hasBook ? medianPb * current.bookValuePerShare! : null
   const estimates = [byEarnings, byBook].filter((x): x is number => x !== null)
-  if (!estimates.length) return empty(NOT_ENOUGH_HISTORY, observations)
+  if (!estimates.length) return empty(NOT_ENOUGH_HISTORY, 'notEnoughFundamentalHistory', observations)
 
   const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
   const fairValue = mean(estimates)

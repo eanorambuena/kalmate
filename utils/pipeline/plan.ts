@@ -1,6 +1,7 @@
 import { nodeDefinitions } from './nodeDefinitions.ts'
 import type { NodeDefinition, NodePort } from './types.ts'
 import { canConnect } from './values.ts'
+import { formatEngineError, type EngineErrorCode, type ErrorParams } from './errors.ts'
 
 /** A pipeline plan as produced by the local generator or the AI endpoint. */
 export interface PlanNode {
@@ -20,7 +21,13 @@ export interface Plan {
   edges: PlanEdge[]
 }
 
-export type PlanCheck = { ok: true } | { ok: false; reason: string }
+export type PlanCheck =
+  | { ok: true }
+  | { ok: false; reason: string; reasonCode: EngineErrorCode; reasonParams?: ErrorParams }
+
+function fail(reasonCode: EngineErrorCode, reasonParams?: ErrorParams): PlanCheck {
+  return { ok: false, reason: formatEngineError(reasonCode, reasonParams), reasonCode, ...(reasonParams ? { reasonParams } : {}) }
+}
 
 const definitions = new Map<string, NodeDefinition>(nodeDefinitions.map(d => [d.type, d]))
 
@@ -43,41 +50,41 @@ function isPlainObject(x: unknown): x is Record<string, any> {
  * compatible port types, valid indices, and at most one edge per input.
  */
 export function validatePlan(plan: any): PlanCheck {
-  if (!isPlainObject(plan)) return { ok: false, reason: 'Plan is not an object' }
+  if (!isPlainObject(plan)) return fail('planNotObject')
   const { nodes, edges } = plan
-  if (!Array.isArray(nodes) || nodes.length === 0) return { ok: false, reason: 'Plan has no nodes' }
-  if (!Array.isArray(edges)) return { ok: false, reason: 'Plan has no edge list' }
+  if (!Array.isArray(nodes) || nodes.length === 0) return fail('planNoNodes')
+  if (!Array.isArray(edges)) return fail('planNoEdges')
 
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i]
-    if (!isPlainObject(n) || typeof n.type !== 'string') return { ok: false, reason: `Node ${i} has no type` }
-    if (!definitions.has(n.type)) return { ok: false, reason: `Unknown node type "${n.type}"` }
-    if (n.data !== undefined && !isPlainObject(n.data)) return { ok: false, reason: `Node ${i} data is not an object` }
+    if (!isPlainObject(n) || typeof n.type !== 'string') return fail('planNodeNoType', { index: i })
+    if (!definitions.has(n.type)) return fail('planUnknownNodeType', { type: n.type })
+    if (n.data !== undefined && !isPlainObject(n.data)) return fail('planNodeDataInvalid', { index: i })
   }
 
   const taken = new Set<string>()
   for (let i = 0; i < edges.length; i++) {
     const e = edges[i]
-    if (!isPlainObject(e)) return { ok: false, reason: `Edge ${i} is not an object` }
+    if (!isPlainObject(e)) return fail('planEdgeNotObject', { index: i })
     const valid = (x: unknown) => Number.isInteger(x) && (x as number) >= 0 && (x as number) < nodes.length
-    if (!valid(e.source) || !valid(e.target)) return { ok: false, reason: `Edge ${i} points outside the node list` }
-    if (e.source === e.target) return { ok: false, reason: `Edge ${i} connects a node to itself` }
+    if (!valid(e.source) || !valid(e.target)) return fail('planEdgeOutOfRange', { index: i })
+    if (e.source === e.target) return fail('planEdgeSelf', { index: i })
 
     const srcDef = definitions.get(nodes[e.source].type)!
     const tgtDef = definitions.get(nodes[e.target].type)!
 
     const out = typeof e.sourceHandle === 'string' ? srcDef.outputs.find(p => p.id === e.sourceHandle) : undefined
-    if (!out) return { ok: false, reason: `"${srcDef.type}" has no output "${e.sourceHandle}"` }
+    if (!out) return fail('planNoOutput', { type: srcDef.type, handle: String(e.sourceHandle) })
 
     const inp = typeof e.targetHandle === 'string' ? findInput(tgtDef, e.targetHandle) : undefined
-    if (!inp) return { ok: false, reason: `"${tgtDef.type}" has no input "${e.targetHandle}"` }
+    if (!inp) return fail('planNoInput', { type: tgtDef.type, handle: String(e.targetHandle) })
 
     if (!canConnect(out.type, inp.type)) {
-      return { ok: false, reason: `Cannot connect ${out.type} to ${inp.type} (${srcDef.type}.${out.id} → ${tgtDef.type}.${inp.id})` }
+      return fail('planCannotConnect', { from: out.type, to: inp.type, source: `${srcDef.type}.${out.id}`, target: `${tgtDef.type}.${inp.id}` })
     }
 
     const key = `${e.target}:${e.targetHandle}`
-    if (taken.has(key)) return { ok: false, reason: `Input "${e.targetHandle}" of node ${e.target} has two edges` }
+    if (taken.has(key)) return fail('planInputTaken', { handle: String(e.targetHandle), node: e.target })
     taken.add(key)
   }
 
