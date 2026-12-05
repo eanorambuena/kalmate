@@ -1,0 +1,20 @@
+export default {
+  "loading": "Loading market data...",
+  "unavailable": "Data Unavailable",
+  "noChart": "No chart data available",
+  "open": "Open",
+  "high": "High",
+  "low": "Low",
+  "prevClose": "Prev Close",
+  "volume": "Volume",
+  "mktCap": "Mkt Cap",
+  "high52": "52W High",
+  "low52": "52W Low",
+  "unavailableBody": "Yahoo Finance may be unreachable or {symbol} is not a valid symbol.",
+  "quoteAria": "Quote data",
+  "priceAria": "Price and change",
+  "currentAria": "Current price: {v}",
+  "rangeAria": "Chart time range",
+  "rangeOne": "{r} range",
+  "chartAria": "Stock price chart showing candlestick data with volume histogram"
+}

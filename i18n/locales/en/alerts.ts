@@ -1,0 +1,17 @@
+export default {
+  "off": "OFF",
+  "create": "CREATE ALERT",
+  "loadingPrice": "Loading price...",
+  "triggered": "TRIGGERED",
+  "rearm": "RE-ARM",
+  "above": "ABOVE",
+  "below": "BELOW",
+  "target": "TARGET $",
+  "rearmTitle": "Re-arm alert",
+  "fill": "Fill in symbol and target price",
+  "created": "Alert created",
+  "createFail": "Failed to create alert",
+  "deleted": "Alert deleted",
+  "rearmed": "Alert re-armed",
+  "rearmFail": "Failed to re-arm alert"
+}
