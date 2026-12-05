@@ -9,11 +9,21 @@ const read = (rel: string) => readFileSync(`${root}${rel}`, 'utf8')
 
 /** Every file that describes pipeline nodes to visitors. */
 const FILES = [
-  'pages/blog/pipeline-nodes-reference.vue',
-  'pages/blog/advanced-pipeline-mean-reversion.vue',
-  'pages/blog/first-pipeline-tutorial.vue',
-  'pages/blog/understanding-market-indicators.vue',
-  'pages/blog/what-is-a-financial-terminal.vue',
+  'components/blog/pipeline-nodes-reference/En.vue',
+  'components/blog/pipeline-nodes-reference/Es.vue',
+  'components/blog/pipeline-nodes-reference/Pt.vue',
+  'components/blog/advanced-pipeline-mean-reversion/En.vue',
+  'components/blog/advanced-pipeline-mean-reversion/Es.vue',
+  'components/blog/advanced-pipeline-mean-reversion/Pt.vue',
+  'components/blog/first-pipeline-tutorial/En.vue',
+  'components/blog/first-pipeline-tutorial/Es.vue',
+  'components/blog/first-pipeline-tutorial/Pt.vue',
+  'components/blog/understanding-market-indicators/En.vue',
+  'components/blog/understanding-market-indicators/Es.vue',
+  'components/blog/understanding-market-indicators/Pt.vue',
+  'components/blog/what-is-a-financial-terminal/En.vue',
+  'components/blog/what-is-a-financial-terminal/Es.vue',
+  'components/blog/what-is-a-financial-terminal/Pt.vue',
   'pages/blog/index.vue',
   'pages/index.vue',
   'pages/terminal/pipeline.vue',
@@ -37,9 +47,9 @@ const REMOVED_STRINGS = [
 
 describe('pipeline node documentation', () => {
   it('the node reference documents every node label in nodeDefinitions', () => {
-    const page = read('pages/blog/pipeline-nodes-reference.vue')
+    const page = read('components/blog/pipeline-nodes-reference/En.vue')
     for (const def of nodeDefinitions) {
-      assert.ok(page.includes(def.label), `pipeline-nodes-reference.vue is missing "${def.label}" (${def.type})`)
+      assert.ok(page.includes(def.label), `pipeline-nodes-reference/En.vue is missing "${def.label}" (${def.type})`)
     }
   })
 
