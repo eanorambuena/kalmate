@@ -60,7 +60,7 @@ export default {
   },
   "contact": {
     "title": "Contact Kalmate — Get in Touch | Financial Terminal Support",
-    "description": "Contact the Kalmate team. Send us an email at a25.eanorambuena@gmail.com or open an issue on GitHub for support with the financial terminal.",
+    "description": "Contact the Kalmate team. Send us an email at a25.eanorambuena{'@'}gmail.com or open an issue on GitHub for support with the financial terminal.",
     "keywords": "contact kalmate, financial terminal support, kalmate email, kalmate github"
   },
   "privacy": {
