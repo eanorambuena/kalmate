@@ -82,7 +82,7 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">El Pipeline: el superpoder de Kalmate</h2>
     <p>
-      A diferencia de las terminales tradicionales, Kalmate incluye un <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">pipeline de datos visual</NuxtLink> donde conectas nodos para armar análisis a tu medida. Arrastra un <strong class="text-white">Símbolo</strong>, conéctalo a un <strong class="text-white">Feed de Precios</strong>, luego a un <strong class="text-white">Filtro de Kalman</strong> y a un <strong class="text-white">Gráfico</strong>, sin programar.
+      A diferencia de las terminales tradicionales, Kalmate incluye un <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">pipeline de datos visual</NuxtLink> donde conectas nodos para armar análisis a tu medida. Arrastra un <strong class="text-white">Símbolo</strong>, conéctalo a un <strong class="text-white">Price Feed</strong>, luego a un <strong class="text-white">Filtro de Kalman</strong> y a un <strong class="text-white">Gráfico</strong>, sin programar.
     </p>
     <p>
       17 tipos de nodo son gratuitos y 4 nodos pro (SMA, EMA, RSI, Pronóstico) suman indicadores avanzados y pronósticos.
@@ -93,15 +93,15 @@
       <div class="grid grid-cols-3 gap-3 text-xs">
         <div class="bg-[#0a0a0a] rounded-lg p-3 border border-[#2979ff]/30">
           <div class="text-[#2979ff] font-bold">Entrada</div>
-          <div class="text-[#ccc] mt-1">Símbolo, Feed de Precios, Número, Moneda</div>
+          <div class="text-[#ccc] mt-1">Símbolo, Price Feed, Número, Moneda</div>
         </div>
         <div class="bg-[#0a0a0a] rounded-lg p-3 border border-[#00c853]/30">
           <div class="text-[#00c853] font-bold">Proceso</div>
-          <div class="text-[#ccc] mt-1">Filtro de Kalman, Z-Score, Base 100, Fundamentales, Valor Justo, Comparar con Referencia, SMA, EMA, RSI, Pronóstico, Matemática, Promedio Ponderado, Noticias</div>
+          <div class="text-[#ccc] mt-1">Filtro de Kalman, Z-Score, Rebasar a 100, Fundamentales, Valor razonable, Comparar con referencia, SMA, EMA, RSI, Pronóstico, Matemática, Promedio ponderado, Noticias</div>
         </div>
         <div class="bg-[#0a0a0a] rounded-lg p-3 border border-[#ff69b4]/30">
           <div class="text-[#ff69b4] font-bold">Salida</div>
-          <div class="text-[#ccc] mt-1">Gráfico, Gráfico de Velas, Visor, Alerta</div>
+          <div class="text-[#ccc] mt-1">Gráfico, Gráfico de velas, Visor, Alerta</div>
         </div>
       </div>
     </div>

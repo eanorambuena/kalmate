@@ -5,7 +5,7 @@
     </p>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Gratis vs Pro</h2>
-    <p>Los nodos <strong class="text-[#00c853]">Gratis</strong> (17 tipos) cubren lo básico: símbolos, precios, filtro de Kalman, z-score, rebase, fundamentales, valor justo, gráficos y visualización.</p>
+    <p>Los nodos <strong class="text-[#00c853]">Gratis</strong> (17 tipos) cubren lo básico: símbolos, precios, filtro de Kalman, z-score, rebase, fundamentales, valor razonable, gráficos y visualización.</p>
     <p>Los nodos <strong class="text-[#ff69b4]">Pro</strong> (4 tipos) agregan SMA, EMA, RSI y Pronóstico. USD 9.99 una sola vez, para siempre.</p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
@@ -13,7 +13,7 @@
       <div class="space-y-4">
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">1. Moneda <span class="text-[#00c853] font-normal">(Gratis)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Elige dos monedas (por ejemplo, USD a CLP). Conéctalo a Feed de Precios para obtener el historial del tipo de cambio.</p>
+          <p class="text-[#ccc] text-xs mt-1">Elige dos monedas (por ejemplo, USD a CLP). Conéctalo a Price Feed para obtener el historial del tipo de cambio.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> ninguna. <span class="text-white">Salidas:</span> Símbolo. <span class="text-white">Parámetros:</span> monedas De y A (por defecto USD a CLP).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
@@ -27,9 +27,9 @@
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> ninguna. <span class="text-white">Salidas:</span> Símbolo. <span class="text-white">Parámetros:</span> Ticker (por defecto AAPL).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">4. Feed de Precios <span class="text-[#00c853] font-normal">(Gratis)</span></p>
+          <p class="text-white font-bold text-sm">4. Price Feed <span class="text-[#00c853] font-normal">(Gratis)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Obtiene el último precio y hasta 5 años de historial diario de un símbolo. Es la fuente de todos los datos de precios.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Símbolo. <span class="text-white">Salidas:</span> Precio, Serie de Precios, Serie de Velas. <span class="text-white">Parámetros:</span> ninguno.</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Símbolo. <span class="text-white">Salidas:</span> Precio, Serie de precios, Serie de velas. <span class="text-white">Parámetros:</span> ninguno.</p>
         </div>
       </div>
     </div>
@@ -40,52 +40,52 @@
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">5. SMA <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Media móvil simple: el promedio de los últimos N cierres. Muestra la dirección general de la tendencia. Los primeros N-1 días no tienen valor y se omiten.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de Precios. <span class="text-white">Salidas:</span> SMA (serie). <span class="text-white">Parámetros:</span> Período en días (de 2 a 400, por defecto 20).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> SMA (serie). <span class="text-white">Parámetros:</span> Período (días) (de 2 a 400, por defecto 20).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">6. EMA <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Media móvil exponencial: como la SMA, pero da más peso a los precios recientes, así que reacciona más rápido a los cambios de tendencia. Los primeros N-1 días se omiten.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de Precios. <span class="text-white">Salidas:</span> EMA (serie). <span class="text-white">Parámetros:</span> Período en días (de 2 a 400, por defecto 20).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> EMA (serie). <span class="text-white">Parámetros:</span> Período (días) (de 2 a 400, por defecto 20).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">7. RSI <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Índice de fuerza relativa (Wilder): momentum en una escala de 0 a 100. Sobre 70 suele leerse como sobrecompra y bajo 30 como sobreventa.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de Precios. <span class="text-white">Salidas:</span> RSI (último valor), Serie RSI. <span class="text-white">Parámetros:</span> Período en días (de 2 a 100, por defecto 14).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> RSI (último valor), Serie RSI. <span class="text-white">Parámetros:</span> Período (días) (de 2 a 100, por defecto 14).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">8. Pronóstico <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Proyecta el precio hacia adelante con el modelo elegido y una banda de 95%. También informa cómo le fue a ese modelo frente al pronóstico de &quot;sin cambio&quot; en el propio pasado de este activo. Es una estimación, no una señal de trading ni una promesa de retornos.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de Precios. <span class="text-white">Salidas:</span> Pronóstico (serie con banda), Retorno Esperado, Habilidad vs Sin Cambio. <span class="text-white">Parámetros:</span> Modelo (Auto, Tendencia, Autorregresivo, Reversión a la media; por defecto Auto) y horizonte en días (de 5 a 252, por defecto 30).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> Pronóstico (serie con banda), Retorno esperado, Habilidad vs. sin cambio. <span class="text-white">Parámetros:</span> Modelo (Automático (mejor mezcla), Tendencia (drift), Autorregresivo (AR), Reversión a la media (Kalman); por defecto Automático (mejor mezcla)) y Horizonte (días) (de 5 a 252, por defecto 30).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">9. Filtro de Kalman <span class="text-[#00c853] font-normal">(Gratis)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Suaviza el precio con un filtro de Kalman de tendencia local para estimar su nivel subyacente. La desviación indica qué tan lejos está el precio de ese nivel; la señal es +1 cuando el precio está bajo el nivel y -1 cuando está sobre él.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de Precios. <span class="text-white">Salidas:</span> Suavizada (serie), Desviación % (serie), Señal. <span class="text-white">Parámetros:</span> Suavizado (Reactivo, Equilibrado por defecto, Suave).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> Suavizado (serie), Desviación % (serie), Señal. <span class="text-white">Parámetros:</span> Suavizado (Reactivo, Equilibrado por defecto, Suave).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">10. Z-Score <span class="text-[#00c853] font-normal">(Gratis)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Cuántas desviaciones estándar está el logaritmo del precio respecto de su propia media móvil. Bajo -2 está barato frente a su propio historial; sobre +2, caro.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de Precios. <span class="text-white">Salidas:</span> Serie Z-Score, Z-Score (último valor). <span class="text-white">Parámetros:</span> Ventana en días (de 20 a 1260, por defecto 252).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> Serie Z-Score, Z-Score (último valor). <span class="text-white">Parámetros:</span> Ventana (días) (de 20 a 1260, por defecto 252).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">11. Base 100 <span class="text-[#00c853] font-normal">(Gratis)</span></p>
+          <p class="text-white font-bold text-sm">11. Rebasar a 100 <span class="text-[#00c853] font-normal">(Gratis)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Lleva el precio a base 100 al inicio de la ventana elegida, para comparar en un mismo gráfico activos con precios distintos. También informa la variación en esa ventana.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de Precios. <span class="text-white">Salidas:</span> Serie Base 100, Variación %. <span class="text-white">Parámetros:</span> Ventana: 1M, 3M, 6M, 1A (por defecto), 2A o TODO.</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> Serie rebasada, Variación %. <span class="text-white">Parámetros:</span> Ventana: 1M, 3M, 6M, 1A (por defecto), 2A o TODO.</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">12. Fundamentales <span class="text-[#00c853] font-normal">(Gratis)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Fundamentales de la empresa (BPA, valor libro y flujo de caja libre por acción, utilidad neta, cobertura) tal como se conocían públicamente en una fecha dada. Solo tickers listados en EE. UU.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Símbolo. <span class="text-white">Salidas:</span> BPA (12M), Valor Libro / Acción, FCL / Acción, Utilidad Neta (12M), Flujo de Caja Libre, Acciones en Circulación, Cobertura. <span class="text-white">Parámetros:</span> A la fecha (fecha opcional; vacío significa la más reciente).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Símbolo. <span class="text-white">Salidas:</span> BPA (12M), Valor libro / acción, FCL / acción, Utilidad neta (12M), Flujo de caja libre, Acciones en circulación, Cobertura. <span class="text-white">Parámetros:</span> A la fecha (opcional). Vacío significa la más reciente.</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">13. Valor Justo <span class="text-[#00c853] font-normal">(Gratis)</span></p>
+          <p class="text-white font-bold text-sm">13. Valor razonable <span class="text-[#00c853] font-normal">(Gratis)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Una referencia de valoración: aplica los múltiplos históricos de P/U y P/VL de la propia empresa a las utilidades y al valor libro de hoy. El potencial compara esa estimación con el precio actual. No es un pronóstico. Solo tickers listados en EE. UU.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Símbolo, Serie de Precios. <span class="text-white">Salidas:</span> Valor Justo, Potencial %, P/U (12M), P/VL, Serie de Valor Justo. <span class="text-white">Parámetros:</span> ninguno.</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Símbolo, Serie de precios. <span class="text-white">Salidas:</span> Valor razonable, Potencial %, P/U (12M), P/VL, Serie de valor razonable. <span class="text-white">Parámetros:</span> ninguno.</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">14. Comparar con Referencia <span class="text-[#00c853] font-normal">(Gratis)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Etiqueta el precio como Subvalorado o Sobrevalorado frente a una referencia (valor justo, un objetivo u otro precio) dentro de una banda de tolerancia, con la brecha porcentual. Es solo descriptivo, no una recomendación de compra ni de venta.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de Precios, Valor de Referencia. <span class="text-white">Salidas:</span> Subvalorado (señal), Sobrevalorado (señal), Diferencia %, Posición. <span class="text-white">Parámetros:</span> Tolerancia en puntos porcentuales (de 0 a 50, por defecto 2).</p>
+          <p class="text-white font-bold text-sm">14. Comparar con referencia <span class="text-[#00c853] font-normal">(Gratis)</span></p>
+          <p class="text-[#ccc] text-xs mt-1">Etiqueta el precio como Subvaluado o Sobrevaluado frente a una referencia (valor razonable, un objetivo u otro precio) dentro de una banda de tolerancia, con la brecha porcentual. Es solo descriptivo, no una recomendación de compra ni de venta.</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios, Valor de referencia. <span class="text-white">Salidas:</span> Subvaluado (señal), Sobrevaluado (señal), Diferencia %, Posición. <span class="text-white">Parámetros:</span> Tolerancia (%) (de 0 a 50, por defecto 2).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">15. Matemática <span class="text-[#00c853] font-normal">(Gratis)</span></p>
@@ -93,9 +93,9 @@
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> A, B (cualquiera). <span class="text-white">Salidas:</span> Resultado. <span class="text-white">Parámetros:</span> Operación (+, -, ×, ÷).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">16. Promedio Ponderado <span class="text-[#00c853] font-normal">(Gratis)</span></p>
+          <p class="text-white font-bold text-sm">16. Promedio ponderado <span class="text-[#00c853] font-normal">(Gratis)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Promedio ponderado de varias entradas, por ejemplo señales de distintos indicadores. Empieza con dos entradas y agrega más según lo necesites.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Entrada 1, Entrada 2, ... (cualquiera). <span class="text-white">Salidas:</span> Promedio Ponderado. <span class="text-white">Parámetros:</span> Peso por entrada (por defecto 1).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Entrada 1, Entrada 2, ... (cualquiera). <span class="text-white">Salidas:</span> Promedio ponderado. <span class="text-white">Parámetros:</span> Peso por entrada (por defecto 1).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">17. Noticias <span class="text-[#00c853] font-normal">(Gratis)</span></p>
@@ -110,13 +110,13 @@
       <div class="space-y-4">
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">18. Gráfico <span class="text-[#00c853] font-normal">(Gratis)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Dibuja las series conectadas en un gráfico de líneas con eje de fechas. Conecta el precio como serie principal; los indicadores, pronósticos y el valor justo van en las superposiciones. Las series con escala secundaria, como el RSI y el Z-Score, se dibujan en un panel inferior.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie Principal, Superposición A, Superposición B, Superposición C. <span class="text-white">Salidas:</span> ninguna. <span class="text-white">Parámetros:</span> ninguno.</p>
+          <p class="text-[#ccc] text-xs mt-1">Dibuja las series conectadas en un gráfico de líneas con eje de fechas. Conecta el precio como serie principal; los indicadores, pronósticos y el valor razonable van en las superposiciones. Las series con escala secundaria, como el RSI y el Z-Score, se dibujan en un panel inferior.</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie principal, Superposición A, Superposición B, Superposición C. <span class="text-white">Salidas:</span> ninguna. <span class="text-white">Parámetros:</span> ninguno.</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">19. Gráfico de Velas <span class="text-[#00c853] font-normal">(Gratis)</span></p>
+          <p class="text-white font-bold text-sm">19. Gráfico de velas <span class="text-[#00c853] font-normal">(Gratis)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Gráfico de velas japonesas con apertura, máximo, mínimo y cierre. Las superposiciones se dibujan sobre las velas, alineadas por fecha.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de Velas, Superposición A, Superposición B, Superposición C. <span class="text-white">Salidas:</span> ninguna. <span class="text-white">Parámetros:</span> ninguno.</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de velas, Superposición A, Superposición B, Superposición C. <span class="text-white">Salidas:</span> ninguna. <span class="text-white">Parámetros:</span> ninguno.</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">20. Visor <span class="text-[#00c853] font-normal">(Gratis)</span></p>
@@ -125,8 +125,8 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">21. Alerta <span class="text-[#00c853] font-normal">(Gratis)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Compara un valor con un umbral e informa si la alerta está Activada o Vigilando. Solo muestra el resultado en el editor; no envía notificaciones.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Valor (cualquiera). <span class="text-white">Salidas:</span> ninguna. <span class="text-white">Parámetros:</span> Activar cuando (sobre o bajo el umbral, por defecto sobre) y umbral (por defecto 0).</p>
+          <p class="text-[#ccc] text-xs mt-1">Compara un valor con un umbral e informa si la alerta está Activada o En vigilancia. Solo muestra el resultado en el editor; no envía notificaciones.</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Valor (cualquiera). <span class="text-white">Salidas:</span> ninguna. <span class="text-white">Parámetros:</span> Activar cuando (Sobre el umbral o Bajo el umbral; por defecto Sobre el umbral) y Umbral (por defecto 0).</p>
         </div>
       </div>
     </div>
@@ -134,14 +134,14 @@
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Guía rápida de decisión</h2>
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
       <div class="space-y-3 text-sm [&>p]:flex [&>p]:gap-2">
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Mirar un precio:</strong><span class="text-[#ccc]">Símbolo → Feed de Precios → Gráfico</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Suavizar datos con ruido:</strong><span class="text-[#ccc]">Símbolo → Feed de Precios → Filtro de Kalman (Suavizada) → superposición del Gráfico</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Seguir la tendencia:</strong><span class="text-[#ccc]">Símbolo → Feed de Precios → SMA o EMA → Gráfico</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Detectar precios extremos:</strong><span class="text-[#ccc]">Símbolo → Feed de Precios → Z-Score → Alerta (activar bajo -2)</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Comparar dos activos:</strong><span class="text-[#ccc]">Símbolo → Feed de Precios → Base 100, para cada activo, hacia un mismo Gráfico</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Revisar la valoración:</strong><span class="text-[#ccc]">Símbolo y Feed de Precios → Valor Justo → Visor (Potencial %)</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Proyectar el precio:</strong><span class="text-[#ccc]">Feed de Precios → Pronóstico → superposición del Gráfico, y Retorno Esperado → Visor</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combinar señales:</strong><span class="text-[#ccc]">RSI y Z-Score → Promedio Ponderado → Visor</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Mirar un precio:</strong><span class="text-[#ccc]">Símbolo → Price Feed → Gráfico</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Suavizar datos con ruido:</strong><span class="text-[#ccc]">Símbolo → Price Feed → Filtro de Kalman (Suavizado) → superposición del Gráfico</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Seguir la tendencia:</strong><span class="text-[#ccc]">Símbolo → Price Feed → SMA o EMA → Gráfico</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Detectar precios extremos:</strong><span class="text-[#ccc]">Símbolo → Price Feed → Z-Score → Alerta (activar bajo -2)</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Comparar dos activos:</strong><span class="text-[#ccc]">Símbolo → Price Feed → Rebasar a 100, para cada activo, hacia un mismo Gráfico</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Revisar la valoración:</strong><span class="text-[#ccc]">Símbolo y Price Feed → Valor razonable → Visor (Potencial %)</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Proyectar el precio:</strong><span class="text-[#ccc]">Price Feed → Pronóstico → superposición del Gráfico, y Retorno esperado → Visor</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combinar señales:</strong><span class="text-[#ccc]">RSI y Z-Score → Promedio ponderado → Visor</span></p>
       </div>
     </div>
 

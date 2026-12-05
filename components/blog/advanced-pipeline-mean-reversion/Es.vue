@@ -9,7 +9,7 @@
       <div class="flex items-center gap-2 text-sm text-[#ccc] flex-wrap">
         <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Símbolo</span>
         <span class="text-[#555]">→</span>
-        <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Feed de Precios</span>
+        <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Price Feed</span>
         <span class="text-[#555]">→</span>
         <span class="bg-[#00c853]/20 border border-[#00c853]/30 px-3 py-1 rounded">Z-Score</span>
         <span class="text-[#555]">→</span>
@@ -21,19 +21,19 @@
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">¿Qué es la reversión a la media?</h2>
     <p>La reversión a la media supone que los precios tienden a volver hacia su promedio con el tiempo. Un Z-Score bajo -2 indica que el precio está inusualmente bajo frente a su propio historial reciente; sobre +2, inusualmente alto. Un RSI bajo 30 se interpreta como sobreventa y sobre 70 como sobrecompra. Ninguno es una garantía: el pipeline solo muestra dónde se encuentra el activo.</p>
 
-    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 1: Agrega Símbolo y Feed de Precios</h2>
+    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 1: Agrega Símbolo y Price Feed</h2>
     <ol class="list-decimal pl-6 space-y-2">
       <li>Abre <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">/terminal/pipeline</NuxtLink>.</li>
       <li>Arrastra un nodo <strong class="text-white">Símbolo</strong> al lienzo y define su ticker como <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">AAPL</code>.</li>
-      <li>Arrastra un nodo <strong class="text-white">Feed de Precios</strong> y conecta la salida de Símbolo a su entrada.</li>
+      <li>Arrastra un nodo <strong class="text-white">Price Feed</strong> y conecta la salida de Símbolo a su entrada.</li>
     </ol>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 2: Agrega el Z-Score</h2>
     <p>El Z-Score compara el logaritmo del precio con su media móvil y su desviación estándar dentro de la ventana.</p>
     <ol class="list-decimal pl-6 space-y-2">
       <li>Arrastra un nodo <strong class="text-white">Z-Score</strong> al lienzo.</li>
-      <li>Conecta la salida <strong>Serie de Precios</strong> de Feed de Precios con la entrada del Z-Score.</li>
-      <li>Deja la <strong>Ventana</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">252</code> días (aproximadamente un año bursátil).</li>
+      <li>Conecta la salida <strong>Serie de precios</strong> de Price Feed con la entrada del Z-Score.</li>
+      <li>Deja la <strong>Ventana (días)</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">252</code> días (aproximadamente un año bursátil).</li>
     </ol>
 
     <div class="bg-[#0a0a0a] border border-[#222] rounded-xl p-4 my-6 font-mono text-xs">
@@ -43,9 +43,9 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 3: Agrega el RSI y un Gráfico</h2>
     <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra un nodo <strong class="text-white">RSI</strong> (nodo Pro) al lienzo y conéctale la Serie de Precios de Feed de Precios.</li>
-      <li>Deja el <strong>Período</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">14</code> (el estándar).</li>
-      <li>Arrastra un nodo <strong class="text-white">Gráfico</strong>. Conecta la Serie de Precios de Feed de Precios a <strong>Serie Principal</strong>.</li>
+      <li>Arrastra un nodo <strong class="text-white">RSI</strong> (nodo Pro) al lienzo y conéctale la Serie de precios de Price Feed.</li>
+      <li>Deja el <strong>Período (días)</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">14</code> (el estándar).</li>
+      <li>Arrastra un nodo <strong class="text-white">Gráfico</strong>. Conecta la Serie de precios de Price Feed a <strong>Serie principal</strong>.</li>
       <li>Conecta la salida <strong>Serie RSI</strong> del nodo RSI a una superposición. El gráfico la dibuja en un panel debajo del precio.</li>
     </ol>
 
@@ -59,20 +59,20 @@
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 5: Ejecuta y lee el resultado</h2>
     <ol class="list-decimal pl-6 space-y-2">
       <li>Haz clic en <strong class="text-[#00c853]">▶ Ejecutar</strong>.</li>
-      <li>El nodo Z-Score muestra el último valor. La Alerta muestra <strong>Activada</strong> cuando el valor está bajo -2 y <strong>Vigilando</strong> en cualquier otro caso.</li>
+      <li>El nodo Z-Score muestra el último valor. La Alerta muestra <strong>Activada</strong> cuando el valor está bajo -2 y <strong>En vigilancia</strong> en cualquier otro caso.</li>
       <li>La Alerta solo informa su estado dentro del editor. No envía notificaciones, así que revisa el pipeline cuando quieras una actualización.</li>
     </ol>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
       <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">CONSEJO: revisa el pronóstico antes de confiar en una señal</h3>
-      <p class="text-[#ccc] text-sm">Agrega un nodo <strong class="text-white">Pronóstico</strong> a la Serie de Precios y conecta su salida Pronóstico al gráfico. La salida Habilidad vs Sin Cambio muestra cómo le fue al modelo elegido frente al pronóstico de "sin cambio" en el propio pasado de este activo. Si la habilidad es cercana a cero, el modelo no aporta ventaja aquí.</p>
+      <p class="text-[#ccc] text-sm">Agrega un nodo <strong class="text-white">Pronóstico</strong> a la Serie de precios y conecta su salida Pronóstico al gráfico. La salida Habilidad vs. sin cambio muestra cómo le fue al modelo elegido frente al pronóstico de "sin cambio" en el propio pasado de este activo. Si la habilidad es cercana a cero, el modelo no aporta ventaja aquí.</p>
     </div>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Ajusta tu estrategia</h2>
     <ul class="list-disc pl-6 space-y-2">
       <li><strong class="text-white">Acorta la ventana del Z-Score</strong> (por ejemplo, 60) para reaccionar a oscilaciones más cortas, a costa de más ruido.</li>
-      <li><strong class="text-white">Combina señales</strong> con un nodo Promedio Ponderado: conecta el RSI y el Z-Score a sus entradas y muestra el resultado.</li>
-      <li><strong class="text-white">Compara con una referencia</strong> usando Comparar con Referencia, por ejemplo contra un valor justo o un precio objetivo, para etiquetar el precio como Subvalorado o Sobrevalorado dentro de una banda de tolerancia.</li>
+      <li><strong class="text-white">Combina señales</strong> con un nodo Promedio ponderado: conecta el RSI y el Z-Score a sus entradas y muestra el resultado.</li>
+      <li><strong class="text-white">Compara con una referencia</strong> usando Comparar con referencia, por ejemplo contra un valor razonable o un precio objetivo, para etiquetar el precio como Subvaluado o Sobrevaluado dentro de una banda de tolerancia.</li>
     </ul>
 
     <div class="bg-[#0a0a0a] border border-[#222] rounded-xl p-4 my-6 font-mono text-xs">

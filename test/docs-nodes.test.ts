@@ -68,3 +68,20 @@ describe('pipeline node documentation', () => {
     })
   }
 })
+
+// Es/Pt articles must use the same node, port, field and option names the editor shows (i18n/locales/<lang>/nodes.ts).
+describe('localized node reference matches the editor names', () => {
+  for (const lang of ['es', 'pt'] as const) {
+    it(`pipeline-nodes-reference/${lang === 'es' ? 'Es' : 'Pt'}.vue uses the ${lang} names from nodes.ts`, async () => {
+      const nodes = (await import(`../i18n/locales/${lang}/nodes.ts`)).default as Record<string, any>
+      const page = read(`components/blog/pipeline-nodes-reference/${lang === 'es' ? 'Es' : 'Pt'}.vue`)
+      const names = (o?: Record<string, string>) => Object.values(o ?? {})
+      for (const [type, n] of Object.entries(nodes)) {
+        for (const name of [n.label, ...names(n.inputs), ...names(n.outputs), ...names(n.fields), ...names(n.options)]) {
+          assert.ok(page.includes(name), `${lang} reference is missing "${name}" (${type})`)
+        }
+      }
+      assert.ok(Object.keys(nodes).length === 0 || Object.keys(nodes).length >= nodeDefinitions.length, `${lang} nodes.ts is missing node types`)
+    })
+  }
+})

@@ -82,7 +82,7 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">O Pipeline: o superpoder da Kalmate</h2>
     <p>
-      Ao contrário dos terminais tradicionais, a Kalmate inclui um <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">pipeline de dados visual</NuxtLink> em que você conecta nós para criar análises sob medida. Arraste um <strong class="text-white">Símbolo</strong>, conecte-o a um <strong class="text-white">Feed de Preços</strong>, depois a um <strong class="text-white">Filtro de Kalman</strong> e a um <strong class="text-white">Gráfico</strong>, sem programar.
+      Ao contrário dos terminais tradicionais, a Kalmate inclui um <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">pipeline de dados visual</NuxtLink> em que você conecta nós para criar análises sob medida. Arraste um <strong class="text-white">Símbolo</strong>, conecte-o a um <strong class="text-white">Price Feed</strong>, depois a um <strong class="text-white">Filtro de Kalman</strong> e a um <strong class="text-white">Gráfico</strong>, sem programar.
     </p>
     <p>
       17 tipos de nó são gratuitos e 4 nós pro (SMA, EMA, RSI, Previsão) trazem indicadores avançados e previsões.
@@ -93,15 +93,15 @@
       <div class="grid grid-cols-3 gap-3 text-xs">
         <div class="bg-[#0a0a0a] rounded-lg p-3 border border-[#2979ff]/30">
           <div class="text-[#2979ff] font-bold">Entrada</div>
-          <div class="text-[#ccc] mt-1">Símbolo, Feed de Preços, Número, Moeda</div>
+          <div class="text-[#ccc] mt-1">Símbolo, Price Feed, Número, Moeda</div>
         </div>
         <div class="bg-[#0a0a0a] rounded-lg p-3 border border-[#00c853]/30">
           <div class="text-[#00c853] font-bold">Processamento</div>
-          <div class="text-[#ccc] mt-1">Filtro de Kalman, Z-Score, Base 100, Fundamentos, Valor Justo, Comparar com Referência, SMA, EMA, RSI, Previsão, Matemática, Média Ponderada, Notícias</div>
+          <div class="text-[#ccc] mt-1">Filtro de Kalman, Z-Score, Rebasear para 100, Fundamentos, Valor justo, Comparar com referência, SMA, EMA, RSI, Previsão, Matemática, Média ponderada, Notícias</div>
         </div>
         <div class="bg-[#0a0a0a] rounded-lg p-3 border border-[#ff69b4]/30">
           <div class="text-[#ff69b4] font-bold">Saída</div>
-          <div class="text-[#ccc] mt-1">Gráfico, Gráfico de Candles, Visor, Alerta</div>
+          <div class="text-[#ccc] mt-1">Gráfico, Gráfico de candles, Visor, Alerta</div>
         </div>
       </div>
     </div>

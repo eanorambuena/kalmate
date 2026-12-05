@@ -5,13 +5,15 @@
 </template>
 
 <script setup lang="ts">
-import En from '~/components/blog/pipeline-nodes-reference/En.vue'
-import Es from '~/components/blog/pipeline-nodes-reference/Es.vue'
-import Pt from '~/components/blog/pipeline-nodes-reference/Pt.vue'
-
 definePageMeta({ layout: 'landing' })
 
+// Each language body is a separate chunk; only the active locale is downloaded.
+const bodies = {
+  en: defineAsyncComponent(() => import('~/components/blog/pipeline-nodes-reference/En.vue')),
+  es: defineAsyncComponent(() => import('~/components/blog/pipeline-nodes-reference/Es.vue')),
+  pt: defineAsyncComponent(() => import('~/components/blog/pipeline-nodes-reference/Pt.vue')),
+} as const
+
 const { locale } = useI18n()
-const bodies = { en: En, es: Es, pt: Pt } as const
-const body = computed(() => bodies[locale.value as keyof typeof bodies] ?? En)
+const body = computed(() => bodies[locale.value as keyof typeof bodies] ?? bodies.en)
 </script>
