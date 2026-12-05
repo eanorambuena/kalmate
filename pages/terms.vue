@@ -3,63 +3,48 @@
     <Header />
 
     <main class="max-w-3xl mx-auto px-6 pt-24 pb-24">
-      <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">Terms of Service</h1>
-      <p class="text-[#888] text-sm mb-8">Last updated: June 2026</p>
+      <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">{{ $t('legal.terms.title') }}</h1>
+      <p class="text-[#888] text-sm mb-8">{{ $t('legal.updated') }}</p>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">1. Acceptance of Terms</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          By using Kalmate, you agree to these Terms of Service. If you do not agree, do not use the service.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.terms.s1.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.terms.s1.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">2. Service Description</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          Kalmate is a free financial data visualization tool that provides real-time market data from public APIs. The service is provided "as is" without any warranty.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.terms.s2.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.terms.s2.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">3. No Financial Advice</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          Kalmate does not provide financial advice, investment recommendations, or trading signals. All data is for informational and educational purposes only. Always consult a qualified financial advisor before making investment decisions.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.terms.s3.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.terms.s3.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">4. Data Accuracy</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          While we strive to provide accurate and timely data, we make no guarantees about the accuracy, completeness, or timeliness of the information displayed. Data may be delayed and should not be used for trading decisions.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.terms.s4.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.terms.s4.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">5. User Responsibilities</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          You agree not to misuse the service, including attempting to disrupt, overload, or gain unauthorized access to our systems.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.terms.s5.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.terms.s5.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">6. Limitation of Liability</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          Kalmate and its creators shall not be liable for any damages arising from the use or inability to use the service.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.terms.s6.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.terms.s6.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">7. Changes to Terms</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          We reserve the right to modify these terms at any time. Continued use of the service after changes constitutes acceptance of the new terms.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.terms.s7.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.terms.s7.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">8. Contact</h2>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.terms.s8.h') }}</h2>
         <p class="text-[#ccc] leading-relaxed">
-          For questions about these terms, contact:
-          <a href="mailto:a25.eanorambuena@gmail.com" class="text-[#00c853] hover:underline">a25.eanorambuena@gmail.com</a>
+          <i18n-t keypath="legal.terms.s8.p1" scope="global"><template #email><a href="mailto:a25.eanorambuena@gmail.com" class="text-[#00c853] hover:underline">{{ email }}</a></template></i18n-t>
         </p>
       </section>
     </main>
@@ -71,11 +56,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'landing' })
 
-useHead({
-  title: 'Terms of Service — Kalmate | Terms & Conditions',
-  meta: [
-    { name: 'description', content: 'Kalmate Terms of Service governing the use of the free open-source financial terminal, data pipeline, and portfolio tracking tools.' },
-    { name: 'keywords', content: 'kalmate terms, terms of service, financial terminal terms, open source terms' },
-  ],
-})
+const email = 'a25.eanorambuena@gmail.com'
+usePageSeo('terms')
 </script>

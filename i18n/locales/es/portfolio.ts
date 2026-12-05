@@ -12,5 +12,7 @@ export default {
   "value": "VALOR",
   "fill": "Completa todos los campos",
   "addFail": "No se pudo agregar la posición",
-  "deleted": "Posición eliminada"
+  "deleted": "Posición eliminada",
+  "addBtn": "AGREGAR",
+  "empty": "No hay posiciones. Agrega una arriba."
 }

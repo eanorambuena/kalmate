@@ -13,5 +13,7 @@ export default {
   "createFail": "Não foi possível criar o alerta",
   "deleted": "Alerta excluído",
   "rearmed": "Alerta reativado",
-  "rearmFail": "Não foi possível reativar o alerta"
+  "rearmFail": "Não foi possível reativar o alerta",
+  "createBtn": "CRIAR",
+  "empty": "Nenhum alerta configurado."
 }

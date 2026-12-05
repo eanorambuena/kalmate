@@ -160,17 +160,23 @@ export function lastValue(x: any): number | null {
   return s.length ? s[s.length - 1].value : null
 }
 
-const fmt = (min: number, max: number) => (v: number) =>
-  v.toLocaleString('en-US', { minimumFractionDigits: min, maximumFractionDigits: max })
+/** Locale used when none is passed: stable English, since results are also stored as data (node output text). */
+const DEFAULT_LOCALE = 'en-US'
 
-const fmt2 = fmt(2, 2)
-const fmt1 = fmt(1, 1)
-const fmtTrim = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 6 })
+const makeFmt = (locale: string) => {
+  const fmt = (min: number, max: number) => (v: number) =>
+    v.toLocaleString(locale, { minimumFractionDigits: min, maximumFractionDigits: max })
+  return { fmt2: fmt(2, 2), fmt1: fmt(1, 1), fmtTrim: (v: number) => v.toLocaleString(locale, { maximumFractionDigits: 6 }) }
+}
 
-/** Formats a value for display in the given unit. */
-export function formatValue(v: any, unit?: string): string {
+/**
+ * Formats a value for display in the given unit.
+ * Pass an Intl locale (e.g. 'es-CL') to localize separators; the default stays en-US so stored text is stable.
+ */
+export function formatValue(v: any, unit?: string, locale: string = DEFAULT_LOCALE): string {
   if (typeof v === 'string') return v
   if (!isFiniteNumber(v)) return '—'
+  const { fmt2, fmt1, fmtTrim } = makeFmt(locale)
 
   switch (unit) {
     case 'price':

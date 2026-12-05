@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { canonicalUrl } from '../../utils/seo'
 import { useCurrency } from '~/composables/useCurrency'
+import { fmtNumber, fmtBillions } from '~/utils/format'
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
+const { locale } = useI18n()
 
 const canonical = canonicalUrl('/terminal/screener')
 
@@ -30,21 +32,7 @@ const presets = [
   { label: 'growth', q: 'growth stocks', sort: 'regularMarketChangePercent', dir: 'desc' },
 ]
 
-useHead({
-  title: 'Stock Screener — Filter Thousands of Stocks & ETFs | Kalmate',
-  meta: [
-    { name: 'description', content: 'Screen and filter thousands of stocks, ETFs, forex, and crypto on Kalmate. Use pre-built presets or custom filters to find trading opportunities.' },
-    { name: 'keywords', content: 'kalmate screener, stock screener, stock filter, ETF screener, forex screener, crypto screener, trading opportunities, market screener' },
-    { property: 'og:title', content: 'Stock Screener — Filter Thousands of Stocks & ETFs | Kalmate' },
-    { property: 'og:description', content: 'Screen and filter thousands of stocks, ETFs, forex, and crypto on Kalmate. Use pre-built presets or custom filters.' },
-    { property: 'og:url', content: canonical },
-    { property: 'og:type', content: 'website' },
-    { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: 'Stock Screener | Kalmate' },
-    { name: 'twitter:description', content: 'Filter and sort thousands of instruments with the Kalmate stock screener.' },
-  ],
-  link: [{ rel: 'canonical', href: canonical }],
-})
+usePageSeo('screener', { canonical })
 
 async function search() {
   loading.value = true
@@ -211,10 +199,10 @@ onMounted(search)
                 {{ formatChangePercent(item.regularMarketChangePercent) }}
               </td>
               <td class="px-3 py-2 text-right font-mono text-[#ccc] hidden md:table-cell">
-                {{ item.regularMarketVolume?.toLocaleString() ?? '-' }}
+                {{ item.regularMarketVolume != null ? fmtNumber(item.regularMarketVolume, locale) : '-' }}
               </td>
               <td class="px-3 py-2 text-right font-mono text-[#ccc] hidden lg:table-cell">
-                {{ item.marketCap ? '$' + (item.marketCap / 1e9).toFixed(1) + 'B' : '-' }}
+                {{ item.marketCap ? fmtBillions(item.marketCap, locale, 1) : '-' }}
               </td>
             </tr>
           </tbody>

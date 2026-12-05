@@ -199,7 +199,7 @@ function selectSearchResult(symbol: string) {
           class="bg-[#00c853] text-black px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-[#00e060] hover:shadow-lg hover:shadow-[#00c853]/20 active:scale-95 transition-all duration-200 font-sans"
           @click="addHolding"
         >
-          ADD
+          {{ $t('portfolio.addBtn') }}
         </button>
       </div>
     </div>
@@ -266,7 +266,7 @@ function selectSearchResult(symbol: string) {
         <tbody>
           <tr v-if="holdings.length === 0">
             <td colspan="7" class="text-center text-[#ccc] py-12 text-xs font-sans">
-              No positions. Add one above.
+              {{ $t('portfolio.empty') }}
             </td>
           </tr>
           <tr

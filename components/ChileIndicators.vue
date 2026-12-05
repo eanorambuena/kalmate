@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import type { ChileIndicator } from '~/utils/types'
+import { fmtNumber, fmtDate } from '~/utils/format'
+
+const { locale } = useI18n()
 
 const FORMAT_CONFIG: Record<string, { decimals: number; suffix?: string }> = {
   uf: { decimals: 0 },
@@ -37,17 +40,14 @@ function formatVal(ind: ChileIndicator): string {
   const cfg = FORMAT_CONFIG[ind.codigo] || { decimals: 2 }
   const val = ind.valor
   if (val == null || isNaN(val)) return '-'
-  const fmt = val.toLocaleString('es-CL', {
-    minimumFractionDigits: cfg.decimals,
-    maximumFractionDigits: cfg.decimals,
-  })
+  const fmt = fmtNumber(val, locale.value, cfg.decimals)
   return cfg.suffix ? `${fmt}${cfg.suffix}` : `$${fmt}`
 }
 
 function formatDate(fecha: string): string {
   try {
     const d = new Date(fecha)
-    return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' })
+    return fmtDate(d, locale.value)
   } catch {
     return fecha
   }
@@ -75,7 +75,7 @@ onMounted(() => {
     <div class="text-xs text-[#ccc] mb-3 tracking-wider font-sans flex items-center gap-2" aria-live="polite" :aria-label="$t('chile.aria')">
       <span>{{ $t('chile.title') }}</span>
       <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" :aria-label="$t('common.updating')" />
-      <span class="text-[#666] text-[10px] ml-auto font-normal">mindicador.cl</span>
+      <span class="text-[#666] text-[10px] ml-auto font-normal">{{ 'mindicador.cl' }}</span>
     </div>
     <div v-if="error" role="alert" class="text-[#ff1744] text-xs py-4 text-center">{{ $t('common.noData') }}</div>
     <div v-else-if="pending && indicators.length === 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3" :aria-label="$t('common.loading')">

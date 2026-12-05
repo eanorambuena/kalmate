@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const { t } = useI18n()
+const { t, locale } = useI18n()
+import { fmtFixed } from '~/utils/format'
 const engineError = useEngineError()
 import PipelineChart, { type ChartLine } from './pipeline/PipelineChart.vue'
 
@@ -67,11 +68,11 @@ const lines = computed<ChartLine[]>(() => {
 })
 
 function formatPrice(v: number | null | undefined): string {
-  return v != null && Number.isFinite(v) ? '$' + v.toFixed(2) : '-'
+  return v != null && Number.isFinite(v) ? '$' + fmtFixed(v, locale.value, 2) : '-'
 }
 
 function pct(v: number | null | undefined, digits = 1): string {
-  return v != null && Number.isFinite(v) ? `${v > 0 ? '+' : ''}${(v * 100).toFixed(digits)}%` : '-'
+  return v != null && Number.isFinite(v) ? `${v > 0 ? '+' : ''}${fmtFixed(v * 100, locale.value, digits)}%` : '-'
 }
 
 const positionLabel = computed(() => {
@@ -83,9 +84,9 @@ const skillText = computed(() => {
   const b = data.value?.backtest
   if (!b?.n) return t('kalman.noHistory')
   const verdict = b.skill > 0
-    ? t('kalman.beat', { v: (b.skill * 100).toFixed(1) })
-    : t('kalman.notBeat', { v: (b.skill * 100).toFixed(1) })
-  return t('kalman.skill', { n: b.n, steps: STEPS, verdict, hit: (b.hitRate * 100).toFixed(0), cov: (b.coverage * 100).toFixed(0) })
+    ? t('kalman.beat', { v: fmtFixed(b.skill * 100, locale.value, 1) })
+    : t('kalman.notBeat', { v: fmtFixed(b.skill * 100, locale.value, 1) })
+  return t('kalman.skill', { n: b.n, steps: STEPS, verdict, hit: fmtFixed(b.hitRate * 100, locale.value, 0), cov: fmtFixed(b.coverage * 100, locale.value, 0) })
 })
 </script>
 

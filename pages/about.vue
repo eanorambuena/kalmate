@@ -54,7 +54,7 @@
       <section>
         <h2 class="text-2xl font-bold text-white mb-4">{{ $t('about.creatorTitle') }}</h2>
         <p class="text-[#ccc] leading-relaxed">
-          <i18n-t keypath="about.builtBy" tag="span"><template #name><a href="https://eanorambuena.github.io" target="_blank" rel="noopener noreferrer" class="text-[#00c853] hover:underline">Emmanuel Norambuena</a></template></i18n-t>
+          <i18n-t keypath="about.builtBy" tag="span"><template #name><a href="https://eanorambuena.github.io" target="_blank" rel="noopener noreferrer" class="text-[#00c853] hover:underline">{{ author }}</a></template></i18n-t>
         </p>
       </section>
     </main>
@@ -66,11 +66,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'landing' })
 
-useHead({
-  title: 'About Kalmate — Open-Source Financial Terminal & Data Pipeline',
-  meta: [
-    { name: 'description', content: 'Learn about Kalmate, the free open-source financial terminal with real-time market data, visual data pipeline editor, portfolio tracking, and professional charts. Built by Emmanuel Norambuena.' },
-    { name: 'keywords', content: 'kalmate, about kalmate, open source financial terminal, free market data, financial data pipeline, emmanuel norambuena' },
-  ],
-})
+const author = 'Emmanuel Norambuena'
+
+usePageSeo('about')
 </script>

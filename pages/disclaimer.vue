@@ -3,59 +3,44 @@
     <Header />
 
     <main class="max-w-3xl mx-auto px-6 pt-24 pb-24">
-      <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">Disclaimer</h1>
-      <p class="text-[#888] text-sm mb-8">Last updated: June 2026</p>
+      <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">{{ $t('legal.disclaimer.title') }}</h1>
+      <p class="text-[#888] text-sm mb-8">{{ $t('legal.updated') }}</p>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">No Financial Advice</h2>
-        <p class="text-[#ccc] leading-relaxed mb-4">
-          The information provided on Kalmate is for informational and educational purposes only. It does not constitute financial advice, investment advice, trading advice, or any other type of advice.
-        </p>
-        <p class="text-[#ccc] leading-relaxed">
-          You should not treat any content on this site as a recommendation to buy, sell, or hold any security or financial instrument.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.disclaimer.s1.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed mb-4">{{ $t('legal.disclaimer.s1.p1') }}</p>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.disclaimer.s1.p2') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">Data Accuracy</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          Market data displayed on Kalmate is provided by third-party sources (Yahoo Finance) and may be delayed. We do not guarantee the accuracy, completeness, or timeliness of the data. Do not use this data for trading decisions without verifying it with your broker or data provider.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.disclaimer.s2.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.disclaimer.s2.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">No Guarantee</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          Kalmate is provided "as is" without any representations or warranties, express or implied. We make no representations or warranties regarding the availability, reliability, or accuracy of the service.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.disclaimer.s3.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.disclaimer.s3.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">Investment Risk</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          Investing in financial markets involves substantial risk of loss. Past performance is not indicative of future results. You should consult a qualified financial advisor before making any investment decisions.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.disclaimer.s4.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.disclaimer.s4.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">Third-Party Links</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          Kalmate may contain links to third-party websites or services. We are not responsible for the content, privacy practices, or availability of these external sites.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.disclaimer.s5.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.disclaimer.s5.p1') }}</p>
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">Advertising</h2>
-        <p class="text-[#ccc] leading-relaxed">
-          Kalmate displays advertisements via Google AdSense. We do not endorse any products or services advertised on this site.
-        </p>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.disclaimer.s6.h') }}</h2>
+        <p class="text-[#ccc] leading-relaxed">{{ $t('legal.disclaimer.s6.p1') }}</p>
       </section>
 
       <section>
-        <h2 class="text-2xl font-bold text-white mb-4">Contact</h2>
+        <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.disclaimer.s7.h') }}</h2>
         <p class="text-[#ccc] leading-relaxed">
-          If you have questions about this disclaimer, contact:
-          <a href="mailto:a25.eanorambuena@gmail.com" class="text-[#00c853] hover:underline">a25.eanorambuena@gmail.com</a>
+          <i18n-t keypath="legal.disclaimer.s7.p1" scope="global"><template #email><a href="mailto:a25.eanorambuena@gmail.com" class="text-[#00c853] hover:underline">{{ email }}</a></template></i18n-t>
         </p>
       </section>
     </main>
@@ -67,11 +52,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'landing' })
 
-useHead({
-  title: 'Disclaimer — Kalmate | Financial Data & Investment Disclaimer',
-  meta: [
-    { name: 'description', content: 'Kalmate disclaimer. Market data is for informational purposes only and does not constitute financial advice. No guarantee of data accuracy.' },
-    { name: 'keywords', content: 'kalmate disclaimer, financial disclaimer, investment disclaimer, market data disclaimer' },
-  ],
-})
+const email = 'a25.eanorambuena@gmail.com'
+usePageSeo('disclaimer')
 </script>
