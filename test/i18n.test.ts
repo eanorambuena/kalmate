@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
 import pt from '../i18n/locales/pt.ts'
@@ -40,7 +41,7 @@ test('scanner finds template text but ignores bindings, attributes with > and br
 
 test('no file gains hardcoded template text (shrink test/i18n-baseline.json as files get translated)', () => {
   const baseline: Record<string, number> = JSON.parse(fs.readFileSync(new URL('./i18n-baseline.json', import.meta.url), 'utf8'))
-  const now = scanProject(new URL('..', import.meta.url).pathname)
+  const now = scanProject(fileURLToPath(new URL('..', import.meta.url)))
   const worse = Object.entries(now).filter(([f, n]) => n > (baseline[f] ?? 0)).map(([f, n]) => `${f}: ${n} (allowed ${baseline[f] ?? 0})`)
   assert.deepEqual(worse, [], 'run `node --experimental-strip-types scripts/i18n-scan.ts <file>` to list them')
 })
