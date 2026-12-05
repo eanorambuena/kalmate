@@ -4,5 +4,11 @@ export default {
   "logTitle": "Escala de preço logarítmica",
   "fitTitle": "Ajustar a todos os dados",
   "log": "Log",
-  "fit": "Ajustar"
+  "fit": "Ajustar",
+  "all": "Tudo",
+  "aria": "Gráfico",
+  "open": "A",
+  "high": "Máx",
+  "low": "Mín",
+  "close": "F"
 }

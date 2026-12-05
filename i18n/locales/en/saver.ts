@@ -5,5 +5,6 @@ export default {
   "download": "Download",
   "save": "Save",
   "none": "No saved pipelines",
-  "import": "Import"
+  "import": "Import",
+  "ok": "OK"
 }

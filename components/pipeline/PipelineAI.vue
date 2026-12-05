@@ -12,8 +12,8 @@
 
       <div class="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-0" ref="messagesRef">
         <div v-if="!conversation.length" class="text-[#666] text-xs text-center mt-12 leading-relaxed">
-          Describe the pipeline you want to build.<br>
-          {{ $t('ai.eg') }} <span class="text-[#888] font-mono">chart AAPL with SMA20</span> {{ $t('ai.or') }} <span class="text-[#888] font-mono">is NVDA undervalued</span>
+          {{ $t('ai.intro') }}<br>
+          {{ $t('ai.eg') }} <span class="text-[#888] font-mono">{{ $t('ai.example1') }}</span> {{ $t('ai.or') }} <span class="text-[#888] font-mono">{{ $t('ai.example2') }}</span>
         </div>
         <div v-for="(msg, i) in conversation" :key="i" class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
           <div class="text-xs max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed break-words" :class="msg.role === 'user' ? 'bg-[#00c853]/20 text-white' : 'bg-[#222] text-[#ccc]'">
@@ -30,7 +30,7 @@
       </div>
 
       <div v-if="result && !generating" class="px-4 py-1.5 bg-[#00c853]/10 border-t border-[#00c853]/20 text-[#00c853] text-[10px]">
-        {{ result.nodes.length }} nodes, {{ result.edges.length }} connections
+        {{ $t('ai.counts', { nodes: result.nodes.length, edges: result.edges.length }) }}
       </div>
 
       <div class="p-3 border-t border-[#222]">

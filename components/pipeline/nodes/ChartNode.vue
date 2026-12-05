@@ -23,7 +23,7 @@
       @keydown.escape="cancelLabel"
     />
 
-    <PipelineChart v-if="lines.length" :lines="lines" height="230px" :aria-label="`${displayLabel}: ${lines.length} series`">
+    <PipelineChart v-if="lines.length" :lines="lines" height="230px" :aria-label="$t('node.chartAria', { label: displayLabel, n: lines.length })">
       <template #actions>
         <button
           type="button"
@@ -45,7 +45,7 @@
         <Handle type="target" :position="Position.Left" :id="inp.id" class="w-2 h-2 !bg-[#2979ff] !border-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
         <Handle type="source" :position="Position.Left" :id="'left:' + inp.id" class="w-2 h-2 !bg-[#2979ff] !border-0 !opacity-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
         <span class="w-2 h-2 rounded-sm" :style="{ backgroundColor: HANDLE_COLORS[inp.id] }" />
-        <span class="text-[9px] text-[#aaa]">{{ connectedLabel(inp.id) ?? inp.label }}</span>
+        <span class="text-[9px] text-[#aaa]">{{ connectedLabel(inp.id) ?? nt.input('chartOutput', inp.id, inp.label) }}</span>
       </div>
     </div>
   </div>
@@ -65,10 +65,12 @@ const props = defineProps({
 
 const engineError = useEngineError()
 const { removeNodes } = useVueFlow()
+const nt = useNodeText()
+const { t } = useI18n()
 
 const def = nodeDefinitions.find(n => n.type === 'chartOutput')
 const inputs = def?.inputs ?? []
-const displayLabel = computed(() => props.data?.label || 'Chart')
+const displayLabel = computed(() => nt.displayLabel(props.data?.label || 'Chart'))
 
 const editing = ref(false)
 const editLabel = ref('')
@@ -82,7 +84,9 @@ function startEdit() {
 }
 
 function saveLabel() {
-  if (editLabel.value.trim()) props.data.label = editLabel.value.trim()
+  const next = editLabel.value.trim()
+  // Unchanged text keeps the stored default label, so it stays translatable.
+  if (next && next !== displayLabel.value) props.data.label = next
   editing.value = false
 }
 
@@ -110,7 +114,7 @@ const lines = computed<ChartLine[]>(() => {
     .filter((s: any) => Array.isArray(s?.points) && s.points.length)
     .map((s: any, i: number) => ({
       key: String(s.handle ?? i),
-      label: String(s.label ?? s.handle ?? `Series ${i + 1}`),
+      label: nt.displayLabel(String(s.label ?? s.handle ?? t('node.seriesN', { n: i + 1 }))),
       unit: s.unit ?? 'price',
       color: HANDLE_COLORS[s.handle] ?? '#ffd600',
       points: s.points,

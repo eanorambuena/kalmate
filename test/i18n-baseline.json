@@ -4,16 +4,10 @@
   "components/AppFooter.vue": 4,
   "components/ChileIndicators.vue": 1,
   "components/PortfolioTable.vue": 2,
-  "components/pipeline/PipelineAI.vue": 4,
-  "components/pipeline/PipelineEditor.vue": 9,
-  "components/pipeline/PipelineSaver.vue": 1,
-  "components/pipeline/ProModal.vue": 3,
-  "components/pipeline/nodes/CustomNode.vue": 3,
   "pages/about.vue": 1,
   "pages/contact.vue": 3,
   "pages/disclaimer.vue": 18,
   "pages/privacy.vue": 34,
-  "pages/terminal/pipeline.vue": 3,
   "pages/terminal/pricing.vue": 6,
   "pages/terms.vue": 19
 }
