@@ -66,6 +66,7 @@ import { useAIPipeline } from '~/composables/useAIPipeline'
 import { Sparkles } from '@lucide/vue'
 
 const { t } = useI18n()
+const engineError = useEngineError()
 
 const props = defineProps<{ modelValue: boolean }>()
 const emit = defineEmits<{
@@ -135,8 +136,8 @@ async function doGenerate() {
   nextTick(() => scrollBottom())
   const plan = await generate(q)
   if ('error' in plan) {
-    error.value = plan.error
-    conversation.value.push({ role: 'assistant', content: plan.error })
+    error.value = engineError(plan)
+    conversation.value.push({ role: 'assistant', content: error.value })
   } else {
     result.value = plan
     const summary = t('ai.ready', { nodes: plan.nodes.length, edges: plan.edges.length })

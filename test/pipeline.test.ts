@@ -535,7 +535,7 @@ describe('executors', () => {
 
   it('mathOp reports division by zero', async () => {
     const result = await executors.mathOp(mkCtx({ inputs: { operandA: 10, operandB: 0 }, data: { op: '/' } }))
-    assert.deepEqual(result, { error: 'Division by zero' })
+    assert.deepEqual(result, { error: 'Division by zero', errorCode: 'divisionByZero' })
   })
 
   it('mathOp defaults to addition when op is missing', async () => {
@@ -681,9 +681,9 @@ describe('full pipeline execution', () => {
       edges: [],
     }
     const results = await executePipeline(spec)
-    assert.deepEqual(results.n1, { error: 'Unknown node type' })
-    assert.deepEqual(results.n2, { error: 'Unknown node type' })
-    assert.deepEqual(results.n3, { error: 'Unknown node type' })
+    assert.deepEqual(results.n1, { error: 'Unknown node type', errorCode: 'unknownNodeType' })
+    assert.deepEqual(results.n2, { error: 'Unknown node type', errorCode: 'unknownNodeType' })
+    assert.deepEqual(results.n3, { error: 'Unknown node type', errorCode: 'unknownNodeType' })
   })
 
   it('handles circular edges without crashing', async () => {
@@ -698,8 +698,8 @@ describe('full pipeline execution', () => {
       ],
     }
     const results = await executePipeline(spec)
-    assert.deepEqual(results.a, { error: 'Circular connection' })
-    assert.deepEqual(results.b, { error: 'Circular connection' })
+    assert.deepEqual(results.a, { error: 'Circular connection', errorCode: 'circularConnection' })
+    assert.deepEqual(results.b, { error: 'Circular connection', errorCode: 'circularConnection' })
   })
 
   it('handles node with executor that throws', async () => {

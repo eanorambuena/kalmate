@@ -1,5 +1,6 @@
 import { nodeDefinitions } from '../utils/pipeline/nodeDefinitions.ts'
 import { validatePlan } from '../utils/pipeline/plan.ts'
+import { codedError, type CodedError } from '../utils/pipeline/errors.ts'
 
 type NodeSpec = {
   type: string
@@ -275,9 +276,9 @@ function parseKeywords(query: string): PipelinePlan {
 }
 
 export function useAIPipeline() {
-  async function generate(query: string): Promise<PipelinePlan | { error: string }> {
+  async function generate(query: string): Promise<PipelinePlan | CodedError> {
     if (!isValidQuery(query)) {
-      return { error: 'Describe the pipeline you want to build, e.g. "AAPL chart with SMA 20" or "BTC-USD candles"' }
+      return codedError('describePipeline')
     }
     try {
       const res: any = await $fetch('/api/generate-pipeline', {

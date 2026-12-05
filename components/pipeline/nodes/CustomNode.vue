@@ -91,7 +91,7 @@
 
     <!-- Result -->
     <div class="mb-1.5 min-h-[28px] flex flex-col items-center justify-center text-center gap-1">
-      <p v-if="result?.error" class="text-[#ff1744] text-[10px] leading-snug line-clamp-2 break-words">{{ result.error }}</p>
+      <p v-if="result?.error" class="text-[#ff1744] text-[10px] leading-snug line-clamp-2 break-words">{{ engineError(result) }}</p>
       <p v-else-if="headline" class="font-mono text-sm font-bold" :class="headline.cls">{{ headline.text }}</p>
       <span
         v-if="alert"
@@ -154,6 +154,7 @@
 
 <script setup lang="ts">
 const { t } = useI18n()
+const engineError = useEngineError()
 import { computed, nextTick, ref } from 'vue'
 import { Handle, Position, useVueFlow } from '@vue-flow/core'
 import { nodeDefinitions, currencies } from '../../../utils/pipeline/nodeDefinitions'

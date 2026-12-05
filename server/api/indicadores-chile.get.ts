@@ -1,3 +1,4 @@
+import { apiError } from '../utils/apiError'
 import { getCached, setCache } from '../../utils/cache'
 import type { ChileIndicator } from '../../utils/types'
 
@@ -35,6 +36,6 @@ export default defineEventHandler(async () => {
     setCache(cacheKey, indicators, 300_000)
     return indicators
   } catch (error: any) {
-    throw createError({ statusCode: 500, statusMessage: error.message })
+    throw apiError(500, 'upstreamError', { message: String(error?.message ?? 'unknown error') })
   }
 })
