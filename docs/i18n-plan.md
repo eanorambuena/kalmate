@@ -86,6 +86,9 @@ conflict there is a one-line fix.
 - [ ] `test/i18n-baseline.json` is `{}`, so any new hardcoded text fails CI
 - [ ] Playwright sweep of every page in es and pt: screenshot, flag leftover English words
 - [ ] Fix whatever the sweep finds
+- [ ] Scanner also catches literal `:placeholder="'...'"` bindings, single-quoted attributes and `label=` props (review of #11)
+- [ ] SEO: `hreflang` alternates and `og:locale` per language (review of #11)
+- [ ] AI planner: node labels it generates follow the visitor's language (review of #11)
 - [ ] Production check on kalmate.pages.dev after deploy
 
 ## Rules for every PR
