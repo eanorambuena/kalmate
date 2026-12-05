@@ -19,7 +19,8 @@ main ── PR A (foundation) ──┬── PR B  pipeline nodes + editor   (S
 ```
 
 ### Merge order (checked against main bc73e15)
-1. #12 C → 2. #13 B → 3. E (blog) → 4. D (pages) → 5. G (e2e) → 6. F.
+1. #12 C → 2. #13 B → 3. E (blog) → 4. D (pages) → 5. G (e2e) → 6. H (plans) → 7. F.
+H waits for B, C and D because it edits `PipelineEditor.vue`, `runner.ts` and `pricing.vue`.
 A trial merge of C + B + E on main passes 562 tests; the only conflict is the `package.json`
 test list (one line, expected). D must be rebased on main first (it was branched from the
 pre-squash foundation commit).
@@ -104,6 +105,16 @@ conflict there is a one-line fix.
 - [ ] `docs/e2e-coverage.md`: MECE map flow → spec; unit test enforces every flow has exactly one spec
 - [ ] Visual snapshots of the main flows at 1280 and 390
 - [ ] CI workflow `e2e.yml`
+
+### PR H — plans and entitlements (`feat/entitlements`, after B, C, D merge; before F)
+Today the plan is read straight from `localStorage('kalmate-plan')` in two places (editor reads it once on
+mount, pricing writes it), there is no single source of truth, and only some entry points check Pro.
+- [ ] `utils/billing/plans.ts`: plan ids (`free`, `pro`), features per plan, `isProNode(type)`, `canUse(plan, feature)` — pure, tested, ids never derived from translated text
+- [ ] `composables/usePlan.ts`: one shared `useState` store, reactive, loads/saves the storage key in one place, syncs across tabs (`storage` event), SSR-safe
+- [ ] Every gate uses the store: sidebar, templates, AI plans, **loading a saved pipeline**, pasting/importing, and the runner itself (a Pro node on the free plan fails with code `engine.proRequired` instead of running)
+- [ ] `utils/billing/checkout.ts`: pricing steps (plans → methods → activate) as a small state machine with a `PaymentProvider` interface; today's manual method is one provider, so a real one (Stripe, Mercado Pago…) plugs in later without touching pages
+- [ ] Server: `server/utils/entitlements.ts` with `getEntitlements(event)` used by Pro-only endpoints; returns the client-claimed plan for now, documented as the place to verify a real subscription
+- [ ] `data-testid` on every billing control; unit tests for gates and state machine; e2e billing specs in G pass
 
 ### Gaps found in self-review (owner)
 - [ ] D touched `pages/terminal/pipeline.vue` (owned by B) → reverted in D
