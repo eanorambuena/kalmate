@@ -8,6 +8,9 @@ export interface AccountUser { username: string; plan?: PlanId }
 /** One check plus one retry: a transient network error must not decide the account. */
 const CHECK_ATTEMPTS = 2
 
+// Bumped by logout. Module-level: one browser has one session, so every caller shares the counter.
+let generation = 0
+
 export function useAccount() {
   const user = useState<AccountUser | null>('account-user', () => null)
 
@@ -29,14 +32,17 @@ export function useAccount() {
    * waiting (`ready` stays false) until a later check succeeds.
    */
   async function refresh() {
+    const started = generation
     let data: { user: AccountUser | null } | null = null
-    for (let attempt = 0; attempt < CHECK_ATTEMPTS && data === null; attempt++) {
+    for (let attempt = 0; attempt < CHECK_ATTEMPTS && data === null && started === generation; attempt++) {
       try {
         data = await $fetch<{ user: AccountUser | null }>('/api/auth/me')
       } catch {
         data = null
       }
     }
+    // A logout ran while this check was in flight: its answer describes the old session, so drop it.
+    if (started !== generation) return
 
     if (data === null) {
       error.value = true
@@ -46,8 +52,9 @@ export function useAccount() {
 
     error.value = false
     const account = data.user ?? null
-    // Clear the account before resolving the plan: syncFromStorage ignores the store while signed in.
+    // Set the account and ready before the plan: a signed-out result then lets syncFromStorage apply the claim.
     user.value = account
+    ready.value = true
     if (account) {
       const accountPlan = parsePlan(account.plan)
       planStore.plan.value = accountPlan
@@ -55,13 +62,19 @@ export function useAccount() {
     } else {
       planStore.syncFromStorage()
     }
-    ready.value = true
   }
 
-  /** Signs out: the server ends the session; the plan goes back to Free even if the request fails. */
+  /**
+   * Signs out: the server ends the session, and the plan goes back to Free even if the request fails.
+   * A failed request is not rethrown: the local state is reset either way, and the next check
+   * settles the server side. Bumps the generation so an in-flight refresh cannot restore the account.
+   */
   async function logout() {
+    generation++
     try {
       await $fetch('/api/auth/logout', { method: 'POST' })
+    } catch {
+      // The local reset below still applies.
     } finally {
       user.value = null
       error.value = false

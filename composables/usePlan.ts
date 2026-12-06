@@ -53,6 +53,10 @@ export function usePlan() {
   })
 
   const signedIn = () => accountState().value != null
+  // Same keys as useAccount. A claim is only applied once the account check has settled without error.
+  const accountReady = useState<boolean>('account-ready', () => false)
+  const accountError = useState<boolean>('account-error', () => false)
+  const claimTrusted = () => accountReady.value && !accountError.value && !signedIn()
 
   /**
    * Changes the plan here, in localStorage and in the cookie (other tabs follow via `storage`).
@@ -79,9 +83,13 @@ export function usePlan() {
     }
   }
 
-  /** Settles the plan from cookie and localStorage (client only, after hydration; see resolvePlan). */
+  /**
+   * Settles the plan from cookie and localStorage (client only, after hydration; see resolvePlan).
+   * Skipped while the account state is unknown (not ready, or the last check failed): the claim is
+   * unverified and must not show Pro when the session could not be checked.
+   */
   function syncFromStorage() {
-    if (!isBrowser() || signedIn()) return
+    if (!isBrowser() || !claimTrusted()) return
     const store = localStore()
     const raw = readCookie(document.cookie, PLAN_COOKIE)
     const cookie = raw === undefined ? null : parsePlan(raw)
@@ -94,7 +102,7 @@ export function usePlan() {
 
   /** Applies a `storage` event from another tab. */
   function onStorage(e: StorageEvent) {
-    if (signedIn()) return
+    if (!claimTrusted()) return
     const next = planFromStorageEvent(e)
     if (next && next !== plan.value) {
       plan.value = next

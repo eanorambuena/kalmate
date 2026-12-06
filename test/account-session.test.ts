@@ -162,6 +162,67 @@ describe('a failed /api/auth/me does not fall back to the cookie claim', () => {
   })
 })
 
+describe('plan claims are ignored until the account state is known', () => {
+  it('a failed boot check never applies the cookie or localStorage Pro claim', async () => {
+    jar.set('kalmate-plan', 'pro')
+    store.set('kalmate-plan', 'pro')
+    replies['/api/auth/me'] = [{ status: 'fail' }]
+    const account = useAccount()
+    await account.refresh()
+    usePlan().syncFromStorage() // the post-hydration sync in plugins/plan.client.ts
+    assert.equal(usePlan().plan.value, 'free')
+    assert.equal(account.error.value, true)
+    assert.equal(account.ready.value, false)
+  })
+
+  it('SSR could not resolve the session (not ready, error): the claim is not applied on sync', () => {
+    jar.set('kalmate-plan', 'pro')
+    store.set('kalmate-plan', 'pro')
+    g.useState('account-ready', () => false).value = false
+    g.useState('account-error', () => false).value = true
+    usePlan().plan.value = 'free' // what the SSR plugin seeded
+    usePlan().syncFromStorage()
+    assert.equal(usePlan().plan.value, 'free')
+  })
+
+  it('a claim is applied once the signed-out check has settled', async () => {
+    jar.set('kalmate-plan', 'pro')
+    replies['/api/auth/me'] = [{ body: { user: null } }]
+    const account = useAccount()
+    await account.refresh()
+    assert.equal(account.ready.value, true)
+    assert.equal(usePlan().plan.value, 'pro', 'a settled signed-out check keeps the cookie claim')
+  })
+})
+
+describe('a refresh that started before logout cannot restore the account', () => {
+  it('a stale refresh that finishes after logout is discarded', async () => {
+    jar.set('kalmate-plan', 'pro')
+    store.set('kalmate-plan', 'pro')
+    let release!: () => void
+    const gate = new Promise<void>(r => { release = r })
+    g.$fetch = async (url: string) => {
+      calls.push(url)
+      if (url === '/api/auth/me') {
+        await gate
+        return proAccount
+      }
+      return { success: true }
+    }
+
+    const account = useAccount()
+    const pending = account.refresh()
+    await account.logout()
+    release()
+    await pending
+
+    assert.equal(account.user.value, null, 'the stale check does not sign the account back in')
+    assert.equal(usePlan().plan.value, 'free')
+    assert.equal(jar.get('kalmate-plan'), 'free')
+    assert.equal(store.get('kalmate-plan'), 'free')
+  })
+})
+
 describe('session recheck on focus and visibility', () => {
   function clock(start = 1_000_000) {
     let t = start
