@@ -3,7 +3,7 @@
     <div class="absolute top-3 left-3 w-72 bg-[#111] border border-[#333] rounded-xl p-3 pointer-events-auto shadow-2xl">
       <div class="flex items-center justify-between mb-2">
         <span class="text-[10px] font-bold text-[#2979ff] uppercase tracking-wider">{{ $t('saver.title') }}</span>
-        <button class="text-[#bbb] hover:text-white text-[9px]" @click="$emit('close')">✕</button>
+        <button class="text-[#bbb] hover:text-white text-[9px]" :aria-label="$t('common.close')" @click="$emit('close')">✕</button>
       </div>
 
       <div class="flex gap-1 mb-2">
@@ -24,7 +24,7 @@
         {{ $t('saver.none') }}
       </div>
 
-      <div v-for="(p, idx) in savedPipelines" :key="p.name" class="flex items-center gap-1 py-1.5 border-b border-[#222] last:border-0 group">
+      <div v-for="p in savedPipelines" :key="p.name" class="flex items-center gap-1 py-1.5 border-b border-[#222] last:border-0 group">
         <div v-if="editing === p.name" class="flex-1 flex gap-1">
           <input
             v-model="renameValue"
@@ -39,9 +39,9 @@
           <button data-testid="saver-load" class="flex-1 text-left text-[10px] text-[#bbb] hover:text-white truncate" @click="loadPipeline(p.name)">
             {{ p.name }}
           </button>
-          <button data-testid="saver-rename" class="text-[#666] hover:text-[#2979ff] text-[9px] hidden group-hover:inline" @click="startRename(p.name)" :title="$t('saver.rename')">✎</button>
-          <button data-testid="saver-download" class="text-[#666] hover:text-[#2979ff] text-[9px] hidden group-hover:inline" @click="downloadPipeline(p.name)" :title="$t('saver.download')">↓</button>
-          <button data-testid="saver-delete" class="text-[#666] hover:text-[#ff1744] text-[9px] hidden group-hover:inline" @click="deletePipeline(p.name)" :title="$t('common.delete')">✕</button>
+          <button data-testid="saver-rename" class="text-[#999] hover:text-[#2979ff] text-[11px] px-1 py-0.5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity" @click="startRename(p.name)" :title="$t('saver.rename')" :aria-label="$t('saver.renameItem', { name: p.name })">✎</button>
+          <button data-testid="saver-download" class="text-[#999] hover:text-[#2979ff] text-[11px] px-1 py-0.5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity" @click="downloadPipeline(p.name)" :title="$t('saver.download')" :aria-label="$t('saver.downloadItem', { name: p.name })">↓</button>
+          <button data-testid="saver-delete" class="text-[#999] hover:text-[#ff1744] text-[11px] px-1 py-0.5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity" @click="deletePipeline(p.name)" :title="$t('common.delete')" :aria-label="$t('saver.deleteItem', { name: p.name })">✕</button>
         </template>
       </div>
 

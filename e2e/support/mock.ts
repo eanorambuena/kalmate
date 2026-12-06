@@ -19,6 +19,27 @@ export interface MockApi {
 
 const JSON_HEADERS = { 'content-type': 'application/json' }
 
+/** Quarterly EPS and book value per share, oldest first, for the Valuation template (fair value node). */
+function fundamentalsHistoryFor(symbol: string) {
+  const today = new Date()
+  const points = []
+  for (let i = 23; i >= 0; i--) {
+    const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i * 3, 0))
+    points.push({
+      asOf: d.toISOString().slice(0, 10),
+      eps: 1.5 + (23 - i) * 0.05,
+      bookValuePerShare: 4 + (23 - i) * 0.1,
+      freeCashFlowPerShare: 1.2 + (23 - i) * 0.04,
+    })
+  }
+  const last = points[points.length - 1]!
+  return {
+    symbol,
+    current: { eps: last.eps, bookValuePerShare: last.bookValuePerShare, freeCashFlowPerShare: last.freeCashFlowPerShare, netIncome: null, freeCashFlow: null, shares: null, coverage: 1 },
+    points,
+  }
+}
+
 function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, headers: JSON_HEADERS, body: JSON.stringify(body) })
 }
@@ -70,6 +91,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
     }
     if (path === '/api/history') return json(route, historyFor(query.symbol ?? 'AAPL', query.range ?? '1mo', query.interval))
     if (path === '/api/kalman') return json(route, kalmanFor(query.symbol ?? 'AAPL'))
+    if (path === '/api/fundamentals/history') return json(route, fundamentalsHistoryFor(query.symbol ?? 'AAPL'))
     if (path === '/api/search') {
       const q = (query.q ?? '').toLowerCase()
       return json(route, SEARCH_CATALOG.filter(r => r.symbol.toLowerCase().startsWith(q) || r.shortname.toLowerCase().includes(q)))

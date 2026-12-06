@@ -251,3 +251,72 @@ test('pipeline.saver-download: a saved pipeline downloads as a .pipeline.json fi
   await page.getByTestId('saver-download').click()
   expect((await download).suggestedFilename()).toBe('My_trend.pipeline.json')
 })
+
+test.describe('touch device', () => {
+  test.use({ hasTouch: true })
+
+  test('pipeline.saver-touch: rename and delete buttons are tappable on a 390px screen without hovering', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page, '/terminal/pipeline')
+    await page.evaluate(() => {
+      localStorage.setItem('kalmate-pipelines', JSON.stringify([
+        { name: 'Alpha', data: JSON.stringify({ nodes: [], edges: [], counter: 0, autorun: true }), savedAt: new Date().toISOString() },
+      ]))
+    })
+    await page.reload()
+    await settle(page)
+    await page.getByTestId('saver-toggle').click()
+    await expect(page.getByTestId('saver-rename')).toBeVisible()
+    await expect(page.getByTestId('saver-rename')).toHaveAccessibleName('Rename Alpha')
+    await expect(page.getByTestId('saver-delete')).toHaveAccessibleName('Delete Alpha')
+    await page.getByTestId('saver-rename').tap()
+    await page.getByTestId('saver-rename-input').fill('Beta')
+    await page.getByTestId('saver-rename-ok').tap()
+    await expect(page.getByTestId('saver-load')).toHaveText('Beta')
+    await page.getByTestId('saver-delete').tap()
+    await expect(page.getByTestId('saver-load')).toHaveCount(0)
+  })
+})
+
+test('pipeline.saver-keyboard: row buttons are keyboard reachable on desktop', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.evaluate(() => {
+    localStorage.setItem('kalmate-pipelines', JSON.stringify([
+      { name: 'Alpha', data: JSON.stringify({ nodes: [], edges: [], counter: 0, autorun: true }), savedAt: new Date().toISOString() },
+    ]))
+  })
+  await page.reload()
+  await settle(page)
+  await page.getByTestId('saver-toggle').click()
+  await page.getByTestId('saver-load').focus()
+  await page.keyboard.press('Tab')
+  await expect(page.getByTestId('saver-rename')).toBeFocused()
+  await expect(page.getByTestId('saver-rename')).toHaveCSS('opacity', '1')
+})
+
+test('pipeline.undo: Ctrl+Z restores a node removed with Backspace', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('node-symbolInput').click()
+  await expect(nodes(page)).toHaveCount(1)
+  await nodes(page).first().click()
+  await page.keyboard.press('Backspace')
+  await expect(nodes(page)).toHaveCount(0)
+  await page.keyboard.press('Control+z')
+  await expect(nodes(page)).toHaveCount(1)
+})
+
+test('pipeline.i18n-legend: in Spanish the chart legend names the rebased output', async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: 'kalmate-locale', value: 'es', url: baseURL! }])
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'compare-two-assets')
+  await expect(page.getByText('Serie rebasada').first()).toBeVisible()
+})
+
+test('pipeline.canvas-controls: zoom, fit, lock and tutorial buttons have accessible names', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Zoom out' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Fit view' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Lock canvas' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Show tutorial' })).toBeVisible()
+})
