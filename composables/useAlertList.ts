@@ -9,8 +9,11 @@ export function useAlertList() {
     alerts.value = readList(browserStorage(), ALERTS_KEY, parseAlerts)
   }
 
-  function save(next: AlertCondition[]): boolean {
-    if (!writeList(browserStorage(), ALERTS_KEY, next)) return false
+  /** Applies a change to the stored list, re-reading storage first so other tabs' writes survive. */
+  function update(transform: (list: AlertCondition[]) => AlertCondition[]): boolean {
+    const storage = browserStorage()
+    const next = transform(readList(storage, ALERTS_KEY, parseAlerts))
+    if (!writeList(storage, ALERTS_KEY, next)) return false
     alerts.value = next
     return true
   }
@@ -18,15 +21,15 @@ export function useAlertList() {
   function add(input: Record<string, unknown>): AlertCondition | null {
     const alert = buildAlert(input, newId(), new Date().toISOString())
     if (!alert) return null
-    return save([...alerts.value, alert]) ? alert : null
+    return update(list => [...list, alert]) ? alert : null
   }
 
   function remove(id: string): boolean {
-    return save(alerts.value.filter(a => a.id !== id))
+    return update(list => list.filter(a => a.id !== id))
   }
 
   function rearm(id: string): boolean {
-    return save(alerts.value.map(a => (a.id === id ? { ...a, triggered: false } : a)))
+    return update(list => list.map(a => (a.id === id ? { ...a, triggered: false } : a)))
   }
 
   return { alerts, load, add, remove, rearm }

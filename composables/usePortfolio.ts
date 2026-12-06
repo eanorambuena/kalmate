@@ -9,21 +9,27 @@ export function usePortfolio() {
     holdings.value = readList(browserStorage(), PORTFOLIO_KEY, parseHoldings)
   }
 
+  /**
+   * Applies a change to the stored list. Re-reads storage first so a write from another open tab
+   * is not overwritten by this tab's older copy.
+   */
+  function update(transform: (list: PortfolioHolding[]) => PortfolioHolding[]): boolean {
+    const storage = browserStorage()
+    const next = transform(readList(storage, PORTFOLIO_KEY, parseHoldings))
+    if (!writeList(storage, PORTFOLIO_KEY, next)) return false
+    holdings.value = next
+    return true
+  }
+
   /** Returns the saved holding, or null when the input is invalid or storage refused the write. */
   function add(input: Record<string, unknown>): PortfolioHolding | null {
     const holding = buildHolding(input, newId(), new Date().toISOString())
     if (!holding) return null
-    const next = [...holdings.value, holding]
-    if (!writeList(browserStorage(), PORTFOLIO_KEY, next)) return null
-    holdings.value = next
-    return holding
+    return update(list => [...list, holding]) ? holding : null
   }
 
   function remove(id: string): boolean {
-    const next = holdings.value.filter(h => h.id !== id)
-    if (!writeList(browserStorage(), PORTFOLIO_KEY, next)) return false
-    holdings.value = next
-    return true
+    return update(list => list.filter(h => h.id !== id))
   }
 
   return { holdings, load, add, remove }

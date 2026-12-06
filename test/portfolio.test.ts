@@ -59,9 +59,19 @@ describe('portfolio in the browser', () => {
     assert.match(src, /portfolio\.invalid/)
   })
 
-  it('usePortfolio reads and writes through the versioned key without fetch', () => {
+  it('a write from another tab is not overwritten by a stale copy', () => {
+    const shared = memory()
+    const tabA = portfolioStore(shared)
+    const tabB = portfolioStore(shared)
+    assert.ok(tabB.add({ symbol: 'MSFT', shares: '1', avgPrice: '300' }))
+    assert.ok(tabA.add({ symbol: 'AAPL', shares: '2', avgPrice: '150' }))
+    assert.deepEqual(tabA.list().map(h => h.symbol).sort(), ['AAPL', 'MSFT'])
+  })
+
+  it('usePortfolio reads and writes through the versioned key without fetch, re-reading before each write', () => {
     const src = readFileSync(USE_PORTFOLIO, 'utf8')
     assert.match(src, /PORTFOLIO_KEY/)
+    assert.match(src, /readList\(storage, PORTFOLIO_KEY, parseHoldings\)/)
     assert.doesNotMatch(src, /\$fetch/)
   })
 })
