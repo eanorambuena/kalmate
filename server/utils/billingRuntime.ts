@@ -1,16 +1,18 @@
-// Shared request-side wiring for the billing routes: the runtime env, the account and KV handles,
-// and the provider picked by name. Secrets come only from the Cloudflare env or process.env, never
-// from the request.
+// Shared request-side wiring for the billing routes: the runtime env, the account, KV and billing
+// store handles, and the provider picked by name. Secrets come only from the Cloudflare env or
+// process.env, never from the request.
 import { kvFor, type KvLike } from '../../utils/auth/kv.ts'
 import { accountDbFor, type AccountDb } from '../../utils/auth/users.ts'
 import { providerFromEnv, type Env, type BillingProviderName } from '../../utils/billing/registry.ts'
 import type { BillingProvider } from '../../utils/billing/gateway.ts'
+import { billingStoreFor, type BillingStore } from '../../utils/billing/store.ts'
 import { SITE_URL } from '../../utils/seo.ts'
 
 export interface BillingRuntime {
   env: Env
   db: AccountDb
   kv: KvLike
+  store: BillingStore
 }
 
 export function billingRuntime(event: any): BillingRuntime {
@@ -18,7 +20,8 @@ export function billingRuntime(event: any): BillingRuntime {
   const proc: Env = typeof process !== 'undefined' && process.env ? process.env as Env : {}
   const env: Env = { ...proc }
   for (const [k, v] of Object.entries(cf ?? {})) if (typeof v === 'string') env[k] = v
-  return { env, db: accountDbFor(cf), kv: kvFor(cf) }
+  const kv = kvFor(cf)
+  return { env, db: accountDbFor(cf), kv, store: billingStoreFor(cf, kv) }
 }
 
 /** The configured provider, or null when its keys are missing (routes answer 503). */

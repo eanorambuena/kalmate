@@ -22,6 +22,8 @@ export interface WebhookRequest {
 export interface CheckoutAccount {
   id: string
   username: string
+  /** The payer's email, only when the request supplied one (Flow requires it). Never stored. */
+  email?: string
 }
 
 export interface CheckoutResult {
@@ -62,6 +64,27 @@ export class WebhookRejected extends Error {
     super(message)
     this.name = 'WebhookRejected'
   }
+}
+
+/**
+ * The HTTP status for a failed webhook. 400 when the event is malformed or fails verification (the
+ * provider should not retry it). 502 when verification could not be completed because an upstream
+ * call failed (the provider should retry). 503 is reserved for "provider not configured".
+ */
+export function webhookErrorStatus(err: unknown): 400 | 502 {
+  return err instanceof WebhookRejected ? 400 : 502
+}
+
+/** Parses a webhook body as a JSON object. Anything else is a rejected event, not an outage. */
+export function parseWebhookJson<T extends object>(body: string): T {
+  let data: unknown
+  try {
+    data = JSON.parse(body)
+  } catch {
+    throw new WebhookRejected('malformed json')
+  }
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new WebhookRejected('malformed json')
+  return data as T
 }
 
 /** HMAC-SHA256 hex digest with Web Crypto (available on Cloudflare Workers and Node). */

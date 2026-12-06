@@ -53,12 +53,15 @@ export function createFlowProvider(cfg: FlowConfig, fetchImpl: FetchLike = fetch
       const amount = cfg.priceClp[plan]
       if (!Number.isInteger(amount) || amount <= 0) throw new Error('flow: no CLP price for plan')
       // commerceOrder is our own reference; it is not the user id and it is not trusted on the way back.
+      // Flow needs the payer's email. It is sent to Flow for this request only; it is not stored.
+      if (!user.email) throw new Error('flow: payer email is required')
       const commerceOrder = `kal-${crypto.randomUUID().replace(/-/g, '').slice(0, 24)}`
       const form = await signedForm('/payment/create', {
         commerceOrder,
         subject: 'Kalmate Pro',
         currency: 'CLP',
         amount: String(amount),
+        email: user.email,
         urlConfirmation: `${cfg.siteUrl}/api/billing/webhook/flow`,
         urlReturn: `${cfg.siteUrl}/terminal/pricing`,
       })

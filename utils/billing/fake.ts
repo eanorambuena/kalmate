@@ -1,7 +1,7 @@
 // Test-only payment provider. It is built only when BILLING_FAKE_PROVIDER=1 AND BILLING_FAKE_SECRET is
 // set AND NODE_ENV is not 'production'. Otherwise the registry returns null and the routes answer 503.
 // Its "webhooks" are a JSON body {ref, status} carrying the shared secret in the x-fake-secret header.
-import { WebhookRejected, type BillingProvider, type CheckoutAccount, type OwnerLookup, type VerifiedEvent, type WebhookRequest } from './gateway.ts'
+import { WebhookRejected, parseWebhookJson, type BillingProvider, type CheckoutAccount, type OwnerLookup, type VerifiedEvent, type WebhookRequest } from './gateway.ts'
 import type { PlanId } from './plans.ts'
 
 export interface FakeConfig {
@@ -19,7 +19,7 @@ export function createFakeProvider(cfg: FakeConfig): BillingProvider {
     },
     async verifyWebhook(req: WebhookRequest, ownerOf: OwnerLookup): Promise<VerifiedEvent | null> {
       if (req.headers['x-fake-secret'] !== cfg.secret) throw new WebhookRejected('fake: bad secret')
-      const data = JSON.parse(req.body) as { ref?: string; status?: VerifiedEvent['status'] }
+      const data = parseWebhookJson<{ ref?: string; status?: VerifiedEvent['status'] }>(req.body)
       if (!data.ref || !data.status) throw new WebhookRejected('fake: malformed')
       const owner = await ownerOf(data.ref)
       if (!owner) throw new WebhookRejected('fake: unknown ref')
