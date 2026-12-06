@@ -100,9 +100,9 @@ describe('fundamentals history', () => {
     const out = await svc.fundamentalsHistory('MSFT')
     assert.equal(out.current.eps, 10)
     assert.equal(out.points.length, 24)
-    assert.equal(out.points[0].eps, null)
-    assert.equal(out.points[23].eps, 10)
-    assert.ok('bookValuePerShare' in out.points[0] && 'freeCashFlowPerShare' in out.points[0])
+    assert.equal(out.points[0]!.eps, null)
+    assert.equal(out.points[23]!.eps, 10)
+    assert.ok('bookValuePerShare' in out.points[0]! && 'freeCashFlowPerShare' in out.points[0])
     assert.equal(log.filter(u => u.includes('companyfacts')).length, 1)
   })
 

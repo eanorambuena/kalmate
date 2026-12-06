@@ -45,13 +45,21 @@
 
 <script setup lang="ts">
 const { t } = useI18n()
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, type Component } from 'vue'
 import Modal from '../Modal.vue'
 import { Shuffle, Plus, Link2, Package, Diamond, Play } from '@lucide/vue'
 
+interface TutorialStep {
+  icon: Component
+  color: string
+  title: string
+  text: string
+  code?: string[]
+}
+
 const show = ref(false)
 
-const steps = computed(() => [
+const steps = computed((): TutorialStep[] => [
   { icon: Shuffle, color: '#2979ff', title: t('tutorial.welcome.title'), text: t('tutorial.welcome.text') },
   { icon: Plus, color: '#2979ff', title: t('tutorial.add.title'), text: t('tutorial.add.text') },
   { icon: Link2, color: '#00c853', title: t('tutorial.connect.title'), text: t('tutorial.connect.text') },
@@ -61,7 +69,7 @@ const steps = computed(() => [
 ])
 
 const currentStep = ref(0)
-const step = computed(() => steps.value[currentStep.value])
+const step = computed(() => steps.value[currentStep.value]!)
 
 function next() {
   if (currentStep.value < steps.value.length - 1) {

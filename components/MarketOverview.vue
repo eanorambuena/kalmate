@@ -38,10 +38,9 @@ const indices = computed<IndexDisplay[]>(() => {
   <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-3 card-hover">
     <div class="text-xs text-[#ccc] mb-3 tracking-wider font-sans flex items-center gap-2" aria-live="polite" :aria-label="$t('markets.indicesAria')">
       <span>{{ $t('markets.indicesTitle') }}</span>
-      <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" :aria-label="$t('common.updating')" />
+      <span v-if="loading" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" :aria-label="$t('common.updating')" />
     </div>
-    <div v-if="error" role="alert" class="text-[#ff1744] text-xs py-4 text-center">{{ $t('common.noData') }}</div>
-    <div v-else-if="pending && indices.length === 0" class="grid grid-cols-2 md:grid-cols-4 gap-3" :aria-label="$t('common.loading')">
+    <div v-if="loading && indices.length === 0" class="grid grid-cols-2 md:grid-cols-4 gap-3" :aria-label="$t('common.loading')">
       <div v-for="i in 4" :key="i" class="rounded-lg p-3">
         <div class="skeleton h-3 w-16 mb-2" />
         <div class="skeleton h-5 w-24 mb-1" />

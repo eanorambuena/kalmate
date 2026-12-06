@@ -164,7 +164,7 @@ describe('stock splits', () => {
   })
 
   it('snapshotSeries passes the splits through', () => {
-    const [s] = snapshotSeries(eps, ['2020-09-15'], split4)
+    const s = snapshotSeries(eps, ['2020-09-15'], split4)[0]!
     assert.equal(s.eps, 2)
   })
 })

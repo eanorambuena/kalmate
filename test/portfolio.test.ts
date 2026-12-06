@@ -26,7 +26,7 @@ describe('PortfolioTable', () => {
       `addToast (linea ${addToastLine + 1}) debe estar despues de newSymbol.value = '' (linea ${clearLine + 1})`
     )
     assert.ok(
-      lines[addToastLine].includes('symbol') || lines[addToastLine].includes('`${symbol'),
+      lines[addToastLine]!.includes('symbol') || lines[addToastLine]!.includes('`${symbol'),
       `addToast debe usar la variable local 'symbol' no 'newSymbol.value'`
     )
   })

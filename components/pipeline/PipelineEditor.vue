@@ -272,7 +272,7 @@
 <script setup lang="ts">
 const { t, te, locale } = useI18n()
 const nt = useNodeText()
-import { VueFlow, useVueFlow } from '@vue-flow/core'
+import { VueFlow, useVueFlow, type NodeTypesObject } from '@vue-flow/core'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
 import { layoutPlan, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
 import { pipelineNodeTypes } from '../../utils/billing/plans'
@@ -304,7 +304,8 @@ const STORAGE_KEY = 'kalmate-pipeline'
 const AUTO_RUN_DELAY_MS = 400
 const SAVE_DELAY_MS = 300
 
-const nodeTypes = { custom: CustomNode, chart: ChartNode, candle: CandleNode }
+// Vue Flow types node components as NodeProps-typed; these SFCs take the same props at runtime.
+const nodeTypes = { custom: CustomNode, chart: ChartNode, candle: CandleNode } as unknown as NodeTypesObject
 const flowContainer = ref<HTMLElement | null>(null)
 const { screenToFlowCoordinate } = useVueFlow()
 
@@ -695,7 +696,7 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
     : null
   const originX = existingMaxX === null ? 80 : existingMaxX + LAYOUT_COLUMN_GAP
   const defs = plan.nodes.map(spec => nodeDefinitions.find(n => n.type === spec.type))
-  const positions = layoutPlan(plan.nodes.length, plan.edges, i => NODE_HEIGHT[nodeTypeFor(plan.nodes[i].type)] ?? 200, { x: originX, y: 80 })
+  const positions = layoutPlan(plan.nodes.length, plan.edges, i => NODE_HEIGHT[nodeTypeFor(plan.nodes[i]!.type)] ?? 200, { x: originX, y: 80 })
 
   plan.nodes.forEach((spec, i) => {
     const def = defs[i]
@@ -703,7 +704,7 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
     nodeCounter++
     const id = `${spec.type}-${nodeCounter}`
     idMap.set(i, id)
-    newNodes.push(makeNode(def, id, positions[i], { ...structuredClone(def.defaultData), ...(spec.data ?? {}) }))
+    newNodes.push(makeNode(def, id, positions[i]!, { ...structuredClone(def.defaultData), ...(spec.data ?? {}) }))
   })
 
   const allNodes = [...nodes.value, ...newNodes]

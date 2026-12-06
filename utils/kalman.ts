@@ -25,7 +25,7 @@ export function localTrendFilter(
   const qSlope = q * 0.01
   const R = 1
 
-  const y0 = Math.log(prices[0])
+  const y0 = Math.log(prices[0]!)
   let level = y0
   let slope = 0
   // Covariance P = [[p00, p01], [p01, p11]]
@@ -34,7 +34,7 @@ export function localTrendFilter(
   let p11 = 0.01
 
   smoothed.push(Math.exp(level))
-  deviation.push(prices[0] / smoothed[0] - 1)
+  deviation.push(prices[0]! / smoothed[0]! - 1)
 
   for (let i = 1; i < n; i++) {
     // Predict: x' = F x with F = [[1, 1], [0, 1]]; P' = F P F^T + Q
@@ -45,7 +45,7 @@ export function localTrendFilter(
     const q11 = p11 + qSlope
 
     // Update with scalar observation y = level + v, H = [1, 0]
-    const y = Math.log(prices[i])
+    const y = Math.log(prices[i]!)
     const S = q00 + R
     const k0 = q00 / S
     const k1 = q01 / S
@@ -60,7 +60,7 @@ export function localTrendFilter(
 
     const s = Math.exp(level)
     smoothed.push(s)
-    deviation.push(prices[i] / s - 1)
+    deviation.push(prices[i]! / s - 1)
   }
 
   return { smoothed, deviation }

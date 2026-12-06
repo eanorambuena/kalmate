@@ -118,13 +118,13 @@
           <div v-for="(weight, idx) in data.weights" :key="'in-' + idx" class="flex items-center gap-1 relative pl-3">
             <Handle type="target" :position="Position.Left" :id="`in${idx}`" class="w-2 h-2 !bg-[#2979ff] !border-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
             <Handle type="source" :position="Position.Left" :id="`left:in${idx}`" class="w-2 h-2 !bg-[#2979ff] !border-0 !opacity-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
-            <span class="text-[9px] text-[#bbb] w-7 flex-shrink-0">{{ $t('node.inShort', { n: idx + 1 }) }}</span>
+            <span class="text-[9px] text-[#bbb] w-7 flex-shrink-0">{{ $t('node.inShort', { n: Number(idx) + 1 }) }}</span>
             <input
               v-model.number="data.weights[idx]"
               type="number"
               step="0.1"
               min="0"
-              :title="$t('node.weightOf', { n: idx + 1 })"
+              :title="$t('node.weightOf', { n: Number(idx) + 1 })"
               class="nodrag w-12 bg-[#222] border border-[#444] rounded px-1.5 py-0.5 text-white text-[10px] font-mono outline-none focus:border-[#00c853]"
             />
           </div>

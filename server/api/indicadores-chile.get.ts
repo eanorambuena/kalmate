@@ -31,7 +31,7 @@ export default defineEventHandler(async () => {
           valor: ind.valor,
         }
       })
-      .filter(Boolean)
+      .filter((ind): ind is ChileIndicator => ind !== null)
 
     setCache(cacheKey, indicators, 300_000)
     return indicators

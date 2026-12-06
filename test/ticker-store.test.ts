@@ -31,14 +31,14 @@ describe('ticker store', () => {
     const { db, calls } = fakeDb({ symbol: 'DUOL', cik: '0001562088', source: 'sec-map' })
     const rec = await getStoredTicker(db, 'duol')
     assert.equal(rec?.cik, '0001562088')
-    assert.deepEqual(calls[0].args, ['DUOL'])
+    assert.deepEqual(calls[0]!.args, ['DUOL'])
   })
 
   it('writes a resolved ticker with an upsert', async () => {
     const { db, calls } = fakeDb()
     await saveTicker(db, { symbol: 'meta', cik: '0001326801', source: 'sec-map' })
-    assert.match(calls[0].sql, /INSERT INTO tickers/)
-    assert.equal(calls[0].args[0], 'META')
+    assert.match(calls[0]!.sql, /INSERT INTO tickers/)
+    assert.equal(calls[0]!.args[0], 'META')
   })
 
   it('is a no-op without a database and never throws', async () => {

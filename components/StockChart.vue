@@ -20,7 +20,7 @@ let chart: ReturnType<typeof createChart> | null = null
 
 function isIntraday(data: ChartData[]): boolean {
   if (data.length < 2) return false
-  const gaps = data.slice(1).map((d, i) => d.timestamp - data[i].timestamp)
+  const gaps = data.slice(1).map((d, i) => d.timestamp - data[i]!.timestamp)
   const avgGap = gaps.reduce((a, b) => a + b, 0) / gaps.length
   return avgGap < 86400
 }

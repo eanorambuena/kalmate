@@ -24,14 +24,14 @@ describe('indicators', () => {
     assert.equal(sma.length, prices.length)
     assert.equal(sma[3], 0) // first 4 (indices 0-3) are 0
     assert.equal(sma[4], (100 + 102 + 101 + 103 + 105) / 5)
-    assert.ok(sma[sma.length - 1] > 0)
+    assert.ok(sma[sma.length - 1]! > 0)
   })
 
   it('calcRSI returns values in 0-100 range', () => {
     const rsi = calcRSI(prices, 14)
     assert.equal(rsi.length, prices.length)
-    assert.ok(rsi[rsi.length - 1] >= 0)
-    assert.ok(rsi[rsi.length - 1] <= 100)
+    assert.ok(rsi[rsi.length - 1]! >= 0)
+    assert.ok(rsi[rsi.length - 1]! <= 100)
   })
 
   it('calcRSI with flat prices returns 50', () => {
@@ -45,8 +45,8 @@ describe('indicators', () => {
     const downtrend = [56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 44, 44]
     const rsiUp = calcRSI(uptrend, 14)
     const rsiDown = calcRSI(downtrend, 14)
-    assert.ok(rsiUp[rsiUp.length - 1] > 80)
-    assert.ok(rsiDown[rsiDown.length - 1] < 20)
+    assert.ok(rsiUp[rsiUp.length - 1]! > 80)
+    assert.ok(rsiDown[rsiDown.length - 1]! < 20)
   })
 
   it('calcRSI all-gains returns 100', () => {
@@ -71,17 +71,17 @@ describe('indicators', () => {
     const data = [10, 12, 11, 13, 14]
     const ema = calcEMA(data, 3)
     const k = 2 / (3 + 1)
-    let expected = data[0]
+    let expected = data[0]!
     const known: number[] = []
     for (let i = 0; i < data.length; i++) {
       if (i === 0) {
-        expected = data[0]
+        expected = data[0]!
       } else {
-        expected = data[i] * k + expected * (1 - k)
+        expected = data[i]! * k + expected * (1 - k)
       }
       known.push(expected)
     }
-    known.forEach((v, i) => assert.ok(Math.abs(ema[i] - v) < 1e-9))
+    known.forEach((v, i) => assert.ok(Math.abs(ema[i]! - v) < 1e-9))
   })
 
   it('calcRSI returns finite values within 0-100 for all samples', () => {
@@ -105,19 +105,19 @@ describe('executors', () => {
   })
 
   it('symbolInput returns symbol from data', async () => {
-    const result = await executors.symbolInput(mkCtx({ data: { symbol: 'GOOGL' } }))
+    const result = await executors.symbolInput!(mkCtx({ data: { symbol: 'GOOGL' } }))
     assert.equal(result.symbol, 'GOOGL')
   })
 
   it('symbolInput defaults to AAPL', async () => {
-    const result = await executors.symbolInput(mkCtx({ data: {} }))
+    const result = await executors.symbolInput!(mkCtx({ data: {} }))
     assert.equal(result.symbol, 'AAPL')
   })
 
   it('priceFeed returns error when fetch fails', async () => {
     global.fetch = async () => ({ ok: false, status: 429, json: async () => ({ statusMessage: 'Rate limited' }) }) as any
     const ctx = mkCtx({ inputs: { symbol: 'TEST' } })
-    const result = await executors.priceFeed(ctx)
+    const result = await executors.priceFeed!(ctx)
     assert.ok(result.error)
     assert.equal(result.symbol, 'TEST')
     global.fetch = origFetch
@@ -129,7 +129,7 @@ describe('executors', () => {
       json: async () => candles([100, 101, 102]),
     }) as any
     const ctx = mkCtx({ inputs: { symbol: 'AAPL' } })
-    const result = await executors.priceFeed(ctx)
+    const result = await executors.priceFeed!(ctx)
     assert.equal(result.symbol, 'AAPL')
     assert.equal(result.price, 102)
     assert.deepEqual(result.priceSeries.map((p: any) => p.value), [100, 101, 102])
@@ -148,7 +148,7 @@ describe('executors', () => {
       return { ok: false, status: 404, json: async () => ({}) } as any
     }) as any
     const ctx = mkCtx({ inputs: { symbol: 'CFMITNIPSA' } })
-    const result = await executors.priceFeed(ctx)
+    const result = await executors.priceFeed!(ctx)
     assert.equal(result.symbol, 'CFMITNIPSA.SN')
     assert.equal(result.price, 101)
     assert.deepEqual(result.candleSeries.map((c: any) => c.close), [100, 101])
@@ -166,7 +166,7 @@ describe('executors', () => {
       return { ok: false, status: 404, json: async () => ({}) } as any
     }) as any
     const ctx = mkCtx({ inputs: { symbol: 'CFMITNIPSA.SN' } })
-    const result = await executors.priceFeed(ctx)
+    const result = await executors.priceFeed!(ctx)
     assert.equal(result.symbol, 'CFMITNIPSA.SN')
     assert.equal(calls, 1)
     global.fetch = origFetch
@@ -174,59 +174,59 @@ describe('executors', () => {
 
   it('chartOutput passes through inputs', async () => {
     const ctx = mkCtx({ inputs: { price: 150, mainSeries: [100, 150], overlayA: [110, 140] } })
-    const result = await executors.chartOutput(ctx)
+    const result = await executors.chartOutput!(ctx)
     assert.equal(result.price, 150)
     assert.deepEqual(result.mainSeries.map((p: any) => p.value), [100, 150])
     assert.deepEqual(result.overlayA.map((p: any) => p.value), [110, 140])
   })
 
   it('display shows the value formatted with its unit', async () => {
-    const result = await executors.display(mkCtx({ inputs: { value: 200 }, meta: { value: { unit: 'price', label: 'Price' } } }))
+    const result = await executors.display!(mkCtx({ inputs: { value: 200 }, meta: { value: { unit: 'price', label: 'Price' } } }))
     assert.equal(result.value, 200)
     assert.equal(result.text, '200.00')
   })
 
   it('alertOutput reports whether the value crosses the threshold', async () => {
-    const result = await executors.alertOutput(mkCtx({ inputs: { value: 1 }, data: { threshold: 0.05 } }))
+    const result = await executors.alertOutput!(mkCtx({ inputs: { value: 1 }, data: { threshold: 0.05 } }))
     assert.equal(result.value, 1)
     assert.equal(result.triggered, true)
   })
 
   it('smaIndicator calculates SMA from price series', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: prices }, data: { period: 5 } })
-    const result = await executors.smaIndicator(ctx)
+    const result = await executors.smaIndicator!(ctx)
     assert.ok(Array.isArray(result.smaSeries))
     assert.equal(result.smaSeries.length, prices.length - 4, 'warm-up points are dropped')
   })
 
   it('smaIndicator matches calcSMA exactly', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: prices }, data: { period: 5 } })
-    const result = await executors.smaIndicator(ctx)
+    const result = await executors.smaIndicator!(ctx)
     assert.deepEqual(result.smaSeries.map((p: any) => p.value), calcSMA(prices, 5).slice(4))
     assert.equal(result.smaSeries.map((p: any) => p.value)[0], (100 + 102 + 101 + 103 + 105) / 5)
   })
 
   it('smaIndicator applies period from data', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: prices }, data: { period: 3 } })
-    const result = await executors.smaIndicator(ctx)
+    const result = await executors.smaIndicator!(ctx)
     assert.deepEqual(result.smaSeries.map((p: any) => p.value), calcSMA(prices, 3).slice(2))
   })
 
   it('smaIndicator uses default period 20 when not provided', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: longPrices } })
-    const result = await executors.smaIndicator(ctx)
+    const result = await executors.smaIndicator!(ctx)
     assert.deepEqual(result.smaSeries.map((p: any) => p.value), calcSMA(longPrices, 20).slice(19))
   })
 
   it('smaIndicator returns error for short series', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: [100] } })
-    const result = await executors.smaIndicator(ctx)
+    const result = await executors.smaIndicator!(ctx)
     assert.ok(result.error)
   })
 
   it('rsiIndicator returns last RSI value and series', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: prices }, data: { period: 14 } })
-    const result = await executors.rsiIndicator(ctx)
+    const result = await executors.rsiIndicator!(ctx)
     assert.ok(typeof result.rsiValue === 'number')
     assert.ok(Array.isArray(result.rsiSeries))
     assert.equal(result.rsiSeries.length, prices.length - 14, 'first `period` points are dropped')
@@ -235,7 +235,7 @@ describe('executors', () => {
   it('rsiIndicator matches calcRSI and rsiValue is last element', async () => {
     const period = 14
     const ctx = mkCtx({ inputs: { priceSeries: prices }, data: { period } })
-    const result = await executors.rsiIndicator(ctx)
+    const result = await executors.rsiIndicator!(ctx)
     const expected = calcRSI(prices, period).slice(period)
     assert.deepEqual(result.rsiSeries.map((p: any) => p.value), expected)
     assert.equal(result.rsiValue, expected[expected.length - 1])
@@ -244,20 +244,20 @@ describe('executors', () => {
 
   it('rsiIndicator returns error for short series', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: [100] } })
-    const result = await executors.rsiIndicator(ctx)
+    const result = await executors.rsiIndicator!(ctx)
     assert.ok(result.error)
   })
 
   it('forecastNode returns forecast array of anchor plus steps', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 10 } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     assert.ok(Array.isArray(result.forecastSeries))
     assert.equal(result.forecastSeries.length, 11, 'forecast includes the anchor + steps')
   })
 
   it('forecastNode values and bands are positive and finite', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 10 } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     for (const p of result.forecastSeries) {
       assert.ok(Number.isFinite(p.value) && p.value > 0)
       assert.ok(Number.isFinite(p.lower) && p.lower > 0)
@@ -267,7 +267,7 @@ describe('executors', () => {
 
   it('forecastNode bands widen with the horizon', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 10 } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     const width = result.forecastSeries.map((p: any) => p.upper - p.lower)
     for (let i = 1; i < width.length; i++) {
       assert.ok(width[i] >= width[i - 1], `band width at step ${i}`)
@@ -276,19 +276,19 @@ describe('executors', () => {
 
   it('forecastNode forecast length follows steps config', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 5 } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     assert.equal(result.forecastSeries.length, 6)
   })
 
   it('forecastNode uses default steps when not provided', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: longPrices } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     assert.equal(result.forecastSeries.length, 31)
   })
 
   it('forecastNode starts exactly at the last observed price (C0 contact)', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 5 } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     const lastPrice = longPrices[longPrices.length - 1]
     const anchor = result.forecastSeries[0].value
     assert.equal(anchor, lastPrice, 'forecast must emanate from the last price, no level bias')
@@ -296,17 +296,17 @@ describe('executors', () => {
 
   it('forecastNode first future step does not jump absurdly from the last move (C1 contact)', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 5 } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     const anchor = result.forecastSeries[0].value
     const step1 = result.forecastSeries[1].value
     const horizonMove = step1 - anchor
-    const lastObservedMove = longPrices[longPrices.length - 1] - longPrices[longPrices.length - 2]
+    const lastObservedMove = longPrices[longPrices.length - 1]! - longPrices[longPrices.length - 2]!
     assert.ok(Math.abs(horizonMove) < Math.abs(lastObservedMove) * 3 + 1, 'first step slope is not absurd vs recent move')
   })
 
   it('forecastNode anchor band collapses onto the last price, later steps are real bands', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 8 } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     const anchor = result.forecastSeries[0]
     assert.equal(anchor.lower, anchor.value, 'no uncertainty at the observed anchor')
     assert.equal(anchor.upper, anchor.value, 'no uncertainty at the observed anchor')
@@ -319,7 +319,7 @@ describe('executors', () => {
   it('forecastNode of a flat series stays near the flat level', async () => {
     const flat = Array.from({ length: 70 }, () => 100)
     const ctx = mkCtx({ inputs: { priceSeries: flat }, data: { steps: 10 } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     for (const p of result.forecastSeries) {
       assert.ok(Math.abs(p.value - 100) / 100 < 0.15, `forecast=${p.value}`)
     }
@@ -328,7 +328,7 @@ describe('executors', () => {
   it('forecastNode follows positive trend', async () => {
     const trending = Array.from({ length: 70 }, (_, i) => 100 + i * 2)
     const ctx = mkCtx({ inputs: { priceSeries: trending }, data: { steps: 10 } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     const v = result.forecastSeries.map((p: any) => p.value)
     const lastSmoothed = v[0] - (v[1] - v[0])
     assert.ok(v[v.length - 1] > lastSmoothed)
@@ -336,14 +336,14 @@ describe('executors', () => {
 
   it('forecastNode returns error for short series', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: [100, 101, 102] } })
-    const result = await executors.forecastNode(ctx)
+    const result = await executors.forecastNode!(ctx)
     assert.ok(result.error)
   })
 
   it('forecastNode runs every model with valid output', async () => {
     for (const model of ['auto', 'drift', 'ar', 'meanReversion']) {
       const ctx = mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 8, model } })
-      const result = await executors.forecastNode(ctx)
+      const result = await executors.forecastNode!(ctx)
       assert.equal(result.forecastSeries.length, 9, `${model} forecast length`)
       for (const p of result.forecastSeries) {
         assert.ok(Number.isFinite(p.value) && p.value > 0, `${model} forecast finite/positive`)
@@ -359,8 +359,8 @@ describe('executors', () => {
     const trending = Array.from({ length: 70 }, (_, i) => 100 + i * 2)
     for (const model of ['auto', 'drift', 'ar', 'meanReversion']) {
       const ctx = mkCtx({ inputs: { priceSeries: trending }, data: { steps: 6, model } })
-      const result = await executors.forecastNode(ctx)
-      const last = trending[trending.length - 1]
+      const result = await executors.forecastNode!(ctx)
+      const last = trending[trending.length - 1]!
       const anchor = result.forecastSeries[0].value
       const first = result.forecastSeries[1].value
       const lastF = result.forecastSeries[result.forecastSeries.length - 1].value
@@ -371,15 +371,15 @@ describe('executors', () => {
   })
 
   it('forecastNode model defaults to auto when not provided', async () => {
-    const withDefault = await executors.forecastNode(mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 6 } }))
-    const withAuto = await executors.forecastNode(mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 6, model: 'auto' } }))
+    const withDefault = await executors.forecastNode!(mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 6 } }))
+    const withAuto = await executors.forecastNode!(mkCtx({ inputs: { priceSeries: longPrices }, data: { steps: 6, model: 'auto' } }))
     assert.equal(withDefault.forecastSeries.length, 7)
     assert.deepEqual(withDefault.forecastSeries.map((p: any) => p.value), withAuto.forecastSeries.map((p: any) => p.value))
   })
 
   it('kalmanFilter returns smoothed, deviation, deviationPct and signal', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: prices } })
-    const result = await executors.kalmanFilter(ctx)
+    const result = await executors.kalmanFilter!(ctx)
     assert.ok(Array.isArray(result.smoothed))
     assert.ok(Array.isArray(result.deviation))
     assert.equal(typeof result.deviationPct, 'number')
@@ -389,11 +389,11 @@ describe('executors', () => {
 
   it('kalmanFilter signal is +1 (undervalued) when the last point is well below trend, -1 when well above', async () => {
     const trendSeries = Array.from({ length: 40 }, (_, i) => 100 * Math.exp(0.002 * i))
-    const lastBelow = [...trendSeries.slice(0, -1), trendSeries[trendSeries.length - 1] * 0.6]
-    const lastAbove = [...trendSeries.slice(0, -1), trendSeries[trendSeries.length - 1] * 1.5]
+    const lastBelow = [...trendSeries.slice(0, -1), trendSeries[trendSeries.length - 1]! * 0.6]
+    const lastAbove = [...trendSeries.slice(0, -1), trendSeries[trendSeries.length - 1]! * 1.5]
 
-    const below = await executors.kalmanFilter(mkCtx({ inputs: { priceSeries: lastBelow } }))
-    const above = await executors.kalmanFilter(mkCtx({ inputs: { priceSeries: lastAbove } }))
+    const below = await executors.kalmanFilter!(mkCtx({ inputs: { priceSeries: lastBelow } }))
+    const above = await executors.kalmanFilter!(mkCtx({ inputs: { priceSeries: lastAbove } }))
 
     assert.equal(below.signal, 1, 'price below equilibrium must be buy-leaning (+1)')
     assert.equal(above.signal, -1, 'price above equilibrium must be overvalued (-1)')
@@ -401,14 +401,14 @@ describe('executors', () => {
 
   it('kalmanFilter returns error for short series', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: [100, 101] } })
-    const result = await executors.kalmanFilter(ctx)
+    const result = await executors.kalmanFilter!(ctx)
     assert.ok(result.error)
   })
 
   it('newsOutput returns error when fetch fails', async () => {
     global.fetch = async () => ({ ok: false, status: 500 }) as any
     const ctx = mkCtx({ inputs: { symbol: 'AAPL' } })
-    const result = await executors.newsOutput(ctx)
+    const result = await executors.newsOutput!(ctx)
     assert.ok(result.error)
     assert.deepEqual(result.headlines, [])
     global.fetch = origFetch
@@ -423,7 +423,7 @@ describe('executors', () => {
       ],
     }) as any
     const ctx = mkCtx({ inputs: { symbol: 'AAPL' } })
-    const result = await executors.newsOutput(ctx)
+    const result = await executors.newsOutput!(ctx)
     assert.equal(result.count, 2)
     assert.equal(result.headlines[0], 'AAPL surges')
     assert.deepEqual(result.headlines, ['AAPL surges', 'New iPhone released'])
@@ -436,44 +436,44 @@ describe('executors', () => {
       ok: true,
       json: async () => [],
     }) as any
-    const result = await executors.newsOutput(mkCtx({ inputs: { symbol: 'AAPL' } }))
+    const result = await executors.newsOutput!(mkCtx({ inputs: { symbol: 'AAPL' } }))
     assert.equal(result.count, 0)
     assert.deepEqual(result.headlines, [])
     global.fetch = origFetch
   })
 
   it('currencyInput returns symbol from data', async () => {
-    const result = await executors.currencyInput(mkCtx({ data: { from: 'EUR', to: 'USD' } }))
+    const result = await executors.currencyInput!(mkCtx({ data: { from: 'EUR', to: 'USD' } }))
     assert.equal(result.symbol, 'EURUSD=X')
   })
 
   it('currencyInput defaults to USDCLP', async () => {
-    const result = await executors.currencyInput(mkCtx({ data: {} }))
+    const result = await executors.currencyInput!(mkCtx({ data: {} }))
     assert.equal(result.symbol, 'USDCLP=X')
   })
 
   it('candleChart passes candle series from candleSeries', async () => {
     const ohlcData = [{ timestamp: 1_700_000_000, open: 100, high: 105, low: 99, close: 103 }]
-    const result = await executors.candleChart(mkCtx({ inputs: { candleSeries: ohlcData } }))
+    const result = await executors.candleChart!(mkCtx({ inputs: { candleSeries: ohlcData } }))
     assert.deepEqual(result.candleSeries, [{ timestamp: 1_700_000_000_000, open: 100, high: 105, low: 99, close: 103 }])
   })
 
   it('candleChart passes overlay series', async () => {
     const ohlcData = [{ timestamp: 1_700_000_000, open: 100, high: 105, low: 99, close: 103 }]
     const overlay = [101, 102, 103]
-    const result = await executors.candleChart(mkCtx({ inputs: { candleSeries: ohlcData, overlayA: overlay } }))
+    const result = await executors.candleChart!(mkCtx({ inputs: { candleSeries: ohlcData, overlayA: overlay } }))
     assert.equal(result.candleSeries.length, 1)
     assert.deepEqual(result.overlayA.map((p: any) => p.value), overlay)
   })
 
   it('candleChart returns null candle series with no input', async () => {
-    const result = await executors.candleChart(mkCtx({ inputs: {} }))
+    const result = await executors.candleChart!(mkCtx({ inputs: {} }))
     assert.equal(result.candleSeries, null)
   })
 
   it('emaIndicator calculates EMA from price series', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: prices }, data: { period: 5 } })
-    const result = await executors.emaIndicator(ctx)
+    const result = await executors.emaIndicator!(ctx)
     assert.ok(Array.isArray(result.emaSeries))
     assert.equal(result.emaSeries.length, prices.length - 4, 'warm-up points are dropped')
   })
@@ -481,7 +481,7 @@ describe('executors', () => {
   it('emaIndicator matches calcEMA exactly after the warm-up', async () => {
     const period = 5
     const ctx = mkCtx({ inputs: { priceSeries: prices }, data: { period } })
-    const result = await executors.emaIndicator(ctx)
+    const result = await executors.emaIndicator!(ctx)
     assert.deepEqual(result.emaSeries.map((p: any) => p.value), calcEMA(prices, period).slice(period - 1))
     assert.equal(result.emaSeries[0].value, calcEMA(prices, period)[period - 1])
   })
@@ -489,84 +489,84 @@ describe('executors', () => {
   it('emaIndicator smooths and lags the raw price', async () => {
     const period = 3
     const ctx = mkCtx({ inputs: { priceSeries: prices }, data: { period } })
-    const result = await executors.emaIndicator(ctx)
+    const result = await executors.emaIndicator!(ctx)
     const ema = result.emaSeries.map((p: any) => p.value)
     for (let i = 1; i < ema.length; i++) {
-      const expected = prices[i + period - 1] * (2 / (period + 1)) + ema[i - 1] * (1 - 2 / (period + 1))
+      const expected = prices[i + period - 1]! * (2 / (period + 1)) + ema[i - 1] * (1 - 2 / (period + 1))
       assert.ok(Math.abs(ema[i] - expected) < 1e-9)
     }
   })
 
   it('emaIndicator returns error for short series', async () => {
     const ctx = mkCtx({ inputs: { priceSeries: [100] } })
-    const result = await executors.emaIndicator(ctx)
+    const result = await executors.emaIndicator!(ctx)
     assert.ok(result.error)
   })
 
   it('scalarInput returns value from data', async () => {
-    const result = await executors.scalarInput(mkCtx({ data: { value: 42 } }))
+    const result = await executors.scalarInput!(mkCtx({ data: { value: 42 } }))
     assert.equal(result.scalar, 42)
   })
 
   it('scalarInput defaults to 1', async () => {
-    const result = await executors.scalarInput(mkCtx({ data: {} }))
+    const result = await executors.scalarInput!(mkCtx({ data: {} }))
     assert.equal(result.scalar, 1)
   })
 
   it('mathOp adds two scalars', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: { op: '+' } }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: { op: '+' } }))
     assert.equal(result.scalar, 15)
   })
 
   it('mathOp subtracts scalars', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: { op: '-' } }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: { op: '-' } }))
     assert.equal(result.scalar, 5)
   })
 
   it('mathOp multiplies scalars', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: { op: '*' } }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: { op: '*' } }))
     assert.equal(result.scalar, 50)
   })
 
   it('mathOp divides scalars', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: { op: '/' } }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: { op: '/' } }))
     assert.equal(result.scalar, 2)
   })
 
   it('mathOp reports division by zero', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: 10, operandB: 0 }, data: { op: '/' } }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: 10, operandB: 0 }, data: { op: '/' } }))
     assert.deepEqual(result, { error: 'Division by zero', errorCode: 'divisionByZero' })
   })
 
   it('mathOp defaults to addition when op is missing', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: {} }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: 10, operandB: 5 }, data: {} }))
     assert.equal(result.scalar, 15)
   })
 
   it('mathOp adds two arrays element-wise', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: [1, 2, 3], operandB: [4, 5, 6] }, data: { op: '+' } }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: [1, 2, 3], operandB: [4, 5, 6] }, data: { op: '+' } }))
     assert.ok(Array.isArray(result.scalar))
     assert.deepEqual(result.scalar, [5, 7, 9])
   })
 
   it('mathOp subtracts two arrays', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: [10, 20, 30], operandB: [1, 2, 3] }, data: { op: '-' } }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: [10, 20, 30], operandB: [1, 2, 3] }, data: { op: '-' } }))
     assert.ok(Array.isArray(result.scalar))
     assert.deepEqual(result.scalar, [9, 18, 27])
   })
 
   it('mathOp multiplies two arrays element-wise', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: [2, 3, 4], operandB: [5, 6, 7] }, data: { op: '*' } }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: [2, 3, 4], operandB: [5, 6, 7] }, data: { op: '*' } }))
     assert.deepEqual(result.scalar, [10, 18, 28])
   })
 
   it('mathOp divides two arrays element-wise', async () => {
-    const result = await executors.mathOp(mkCtx({ inputs: { operandA: [10, 20, 30], operandB: [2, 4, 5] }, data: { op: '/' } }))
+    const result = await executors.mathOp!(mkCtx({ inputs: { operandA: [10, 20, 30], operandB: [2, 4, 5] }, data: { op: '/' } }))
     assert.deepEqual(result.scalar, [5, 5, 6])
   })
 
   it('portfolioInput computes weighted average', async () => {
-    const result = await executors.portfolioInput(mkCtx({
+    const result = await executors.portfolioInput!(mkCtx({
       inputs: { operandA: 100, operandB: 200 },
       data: { weights: [2, 1] },
     }))
@@ -574,7 +574,7 @@ describe('executors', () => {
   })
 
   it('portfolioInput handles single input', async () => {
-    const result = await executors.portfolioInput(mkCtx({
+    const result = await executors.portfolioInput!(mkCtx({
       inputs: { operandA: 150 },
       data: { weights: [1] },
     }))
@@ -582,7 +582,7 @@ describe('executors', () => {
   })
 
   it('portfolioInput handles more than two inputs', async () => {
-    const result = await executors.portfolioInput(mkCtx({
+    const result = await executors.portfolioInput!(mkCtx({
       inputs: { operandA: 100, operandB: 200, operandC: 300 },
       data: { weights: [1, 1, 2] },
     }))
@@ -590,7 +590,7 @@ describe('executors', () => {
   })
 
   it('portfolioInput reports an error with no inputs', async () => {
-    const result = await executors.portfolioInput(mkCtx({ data: { weights: [1, 1] } }))
+    const result = await executors.portfolioInput!(mkCtx({ data: { weights: [1, 1] } }))
     assert.equal(result.error, 'Connect at least one input')
   })
 })

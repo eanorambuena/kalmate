@@ -28,7 +28,7 @@ function noisySeries(n: number): number[] {
 function sumSqDiffLog(smoothed: number[]): number {
   let total = 0
   for (let i = 1; i < smoothed.length; i++) {
-    const d = Math.log(smoothed[i]) - Math.log(smoothed[i - 1])
+    const d = Math.log(smoothed[i]!) - Math.log(smoothed[i - 1]!)
     total += d * d
   }
   return total
@@ -40,8 +40,8 @@ describe('localTrendFilter', () => {
     for (const p of PRESETS) {
       const { smoothed, deviation } = localTrendFilter(prices, p)
       for (let i = 0; i < prices.length; i++) {
-        assert.ok(Math.abs(smoothed[i] - 42) < 1e-9, `${p} smoothed[${i}]=${smoothed[i]}`)
-        assert.ok(Math.abs(deviation[i]) < 1e-9, `${p} deviation[${i}]=${deviation[i]}`)
+        assert.ok(Math.abs(smoothed[i]! - 42) < 1e-9, `${p} smoothed[${i}]=${smoothed[i]}`)
+        assert.ok(Math.abs(deviation[i]!) < 1e-9, `${p} deviation[${i}]=${deviation[i]}`)
       }
     }
   })
@@ -50,7 +50,7 @@ describe('localTrendFilter', () => {
     const prices = Array.from({ length: 600 }, (_, i) => 100 * Math.pow(1.001, i))
     for (const p of PRESETS) {
       const { deviation } = localTrendFilter(prices, p)
-      const last = deviation[deviation.length - 1]
+      const last = deviation[deviation.length - 1]!
       assert.ok(Math.abs(last) < 0.002, `${p} last deviation ${last}`)
     }
   })
@@ -70,8 +70,8 @@ describe('localTrendFilter', () => {
       const short = localTrendFilter(prices.slice(0, 300), p)
       const long = localTrendFilter(prices, p)
       for (let i = 0; i < 300; i++) {
-        assert.ok(Math.abs(short.smoothed[i] - long.smoothed[i]) < 1e-12, `${p} smoothed[${i}]`)
-        assert.ok(Math.abs(short.deviation[i] - long.deviation[i]) < 1e-12, `${p} deviation[${i}]`)
+        assert.ok(Math.abs(short.smoothed[i]! - long.smoothed[i]!) < 1e-12, `${p} smoothed[${i}]`)
+        assert.ok(Math.abs(short.deviation[i]! - long.deviation[i]!) < 1e-12, `${p} deviation[${i}]`)
       }
     }
   })
@@ -94,7 +94,7 @@ describe('localTrendFilter', () => {
     assert.deepEqual(empty.smoothed, [])
     assert.deepEqual(empty.deviation, [])
     const one = localTrendFilter([100, 101])
-    assert.ok(Math.abs(one.smoothed[0] - 100) < 1e-9)
-    assert.ok(Math.abs(one.deviation[0]) < 1e-9)
+    assert.ok(Math.abs(one.smoothed[0]! - 100) < 1e-9)
+    assert.ok(Math.abs(one.deviation[0]!) < 1e-9)
   })
 })

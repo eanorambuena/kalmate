@@ -72,7 +72,7 @@ export async function updateHolding(id: string, update: Partial<PortfolioHolding
   const portfolio = await getPortfolio(env)
   const index = portfolio.holdings.findIndex(h => h.id === id)
   if (index !== -1) {
-    portfolio.holdings[index] = { ...portfolio.holdings[index], ...update }
+    portfolio.holdings[index] = { ...portfolio.holdings[index]!, ...update }
     await savePortfolio(portfolio, env)
   }
 }
@@ -111,7 +111,7 @@ export async function updateAlert(id: string, update: Partial<AlertCondition>, e
   const alerts = await getAlerts(env)
   const index = alerts.findIndex(a => a.id === id)
   if (index !== -1) {
-    alerts[index] = { ...alerts[index], ...update }
+    alerts[index] = { ...alerts[index]!, ...update }
     await saveAlerts(alerts, env)
   }
 }

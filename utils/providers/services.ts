@@ -152,8 +152,8 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
     async quotes(symbols) {
       const list = symbols.map(s => s.trim()).filter(Boolean).sort()
       const key = `yahoo:quotes:${list.join(',')}`
-      return cached(storeFor(MIN), key, { source: 'yahoo', ttlMs: MIN },
-        () => list.length === 1 ? up.quote(list[0]).then(withMarketCaps) : up.quotes(list))
+      return cached<any>(storeFor(MIN), key, { source: 'yahoo', ttlMs: MIN },
+        () => list.length === 1 ? up.quote(list[0]!).then(withMarketCaps) : up.quotes(list))
     },
 
     search(query) {

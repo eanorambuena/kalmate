@@ -11,7 +11,7 @@ test('getQuotes never runs more than 6 Yahoo calls at once', async () => {
     inFlight++; peak = Math.max(peak, inFlight)
     await new Promise(r => setTimeout(r, 5))
     inFlight--
-    const sym = decodeURIComponent(String(url).split('/chart/')[1].split('?')[0])
+    const sym = decodeURIComponent(String(url).split('/chart/')[1]!.split('?')[0]!)
     return new Response(JSON.stringify(chart(sym)))
   }) as any
   try {

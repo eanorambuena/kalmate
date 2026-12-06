@@ -3,10 +3,10 @@ export function calcSMA(data: number[], period: number): number[] {
   if (data.length === 0 || period < 1) return result
   let sum = 0
   for (let i = 0; i < data.length; i++) {
-    sum += data[i]
+    sum += data[i]!
     if (i >= period - 1) {
       result[i] = sum / period
-      sum -= data[i - period + 1]
+      sum -= data[i - period + 1]!
     }
   }
   return result
@@ -27,7 +27,7 @@ export function calcRSI(data: number[], period: number): number[] {
   let sumGain = 0
   let sumLoss = 0
   for (let k = 1; k <= period; k++) {
-    const diff = data[k] - data[k - 1]
+    const diff = data[k]! - data[k - 1]!
     if (diff > 0) sumGain += diff
     else sumLoss -= diff
   }
@@ -36,7 +36,7 @@ export function calcRSI(data: number[], period: number): number[] {
   result[period] = rsiOf(avgGain, avgLoss)
 
   for (let i = period + 1; i < n; i++) {
-    const diff = data[i] - data[i - 1]
+    const diff = data[i]! - data[i - 1]!
     const gain = diff > 0 ? diff : 0
     const loss = diff < 0 ? -diff : 0
     avgGain = (avgGain * (period - 1) + gain) / period
@@ -49,10 +49,10 @@ export function calcRSI(data: number[], period: number): number[] {
 export function calcEMA(data: number[], period: number): number[] {
   const result: number[] = []
   const multiplier = 2 / (period + 1)
-  let ema = data[0]
+  let ema = data[0]!
   for (let i = 0; i < data.length; i++) {
     if (i === 0) { result.push(ema); continue }
-    ema = data[i] * multiplier + ema * (1 - multiplier)
+    ema = data[i]! * multiplier + ema * (1 - multiplier)
     result.push(ema)
   }
   return result

@@ -23,7 +23,7 @@ function files(root: string, rel = ''): string[] {
 export function scanTemplate(src: string): string[] {
   const m = src.match(/<template>([\s\S]*)<\/template>/)
   if (!m) return []
-  let tpl = m[1].replace(/<!--[\s\S]*?-->/g, '')
+  let tpl = m[1]!.replace(/<!--[\s\S]*?-->/g, '')
   for (const node of IGNORE_NODES) {
     tpl = tpl.replace(new RegExp(`<${node}\\b[^>]*\\/>`, 'g'), '')
     tpl = tpl.replace(new RegExp(`<${node}\\b[\\s\\S]*?<\\/${node}>`, 'g'), '')
@@ -36,7 +36,7 @@ export function scanTemplate(src: string): string[] {
     if (text && !isIgnoredText(text)) out.push(text)
   }
   for (const a of tpl.matchAll(/\s(?:placeholder|title|aria-label|alt)="([^"]*)"/g)) {
-    const value = a[1].trim()
+    const value = a[1]!.trim()
     if (value && !isIgnoredText(value)) out.push(value)
   }
   return out

@@ -131,7 +131,7 @@ const CHART_INPUTS = ['overlayA', 'overlayB', 'overlayC'] as const
 function stepsFrom(query: string): number {
   const m = normalizeText(query).toLowerCase().match(/(\d+)\s*(?:dias?|days?|steps?|d)\b/)
   if (!m) return DEFAULT_STEPS
-  return Math.min(252, Math.max(5, parseInt(m[1], 10)))
+  return Math.min(252, Math.max(5, parseInt(m[1]!, 10)))
 }
 
 function parseKeywords(query: string): PipelinePlan {
@@ -147,7 +147,7 @@ function parseKeywords(query: string): PipelinePlan {
 
   const add = (type: string, data: Record<string, any> = {}): number => {
     const cat = categoryOf(type)
-    nodes.push({ type, data, position: nodePos(cat, counter[cat]++) })
+    nodes.push({ type, data, position: nodePos(cat, counter[cat]!++) })
     return nodes.length - 1
   }
 
@@ -159,8 +159,8 @@ function parseKeywords(query: string): PipelinePlan {
   }
 
   // ---- Sources: one Symbol -> Price Feed chain, or one per ticker when comparing ----
-  let symbolIdx: number
-  let feedIdx: number
+  let symbolIdx = -1
+  let feedIdx = -1
   const rebased: number[] = []
   if (compare) {
     symbols.forEach((symbol, i) => {
@@ -173,7 +173,7 @@ function parseKeywords(query: string): PipelinePlan {
       if (i === 0) { symbolIdx = s; feedIdx = f }
     })
   } else {
-    symbolIdx = add('symbolInput', { symbol: symbols[0] })
+    symbolIdx = add('symbolInput', { symbol: symbols[0]! })
     feedIdx = add('priceFeed')
     link(symbolIdx, 'symbol', feedIdx, 'symbol')
   }
@@ -246,7 +246,7 @@ function parseKeywords(query: string): PipelinePlan {
   if (!useCandles) {
     plot = add('chartOutput')
     if (compare) {
-      rebased.forEach((r, i) => link(r, 'normalized', plot, ['mainSeries', ...CHART_INPUTS][i]))
+      rebased.forEach((r, i) => link(r, 'normalized', plot, ['mainSeries', ...CHART_INPUTS][i]!))
     } else {
       link(feedIdx, 'priceSeries', plot, 'mainSeries')
     }

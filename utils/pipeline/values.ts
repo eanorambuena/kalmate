@@ -154,10 +154,10 @@ export function lastValue(x: any): number | null {
   if (!Array.isArray(x) || x.length === 0) return null
   if (x.every(v => typeof v === 'number')) {
     const last = x[x.length - 1]
-    return Number.isFinite(last) ? last : null
+    return Number.isFinite(last) ? last! : null
   }
   const s = normalizeSeries(x)
-  return s.length ? s[s.length - 1].value : null
+  return s.length ? s[s.length - 1]!.value : null
 }
 
 /** Locale used when none is passed: stable English, since results are also stored as data (node output text). */

@@ -61,7 +61,7 @@ function median(xs: number[]): number | null {
   if (!xs.length) return null
   const s = [...xs].sort((a, b) => a - b)
   const mid = Math.floor(s.length / 2)
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2
 }
 
 /**
@@ -89,9 +89,9 @@ export function fairValueFromMultiples(
     let found = -1
     while (lo <= hi) {
       const mid = (lo + hi) >> 1
-      if (sorted[mid].timestamp <= end) { found = mid; lo = mid + 1 } else hi = mid - 1
+      if (sorted[mid]!.timestamp <= end) { found = mid; lo = mid + 1 } else hi = mid - 1
     }
-    return found >= 0 ? sorted[found].value : null
+    return found >= 0 ? sorted[found]!.value : null
   }
 
   const history = [...points]
@@ -115,7 +115,7 @@ export function fairValueFromMultiples(
 
   const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
   const fairValue = mean(estimates)
-  const lastPrice = sorted[sorted.length - 1].value
+  const lastPrice = sorted[sorted.length - 1]!.value
 
   const fairValueSeries: { timestamp: number; value: number }[] = []
   for (const p of history) {
