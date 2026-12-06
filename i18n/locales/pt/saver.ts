@@ -6,5 +6,6 @@ export default {
   "save": "Salvar",
   "none": "Nenhum pipeline salvo",
   "import": "Importar",
-  "ok": "OK"
+  "ok": "OK",
+  "tooLarge": "O arquivo tem mais de 1 MB."
 }

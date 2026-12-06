@@ -138,6 +138,17 @@ English UI text, because the suite runs in English.
 | `billing.modal-to-pricing` | `e2e/billing.spec.ts` | the Pro modal upgrade button leads to the pricing page |
 | `billing.unlock-after-upgrade` | `e2e/billing.spec.ts` | upgrading unlocks Pro nodes, Pro templates and AI plans, also after a reload |
 | `billing.locales` | `e2e/billing.spec.ts` | the whole upgrade flow behaves the same in Spanish and Portuguese |
+| `billing.activate-buda` | `e2e/billing.spec.ts` | paying with Buda activates Pro |
+| `billing.activate-mach` | `e2e/billing.spec.ts` | paying with MACH activates Pro |
+| `billing.activate-github` | `e2e/billing.spec.ts` | paying with GitHub Sponsors activates Pro |
+| `billing.saved-load-gated` | `e2e/billing.spec.ts` | a Free user loading a saved pipeline with Pro nodes sees the Pro modal |
+| `billing.import-gated` | `e2e/billing.spec.ts` | a Free user importing a JSON pipeline with Pro nodes sees the Pro modal |
+| `billing.import-size-cap` | `e2e/billing.spec.ts` | a file over 1 MB is refused with an error |
+| `billing.runner-gated` | `e2e/billing.spec.ts` | after a downgrade the Pro nodes on the canvas fail with proRequired instead of running |
+| `billing.legacy-pro` | `e2e/billing.spec.ts` | a localStorage-only Pro user (no cookie) is Pro without hydration warnings |
+| `billing.cookie-precedence` | `e2e/billing.spec.ts` | the plan cookie wins over a stale localStorage value, without hydration warnings |
+| `billing.cross-tab` | `e2e/billing.spec.ts` | activating Pro in one tab unlocks the editor open in another |
+| `billing.modal-fits-phone` | `e2e/billing.spec.ts` | at 390px the Pro modal and its buttons stay inside the viewport |
 
 ### Landing page
 
@@ -224,10 +235,6 @@ Behaviour assertions do not belong in `visual.spec.ts`, and screenshots do not b
 Tests marked `test.fail` document a bug that exists today. They pass while the bug is present and start failing
 the moment it is fixed, which is the signal to delete the `test.fail` line.
 
-- `billing.back-buttons`: `back()` in `pages/terminal/pricing.vue` tests a ref (always truthy), so Back from the
-  methods step never returns to the plans step.
-- `billing.plan-badge-reload`: the pricing page reads `kalmate-plan` during setup, so after a reload the server
-  markup (Free) wins over hydration and a Pro user sees "Upgrade" again.
 - `i18n.switcher-reload-value`: after a reload the language `<select>` shows EN while the page is in the chosen
   language.
 - `search.blur-error`: `SearchBar.vue` calls `setTimeout` from its template, which throws
@@ -236,9 +243,10 @@ the moment it is fixed, which is the signal to delete the `test.fail` line.
 
 ## Pro activation today
 
-Pro is activated by the "I donated, activate Pro" button and stored in `localStorage` (`kalmate-plan`) only; there is
-no server-side check and nothing to verify a payment. The `billing.*` tests describe that behaviour. PR H changes how
-Pro is granted, and these tests must be updated with it.
+Pro is activated on the honor system through `utils/billing/checkout.ts` (`honorProvider`); nothing verifies a
+payment. The plan lives in the `kalmate-plan` cookie (the SSR source of truth) and is mirrored to `localStorage`;
+users with only the old `localStorage` value are migrated when no cookie exists. See `server/utils/entitlements.ts`
+for what a real provider needs.
 
 ## Determinism rules
 

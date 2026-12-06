@@ -125,7 +125,7 @@ describe('pipeline templates', () => {
         const results = await executePipeline({
           nodes: nodes.map(n => ({ id: n.id, type: n.data.type, position: n.position, data: n.data })),
           edges,
-        })
+        }, { gate: false })
         for (const n of nodes) {
           const r = results[n.id]
           assert.ok(r, `no result for ${n.id}`)

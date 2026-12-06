@@ -3,7 +3,7 @@ const { t } = useI18n()
 const PRO = 'PRO'
 const PRICE = 'USD 9.99'
 import { canonicalUrl } from '../../utils/seo'
-import { honorProvider, checkoutReducer, INITIAL_CHECKOUT, type CheckoutEvent, type CheckoutState } from '../../utils/billing/checkout'
+import { honorProvider, createCheckout, type CheckoutEvent, type CheckoutState } from '../../utils/billing/checkout'
 
 const canonical = canonicalUrl('/terminal/pricing')
 
@@ -11,13 +11,18 @@ usePageSeo('pricing', { canonical })
 
 const { plan, setPlan } = usePlan()
 const provider = honorProvider
-const checkout = shallowRef<CheckoutState>(INITIAL_CHECKOUT)
-const methodIds = provider.methods.map(m => m.id)
+// The machine holds the state; this ref mirrors it so the template re-renders.
+const machine = createCheckout(provider, setPlan)
+const checkout = shallowRef<CheckoutState>(machine.state)
+/** Outcome of the last activation attempt that did not activate Pro. */
+const notice = ref<'' | 'pending' | 'failed'>('')
 const step = computed(() => checkout.value.step)
 const selectedMethod = computed(() => (checkout.value.step === 'activate' ? checkout.value.methodId : ''))
 
 function send(event: CheckoutEvent) {
-  checkout.value = checkoutReducer(checkout.value, event, methodIds)
+  machine.send(event)
+  checkout.value = machine.state
+  notice.value = ''
 }
 
 const goToMethods = () => send({ type: 'upgrade' })
@@ -25,12 +30,9 @@ const selectMethod = (id: string) => send({ type: 'selectMethod', methodId: id }
 const back = () => send({ type: 'back' })
 
 async function activatePro() {
-  if (checkout.value.step !== 'activate') return
-  const result = await provider.activate(checkout.value.methodId)
-  if (result.status === 'active') {
-    setPlan(result.plan)
-    send({ type: 'activated' })
-  }
+  const result = await machine.activate()
+  checkout.value = machine.state
+  notice.value = result.status === 'active' ? '' : result.status
 }
 
 /** Provider data plus translated text, looked up by method id. */
@@ -206,6 +208,14 @@ const features = computed(() => [
             >
               {{ $t('pricing.activate') }}
             </button>
+            <p
+              v-if="notice"
+              role="status"
+              data-testid="activation-notice"
+              :data-status="notice"
+              class="text-xs mt-3"
+              :class="notice === 'failed' ? 'text-[#ff1744]' : 'text-[#ffab00]'"
+            >{{ $t(`pricing.${notice}`) }}</p>
             <p class="text-[#aaa] text-[10px] mt-3">{{ $t('pricing.honor') }}</p>
           </div>
         </div>

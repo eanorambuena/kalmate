@@ -5,7 +5,7 @@ import {
   lockedNodeTypes, parsePlan, pipelineNodeTypes,
 } from '../utils/billing/plans.ts'
 import {
-  PLAN_STORAGE_KEY, planCookie, planFromStorageEvent, readCookie, readStoredPlan, writeStoredPlan,
+  PLAN_STORAGE_KEY, planCookie, planFromStorageEvent, readCookie, readStoredPlan, resolvePlan, writeStoredPlan,
 } from '../utils/billing/planStorage.ts'
 import { checkoutReducer, createCheckout, honorProvider, INITIAL_CHECKOUT, type PaymentProvider } from '../utils/billing/checkout.ts'
 import { getEntitlements } from '../server/utils/entitlements.ts'
@@ -71,15 +71,25 @@ describe('plan storage (usePlan logic)', () => {
   })
 
   it('survives missing or throwing storage', () => {
-    assert.equal(readStoredPlan(null), 'free')
+    assert.equal(readStoredPlan(null), null)
     const bad = { getItem() { throw new Error('blocked') }, setItem() { throw new Error('quota') } }
-    assert.equal(readStoredPlan(bad), 'free')
+    assert.equal(readStoredPlan(bad), null)
+    assert.equal(readStoredPlan(memStorage({})), null)
     assert.doesNotThrow(() => writeStoredPlan(bad, 'pro'))
+  })
+
+  it('blocked or empty storage never downgrades a pro cookie', () => {
+    assert.equal(resolvePlan('pro', null), 'pro')
+    assert.equal(resolvePlan(null, 'pro'), 'pro') // legacy localStorage-only Pro migrates
+    assert.equal(resolvePlan('pro', 'free'), 'pro') // the cookie is the source of truth
+    assert.equal(resolvePlan('free', 'pro'), 'free')
+    assert.equal(resolvePlan(null, null), 'free')
   })
 
   it('cookie mirror round-trips', () => {
     const c = planCookie('pro')
-    assert.match(c, /^kalmate-plan=pro; Path=\//)
+    assert.match(c, /^kalmate-plan=pro; Path=\/; Max-Age=31536000; SameSite=Lax$/)
+    assert.match(planCookie('pro', true), /; Secure$/)
     assert.equal(readCookie('a=1; kalmate-plan=pro; b=2', 'kalmate-plan'), 'pro')
     assert.equal(readCookie('a=1', 'kalmate-plan'), undefined)
     assert.equal(readCookie(undefined, 'kalmate-plan'), undefined)
@@ -181,6 +191,16 @@ describe('runner gate', () => {
     const res = await executePipeline(spec as any, { plan: 'free' })
     assert.equal(res.a.errorCode, 'proRequired')
     assert.notEqual(res.b.errorCode, 'proRequired')
+  })
+
+  it('fails closed: no plan means Free', async () => {
+    const res = await executePipeline(spec as any)
+    assert.equal(res.a.errorCode, 'proRequired')
+  })
+
+  it('gate: false skips the gate for server tools and engine tests', async () => {
+    const res = await executePipeline(spec as any, { gate: false })
+    assert.notEqual(res.a.errorCode, 'proRequired')
   })
 
   it('runs Pro nodes on the pro plan', async () => {

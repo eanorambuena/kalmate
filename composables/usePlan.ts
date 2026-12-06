@@ -6,10 +6,15 @@ import {
   planFromStorageEvent,
   readCookie,
   readStoredPlan,
+  resolvePlan,
   writeStoredPlan,
 } from '../utils/billing/planStorage.ts'
 
 const STATE_KEY = 'kalmate-plan'
+
+function writeCookie(plan: PlanId) {
+  document.cookie = planCookie(plan, location.protocol === 'https:')
+}
 
 function localStore(): Storage | null {
   try {
@@ -41,16 +46,21 @@ export function usePlan() {
     plan.value = next
     if (import.meta.client) {
       writeStoredPlan(localStore(), next)
-      document.cookie = planCookie(next)
+      writeCookie(next)
     }
   }
 
-  /** Reads localStorage into the store (client only, after hydration). */
+  /** Settles the plan from cookie and localStorage (client only, after hydration; see resolvePlan). */
   function syncFromStorage() {
     if (!import.meta.client) return
-    const stored = readStoredPlan(localStore())
-    if (stored !== plan.value) plan.value = stored
-    document.cookie = planCookie(stored)
+    const store = localStore()
+    const raw = readCookie(document.cookie, PLAN_COOKIE)
+    const cookie = raw === undefined ? null : parsePlan(raw)
+    const stored = readStoredPlan(store)
+    const next = resolvePlan(cookie, stored)
+    if (next !== plan.value) plan.value = next
+    if (stored !== next) writeStoredPlan(store, next)
+    writeCookie(next) // refreshes Max-Age and Secure
   }
 
   /** Applies a `storage` event from another tab. */
@@ -58,7 +68,7 @@ export function usePlan() {
     const next = planFromStorageEvent(e)
     if (next && next !== plan.value) {
       plan.value = next
-      document.cookie = planCookie(next)
+      writeCookie(next)
     }
   }
 

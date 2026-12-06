@@ -51,6 +51,7 @@
         </button>
         <input ref="fileInput" data-testid="saver-file" type="file" accept=".json" class="hidden" @change="onFileSelected" />
       </div>
+      <p v-if="importError" role="alert" data-testid="saver-import-error" class="text-[#ff1744] text-[9px] mt-1">{{ $t(`saver.${importError}`) }}</p>
     </div>
   </div>
 </template>
@@ -166,13 +167,24 @@ function downloadPipeline(name: string) {
   URL.revokeObjectURL(url)
 }
 
+/** Largest pipeline file accepted by Import; real pipelines are a few KB. */
+const MAX_IMPORT_BYTES = 1024 * 1024
+const importError = ref<'' | 'tooLarge'>('')
+
 function importPipeline() {
+  importError.value = ''
   fileInput.value?.click()
 }
 
 function onFileSelected(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
+  importError.value = ''
+  if (file.size > MAX_IMPORT_BYTES) {
+    importError.value = 'tooLarge'
+    ;(e.target as HTMLInputElement).value = ''
+    return
+  }
   const reader = new FileReader()
   reader.onload = () => {
     const content = reader.result as string

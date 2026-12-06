@@ -8,16 +8,31 @@ import { parsePlan, type PlanId } from './plans.ts'
 
 export const PLAN_STORAGE_KEY = 'kalmate-plan'
 export const PLAN_COOKIE = 'kalmate-plan'
-const COOKIE_MAX_AGE_S = 60 * 60 * 24 * 365 * 5
+const COOKIE_MAX_AGE_S = 60 * 60 * 24 * 365
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 
-export function readStoredPlan(storage: StorageLike | null | undefined): PlanId {
+/**
+ * The plan stored in localStorage, or null when nothing reliable is there: storage is missing,
+ * blocked (private mode) or throws, or the key was never written. Null means "keep what you have"
+ * (the cookie), never "downgrade to Free"; only an explicit stored value changes the plan.
+ */
+export function readStoredPlan(storage: StorageLike | null | undefined): PlanId | null {
   try {
-    return parsePlan(storage?.getItem(PLAN_STORAGE_KEY))
+    const raw = storage?.getItem(PLAN_STORAGE_KEY)
+    return raw == null ? null : parsePlan(raw)
   } catch {
-    return parsePlan(null) // private mode or blocked storage
+    return null
   }
+}
+
+/**
+ * The plan on load. Precedence: the cookie is the source of truth (the server rendered from it and
+ * every plan change writes it); localStorage only migrates users from before the cookie existed,
+ * so it is read when there is no cookie. Blocked or empty storage (null) never downgrades.
+ */
+export function resolvePlan(cookie: PlanId | null, stored: PlanId | null): PlanId {
+  return cookie ?? stored ?? parsePlan(null)
 }
 
 export function writeStoredPlan(storage: StorageLike | null | undefined, plan: PlanId): void {
@@ -28,9 +43,9 @@ export function writeStoredPlan(storage: StorageLike | null | undefined, plan: P
   }
 }
 
-/** `document.cookie` assignment for the plan mirror. */
-export function planCookie(plan: PlanId): string {
-  return `${PLAN_COOKIE}=${plan}; Path=/; Max-Age=${COOKIE_MAX_AGE_S}; SameSite=Lax`
+/** `document.cookie` assignment for the plan mirror; `secure` adds Secure (pass true on https). */
+export function planCookie(plan: PlanId, secure = false): string {
+  return `${PLAN_COOKIE}=${plan}; Path=/; Max-Age=${COOKIE_MAX_AGE_S}; SameSite=Lax${secure ? '; Secure' : ''}`
 }
 
 /** Value of one cookie from a `Cookie` header (or `document.cookie`). */

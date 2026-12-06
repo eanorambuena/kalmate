@@ -59,7 +59,7 @@
         >
           <span v-if="running" class="text-[#2979ff]">{{ $t('editor.running') }}</span>
           <span v-else-if="lastRunAt" class="text-[#888]">{{ $t('editor.updated', { time: lastRunLabel }) }}</span>
-          <span v-if="errorCount > 0" class="ml-1.5 text-[#ff1744]">{{ $t('editor.errors', { n: errorCount }, errorCount) }}</span>
+          <span v-if="errorCount > 0" data-testid="error-count" :data-count="errorCount" class="ml-1.5 text-[#ff1744]">{{ $t('editor.errors', { n: errorCount }, errorCount) }}</span>
         </span>
 
         <div v-if="nodes.length > 0" class="w-px h-4 bg-[#333] mx-0.5" />
@@ -553,7 +553,7 @@ watch(signature, () => {
 
 // Upgrading (here or in another tab) re-runs so `proRequired` errors clear; downgrading shows them.
 watch(plan, () => {
-  if (nodes.value.length > 0) scheduleRun(0)
+  if (autorun.value && nodes.value.length > 0) scheduleRun(0)
 })
 
 watch(autorun, (on) => {

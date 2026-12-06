@@ -6,6 +6,19 @@
  * provider exists, use this only for convenience (e.g. tailoring responses), never to protect
  * something that costs money. When a provider is added, this is the one place to verify the
  * subscription (signed session, provider lookup) instead of reading the claim.
+ *
+ * What a real payment provider needs (none of this exists yet):
+ * - A server route that starts checkout (creates the provider session for the user and method) so
+ *   the client never decides the price or the result. `PaymentProvider.activate` then returns
+ *   `pending` until the server confirms.
+ * - A webhook route that verifies the provider's signature and records the subscription, or a
+ *   signed session cookie (HMAC with a server secret, httpOnly) issued after verification. Only
+ *   then may `verified` be true; the plain `kalmate-plan` cookie stays a display hint.
+ * - Re-checking entitlements on every protected route (e.g. AI generation) from that record.
+ *
+ * Caching: pages are rendered from the plan cookie, so any SSR or edge cache (Cloudflare) must vary
+ * on `kalmate-plan` (or bypass the cache when the cookie is set). Otherwise a Pro page can be served
+ * to a Free visitor and the other way round.
  */
 import { canUse, parsePlan, type Feature, type PlanId } from '../../utils/billing/plans.ts'
 import { PLAN_COOKIE, readCookie } from '../../utils/billing/planStorage.ts'

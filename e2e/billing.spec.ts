@@ -8,6 +8,35 @@ const nodes = (page: Page) => page.locator('.vue-flow__node')
 const plan = (page: Page) => page.evaluate(() => localStorage.getItem('kalmate-plan'))
 const modal = (page: Page) => page.getByTestId('pro-modal')
 
+/** A saved/exported pipeline holding one Pro node (SMA). */
+const PRO_PIPELINE = {
+  nodes: [{ id: 'node_1', type: 'smaIndicator', position: { x: 100, y: 100 }, data: { type: 'smaIndicator', period: 20 } }],
+  edges: [],
+}
+
+/** Collects Vue hydration warnings from the console. */
+function hydrationWarnings(page: Page): string[] {
+  const out: string[] = []
+  page.on('console', (m) => {
+    if (/hydration/i.test(m.text())) out.push(m.text())
+  })
+  return out
+}
+
+/** Pays with `methodId` on the pricing page and checks that Pro is active and stored. */
+async function activateWith(page: Page, methodId: string) {
+  await open(page, '/terminal/pricing')
+  await page.getByTestId('upgrade').click()
+  await page.getByTestId(`method-${methodId}`).click()
+  await expect(page.getByTestId('pricing-activate')).toBeVisible()
+  await page.getByTestId('activate-pro').click()
+  await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'true')
+  await expect(page.getByTestId('activation-notice')).toHaveCount(0)
+  expect(await plan(page)).toBe('pro')
+  const cookies = await page.context().cookies()
+  expect(cookies.find(c => c.name === 'kalmate-plan')?.value).toBe('pro')
+}
+
 // Locked nodes carry aria-disabled, which Playwright treats as "not enabled"; the app still handles their
 // clicks (it opens the Pro modal), so locked buttons receive a dispatched click instead of a pointer click.
 
@@ -43,7 +72,7 @@ test('billing.upgrade-steps: plans, then payment methods, then activation, then 
   await page.getByTestId('method-mach').click()
   await expect(page.getByTestId('pricing-activate')).toBeVisible()
   await expect(page.getByTestId('activate-pro')).toBeVisible()
-  expect(await plan(page)).toBeNull() // nothing is unlocked before the explicit activation
+  expect(await plan(page)).not.toBe('pro') // nothing is unlocked before the explicit activation
   await page.getByTestId('activate-pro').click()
   await expect(page.getByTestId('pricing-plans')).toBeVisible()
   await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'true')
@@ -59,9 +88,6 @@ test('billing.back-buttons: Back steps from activation to methods and from metho
   await expect(page.getByTestId('pricing-activate')).toBeVisible()
   await page.getByTestId('back').click()
   await expect(page.getByTestId('pricing-methods')).toBeVisible()
-  // Known bug in pages/terminal/pricing.vue: back() tests `selectedMethod` (a ref, always truthy), so this
-  // step never reaches the plans screen. Drop this line when it is fixed.
-  test.fail(true, 'pricing back() keeps the user on the methods step')
   await page.getByTestId('back').click()
   await expect(page.getByTestId('pricing-plans')).toBeVisible()
 })
@@ -81,9 +107,6 @@ test('billing.plan-badge-reload: the pricing page still marks Pro as the current
   await upgradeThroughPricing(page)
   await page.reload()
   await settle(page)
-  // Known bug in pages/terminal/pricing.vue: the plan is read from localStorage during setup, so the server
-  // renders Free and hydration keeps that markup. A Pro user sees "Upgrade" again. Drop this line when fixed.
-  test.fail(true, 'pricing page shows Free after reload for a Pro user (hydration mismatch)')
   await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'true')
   await expect(page.getByTestId('upgrade')).toHaveCount(0)
 })
@@ -233,4 +256,122 @@ test('billing.locales: the whole upgrade flow behaves the same in Spanish and Po
     // Reset the canvas for the next language.
     await page.evaluate(() => localStorage.removeItem('kalmate-pipeline'))
   }
+})
+
+test('billing.activate-buda: paying with Buda activates Pro', async ({ page }) => {
+  await activateWith(page, 'buda')
+})
+
+test('billing.activate-mach: paying with MACH activates Pro', async ({ page }) => {
+  await activateWith(page, 'mach')
+})
+
+test('billing.activate-github: paying with GitHub Sponsors activates Pro', async ({ page }) => {
+  await activateWith(page, 'github')
+})
+
+test('billing.saved-load-gated: a Free user loading a saved pipeline with Pro nodes sees the Pro modal', async ({ page }) => {
+  await page.addInitScript((data) => {
+    localStorage.setItem('kalmate-pipelines', JSON.stringify([{ name: 'Pro one', data, savedAt: '2026-01-01T00:00:00.000Z' }]))
+  }, JSON.stringify(PRO_PIPELINE))
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('saver-toggle').click()
+  await page.getByTestId('saver-load').click()
+  await expect(modal(page)).toBeVisible()
+  await expect(nodes(page)).toHaveCount(0)
+})
+
+test('billing.import-gated: a Free user importing a JSON pipeline with Pro nodes sees the Pro modal', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('saver-toggle').click()
+  await page.getByTestId('saver-file').setInputFiles({
+    name: 'pro.pipeline.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(PRO_PIPELINE)),
+  })
+  await expect(modal(page)).toBeVisible()
+  await expect(page.getByTestId('saver-load')).toHaveCount(0)
+})
+
+test('billing.import-size-cap: a file over 1 MB is refused with an error', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('saver-toggle').click()
+  await page.getByTestId('saver-file').setInputFiles({
+    name: 'big.pipeline.json', mimeType: 'application/json', buffer: Buffer.alloc(1024 * 1024 + 1, 32),
+  })
+  await expect(page.getByTestId('saver-import-error')).toBeVisible()
+  await expect(page.getByTestId('saver-load')).toHaveCount(0)
+})
+
+test('billing.runner-gated: after a downgrade the Pro nodes on the canvas fail with proRequired instead of running', async ({ page }) => {
+  await activateWith(page, 'github')
+  await open(page, '/terminal/pipeline')
+  expect(await proNodeAdds(page)).toBe(true)
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('kalmate-pipeline')?.includes('smaIndicator'))).toBe(true)
+  await open(page, '/terminal/pricing')
+  await page.getByTestId('plan-free').click()
+  await expect(page.getByTestId('plan-free')).toHaveAttribute('data-current', 'true')
+  await open(page, '/terminal/pipeline')
+  await expect(nodes(page)).toHaveCount(1)
+  await expect(page.getByTestId('error-count')).toHaveAttribute('data-count', '1')
+})
+
+test('billing.legacy-pro: a localStorage-only Pro user (no cookie) is Pro without hydration warnings', async ({ page }) => {
+  const warnings = hydrationWarnings(page)
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('kalmate-plan', 'pro')
+      sessionStorage.setItem('seeded', '1')
+    }
+  })
+  await open(page, '/terminal/pricing')
+  await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'true')
+  await expect(page.getByTestId('upgrade')).toHaveCount(0)
+  expect((await page.context().cookies()).find(c => c.name === 'kalmate-plan')?.value).toBe('pro')
+  await page.reload()
+  await settle(page)
+  await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'true')
+  expect(warnings).toEqual([])
+})
+
+test('billing.cookie-precedence: the plan cookie wins over a stale localStorage value, without hydration warnings', async ({ page, context, baseURL }) => {
+  const warnings = hydrationWarnings(page)
+  await context.addCookies([{ name: 'kalmate-plan', value: 'pro', url: baseURL! }])
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('kalmate-plan', 'free')
+      sessionStorage.setItem('seeded', '1')
+    }
+  })
+  await open(page, '/terminal/pricing')
+  await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'true')
+  await expect(page.getByTestId('upgrade')).toHaveCount(0)
+  await expect.poll(() => plan(page)).toBe('pro')
+  expect(warnings).toEqual([])
+})
+
+test('billing.cross-tab: activating Pro in one tab unlocks the editor open in another', async ({ page, context }) => {
+  await open(page, '/terminal/pipeline')
+  await expect(page.getByTestId('node-smaIndicator')).toHaveAttribute('data-locked', 'true')
+  const other = await context.newPage()
+  await activateWith(other, 'buda')
+  await expect(page.getByTestId('node-smaIndicator')).not.toHaveAttribute('data-locked', 'true')
+  await other.getByTestId('plan-free').click()
+  await expect(page.getByTestId('node-smaIndicator')).toHaveAttribute('data-locked', 'true')
+  await other.close()
+})
+
+test('billing.modal-fits-phone: at 390px the Pro modal and its buttons stay inside the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('nodes-toggle').click()
+  await page.getByTestId('node-rsiIndicator').dispatchEvent('click')
+  await expect(modal(page)).toBeVisible()
+  const box = (await modal(page).boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  expect(box.y + box.height).toBeLessThanOrEqual(844)
+  await expect(page.getByTestId('pro-modal-close')).toBeInViewport({ ratio: 1 })
+  await page.getByTestId('pro-modal-upgrade').scrollIntoViewIfNeeded()
+  await expect(page.getByTestId('pro-modal-upgrade')).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
