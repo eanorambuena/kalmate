@@ -2,10 +2,10 @@
 import { MAJOR_INDICES } from '../utils/constants'
 import { useCurrency } from '~/composables/useCurrency'
 import type { CategoryItem } from '~/utils/quotePoller'
-import { fmtFixed } from '~/utils/format'
+import { fmtFixed, fmtSigned } from '~/utils/format'
 const { formatPrice } = useCurrency()
 const { locale } = useI18n()
-const fx = (v: number | null | undefined) => fmtFixed(Math.abs(v ?? 0), locale.value, 2)
+const fx = (v: number | null | undefined) => fmtSigned(v, locale.value, 2)
 
 interface IndexDisplay {
   symbol: string

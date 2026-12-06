@@ -16,5 +16,19 @@ export default {
   "currentAria": "Current price: {v}",
   "rangeAria": "Chart time range",
   "rangeOne": "{r} range",
-  "chartAria": "Stock price chart showing candlestick data with volume histogram"
+  "chartAria": "Stock price chart showing candlestick data with volume histogram",
+  "fundamentals": "Fundamentals",
+  "fundamentalsAria": "Fundamental metrics from SEC filings",
+  "fundamentalsAsOf": "Latest filings as of {date}",
+  "fundamentalsNote": "Source: SEC filings. Figures are not adjusted for market price.",
+  "eps": "EPS (diluted)",
+  "bookValuePerShare": "Book value / share",
+  "freeCashFlowPerShare": "FCF / share",
+  "netIncome": "Net income",
+  "freeCashFlow": "Free cash flow",
+  "operatingCashFlow": "Operating cash flow",
+  "equity": "Shareholders' equity",
+  "shares": "Shares outstanding",
+  "coverage": "Data coverage",
+  "news": "News for {symbol}"
 }

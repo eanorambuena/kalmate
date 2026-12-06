@@ -20,7 +20,13 @@ const indicesItems = computed(() => {
     <MarketOverview :items="indicesItems" :loading="pending" />
   </div>
   <div class="mb-4">
-    <ChileIndicators />
+    <!-- server:false data: render only on the client so SSR and hydration markup match. -->
+    <ClientOnly>
+      <ChileIndicators />
+      <template #fallback>
+        <div class="h-24" aria-hidden="true" />
+      </template>
+    </ClientOnly>
   </div>
   <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
     <div v-for="cat in categories" :key="cat.title">
@@ -28,6 +34,11 @@ const indicesItems = computed(() => {
     </div>
   </div>
   <div class="mt-4">
-    <NewsFeed />
+    <ClientOnly>
+      <NewsFeed />
+      <template #fallback>
+        <div class="h-40" aria-hidden="true" />
+      </template>
+    </ClientOnly>
   </div>
 </template>

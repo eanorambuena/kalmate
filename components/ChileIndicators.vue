@@ -61,20 +61,22 @@ function formatDate(fecha: string): string {
   }
 }
 
+let interval: ReturnType<typeof setInterval> | undefined
+function start() { interval = setInterval(() => refresh(), 600000) }
+function stop() { clearInterval(interval) }
+function onVisibility() {
+  if (document.hidden) stop()
+  else { refresh(); start() }
+}
+
 onMounted(() => {
-  let interval: ReturnType<typeof setInterval>
-  function start() { interval = setInterval(() => refresh(), 600000) }
-  function stop() { clearInterval(interval) }
   start()
-  function onVisibility() {
-    if (document.hidden) stop()
-    else { refresh(); start() }
-  }
   document.addEventListener('visibilitychange', onVisibility)
-  onUnmounted(() => {
-    stop()
-    document.removeEventListener('visibilitychange', onVisibility)
-  })
+})
+
+onUnmounted(() => {
+  stop()
+  document.removeEventListener('visibilitychange', onVisibility)
 })
 </script>
 

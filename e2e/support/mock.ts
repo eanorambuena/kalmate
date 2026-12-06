@@ -14,6 +14,8 @@ export interface MockApi {
   generatePlan: (() => unknown) | null
   /** Symbols whose /api/quote answers 404. */
   failQuotes: Set<string>
+  /** When true, /api/fundamentals answers 404 (the stock page then hides the panel). */
+  failFundamentals: boolean
   callsTo(path: string): ApiCall[]
 }
 
@@ -37,6 +39,24 @@ function fundamentalsHistoryFor(symbol: string) {
     symbol,
     current: { eps: last.eps, bookValuePerShare: last.bookValuePerShare, freeCashFlowPerShare: last.freeCashFlowPerShare, netIncome: null, freeCashFlow: null, shares: null, coverage: 1 },
     points,
+  }
+}
+
+/** Latest SEC-derived snapshot, shaped like /api/fundamentals (FundamentalsSnapshot + symbol). */
+function fundamentalsSnapshotFor(symbol: string) {
+  return {
+    symbol,
+    asOf: '2026-12-04',
+    eps: 6.42,
+    netIncome: 97_000_000_000,
+    equity: 56_950_000_000,
+    shares: 15_300_000_000,
+    bookValuePerShare: 3.72,
+    operatingCashFlow: 118_000_000_000,
+    capex: -11_000_000_000,
+    freeCashFlow: 107_000_000_000,
+    freeCashFlowPerShare: 7.0,
+    coverage: 0.8,
   }
 }
 
@@ -67,6 +87,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
     calls: [],
     generatePlan: () => DEFAULT_PLAN,
     failQuotes: new Set(),
+    failFundamentals: false,
     callsTo(path) { return api.calls.filter(c => c.path === path) },
   }
   let nextId = 1
@@ -97,6 +118,10 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return json(route, SEARCH_CATALOG.filter(r => r.symbol.toLowerCase().startsWith(q) || r.shortname.toLowerCase().includes(q)))
     }
     if (path === '/api/screener') return json(route, screenerRows())
+    if (path === '/api/fundamentals') {
+      if (api.failFundamentals) return json(route, { statusMessage: 'No filings' }, 404)
+      return json(route, fundamentalsSnapshotFor(query.symbol ?? 'AAPL'))
+    }
     if (path === '/api/news') return json(route, NEWS)
     if (path === '/api/indicadores-chile') return json(route, CHILE)
 
