@@ -7,14 +7,9 @@ import { SEC_CIKS } from '../secCiks.ts'
 import { getStoredTicker, saveTicker, type D1Like } from '../tickerStore.ts'
 import { d1Store, memoryStore, type Store } from './store.ts'
 import { cached } from './cache.ts'
+import { DataError } from '../dataError.ts'
 
-export class DataError extends Error {
-  status: number
-  constructor(status: number, message: string) {
-    super(message)
-    this.status = status
-  }
-}
+export { DataError }
 
 const MIN = 60_000
 const WEEK_MS = 7 * 86_400_000
