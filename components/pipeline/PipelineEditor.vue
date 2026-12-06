@@ -90,11 +90,13 @@
           {{ $t('editor.clearAll') }}
         </button>
         <button
+          type="button"
           class="px-2 py-1 bg-[#1a1a1a] text-[#bbb] text-[10px] font-bold rounded hover:text-white transition-colors border border-transparent"
           :title="$t('editor.tutorial')"
+          :aria-label="$t('editor.tutorial')"
           @click="$emit('help')"
         >
-          ?
+          <span aria-hidden="true">?</span>
         </button>
 
         <div class="w-px h-4 bg-[#333] mx-0.5" />
@@ -152,10 +154,33 @@
           fit-view-on-init
           :min-zoom="0.15"
           :node-types="nodeTypes"
+          :nodes-draggable="interactive"
+          :nodes-connectable="interactive"
+          :elements-selectable="interactive"
           @connect="onConnect"
         >
           <Background :gap="20" pattern-color="#2a2a2a" />
-          <Controls position="bottom-right" />
+          <Panel position="bottom-right" class="vue-flow__controls" data-testid="canvas-controls">
+            <button type="button" class="vue-flow__controls-button vue-flow__controls-zoomin" :aria-label="$t('editor.zoomIn')" :title="$t('editor.zoomIn')" @click="zoomIn()">
+              <span aria-hidden="true">+</span>
+            </button>
+            <button type="button" class="vue-flow__controls-button vue-flow__controls-zoomout" :aria-label="$t('editor.zoomOut')" :title="$t('editor.zoomOut')" @click="zoomOut()">
+              <span aria-hidden="true">−</span>
+            </button>
+            <button type="button" class="vue-flow__controls-button vue-flow__controls-fitview" :aria-label="$t('editor.fitView')" :title="$t('editor.fitView')" @click="fitView({ padding: 0.15 })">
+              <span aria-hidden="true">⤢</span>
+            </button>
+            <button
+              type="button"
+              class="vue-flow__controls-button vue-flow__controls-interactive"
+              :aria-label="interactive ? $t('editor.lockCanvas') : $t('editor.unlockCanvas')"
+              :aria-pressed="!interactive"
+              :title="interactive ? $t('editor.lockCanvas') : $t('editor.unlockCanvas')"
+              @click="interactive = !interactive"
+            >
+              <span aria-hidden="true">{{ interactive ? '🔓' : '🔒' }}</span>
+            </button>
+          </Panel>
         </VueFlow>
       </div>
 
@@ -272,12 +297,11 @@
 <script setup lang="ts">
 const { t, te, locale } = useI18n()
 const nt = useNodeText()
-import { VueFlow, useVueFlow, type NodeTypesObject } from '@vue-flow/core'
+import { VueFlow, Panel, useVueFlow, type NodeTypesObject } from '@vue-flow/core'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
 import { layoutPlan, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
 import { pipelineNodeTypes } from '../../utils/billing/plans'
 import { Background } from '@vue-flow/background'
-import { Controls } from '@vue-flow/controls'
 import { nodeDefinitions } from '../../utils/pipeline/nodeDefinitions'
 import type { NodeDefinition } from '../../utils/pipeline/types'
 import { executePipeline } from '../../utils/pipeline/runner'
@@ -295,7 +319,7 @@ import ChartNode from './nodes/ChartNode.vue'
 import CandleNode from './nodes/CandleNode.vue'
 import ProModal from './ProModal.vue'
 import PipelineAI from './PipelineAI.vue'
-import { snapshotGraph } from '../../utils/pipeline/snapshot'
+import { snapshotGraph, type GraphSnapshot } from '../../utils/pipeline/snapshot'
 import { intlLocale } from '../../utils/format'
 import PipelineSaver from './PipelineSaver.vue'
 import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search } from '@lucide/vue'
@@ -305,9 +329,10 @@ const AUTO_RUN_DELAY_MS = 400
 const SAVE_DELAY_MS = 300
 
 // Vue Flow types node components as NodeProps-typed; these SFCs take the same props at runtime.
-const nodeTypes = { custom: CustomNode, chart: ChartNode, candle: CandleNode } as unknown as NodeTypesObject
+const nodeTypes = markRaw({ custom: CustomNode, chart: ChartNode, candle: CandleNode }) as unknown as NodeTypesObject
 const flowContainer = ref<HTMLElement | null>(null)
-const { screenToFlowCoordinate } = useVueFlow()
+const { screenToFlowCoordinate, zoomIn, zoomOut } = useVueFlow()
+const interactive = ref(true)
 
 const emit = defineEmits<{ help: [] }>()
 
@@ -621,10 +646,14 @@ onMounted(() => {
   } catch (e) {
     console.warn('Saved pipeline could not be read', e)
   }
+  committed = snapshotGraph(toRaw(nodes.value), toRaw(edges.value))
+  committedSig = signature.value
+  window.addEventListener('keydown', onGlobalKeydown)
   if (nodes.value.length > 0) scheduleRun(0)
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onGlobalKeydown)
   if (saveTimer) {
     clearTimeout(saveTimer)
     saveState()
@@ -638,6 +667,45 @@ function confirmClear() {
     nodes.value = []
     edges.value = []
   }
+}
+
+// ---- Undo history (Ctrl/Cmd+Z) ----
+// Each change to the graph's structure (adds, deletes, connections, parameter edits) pushes the
+// graph as it was before the change. Positions and results do not count, so dragging a node or
+// a run never adds an entry. The Replace bar above keeps its own single-step undo.
+const HISTORY_LIMIT = 50
+const history: GraphSnapshot[] = []
+let committed: GraphSnapshot | null = null
+let committedSig = ''
+
+watch(signature, (sig) => {
+  if (sig === committedSig) return
+  if (committed) {
+    history.push(committed)
+    if (history.length > HISTORY_LIMIT) history.shift()
+  }
+  committed = snapshotGraph(toRaw(nodes.value), toRaw(edges.value))
+  committedSig = sig
+})
+
+function undoLast() {
+  const prev = history.pop()
+  if (!prev) return
+  nodes.value = structuredClone(prev.nodes)
+  edges.value = structuredClone(prev.edges)
+  syncPortfolioInputs()
+  committed = snapshotGraph(toRaw(nodes.value), toRaw(edges.value))
+  committedSig = signature.value
+  scheduleRun(300)
+}
+
+function onGlobalKeydown(e: KeyboardEvent) {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return
+  const target = e.target as HTMLElement | null
+  // Text fields keep their own undo.
+  if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return
+  e.preventDefault()
+  undoLast()
 }
 
 // ---- Applying AI plans and templates (one code path) ----

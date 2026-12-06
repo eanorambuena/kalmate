@@ -46,8 +46,8 @@ main#main-content:has(> .pipeline-page) {
   <ClientOnly>
     <div class="pipeline-page">
       <PipelineEditor @help="showTutorial" />
+      <PipelineTutorial :key="tutorialKey" />
     </div>
-    <PipelineTutorial :key="tutorialKey" />
     <template #fallback>
       <div class="max-w-3xl mx-auto px-6 py-24 text-center">
         <h1 class="text-3xl font-bold text-white mb-4">{{ $t('pipeline.fallback.title') }}</h1>

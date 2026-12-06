@@ -85,7 +85,9 @@ const conversation = ref<Array<{ role: string; content: string }>>([])
 const messagesRef = ref<HTMLElement | null>(null)
 const panelRef = ref<HTMLElement | null>(null)
 
-const posX = ref(24)
+/** Sidebar palette width (w-52) plus gutter. On md+ the panel must not cover the palette. */
+const SIDEBAR_CLEARANCE = 216
+const posX = ref(SIDEBAR_CLEARANCE + 16)
 const posY = ref(80)
 const dragging = ref(false)
 const dragOffset = { x: 0, y: 0 }
@@ -106,8 +108,9 @@ function startDrag(e: MouseEvent) {
 
 function onDrag(e: MouseEvent) {
   if (!dragging.value) return
-  posX.value = e.clientX - dragOffset.x
-  posY.value = e.clientY - dragOffset.y
+  const onDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches
+  posX.value = Math.max(onDesktop ? SIDEBAR_CLEARANCE : 8, e.clientX - dragOffset.x)
+  posY.value = Math.max(8, e.clientY - dragOffset.y)
 }
 
 function stopDrag() {

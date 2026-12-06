@@ -118,6 +118,11 @@ English UI text, because the suite runs in English.
 | `pipeline.save-load` | `e2e/pipeline.spec.ts` | a named pipeline can be saved, cleared away and loaded back |
 | `pipeline.saver-rename` | `e2e/pipeline.spec.ts` | a saved pipeline can be renamed |
 | `pipeline.saver-delete` | `e2e/pipeline.spec.ts` | a saved pipeline can be deleted from the list |
+| `pipeline.saver-touch` | `e2e/pipeline.spec.ts` | on a 390px screen the saved-pipeline rename and delete buttons work without hovering |
+| `pipeline.saver-keyboard` | `e2e/pipeline.spec.ts` | the saved-pipeline row buttons are reachable with Tab and visible on focus |
+| `pipeline.undo` | `e2e/pipeline.spec.ts` | Ctrl+Z restores a node removed with Backspace |
+| `pipeline.i18n-legend` | `e2e/pipeline.spec.ts` | in Spanish the chart legend names the rebased output |
+| `pipeline.canvas-controls` | `e2e/pipeline.spec.ts` | zoom, fit, lock and tutorial buttons have accessible names |
 | `pipeline.saver-download` | `e2e/pipeline.spec.ts` | a saved pipeline downloads as a .pipeline.json file |
 
 ### Billing: pricing, payment steps and the Pro gate
