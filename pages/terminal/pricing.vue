@@ -2,86 +2,52 @@
 const { t } = useI18n()
 const PRO = 'PRO'
 const PRICE = 'USD 9.99'
-const MACH_EMAIL = 'eanorambuena@uc.cl'
 import { canonicalUrl } from '../../utils/seo'
+import { honorProvider, checkoutReducer, INITIAL_CHECKOUT, type CheckoutEvent, type CheckoutState } from '../../utils/billing/checkout'
 
 const canonical = canonicalUrl('/terminal/pricing')
 
 usePageSeo('pricing', { canonical })
 
-const plan = ref<'free' | 'pro'>(getPlan())
-const step = ref<'plans' | 'methods' | 'activate'>('plans')
-const selectedMethod = ref('')
+const { plan, setPlan } = usePlan()
+const provider = honorProvider
+const checkout = shallowRef<CheckoutState>(INITIAL_CHECKOUT)
+const methodIds = provider.methods.map(m => m.id)
+const step = computed(() => checkout.value.step)
+const selectedMethod = computed(() => (checkout.value.step === 'activate' ? checkout.value.methodId : ''))
 
-function getPlan(): 'free' | 'pro' {
-  if (import.meta.client) {
-    return (localStorage.getItem('kalmate-plan') as 'free' | 'pro') || 'free'
+function send(event: CheckoutEvent) {
+  checkout.value = checkoutReducer(checkout.value, event, methodIds)
+}
+
+const goToMethods = () => send({ type: 'upgrade' })
+const selectMethod = (id: string) => send({ type: 'selectMethod', methodId: id })
+const back = () => send({ type: 'back' })
+
+async function activatePro() {
+  if (checkout.value.step !== 'activate') return
+  const result = await provider.activate(checkout.value.methodId)
+  if (result.status === 'active') {
+    setPlan(result.plan)
+    send({ type: 'activated' })
   }
-  return 'free'
 }
 
-function setPlan(p: 'free' | 'pro') {
-  plan.value = p
-  if (import.meta.client) {
-    localStorage.setItem('kalmate-plan', p)
-  }
-}
-
-function goToMethods() {
-  step.value = 'methods'
-}
-
-function selectMethod(m: string) {
-  selectedMethod.value = m
-  step.value = 'activate'
-}
-
-function activatePro() {
-  setPlan('pro')
-  step.value = 'plans'
-}
-
-function back() {
-  step.value = selectedMethod ? 'methods' : 'plans'
-  selectedMethod.value = ''
-}
-
-const methods = computed(() => [
-  {
-    id: 'buda',
-    name: t('pricing.methods.buda.name'),
-    desc: t('pricing.methods.buda.desc'),
-    icon: '₿',
-    color: '#00c853',
-    bgColor: '#00c85310',
-    details: t('pricing.methods.buda.details'),
-    action: 'https://www.buda.com/link/eanorambuena',
-    actionLabel: t('pricing.methods.buda.action'),
-  },
-  {
-    id: 'mach',
-    name: t('pricing.methods.mach.name'),
-    desc: t('pricing.methods.mach.desc'),
-    icon: 'M',
-    color: '#00a3ff',
-    bgColor: '#00a3ff10',
-    details: t('pricing.methods.mach.details'),
-    action: 'https://app.soymach.com/rF2V/vv4l7jpk',
-    actionLabel: t('pricing.methods.mach.action'),
-    email: 'eanorambuena@uc.cl',
-  },
-  {
-    id: 'github',
-    name: 'GitHub Sponsors',
-    desc: t('pricing.methods.github.desc'),
-    icon: '♥',
-    color: '#ff69b4',
-    bgColor: '#ff69b410',
-    details: t('pricing.methods.github.details'),
-    action: 'https://github.com/sponsors/eanorambuena',
-    actionLabel: t('pricing.methods.github.action'),
-  },
-])
+/** Provider data plus translated text, looked up by method id. */
+const methods = computed(() => provider.methods.map(m => ({
+  id: m.id,
+  icon: m.icon,
+  color: m.color,
+  bgColor: m.color + '10',
+  action: m.url,
+  email: m.email,
+  qr: m.qr,
+  name: m.id === 'github' ? 'GitHub Sponsors' : t(`pricing.methods.${m.id}.name`),
+  desc: t(`pricing.methods.${m.id}.desc`),
+  details: t(`pricing.methods.${m.id}.details`),
+  actionLabel: t(`pricing.methods.${m.id}.action`),
+})))
+const current = computed(() => methods.value.find(m => m.id === selectedMethod.value))
 
 const features = computed(() => [
   { free: true, pro: true, label: t('pricing.features.f0') },
@@ -100,7 +66,7 @@ const features = computed(() => [
     <div class="max-w-4xl mx-auto">
 
       <!-- Plans -->
-      <div v-if="step === 'plans'">
+      <div v-if="step === 'plans'" data-testid="pricing-plans">
         <div class="text-center mb-12">
           <p class="text-[#00c853] text-xs font-mono tracking-widest mb-3">{{ $t('nav.pricing') }}</p>
           <h1 class="text-4xl font-bold text-white mb-3">{{ $t('pricing.title') }}</h1>
@@ -111,6 +77,8 @@ const features = computed(() => [
           <div
             class="bg-[#111] border rounded-2xl p-8 cursor-pointer transition-all duration-200"
             :class="plan === 'free' ? 'border-[#00c853] ring-1 ring-[#00c853]/30' : 'border-[#222] hover:border-[#333]'"
+            data-testid="plan-free"
+            :data-current="plan === 'free'"
             @click="setPlan('free')"
           >
             <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">{{ $t('pricing.free') }}</p>
@@ -125,6 +93,8 @@ const features = computed(() => [
           </div>
 
           <div
+            data-testid="plan-pro"
+            :data-current="plan === 'pro'"
             class="bg-[#111] border rounded-2xl p-8 transition-all duration-200 relative overflow-hidden"
             :class="plan === 'pro' ? 'border-[#ff69b4] ring-1 ring-[#ff69b4]/30' : 'border-[#222]'"
           >
@@ -138,6 +108,7 @@ const features = computed(() => [
             <button
               v-if="plan !== 'pro'"
               class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#ff69b4] text-black hover:bg-[#ff85c8] transition-all"
+              data-testid="upgrade"
               @click="goToMethods"
             >
               {{ $t('pricing.upgrade') }}
@@ -170,8 +141,8 @@ const features = computed(() => [
       </div>
 
       <!-- Payment Methods -->
-      <div v-if="step === 'methods'">
-        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" @click="back">{{ $t('pricing.backPlans') }}</button>
+      <div v-if="step === 'methods'" data-testid="pricing-methods">
+        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" data-testid="back" @click="back">{{ $t('pricing.backPlans') }}</button>
         <div class="text-center mb-10">
           <p class="text-[#ff69b4] text-xs font-mono tracking-widest mb-3">{{ $t('pricing.upgradeKicker') }}</p>
           <h2 class="text-3xl font-bold text-white mb-2">{{ $t('pricing.chooseMethod') }}</h2>
@@ -181,6 +152,7 @@ const features = computed(() => [
           <div
             v-for="m in methods" :key="m.id"
             class="bg-[#111] border border-[#222] rounded-2xl p-6 hover:border-[#333] transition-all cursor-pointer"
+            :data-testid="`method-${m.id}`"
             @click="selectMethod(m.id)"
           >
             <div class="flex items-center gap-4">
@@ -198,37 +170,38 @@ const features = computed(() => [
       </div>
 
       <!-- Activation -->
-      <div v-if="step === 'activate'">
-        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" @click="back">{{ $t('pricing.backMethods') }}</button>
+      <div v-if="step === 'activate'" data-testid="pricing-activate">
+        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" data-testid="back" @click="back">{{ $t('pricing.backMethods') }}</button>
         <div class="max-w-md mx-auto bg-[#111] border border-[#222] rounded-2xl p-8 text-center">
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4" :style="{ background: methods.find(m => m.id === selectedMethod)?.bgColor, color: methods.find(m => m.id === selectedMethod)?.color }">
-            {{ methods.find(m => m.id === selectedMethod)?.icon }}
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4" :style="{ background: current?.bgColor, color: current?.color }">
+            {{ current?.icon }}
           </div>
-          <h3 class="text-white font-bold text-lg mb-2">{{ methods.find(m => m.id === selectedMethod)?.name }}</h3>
-          <p class="text-[#aaa] text-sm mb-6">{{ methods.find(m => m.id === selectedMethod)?.details }}</p>
+          <h3 class="text-white font-bold text-lg mb-2">{{ current?.name }}</h3>
+          <p class="text-[#aaa] text-sm mb-6">{{ current?.details }}</p>
 
-          <div v-if="selectedMethod === 'mach'" class="bg-[#0a0a0a] border border-[#333] rounded-xl p-4 mb-6">
-            <img src="/qr-mach.jpg" :alt="'QR MACH'" class="w-48 h-48 mx-auto rounded-lg mb-4">
+          <div v-if="current?.qr" class="bg-[#0a0a0a] border border-[#333] rounded-xl p-4 mb-6">
+            <img :src="current.qr" :alt="'QR MACH'" class="w-48 h-48 mx-auto rounded-lg mb-4">
             <p class="text-[#aaa] text-xs mb-1 text-center">{{ $t('pricing.manual') }}</p>
-            <p class="text-white font-mono text-sm break-all text-center">{{ MACH_EMAIL }}</p>
+            <p class="text-white font-mono text-sm break-all text-center">{{ current.email }}</p>
             <p class="text-[#aaa] text-xs mt-2 text-center">{{ $t('pricing.amount') }}</p>
           </div>
 
           <a
-            v-if="methods.find(m => m.id === selectedMethod)?.action"
-            :href="methods.find(m => m.id === selectedMethod)?.action"
+            v-if="current?.action"
+            :href="current?.action"
             target="_blank"
             rel="noopener noreferrer"
             class="block w-full py-3 rounded-xl text-sm font-bold text-center mb-4 transition-all no-underline"
-            :style="{ background: methods.find(m => m.id === selectedMethod)?.color + '20', color: methods.find(m => m.id === selectedMethod)?.color, border: '1px solid ' + methods.find(m => m.id === selectedMethod)?.color + '40' }"
+            :style="{ background: current?.color + '20', color: current?.color, border: '1px solid ' + current?.color + '40' }"
           >
-            {{ methods.find(m => m.id === selectedMethod)?.actionLabel }} →
+            {{ current?.actionLabel }} →
           </a>
 
           <div class="border-t border-[#222] pt-5 mt-5">
             <p class="text-[#aaa] text-xs mb-3">{{ $t('pricing.already') }}</p>
             <button
               class="w-full py-3 rounded-xl text-sm font-bold bg-[#ff69b4] text-black hover:bg-[#ff85c8] transition-all"
+              data-testid="activate-pro"
               @click="activatePro"
             >
               {{ $t('pricing.activate') }}

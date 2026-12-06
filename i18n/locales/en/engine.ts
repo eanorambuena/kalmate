@@ -24,6 +24,7 @@ export default {
   "unexpectedNewsFormat": "Unexpected news format",
   "notEnoughFundamentalHistory": "Not enough fundamental history to estimate fair value",
   "unknownNodeType": "Unknown node type",
+  "proRequired": "This node needs the Pro plan",
   "circularConnection": "Circular connection",
   "unknownError": "Something went wrong",
   "describePipeline": "Describe the pipeline you want to build, e.g. \"AAPL chart with SMA 20\" or \"BTC-USD candles\"",

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="open" class="fixed z-30 pointer-events-none" :style="panelPos">
+  <div v-if="open" data-testid="ai-panel" class="fixed z-30 pointer-events-none" :style="panelPos">
     <div class="w-96 bg-[#111] border border-[#333] rounded-2xl shadow-2xl pointer-events-auto flex flex-col overflow-hidden transition-shadow duration-200 hover:shadow-[0_0_30px_rgba(0,200,83,0.1)]"
          ref="panelRef">
       <div
@@ -37,6 +37,7 @@
         <div class="flex gap-2">
           <input
             v-model="query"
+            data-testid="ai-input"
             type="text"
             :placeholder="$t('ai.placeholder')"
             class="flex-1 bg-[#222] border border-[#444] rounded-xl px-3 py-2 text-white text-xs font-mono outline-none focus:border-[#00c853] transition-colors"
@@ -46,6 +47,7 @@
           <button
             class="bg-[#00c853] hover:bg-[#00e676] text-black font-bold px-3 py-2 rounded-xl transition-colors disabled:opacity-40 flex items-center"
             :disabled="generating || !query.trim()"
+            data-testid="ai-send"
             @click="doGenerate"
             :title="$t('ai.generate')"
           >

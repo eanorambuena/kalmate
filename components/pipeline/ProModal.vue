@@ -1,14 +1,14 @@
 <template>
   <Modal v-model="open">
-    <div class="bg-[#0d0d0d] border border-[#ff69b4]/30 rounded-3xl p-10 max-w-lg w-full mx-4 shadow-[0_0_80px_rgba(255,105,180,0.15)] modal-enter">
+    <div data-testid="pro-modal" class="bg-[#0d0d0d] border border-[#ff69b4]/30 rounded-3xl px-5 pb-6 pt-12 sm:p-10 max-w-lg w-[calc(100vw-2rem)] max-h-[calc(100dvh-7rem)] overflow-y-auto shadow-[0_0_80px_rgba(255,105,180,0.15)] modal-enter">
       <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full bg-gradient-to-br from-[#ff69b4] via-[#ffd700] to-[#00c853] flex items-center justify-center text-3xl shadow-[0_0_40px_rgba(255,105,180,0.4)] animate-pulse-slow">
         <span class="text-black font-bold text-2xl">✦</span>
       </div>
-      <button class="absolute top-4 right-4 text-[#aaa] hover:text-white text-xl transition-colors" @click="open = false">✕</button>
+      <button class="absolute top-4 right-4 text-[#aaa] hover:text-white text-xl transition-colors" data-testid="pro-modal-close" :aria-label="$t('common.close')" @click="open = false">✕</button>
 
         <div class="text-center mt-4">
           <p class="text-[#ff69b4] text-xs font-mono tracking-[0.2em] mb-2 animate-fade-in">{{ $t('pro.feature') }}</p>
-          <h2 class="text-3xl font-bold text-white mb-2 animate-fade-in" style="animation-delay: 0.1s">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2 animate-fade-in" style="animation-delay: 0.1s">
             {{ $t('pro.unlock') }} <span class="bg-gradient-to-r from-[#ff69b4] via-[#ffd700] to-[#00c853] bg-clip-text text-transparent">{{ $t('pro.name') }}</span>
           </h2>
           <p class="text-[#aaa] text-sm mb-6 animate-fade-in" style="animation-delay: 0.2s">{{ $t('pro.tagline') }}</p>
@@ -32,6 +32,7 @@
         <button
           class="relative w-full py-3.5 rounded-xl text-sm font-bold text-black overflow-hidden group animate-fade-in"
           style="animation-delay: 0.5s"
+          data-testid="pro-modal-upgrade"
           @click="goPricing"
         >
           <span class="absolute inset-0 bg-gradient-to-r from-[#ff69b4] via-[#ffd700] to-[#00c853] bg-[length:200%_100%] animate-gradient-shift" />

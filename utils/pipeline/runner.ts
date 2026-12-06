@@ -8,6 +8,7 @@ import { rollingZScore, compareToReference, fairValueFromMultiples } from '../va
 import { forecastWithBacktest, isForecastModel } from '../forecasting.ts'
 import { averageSentiment } from '../sentiment.ts'
 import { codedError, errorFrom, apiFailure, PipelineError } from './errors.ts'
+import { canUseNode, type PlanId } from '../billing/plans.ts'
 
 type Point = { timestamp: number; value: number }
 type Candle = { timestamp: number; open: number; high: number; low: number; close: number }
@@ -432,7 +433,15 @@ function portMeta(src: PipelineNode, handle: string, srcResult: any): InputMeta 
   return { unit, label: `${nodeLabel} · ${port?.label ?? handle}` }
 }
 
-export async function executePipeline(spec: PipelineSpec): Promise<Record<string, any>> {
+export interface ExecuteOptions {
+  /**
+   * The caller's plan. Pro nodes fail with `proRequired` (and do not run) when the plan may not use
+   * them. Omit only where no user plan applies (tests, server-side tools).
+   */
+  plan?: PlanId
+}
+
+export async function executePipeline(spec: PipelineSpec, options: ExecuteOptions = {}): Promise<Record<string, any>> {
   const nodeMap = new Map<string, PipelineNode>(spec.nodes.map(n => [n.id, n]))
   const results: Record<string, any> = {}
   const incoming = new Map<string, PipelineEdge[]>()
@@ -479,6 +488,7 @@ export async function executePipeline(spec: PipelineSpec): Promise<Record<string
   const runNode = async (id: string): Promise<any> => {
     const node = nodeMap.get(id)!
     if (!Object.prototype.hasOwnProperty.call(executors, node.type)) return codedError('unknownNodeType')
+    if (options.plan && !canUseNode(options.plan, node.type)) return codedError('proRequired')
     const inputs: Record<string, any> = {}
     const meta: Record<string, InputMeta> = {}
     for (const e of incoming.get(id)!) {

@@ -9,12 +9,13 @@
       <div class="flex gap-1 mb-2">
         <input
           v-model="newName"
+          data-testid="saver-name"
           type="text"
           :placeholder="$t('saver.name')"
           class="flex-1 bg-[#222] border border-[#444] rounded px-2 py-1 text-white text-[10px] font-mono outline-none focus:border-[#2979ff]"
           @keydown.enter="saveCurrent"
         />
-        <button class="bg-[#2979ff] hover:bg-[#2962ff] text-white text-[10px] font-bold px-2 py-1 rounded-lg transition-colors disabled:opacity-40" :disabled="!newName.trim()" @click="saveCurrent">
+        <button data-testid="saver-save" class="bg-[#2979ff] hover:bg-[#2962ff] text-white text-[10px] font-bold px-2 py-1 rounded-lg transition-colors disabled:opacity-40" :disabled="!newName.trim()" @click="saveCurrent">
           {{ $t('saver.save') }}
         </button>
       </div>
@@ -34,7 +35,7 @@
           <button class="text-[#00c853] text-[9px]" @click="doRename(p.name)">{{ $t('saver.ok') }}</button>
         </div>
         <template v-else>
-          <button class="flex-1 text-left text-[10px] text-[#bbb] hover:text-white truncate" @click="loadPipeline(p.name)">
+          <button data-testid="saver-load" class="flex-1 text-left text-[10px] text-[#bbb] hover:text-white truncate" @click="loadPipeline(p.name)">
             {{ p.name }}
           </button>
           <button class="text-[#666] hover:text-[#2979ff] text-[9px] hidden group-hover:inline" @click="startRename(p.name)" :title="$t('saver.rename')">✎</button>
@@ -43,11 +44,11 @@
         </template>
       </div>
 
-      <div v-if="savedPipelines.length > 0" class="mt-2 pt-2 border-t border-[#222] flex gap-1">
-        <button class="flex-1 text-[9px] text-[#bbb] hover:text-white py-1 rounded bg-[#1a1a1a] hover:bg-[#222] transition-colors" @click="importPipeline">
+      <div class="mt-2 pt-2 border-t border-[#222] flex gap-1">
+        <button data-testid="saver-import" class="flex-1 text-[9px] text-[#bbb] hover:text-white py-1 rounded bg-[#1a1a1a] hover:bg-[#222] transition-colors" @click="importPipeline">
           {{ $t('saver.import') }}
         </button>
-        <input ref="fileInput" type="file" accept=".json" class="hidden" @change="onFileSelected" />
+        <input ref="fileInput" data-testid="saver-file" type="file" accept=".json" class="hidden" @change="onFileSelected" />
       </div>
     </div>
   </div>
@@ -55,11 +56,23 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { pipelineNodeTypes } from '../../utils/billing/plans'
+
+const props = defineProps<{
+  /** Plan gate from the shared store (`usePlan().canUseNode`). */
+  canUseNode: (type: string) => boolean
+}>()
 
 const emit = defineEmits<{
   load: [data: { nodes: any[]; edges: any[]; results: any; counter: number; autorun: boolean }]
   close: []
+  /** A saved or imported pipeline uses node types the current plan cannot use. */
+  locked: [types: string[]]
 }>()
+
+function lockedIn(data: unknown): string[] {
+  return [...new Set(pipelineNodeTypes(data).filter(t => !props.canUseNode(t)))]
+}
 
 const STORAGE_KEY = 'kalmate-pipelines'
 const ACTIVE_KEY = 'kalmate-pipeline'
@@ -114,6 +127,8 @@ function loadPipeline(name: string) {
   if (!p) return
   try {
     const data = JSON.parse(p.data)
+    const locked = lockedIn(data)
+    if (locked.length) return emit('locked', locked)
     localStorage.setItem(ACTIVE_KEY, p.data)
     emit('load', data)
   } catch {}
@@ -161,7 +176,8 @@ function onFileSelected(e: Event) {
   reader.onload = () => {
     const content = reader.result as string
     try {
-      JSON.parse(content)
+      const locked = lockedIn(JSON.parse(content))
+      if (locked.length) return emit('locked', locked)
       const name = file.name.replace(/\.pipeline\.json$/, '').replace(/_/g, ' ')
       const entry: SavedPipeline = { name, data: content, savedAt: new Date().toISOString() }
       savedPipelines.value.push(entry)

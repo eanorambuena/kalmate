@@ -10,6 +10,7 @@
           <Search class="w-3 h-3 text-[#666] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             v-model="query"
+            data-testid="node-search"
             type="search"
             :placeholder="$t('editor.search')"
             :aria-label="$t('editor.search')"
@@ -25,6 +26,8 @@
           <div class="space-y-0.5">
             <button
               v-for="n in g.items" :key="n.type"
+              :data-testid="`node-${n.type}`"
+              :data-locked="isLocked(n) ? 'true' : undefined"
               type="button"
               class="w-full px-2.5 py-1.5 rounded text-[10px] font-bold text-left transition-colors flex items-center gap-2"
               :style="buttonStyle(n)"
@@ -65,6 +68,7 @@
           type="button"
           class="md:hidden px-2 py-1 rounded text-[10px] font-bold bg-[#1a1a1a] text-[#bbb] hover:text-white"
           :aria-expanded="showNodes"
+          data-testid="nodes-toggle"
           @click.stop="showNodes = !showNodes"
         >
           {{ $t('editor.nodesBtn') }}
@@ -80,6 +84,7 @@
         </button>
         <button
           class="px-2 py-1 bg-[#1a1a1a] text-[#bbb] text-[10px] font-bold rounded hover:text-white transition-colors border border-transparent"
+          data-testid="clear-all"
           @click="confirmClear"
         >
           {{ $t('editor.clearAll') }}
@@ -98,6 +103,7 @@
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
           :class="autorun ? 'bg-[#00c853]/20 text-[#00c853] border border-[#00c853]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
           :aria-pressed="autorun"
+          data-testid="autorun"
           @click="autorun = !autorun"
         >
           <component :is="autorun ? Pause : Play" class="w-3 h-3 inline -mt-px" />
@@ -107,6 +113,7 @@
           class="px-3 py-1 rounded text-[10px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           :class="autorun ? 'bg-[#222] text-[#bbb]' : 'bg-[#00c853] text-black hover:bg-[#00e863]'"
           :disabled="nodes.length === 0 || running || autorun"
+          data-testid="run"
           @click="runPipeline"
         >
           <Play class="w-3 h-3 inline -mt-px" /> {{ $t('editor.run') }}
@@ -118,6 +125,7 @@
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
           :class="showAI ? 'bg-[#00c853]/20 text-[#00c853] border border-[#00c853]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
           :title="$t('editor.generateTitle')"
+          data-testid="ai-toggle"
           @click="showAI = !showAI"
         >
           <Sparkles class="w-3.5 h-3.5 inline -mt-px" />
@@ -127,6 +135,7 @@
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
           :class="showSaver ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
           :title="$t('editor.saveLoad')"
+          data-testid="saver-toggle"
           @click="showSaver = !showSaver"
         >
           <Folder class="w-3.5 h-3.5" />
@@ -171,11 +180,13 @@
               :key="tpl.id"
               type="button"
               class="text-left bg-[#161616] hover:bg-[#1c1c1c] border border-[#2a2a2a] hover:border-[#00c853]/50 rounded-lg p-3 transition-colors"
+              :data-testid="`template-${tpl.id}`"
+              :data-locked="!canUseTemplate(tpl.id) ? 'true' : undefined"
               @click="applyTemplate(tpl)"
             >
               <span class="flex items-center gap-1.5 text-[11px] font-bold text-white">
                 {{ tplText(tpl, 'name') }}
-                <Lock v-if="tpl.pro && !isPro" class="w-2.5 h-2.5 text-[#ff69b4]" :aria-label="$t('editor.pro')" />
+                <Lock v-if="!canUseTemplate(tpl.id)" class="w-2.5 h-2.5 text-[#ff69b4]" :aria-label="$t('editor.pro')" />
                 <span v-if="tpl.pro" class="ml-auto text-[8px] font-bold text-[#ff69b4] bg-[#ff69b4]/10 px-1 rounded">{{ $t('pro.badge') }}</span>
               </span>
               <span class="block text-[10px] text-[#999] leading-snug mt-1">{{ tplText(tpl, 'description') }}</span>
@@ -205,20 +216,20 @@
         <h2 id="plan-mode-title" class="text-white text-sm font-bold mb-1">{{ $t('editor.hasNodes') }}</h2>
         <p class="text-[#999] text-[11px] mb-4">{{ $t('editor.replaceHint') }}</p>
         <div class="flex flex-wrap gap-2 justify-end">
-          <button type="button" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="pendingPlan = null">{{ $t('common.cancel') }}</button>
-          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#1a1a1a] text-white border border-[#333]" @click="choosePlanMode('add')">{{ $t('editor.addNext') }}</button>
-          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black" @click="choosePlanMode('replace')">{{ $t('editor.replace') }}</button>
+          <button type="button" data-testid="plan-cancel" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="pendingPlan = null">{{ $t('common.cancel') }}</button>
+          <button type="button" data-testid="plan-add" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#1a1a1a] text-white border border-[#333]" @click="choosePlanMode('add')">{{ $t('editor.addNext') }}</button>
+          <button type="button" data-testid="plan-replace" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black" @click="choosePlanMode('replace')">{{ $t('editor.replace') }}</button>
         </div>
       </div>
     </div>
 
     <div v-if="undoGraph" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-[#161616] border border-[#333] rounded-lg px-3 py-2 text-[11px] text-[#ddd]" role="status">
       {{ $t('editor.replaced') }}
-      <button type="button" class="font-bold text-[#00c853] hover:underline" @click="undoReplace">{{ $t('editor.undo') }}</button>
+      <button type="button" data-testid="undo-replace" class="font-bold text-[#00c853] hover:underline" @click="undoReplace">{{ $t('editor.undo') }}</button>
       <button type="button" class="text-[#888] hover:text-white" :aria-label="$t('editor.dismiss')" @click="undoGraph = null">×</button>
     </div>
     <PipelineAI v-model="showAI" @apply="requestPlan" />
-    <PipelineSaver v-if="showSaver" @load="onPipelineLoad" @close="showSaver = false" />
+    <PipelineSaver v-if="showSaver" :can-use-node="canUseNode" @load="onPipelineLoad" @locked="showLocked" @close="showSaver = false" />
 
     <Teleport to="body">
       <div
@@ -263,7 +274,8 @@ const { t, te } = useI18n()
 const nt = useNodeText()
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
-import { layoutPlan, lockedTypes, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
+import { layoutPlan, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
+import { pipelineNodeTypes } from '../../utils/billing/plans'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
 import { nodeDefinitions } from '../../utils/pipeline/nodeDefinitions'
@@ -301,7 +313,7 @@ const nodes = ref<any[]>([])
 const edges = ref<any[]>([])
 const running = ref(false)
 const autorun = ref(true)
-const isPro = ref(false)
+const { plan, isPro, canUseNode, canUseTemplate, lockedNodeTypes } = usePlan()
 const eraserMode = ref(false)
 const showProModal = ref(false)
 const showNodes = ref(false)
@@ -336,7 +348,7 @@ const groups = computed(() => {
   ].filter(g => g.items.length > 0)
 })
 
-const isLocked = (def: NodeDefinition) => def.pro && !isPro.value
+const isLocked = (def: NodeDefinition) => !canUseNode(def.type)
 
 function buttonStyle(def: NodeDefinition) {
   if (isLocked(def)) return { background: '#111', color: '#555', border: '1px solid #222' }
@@ -516,7 +528,7 @@ async function runPipeline() {
         targetHandle: e.targetHandle,
       })),
     }
-    const res = await executePipeline(spec)
+    const res = await executePipeline(spec, { plan: plan.value })
     // Results go into each node's data. The signature ignores them, so this does not trigger another run.
     nodes.value = nodes.value.map((n: any) =>
       res[n.id] === undefined
@@ -537,6 +549,11 @@ async function runPipeline() {
 
 watch(signature, () => {
   if (autorun.value) scheduleRun()
+})
+
+// Upgrading (here or in another tab) re-runs so `proRequired` errors clear; downgrading shows them.
+watch(plan, () => {
+  if (nodes.value.length > 0) scheduleRun(0)
 })
 
 watch(autorun, (on) => {
@@ -583,13 +600,20 @@ function loadGraph(saved: any) {
   syncPortfolioInputs()
 }
 
+/** Opens the Pro modal listing the locked node types. */
+function showLocked(types: string[]) {
+  lockedNotice.value = types.map(ty => nt.label(ty))
+  showProModal.value = true
+}
+
 function onPipelineLoad(data: any) {
+  const locked = lockedNodeTypes(pipelineNodeTypes(data))
+  if (locked.length) return showLocked(locked)
   loadGraph(data)
   scheduleRun(300)
 }
 
 onMounted(() => {
-  isPro.value = (localStorage.getItem('kalmate-plan') || 'free') === 'pro'
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) loadGraph(JSON.parse(raw))
@@ -632,14 +656,8 @@ const { fitView } = useVueFlow()
 
 /** Entry point for AI plans and templates: gates Pro nodes, then asks Replace or Add. */
 function requestPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }) {
-  if (!isPro.value) {
-    const locked = lockedTypes(plan.nodes.map(n => n.type), t => !!nodeDefinitions.find(d => d.type === t)?.pro)
-    if (locked.length) {
-      lockedNotice.value = locked.map(ty => nt.label(ty))
-      showProModal.value = true
-      return
-    }
-  }
+  const locked = lockedNodeTypes(plan.nodes.map(n => n.type))
+  if (locked.length) return showLocked(locked)
   if (nodes.value.length === 0) return applyPlan(plan, 'add')
   pendingPlan.value = plan
 }
@@ -706,7 +724,7 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
 }
 
 function applyTemplate(t: PipelineTemplate) {
-  if (t.pro && !isPro.value) {
+  if (!canUseTemplate(t.id)) {
     showProModal.value = true
     return
   }
