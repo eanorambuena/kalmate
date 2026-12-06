@@ -2,9 +2,9 @@
 import type { QuoteData, HistoryData } from '~/utils/types'
 import KalmanAnalysis from '../../../components/KalmanAnalysis.vue'
 import { useCurrency } from '~/composables/useCurrency'
-import { fmtNumber, fmtBillions } from '~/utils/format'
+import { fmtNumber, fmtBillions, fmtFixed, fmtDate, currencySymbol } from '~/utils/format'
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 
 const route = useRoute()
 const symbol = route.params.symbol as string
@@ -16,6 +16,60 @@ const range = ref<'1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y'>('1mo')
 const loading = ref(true)
 const error = ref(false)
 const historyCache = ref<Record<string, HistoryData[]>>({})
+
+/** Subset of /api/fundamentals (FundamentalsSnapshot). Amounts are USD. */
+interface Fundamentals {
+  asOf: string
+  eps: number | null
+  netIncome: number | null
+  equity: number | null
+  shares: number | null
+  bookValuePerShare: number | null
+  operatingCashFlow: number | null
+  freeCashFlow: number | null
+  freeCashFlowPerShare: number | null
+  coverage: number
+}
+const fundamentals = ref<Fundamentals | null>(null)
+
+/** Optional panel: on any error the panel is simply not rendered. */
+async function fetchFundamentals() {
+  try {
+    fundamentals.value = await $fetch<Fundamentals>(`/api/fundamentals?symbol=${encodeURIComponent(symbol)}`)
+  } catch {
+    fundamentals.value = null
+  }
+}
+
+function fmtUsd(v: number | null | undefined, digits = 2): string {
+  if (v == null || !Number.isFinite(v)) return '-'
+  const sign = v < 0 ? '-' : ''
+  return sign + currencySymbol('USD', locale.value) + fmtFixed(Math.abs(v), locale.value, digits)
+}
+
+/** Large USD amounts in billions ("$1.25B"), smaller ones in whole dollars. */
+function fmtUsdAmount(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v)) return '-'
+  const sign = v < 0 ? '-' : ''
+  const abs = Math.abs(v)
+  return sign + (abs >= 1e9 ? fmtBillions(abs, locale.value, 2) : fmtUsd(abs, 0))
+}
+
+const fundamentalMetrics = computed(() => {
+  const f = fundamentals.value
+  if (!f) return []
+  return [
+    { key: 'eps', label: t('stock.eps'), value: fmtUsd(f.eps) },
+    { key: 'bvps', label: t('stock.bookValuePerShare'), value: fmtUsd(f.bookValuePerShare) },
+    { key: 'fcfps', label: t('stock.freeCashFlowPerShare'), value: fmtUsd(f.freeCashFlowPerShare) },
+    { key: 'netIncome', label: t('stock.netIncome'), value: fmtUsdAmount(f.netIncome) },
+    { key: 'fcf', label: t('stock.freeCashFlow'), value: fmtUsdAmount(f.freeCashFlow) },
+    { key: 'ocf', label: t('stock.operatingCashFlow'), value: fmtUsdAmount(f.operatingCashFlow) },
+    { key: 'equity', label: t('stock.equity'), value: fmtUsdAmount(f.equity) },
+    { key: 'shares', label: t('stock.shares'), value: f.shares != null ? fmtNumber(f.shares, locale.value) : '-' },
+    { key: 'coverage', label: t('stock.coverage'), value: fmtNumber(f.coverage * 100, locale.value, 0) + '%' },
+  ]
+})
 
 async function fetchQuote() {
   try {
@@ -50,6 +104,7 @@ async function fetchHistory() {
 
 onMounted(async () => {
   loading.value = true
+  void fetchFundamentals()
   await Promise.all([fetchQuote(), fetchHistory()])
   loading.value = false
 })
@@ -149,6 +204,29 @@ watch(range, () => {
 
         <div class="mt-4">
           <KalmanAnalysis :symbol="symbol" />
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <section
+            v-if="fundamentals"
+            class="bg-[#111] border border-[#333] rounded p-4"
+            data-testid="stock-fundamentals"
+            :aria-label="$t('stock.fundamentalsAria')"
+          >
+            <h2 class="text-xs tracking-wider text-[#ccc] font-sans mb-1">{{ $t('stock.fundamentals') }}</h2>
+            <p class="text-[10px] text-[#888] font-sans mb-3">
+              {{ $t('stock.fundamentalsAsOf', { date: fmtDate(fundamentals.asOf + 'T12:00:00', locale) }) }}.
+              {{ $t('stock.fundamentalsNote') }}
+            </p>
+            <dl class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
+              <div v-for="m in fundamentalMetrics" :key="m.key">
+                <dt class="text-[#ccc] font-sans">{{ m.label }}</dt>
+                <dd class="text-white font-mono">{{ m.value }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <NewsFeed :symbol="symbol" :title="$t('stock.news', { symbol })" />
         </div>
       </template>
 </template>

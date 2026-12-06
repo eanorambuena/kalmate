@@ -1,3 +1,4 @@
+import type { BrowserContext, Page } from '@playwright/test'
 import { test, expect, open } from './support/fixtures'
 
 test('market.overview: indices, category tables, Chile indicators and news render from quotes', async ({ page, api }) => {
@@ -19,4 +20,21 @@ test('market.open-stock: clicking a ticker in a market table opens its stock pag
   await page.getByRole('link', { name: /^AAPL - / }).first().click()
   await expect(page).toHaveURL(/\/terminal\/stock\/AAPL$/)
   await expect(page.getByRole('heading', { name: 'AAPL' })).toBeVisible()
+})
+
+async function expectNoHydrationMismatch(page: Page, context: BrowserContext, baseURL: string | undefined, locale: 'en' | 'es') {
+  await context.addCookies([{ name: 'kalmate-locale', value: locale, url: baseURL! }])
+  const mismatches: string[] = []
+  page.on('console', (m) => { if (/hydration/i.test(m.text())) mismatches.push(m.text()) })
+  await open(page, '/terminal')
+  await expect(page.getByRole('banner')).toBeVisible()
+  expect(mismatches).toEqual([])
+}
+
+test('market.hydration-en: the terminal hydrates without mismatches in English', async ({ page, context, baseURL }) => {
+  await expectNoHydrationMismatch(page, context, baseURL, 'en')
+})
+
+test('market.hydration-es: the terminal hydrates without mismatches in Spanish', async ({ page, context, baseURL }) => {
+  await expectNoHydrationMismatch(page, context, baseURL, 'es')
 })

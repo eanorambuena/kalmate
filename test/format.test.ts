@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { intlLocale, fmtNumber, fmtFixed, fmtBillions, fmtDate, currencySymbol, fmtCurrencyCode } from '../utils/format.ts'
+import { intlLocale, fmtNumber, fmtFixed, fmtBillions, fmtDate, currencySymbol, fmtCurrencyCode, fmtSigned } from '../utils/format.ts'
 
 test('currencySymbol: USD is "US$" in Spanish, CLP and English keep "$"', () => {
   assert.equal(currencySymbol('USD', 'es'), 'US$')
@@ -50,4 +50,14 @@ test('fmtDate: month names follow the language', () => {
   const d = new Date(Date.UTC(2026, 5, 15, 12))
   assert.match(fmtDate(d, 'en', { month: 'long', timeZone: 'UTC' }), /June/)
   assert.match(fmtDate(d, 'es', { month: 'long', timeZone: 'UTC' }), /junio/)
+})
+
+test('fmtSigned: keeps the minus for drops and adds "+" for gains', () => {
+  assert.equal(fmtSigned(-1.5, 'en', 2), '-1.50')
+  assert.equal(fmtSigned(-11.1, 'en', 2), '-11.10')
+  assert.equal(fmtSigned(1.5, 'en', 2), '+1.50')
+  assert.equal(fmtSigned(0, 'en', 2), '0.00')
+  assert.equal(fmtSigned(-1234.5, 'es', 2), '-1.234,50')
+  assert.equal(fmtSigned(null, 'en', 2), '—')
+  assert.equal(fmtSigned(NaN, 'en', 2), '—')
 })

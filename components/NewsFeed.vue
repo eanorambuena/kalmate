@@ -1,4 +1,11 @@
 <script setup lang="ts">
+const props = withDefaults(defineProps<{
+  /** Limit the feed to one ticker (uses /api/news?symbol=). Omit for the general market feed. */
+  symbol?: string
+  /** Heading override, e.g. the per-stock feed title. */
+  title?: string
+}>(), { symbol: '', title: '' })
+
 const { t } = useI18n()
 interface NewsItem {
   title: string
@@ -9,9 +16,9 @@ interface NewsItem {
 }
 
 const { data, pending, refresh } = await useAsyncData(
-  'market-news',
+  props.symbol ? `market-news-${props.symbol}` : 'market-news',
   async () => {
-    const result = await $fetch('/api/news')
+    const result = await $fetch('/api/news', { query: props.symbol ? { symbol: props.symbol } : {} })
     return (result as NewsItem[]).slice(0, 8)
   },
   { default: () => [], server: false, lazy: true }
@@ -30,27 +37,29 @@ function timeAgo(dateStr?: string): string {
   return t('news.dAgo', { n: Math.floor(diff / 86400) })
 }
 
+let interval: ReturnType<typeof setInterval> | undefined
+function start() { interval = setInterval(() => refresh(), 300000) }
+function stop() { clearInterval(interval) }
+function onVisibility() {
+  if (document.hidden) stop()
+  else { refresh(); start() }
+}
+
 onMounted(() => {
-  let interval: ReturnType<typeof setInterval>
-  function start() { interval = setInterval(() => refresh(), 300000) }
-  function stop() { clearInterval(interval) }
   start()
-  function onVisibility() {
-    if (document.hidden) stop()
-    else { refresh(); start() }
-  }
   document.addEventListener('visibilitychange', onVisibility)
-  onUnmounted(() => {
-    stop()
-    document.removeEventListener('visibilitychange', onVisibility)
-  })
+})
+
+onUnmounted(() => {
+  stop()
+  document.removeEventListener('visibilitychange', onVisibility)
 })
 </script>
 
 <template>
   <div>
     <div class="text-xs text-[#ccc] mb-2 tracking-wider font-sans flex items-center gap-2" aria-live="polite">
-      <span>{{ $t('news.title') }}</span>
+      <span>{{ title || $t('news.title') }}</span>
       <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" :aria-label="$t('common.loading')" />
     </div>
     <div class="bg-[#111] border border-[#2a2a2a] rounded-xl overflow-hidden card-hover" :aria-label="$t('news.aria')">

@@ -16,6 +16,16 @@ export function fmtNumber(v: number | null | undefined, code: string | undefined
   return v.toLocaleString(intlLocale(code), { minimumFractionDigits: min, maximumFractionDigits: max })
 }
 
+/**
+ * Signed change for display: "-" for negative, "+" for positive, no sign for zero.
+ * Uses the absolute value for the digits, so "-1.50" keeps its minus.
+ */
+export function fmtSigned(v: number | null | undefined, code: string | undefined, min = 0, max = min): string {
+  if (!isNum(v)) return NONE
+  const sign = v < 0 ? '-' : v > 0 ? '+' : ''
+  return sign + fmtNumber(Math.abs(v), code, min, max)
+}
+
 /** Fixed number of decimals, like toFixed() but with the locale's separators. */
 export function fmtFixed(v: number | null | undefined, code: string | undefined, digits = 2): string {
   return fmtNumber(v, code, digits, digits)

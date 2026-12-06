@@ -16,5 +16,19 @@ export default {
   "currentAria": "Precio actual: {v}",
   "rangeAria": "Rango de tiempo del gráfico",
   "rangeOne": "Rango {r}",
-  "chartAria": "Gráfico de velas del precio con histograma de volumen"
+  "chartAria": "Gráfico de velas del precio con histograma de volumen",
+  "fundamentals": "Fundamentales",
+  "fundamentalsAria": "Métricas fundamentales de los reportes de la SEC",
+  "fundamentalsAsOf": "Últimos reportes al {date}",
+  "fundamentalsNote": "Fuente: reportes de la SEC. Las cifras no se ajustan al precio de mercado.",
+  "eps": "BPA (diluido)",
+  "bookValuePerShare": "Valor libro / acción",
+  "freeCashFlowPerShare": "FCL / acción",
+  "netIncome": "Utilidad neta",
+  "freeCashFlow": "Flujo de caja libre",
+  "operatingCashFlow": "Flujo de caja operativo",
+  "equity": "Patrimonio de accionistas",
+  "shares": "Acciones en circulación",
+  "coverage": "Cobertura de datos",
+  "news": "Noticias de {symbol}"
 }

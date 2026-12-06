@@ -47,6 +47,8 @@ English UI text, because the suite runs in English.
 | --- | --- | --- |
 | `market.overview` | `e2e/market.spec.ts` | indices, category tables, Chile indicators and news render from quotes |
 | `market.open-stock` | `e2e/market.spec.ts` | clicking a ticker in a market table opens its stock page |
+| `market.hydration-en` | `e2e/market.spec.ts` | the terminal hydrates in English without mismatch warnings |
+| `market.hydration-es` | `e2e/market.spec.ts` | the terminal hydrates in Spanish without mismatch warnings |
 
 ### Stock page
 
@@ -56,6 +58,8 @@ English UI text, because the suite runs in English.
 | `stock.range` | `e2e/stock.spec.ts` | switching the range refetches history with the matching interval |
 | `stock.kalman` | `e2e/stock.spec.ts` | the Kalman analysis section renders for the symbol |
 | `stock.unavailable` | `e2e/stock.spec.ts` | a failing quote shows the data-unavailable message |
+| `stock.fundamentals` | `e2e/stock.spec.ts` | the SEC fundamentals panel and the symbol news feed render for the stock |
+| `stock.fundamentals-missing` | `e2e/stock.spec.ts` | a 404 from fundamentals hides the panel without an error |
 
 ### Search
 
@@ -64,6 +68,8 @@ English UI text, because the suite runs in English.
 | `search.pick-result` | `e2e/search.spec.ts` | typing in the header search lists matches and picking one opens the stock |
 | `search.no-results` | `e2e/search.spec.ts` | an unknown query shows the empty message |
 | `search.blur-error` | `e2e/search.spec.ts` | leaving the search box raises no uncaught error |
+| `search.keyboard` | `e2e/search.spec.ts` | arrow keys move the highlighted result (wrapping) and Enter opens it |
+| `search.keyboard-escape` | `e2e/search.spec.ts` | Escape closes the results and Enter with no highlight picks the first |
 
 ### Screener
 

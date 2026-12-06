@@ -31,3 +31,24 @@ test('stock.unavailable: a failing quote shows the data-unavailable message', as
   await expect(page.getByText('Data Unavailable')).toBeVisible()
   await expect(page.getByText(/BAD is not a valid symbol/)).toBeVisible()
 })
+
+test('stock.fundamentals: the SEC metrics panel and the symbol news feed render for the stock', async ({ page, api }) => {
+  await open(page, '/terminal/stock/AAPL')
+  const panel = page.getByRole('region', { name: 'Fundamental metrics from SEC filings' })
+  await expect(panel).toBeVisible()
+  expect(api.callsTo('/api/fundamentals')[0]!.query.symbol).toBe('AAPL')
+  await expect(panel.getByText('EPS (diluted)')).toBeVisible()
+  await expect(panel.getByText('$6.42', { exact: true })).toBeVisible()
+  await expect(panel.getByText('$97.00B', { exact: true })).toBeVisible()
+  await expect.poll(() => api.callsTo('/api/news').map(c => c.query.symbol)).toContain('AAPL')
+  await expect(page.getByText('News for AAPL')).toBeVisible()
+  await expect(page.getByText('Markets close higher on test earnings')).toBeVisible()
+})
+
+test('stock.fundamentals-missing: a 404 from fundamentals hides the panel without an error', async ({ page, api }) => {
+  api.failFundamentals = true
+  await open(page, '/terminal/stock/AAPL')
+  await expect(page.getByText('Prev Close:')).toBeVisible()
+  await expect.poll(() => api.callsTo('/api/fundamentals').length).toBeGreaterThan(0)
+  await expect(page.getByRole('region', { name: 'Fundamental metrics from SEC filings' })).toHaveCount(0)
+})
