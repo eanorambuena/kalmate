@@ -11,3 +11,4 @@ data
 reports/
 test-results/
 playwright-report/
+.i18n-lint

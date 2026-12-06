@@ -17,6 +17,7 @@
     "test:perf": "lighthouse http://localhost:3000 --output-path=./reports/lighthouse-perf.html --output=html --only-categories=performance,best-practices,seo --view",
     "test:lighthouse": "lighthouse http://localhost:3000 --output-path=./reports/lighthouse.html --output=html --view",
     "lighthouse:local": "CHROME_PATH=$(which google-chrome 2>/dev/null || which chromium-browser 2>/dev/null || which chromium 2>/dev/null || echo '') && if [ -n \"$CHROME_PATH\" ]; then mkdir -p reports && npx lighthouse https://kalmate.pages.dev --output=html --output-path=./reports/lighthouse-local --chrome-path=\"$CHROME_PATH\" --chrome-flags='--headless=new --no-sandbox --disable-gpu' && echo 'Report: reports/lighthouse-local.html'; else echo 'Chrome not found. Install Chrome or Chromium to run Lighthouse locally.'; fi",
+    "lint:i18n": "node --experimental-strip-types scripts/i18n-dump.ts && eslint components pages layouts app.vue error.vue",
     "postinstall": "nuxi prepare"
   },
   "simple-git-hooks": {
@@ -35,13 +36,18 @@
     "yahoo-finance2": "^3.15.2"
   },
   "devDependencies": {
+    "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
     "@nuxtjs/tailwindcss": "^6.14.0",
     "@oxc-minify/binding-linux-x64-gnu": "0.133.0",
     "@oxc-parser/binding-linux-x64-gnu": "0.133.0",
     "@oxc-transform/binding-linux-x64-gnu": "0.133.0",
     "@playwright/test": "1.63.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
     "lighthouse": "^13.4.0",
     "simple-git-hooks": "^2.13.1",
+    "vue-eslint-parser": "^10.5.1",
     "wrangler": "4.157.0"
   }
 }
