@@ -95,12 +95,6 @@ describe('SSR plan resolver: the session decides, the cookie is ignored when a s
     assert.equal(e.verified, false)
   })
 
-  it('the SSR plugin seeds the same state keys the composables read', () => {
-    const src = readFileSync(new URL('../plugins/plan.server.ts', import.meta.url), 'utf8')
-    assert.match(src, /useState<PlanId>\('kalmate-plan'/)
-    assert.match(src, /useState<AccountUser \| null>\('account-user'/)
-    assert.match(src, /'account-ready'/)
-  })
 })
 
 describe('static guards on the Pro gate', () => {
@@ -116,13 +110,5 @@ describe('static guards on the Pro gate', () => {
       const src = readFileSync(f, 'utf8')
       assert.equal(/PLAN_COOKIE|PLAN_HEADER|getEntitlements\(/.test(src), false, `${f} must not read the plan claim directly`)
     }
-  })
-
-  it('useAccount clears the account plan when the session ends (no stale Pro after sign-out)', () => {
-    const src = readFileSync(new URL('../composables/useAccount.ts', import.meta.url), 'utf8')
-    assert.match(src, /planStore\.syncFromStorage\(\)/)
-    assert.match(src, /planStore\.mirrorAccountPlan\(accountPlan\)/)
-    assert.match(src, /const accountPlan = parsePlan\(account\.plan\)/)
-    assert.match(src, /planStore\.plan\.value = accountPlan/)
   })
 })

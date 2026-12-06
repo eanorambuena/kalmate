@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { canUse, canUseNode, canUseTemplate, lockedNodeTypes, parsePlan, type Feature, type PlanId } from '../utils/billing/plans.ts'
+import { canUse, canUseNode, canUseTemplate, DEFAULT_PLAN, lockedNodeTypes, parsePlan, type Feature, type PlanId } from '../utils/billing/plans.ts'
 import {
   PLAN_COOKIE,
   planCookie,
@@ -16,6 +16,11 @@ const ACCOUNT_KEY = 'account-user'
 
 function accountState() {
   return useState<{ username: string; plan?: PlanId } | null>(ACCOUNT_KEY, () => null)
+}
+
+/** True in the browser (and in tests that stub a browser). Not import.meta.client, so plain Node can run this. */
+function isBrowser(): boolean {
+  return typeof window !== 'undefined' && typeof document !== 'undefined'
 }
 
 function writeCookie(plan: PlanId) {
@@ -56,15 +61,27 @@ export function usePlan() {
   function setPlan(next: PlanId) {
     if (signedIn()) return
     plan.value = next
-    if (import.meta.client) {
+    if (isBrowser()) {
       writeStoredPlan(localStore(), next)
       writeCookie(next)
     }
   }
 
+  /**
+   * Sign-out: the plan goes back to Free in memory, in localStorage and in the cookie, so no Pro
+   * claim survives the session. The server clears its own copy of the cookie on logout.
+   */
+  function resetToSignedOut() {
+    plan.value = DEFAULT_PLAN
+    if (isBrowser()) {
+      writeStoredPlan(localStore(), DEFAULT_PLAN)
+      writeCookie(DEFAULT_PLAN)
+    }
+  }
+
   /** Settles the plan from cookie and localStorage (client only, after hydration; see resolvePlan). */
   function syncFromStorage() {
-    if (!import.meta.client || signedIn()) return
+    if (!isBrowser() || signedIn()) return
     const store = localStore()
     const raw = readCookie(document.cookie, PLAN_COOKIE)
     const cookie = raw === undefined ? null : parsePlan(raw)
@@ -93,7 +110,7 @@ export function usePlan() {
    * for the signed-out view after sign-out.
    */
   function mirrorAccountPlan(next: PlanId) {
-    if (import.meta.client) writeCookie(next)
+    if (isBrowser()) writeCookie(next)
   }
 
   return {
@@ -101,6 +118,7 @@ export function usePlan() {
     isPro,
     setPlan,
     mirrorAccountPlan,
+    resetToSignedOut,
     syncFromStorage,
     onStorage,
     can: (feature: Feature) => canUse(plan.value, feature),

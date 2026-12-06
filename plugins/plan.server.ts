@@ -1,36 +1,31 @@
 /**
  * Resolves the account and plan for the request before the page renders, so SSR matches the
- * signed-in state: a Free account with a stale Pro cookie renders Free, and a Pro account never
- * flashes locked UI. With a valid session the kalmate-plan cookie is ignored entirely. Without one,
- * the cookie stays the signed-out display hint (see getEntitlements). The state keys are the ones
- * usePlan and useAccount use, so their factories find these values and the payload hydrates them.
+ * signed-in state: a valid session decides the plan, and a signed-out request renders Free (the
+ * cookie is an unverified claim and is settled on the client after hydration). The state keys are
+ * the ones usePlan and useAccount use, so their factories find these values and the payload hydrates them.
  */
-import type { PlanId } from '../utils/billing/plans.ts'
-import { DEFAULT_PLAN } from '../utils/billing/plans.ts'
+import { appendResponseHeader, setResponseHeader } from 'h3'
 import type { AccountUser } from '../composables/useAccount.ts'
-import { getEntitlements, resolveRequestAccount } from '../server/utils/entitlements.ts'
+import { resolveRequestAccount } from '../server/utils/entitlements.ts'
+import { applyAccountCacheHeaders, resolveSsrAccount } from '../server/utils/ssrAccount.ts'
+import type { PlanId } from '../utils/billing/plans.ts'
 
 export default defineNuxtPlugin(async () => {
   if (!import.meta.server) return
 
   const event = useRequestEvent()
-  let account: AccountUser | null = null
-  let plan: PlanId = DEFAULT_PLAN
-  try {
-    const resolved = event ? await resolveRequestAccount(event) : null
-    if (resolved) {
-      account = { username: resolved.user.username, plan: resolved.plan }
-      plan = resolved.plan
-    } else if (event) {
-      plan = getEntitlements(event).plan
-    }
-  } catch {
-    // An unreadable session fails closed: signed out, Free, and no cookie claim.
-    account = null
-    plan = DEFAULT_PLAN
+  const state = await resolveSsrAccount(() => (event ? resolveRequestAccount(event) : Promise.resolve(null)))
+
+  // The payload embeds the account, so the HTML is per-user and must never be shared-cached.
+  if (event) {
+    applyAccountCacheHeaders({
+      set: (name, value) => setResponseHeader(event, name, value),
+      append: (name, value) => appendResponseHeader(event, name, value),
+    })
   }
 
-  useState<AccountUser | null>('account-user', () => account)
-  useState<boolean>('account-ready', () => true)
-  useState<PlanId>('kalmate-plan', () => plan)
+  useState<AccountUser | null>('account-user', () => state.account)
+  useState<boolean>('account-ready', () => state.ready)
+  useState<boolean>('account-error', () => state.error)
+  useState<PlanId>('kalmate-plan', () => state.plan)
 })

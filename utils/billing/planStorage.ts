@@ -48,6 +48,11 @@ export function planCookie(plan: PlanId, secure = false): string {
   return `${PLAN_COOKIE}=${plan}; Path=/; Max-Age=${COOKIE_MAX_AGE_S}; SameSite=Lax${secure ? '; Secure' : ''}`
 }
 
+/** `Set-Cookie` value that expires the plan mirror (same name and path as planCookie). */
+export function planCookieClearHeader(secure = false): string {
+  return `${PLAN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure ? '; Secure' : ''}`
+}
+
 /** Value of one cookie from a `Cookie` header (or `document.cookie`). */
 export function readCookie(header: string | null | undefined, name: string): string | undefined {
   if (!header) return undefined
