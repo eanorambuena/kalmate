@@ -27,6 +27,21 @@ export function fmtBillions(v: number | null | undefined, code: string | undefin
   return '$' + fmtFixed(v / 1e9, code, digits) + 'B'
 }
 
+/**
+ * Currency prefix for display. In Spanish, USD is written "US$" so it is not mistaken for CLP's bare "$".
+ * CLP and English USD keep "$".
+ */
+export function currencySymbol(currency: 'CLP' | 'USD', code?: string): string {
+  if (currency === 'USD' && intlLocale(code).startsWith('es')) return 'US$'
+  return '$'
+}
+
+/** Amount with an ISO code prefix, e.g. "USD 9.99" (en) or "USD 9,99" (es). */
+export function fmtCurrencyCode(v: number | null | undefined, code: string | undefined, currency: 'CLP' | 'USD', digits = currency === 'CLP' ? 0 : 2): string {
+  if (!isNum(v)) return NONE
+  return v.toLocaleString(intlLocale(code), { style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: digits, maximumFractionDigits: digits }).replace(/ /g, ' ')
+}
+
 export function fmtDate(d: Date | string | number, code: string | undefined, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }): string {
   return new Date(d).toLocaleDateString(intlLocale(code), opts)
 }

@@ -9,7 +9,7 @@ test('market.overview: indices, category tables, Chile indicators and news rende
   }
   await expect(page.getByRole('table', { name: /EQUITIES quotes/ })).toBeVisible()
   await expect(page.getByText('Markets close higher on test earnings')).toBeVisible()
-  await expect(page.getByText('Unidad de fomento')).toBeVisible()
+  await expect(page.getByText('Unit of account (UF)')).toBeVisible()
   // One batched quote request feeds the whole page.
   expect(api.callsTo('/api/quote')).toHaveLength(1)
 })

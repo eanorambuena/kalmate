@@ -12,7 +12,7 @@ export default {
   "methodsSub": "Donate any amount via any method below and get Pro activated.",
   "backMethods": "← Back to methods",
   "manual": "Or transfer manually to:",
-  "amount": "Amount: USD 9.99 (any bank)",
+  "amount": "Amount: {price} (any bank)",
   "already": "Already donated? Activate your Pro:",
   "activate": "I donated, activate Pro 🎉",
   "pending": "The payment is pending. Pro activates as soon as it is confirmed.",
@@ -22,19 +22,19 @@ export default {
   "methods": {
     "buda": {
       "desc": "Donate in crypto via Buda",
-      "details": "Send USD 9.99 in BTC, ETH or USDC to this link and activate Pro forever.",
+      "details": "Send {price} in BTC, ETH or USDC to this link and activate Pro forever.",
       "action": "Donate with Buda",
       "name": "Buda (crypto)"
     },
     "mach": {
       "desc": "Transfer from any Chilean bank",
-      "details": "Pay USD 9.99 with MACH from any bank (Santander, BCI, BancoEstado, etc.).",
+      "details": "Pay {price} with MACH from any bank (Santander, BCI, BancoEstado, etc.).",
       "action": "Pay with MACH",
       "name": "MACH / Transfer"
     },
     "github": {
       "desc": "Sponsor me on GitHub",
-      "details": "One-time donation of USD 9.99 as a GitHub sponsor. Pro activated forever.",
+      "details": "One-time donation of {price} as a GitHub sponsor. Pro activated forever.",
       "action": "Sponsor on GitHub"
     }
   },

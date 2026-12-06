@@ -1,6 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { intlLocale, fmtNumber, fmtFixed, fmtBillions, fmtDate } from '../utils/format.ts'
+import { intlLocale, fmtNumber, fmtFixed, fmtBillions, fmtDate, currencySymbol, fmtCurrencyCode } from '../utils/format.ts'
+
+test('currencySymbol: USD is "US$" in Spanish, CLP and English keep "$"', () => {
+  assert.equal(currencySymbol('USD', 'es'), 'US$')
+  assert.equal(currencySymbol('USD', 'en'), '$')
+  assert.equal(currencySymbol('CLP', 'es'), '$')
+  assert.equal(currencySymbol('CLP', 'en'), '$')
+})
+
+test('fmtCurrencyCode: ISO code prefix with locale separators', () => {
+  assert.equal(fmtCurrencyCode(9.99, 'en', 'USD'), 'USD 9.99')
+  assert.equal(fmtCurrencyCode(9.99, 'es', 'USD'), 'USD 9,99')
+  assert.equal(fmtCurrencyCode(null, 'es', 'USD'), '—')
+})
 
 test('intlLocale: maps app languages and falls back to en-US', () => {
   assert.equal(intlLocale('en'), 'en-US')
