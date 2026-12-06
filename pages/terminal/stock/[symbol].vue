@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { QuoteData, HistoryData } from '../../utils/types'
+import type { QuoteData, HistoryData } from '~/utils/types'
 import KalmanAnalysis from '../../../components/KalmanAnalysis.vue'
 import { useCurrency } from '~/composables/useCurrency'
 import { fmtNumber, fmtBillions } from '~/utils/format'
