@@ -1,6 +1,7 @@
 <script setup lang="ts">
-const { t } = useI18n()
+const { t, locale } = useI18n()
 import type { PortfolioHolding, QuoteData } from '../utils/types'
+import { fmtNumber } from '~/utils/format'
 import { useToast } from '../composables/useToast'
 import { useCurrency } from '~/composables/useCurrency'
 
@@ -275,7 +276,7 @@ function selectSearchResult(symbol: string) {
             class="border-b border-[#1a1a1a] hover:bg-[#1a1a1a] transition-colors duration-150"
           >
             <td class="px-3 py-2.5 font-mono text-[#00c853] font-bold">{{ h.symbol }}</td>
-            <td class="px-3 py-2.5 text-right font-mono">{{ h.shares }}</td>
+            <td class="px-3 py-2.5 text-right font-mono">{{ fmtNumber(h.shares, locale, 0, 6) }}</td>
             <td class="px-3 py-2.5 text-right font-mono">{{ formatPrice(h.avgPrice) }}</td>
             <td class="px-3 py-2.5 text-right font-mono font-medium">
               <span v-if="quotes[h.symbol]" class="animate-count-up" :style="{ animationDelay: `${i * 50}ms` }">

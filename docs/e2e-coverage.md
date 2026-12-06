@@ -18,8 +18,8 @@ names the flow.
 
 - **Pure logic** (pipeline engine, indicators, Kalman filter, rate limits, caches, Yahoo parsing, i18n key
   parity) stays in the unit tests under `test/`. E2E only proves the wiring a user can see.
-- **Translations.** `i18n.*` checks the switcher, the `kalmate-locale` cookie and `<html lang>` only. Page by page
-  translation sweeps come later with PR F. `billing.locales` runs the payment flow in es and pt using test ids, so
+- **Translation wording.** `i18n.page-sweep` renders the key pages in es and pt and compares them with the locale
+  files (so a leftover English string fails), but it does not judge translation quality. `billing.locales` runs the payment flow in es and pt using test ids, so
   it checks behaviour, not wording.
 - **Real data.** Yahoo, mindicador, news and Groq are never contacted. `e2e/support/mock.ts` answers every
   `/api/*` request from fixtures and aborts every third-party host, so the suite is deterministic and offline.
@@ -194,12 +194,15 @@ English UI text, because the suite runs in English.
 | `i18n.switch-cookie` | `e2e/i18n.spec.ts` | choosing a language sets <html lang>, stores the cookie and survives a reload |
 | `i18n.switcher-reload-value` | `e2e/i18n.spec.ts` | after a reload the switcher shows the active language |
 | `i18n.detect-browser` | `e2e/i18n.spec.ts` | a first visit with a Portuguese browser starts in pt |
+| `i18n.page-sweep` | `e2e/i18n.spec.ts` | landing, market, pricing and pipeline render translated text in es and pt with the right <html lang> |
+| `i18n.seo-locale` | `e2e/i18n.spec.ts` | og:locale follows the language, the others are alternates, and no hreflang is emitted |
 
 ### Error page
 
 | Flow | Owning spec | What the test proves |
 | --- | --- | --- |
 | `error.404` | `e2e/errors.spec.ts` | an unknown URL shows the 404 page with a way back to the terminal |
+| `error.404-locale` | `e2e/errors.spec.ts` | the 404 page is translated and sets <html lang> and the title |
 
 ## Visual regression (own category)
 
@@ -235,11 +238,9 @@ Behaviour assertions do not belong in `visual.spec.ts`, and screenshots do not b
 Tests marked `test.fail` document a bug that exists today. They pass while the bug is present and start failing
 the moment it is fixed, which is the signal to delete the `test.fail` line.
 
-- `i18n.switcher-reload-value`: after a reload the language `<select>` shows EN while the page is in the chosen
-  language.
-- `search.blur-error`: `SearchBar.vue` calls `setTimeout` from its template, which throws
-  `_ctx.setTimeout is not a function` on blur. `search.pick-result` tolerates exactly that error through the
-  `ignoredPageErrors` fixture option, every other test fails on any uncaught page error.
+None at the moment. The two earlier ones (the language switcher showing EN after a reload, and the `SearchBar`
+blur handler calling `setTimeout` from the template) are fixed, so their `test.fail` markers and the
+`ignoredPageErrors` tolerance are gone.
 
 ## Pro activation today
 

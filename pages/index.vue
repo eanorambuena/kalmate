@@ -61,8 +61,8 @@ const titleWords = computed(() => t('landing.title').split(' '))
       <div class="absolute inset-0 bg-gradient-to-br from-[#00c853]/5 via-transparent to-[#2979ff]/5" />
       <div class="max-w-6xl mx-auto px-6 relative z-10">
         <div class="max-w-3xl">
-          <div class="text-[#00c853] text-sm font-mono tracking-widest mb-6 animate-fade-in-down">{{ $t('landing.kicker') }}</div>
-          <h1 class="text-5xl md:text-7xl font-bold text-white leading-tight mb-6">
+          <div data-testid="landing-kicker" class="text-[#00c853] text-sm font-mono tracking-widest mb-6 animate-fade-in-down">{{ $t('landing.kicker') }}</div>
+          <h1 data-testid="landing-title" class="text-5xl md:text-7xl font-bold text-white leading-tight mb-6">
             <span v-for="(word, i) in titleWords" :key="i"
               class="inline-block mr-[0.3em] animate-word-stagger"
               :class="{ 'bg-clip-text text-transparent bg-gradient-to-r from-[#00c853] to-[#2979ff]': i >= titleWords.length - 3 }"

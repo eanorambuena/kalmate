@@ -12,5 +12,8 @@ export default {
   "close": "Fechar",
   "somethingWrong": "Algo deu errado",
   "backToTerminal": "Voltar ao terminal",
-  "retry": "Tentar novamente"
+  "retry": "Tentar novamente",
+  "notFoundTitle": "Página não encontrada",
+  "notFound": "A página que você procura não existe.",
+  "errorTitle": "Erro"
 }

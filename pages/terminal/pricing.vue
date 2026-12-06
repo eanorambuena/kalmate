@@ -71,7 +71,7 @@ const features = computed(() => [
       <div v-if="step === 'plans'" data-testid="pricing-plans">
         <div class="text-center mb-12">
           <p class="text-[#00c853] text-xs font-mono tracking-widest mb-3">{{ $t('nav.pricing') }}</p>
-          <h1 class="text-4xl font-bold text-white mb-3">{{ $t('pricing.title') }}</h1>
+          <h1 data-testid="pricing-title" class="text-4xl font-bold text-white mb-3">{{ $t('pricing.title') }}</h1>
           <p class="text-[#aaa] text-sm">{{ $t('pricing.sub') }}</p>
         </div>
 

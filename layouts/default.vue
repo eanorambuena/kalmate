@@ -4,7 +4,7 @@
       {{ $t('layout.skip') }}
     </a>
     <Header />
-    <main id="main-content" class="max-w-7xl mx-auto px-4 py-4 pb-24 md:pb-6" role="main" :aria-label="pageLabel">
+    <main id="main-content" class="max-w-7xl mx-auto px-4 py-4 pb-24 md:pb-6" role="main" data-testid="page-main" :aria-label="pageLabel">
       <slot />
     </main>
     <AppFooter />

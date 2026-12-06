@@ -48,7 +48,6 @@ export default defineNuxtConfig({
         { property: 'og:image:height', content: '630' },
         { property: 'og:image:type', content: 'image/png' },
         { property: 'og:site_name', content: 'Kalmate' },
-        { property: 'og:locale', content: 'en_US' },
 
         // Twitter
         { name: 'twitter:card', content: 'summary_large_image' },
