@@ -35,7 +35,7 @@ const titleWords = computed(() => t('landing.title').split(' '))
   <div class="min-h-screen bg-[#0a0a0a]">
     <Header />
 
-    <main id="main" tabindex="-1" class="focus:outline-none">
+    <main class="focus:outline-none">
     <section class="min-h-screen flex items-center relative overflow-hidden">
       <div class="absolute inset-0 bg-gradient-to-br from-[#00c853]/5 via-transparent to-[#2979ff]/5" />
       <div class="max-w-6xl mx-auto px-6 relative z-10">

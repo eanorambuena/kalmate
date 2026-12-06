@@ -43,9 +43,10 @@ describe('landing assets and markup', () => {
     assert.doesNotMatch(read('pages/index.vue'), /(?<![:\w-])style="\{/)
   })
 
-  it('wraps landing sections in <main id="main"> with a skip link in the layout', () => {
-    assert.match(read('pages/index.vue'), /<main id="main"/)
+  it('gives every landing-layout page a #main target for the skip link', () => {
+    assert.match(read('layouts/landing.vue'), /<div id="main"[^>]*>\s*<slot \/>/)
     assert.match(read('layouts/landing.vue'), /href="#main"/)
+    assert.doesNotMatch(read('pages/index.vue'), /id="main"/)
   })
 
   it('keeps the H1 words separated by real whitespace', () => {
