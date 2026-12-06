@@ -1,7 +1,7 @@
 /**
  * User-visible errors carry a stable `errorCode` plus `errorParams`. The English `error` text is kept
  * as the fallback (and for tests/logs); the UI shows t(`engine.${errorCode}`, errorParams) instead.
- * Every code here needs a key in i18n/locales/{en,es,pt}/engine.ts (test/engine-i18n.test.ts checks it).
+ * Every code here needs a key in i18n/locales/{en,es}/engine.ts (test/engine-i18n.test.ts checks it).
  */
 export type ErrorParams = Record<string, string | number>
 

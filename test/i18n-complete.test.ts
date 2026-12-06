@@ -1,10 +1,9 @@
-// Completeness of the Spanish and Portuguese catalogs: same keys as English and, apart from an explicit
+// Completeness of the Spanish catalog: same keys as English and, apart from an explicit
 // allowlist (brand names, tickers, acronyms), no value left in English.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
-import pt from '../i18n/locales/pt.ts'
 
 function flatten(obj: any, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {}
@@ -32,14 +31,13 @@ const SAME_EVERYWHERE = new Set([
 const COMMON_KEYS = [
   'footer.terminal', 'footer.legal', 'editor.seo.twitterTitle', 'saver.title', 'chart.log', 'blog.categories.tutorial',
   'nodes.symbolInput.fields.symbol', 'legal.privacy.s2.h', 'legal.privacy.s3.h',
-  'common.shortcuts.screener', 'nav.pipeline', 'nav.blog', 'footer.blog', 'blog.title', 'editor.auto', // same word in Spanish and Portuguese
+  'common.shortcuts.screener', 'nav.pipeline', 'nav.blog', 'footer.blog', 'blog.title', 'editor.auto', // same word in Spanish
 ]
-const ALLOW_KEYS: Record<'es' | 'pt', Set<string>> = {
+const ALLOW_KEYS: Record<'es', Set<string>> = {
   es: new Set([...COMMON_KEYS, 'node.chartAria']), // "series" is also Spanish
-  pt: new Set([...COMMON_KEYS, 'footer.links', 'screener.opt.volume', 'table.volume', 'stock.volume', 'markets.COMMODITIES']),
 }
 
-function sameAsEnglish(code: 'es' | 'pt', L: Record<string, string>): string[] {
+function sameAsEnglish(code: 'es', L: Record<string, string>): string[] {
   return Object.keys(EN).filter((k) => {
     const v = L[k]
     if (v == null || v !== EN[k]) return false
@@ -49,7 +47,7 @@ function sameAsEnglish(code: 'es' | 'pt', L: Record<string, string>): string[] {
   })
 }
 
-for (const [code, msgs] of [['es', es], ['pt', pt]] as const) {
+for (const [code, msgs] of [['es', es]] as const) {
   const L = flatten(msgs)
 
   test(`${code}: identical key set to English`, () => {

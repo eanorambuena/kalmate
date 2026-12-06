@@ -1,12 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import es from '../i18n/locales/es.ts'
-import pt from '../i18n/locales/pt.ts'
 import en from '../i18n/locales/en.ts'
 import { nodeDefinitions } from '../utils/pipeline/nodeDefinitions.ts'
 import { legendLabelParts } from '../utils/pipeline/nodeText.ts'
 
-const messages = { en, es, pt } as Record<string, any>
+const messages = { en, es } as Record<string, any>
 const lookup = (m: any, key: string) => key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), m)
 
 /** Runs useNodeText() with a minimal stand-in for the Nuxt i18n composable. */
@@ -27,7 +26,7 @@ test('displayLabel: a default label keeps its counter and takes the translated n
 })
 
 test('displayLabel: a label typed by the user is shown untouched', async () => {
-  const nt = await nodeText('pt')
+  const nt = await nodeText('es')
   assert.equal(nt.displayLabel('My Apple chart'), 'My Apple chart')
   assert.equal(nt.displayLabel('Symbol x'), 'Symbol x')
   assert.equal(nt.displayLabel(''), '')
@@ -36,9 +35,9 @@ test('displayLabel: a label typed by the user is shown untouched', async () => {
 test('displayLabel: runner legend labels translate both the node and the port', async () => {
   const esText = await nodeText('es')
   assert.equal(esText.displayLabel('Price Feed 2 · Price Series'), `${es.nodes.priceFeed.label} 2 · ${es.nodes.priceFeed.outputs.priceSeries}`)
-  const ptText = await nodeText('pt')
-  assert.equal(ptText.displayLabel('Price Feed · Price'), `${pt.nodes.priceFeed.label} · ${pt.nodes.priceFeed.outputs.price}`)
-  assert.notEqual(ptText.displayLabel('Price Feed · Price'), 'Price Feed · Price')
+  const esPrice = await nodeText('es')
+  assert.equal(esPrice.displayLabel('Price Feed · Price'), `${es.nodes.priceFeed.label} · ${es.nodes.priceFeed.outputs.price}`)
+  assert.notEqual(esPrice.displayLabel('Price Feed · Price'), 'Price Feed · Price')
 })
 
 test('displayLabel: English returns the English names', async () => {
@@ -58,8 +57,7 @@ test('currencyName: names come from Intl in the active language', async () => {
   assert.equal(enText.currencyName('CLP'), 'Chilean Peso')
   const esText = await nodeText('es')
   assert.equal(esText.currencyName('CLP').toLowerCase(), 'peso chileno')
-  const ptText = await nodeText('pt')
-  assert.equal(ptText.currencyName('USD').toLowerCase(), 'dólar americano')
+  assert.equal(esText.currencyName('USD').toLowerCase(), 'dólar estadounidense')
 })
 
 test('currencyName: an invalid code falls back to the code itself', async () => {

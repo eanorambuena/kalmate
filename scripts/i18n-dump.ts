@@ -3,9 +3,8 @@
 import fs from 'node:fs'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
-import pt from '../i18n/locales/pt.ts'
 
 fs.mkdirSync('.i18n-lint', { recursive: true })
-for (const [code, messages] of Object.entries({ en, es, pt })) {
+for (const [code, messages] of Object.entries({ en, es })) {
   fs.writeFileSync(`.i18n-lint/${code}.json`, JSON.stringify(messages, null, 2))
 }

@@ -11,7 +11,6 @@ definePageMeta({ layout: 'landing' })
 const bodies = {
   en: defineAsyncComponent(() => import('~/components/blog/what-is-a-financial-terminal/En.vue')),
   es: defineAsyncComponent(() => import('~/components/blog/what-is-a-financial-terminal/Es.vue')),
-  pt: defineAsyncComponent(() => import('~/components/blog/what-is-a-financial-terminal/Pt.vue')),
 } as const
 
 const { locale } = useI18n()

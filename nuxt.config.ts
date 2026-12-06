@@ -4,7 +4,6 @@ export default defineNuxtConfig({
     locales: [
       { code: 'en', language: 'en-US', name: 'English', file: 'en.ts' },
       { code: 'es', language: 'es-CL', name: 'Español', file: 'es.ts' },
-      { code: 'pt', language: 'pt-BR', name: 'Português', file: 'pt.ts' },
     ],
     defaultLocale: 'en',
     // Same URLs for every language; the choice lives in a cookie (browser language on first visit).

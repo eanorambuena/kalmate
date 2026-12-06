@@ -2,7 +2,7 @@
 // Anything parsed back or stored as data must keep using fixed formats (toFixed, ISO dates).
 
 /** Intl locale tag used for each app language. Spanish uses es-CL (Latin American grouping, and Kalmate's CLP audience). */
-const INTL: Record<string, string> = { en: 'en-US', es: 'es-CL', pt: 'pt-BR' }
+const INTL: Record<string, string> = { en: 'en-US', es: 'es-CL' }
 
 export function intlLocale(code?: string): string {
   return INTL[code ?? 'en'] ?? 'en-US'

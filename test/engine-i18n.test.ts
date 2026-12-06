@@ -3,14 +3,13 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import en from '../i18n/locales/en/engine.ts'
 import es from '../i18n/locales/es/engine.ts'
-import pt from '../i18n/locales/pt/engine.ts'
 import { ENGINE_ERRORS, ENGINE_ERROR_CODES, localizedError, codedError } from '../utils/pipeline/errors.ts'
 import { executePipeline } from '../utils/pipeline/runner.ts'
 import { generateWithLLM } from '../utils/pipeline/llm.ts'
 
-const langs = { en, es, pt } as Record<string, Record<string, string>>
+const langs = { en, es } as Record<string, Record<string, string>>
 
-test('every error code has a key in en, es and pt', () => {
+test('every error code has a key in en and es', () => {
   for (const [lang, msgs] of Object.entries(langs)) {
     assert.deepEqual(ENGINE_ERROR_CODES.filter(c => !msgs[c]), [], `missing in ${lang}`)
     assert.deepEqual(Object.keys(msgs).filter(k => !(k in ENGINE_ERRORS)), [], `unknown keys in ${lang}`)
@@ -91,7 +90,6 @@ test('rejected plans carry a coded, translatable reason', async () => {
   const te = (k: string) => k.startsWith('engine.')
   assert.equal(localizedError(err, tr(en), te), 'Invalid pipeline from AI: Unknown node type "nope"')
   assert.match(localizedError(err, tr(es), te), /Tipo de nodo desconocido "nope"/)
-  assert.match(localizedError(err, tr(pt), te), /Tipo de nó desconhecido "nope"/)
 })
 
 test('server 500 paths carry a code so the UI keeps the upstream message', async () => {

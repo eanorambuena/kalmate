@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
-import pt from '../i18n/locales/pt.ts'
 import { fmtNumber, fmtFixed, fmtBillions, intlLocale } from '../utils/format.ts'
 import { formatValue } from '../utils/pipeline/values.ts'
 
@@ -17,7 +16,7 @@ test('every page sets its SEO through usePageSeo with title, description and key
   for (const f of PAGES) {
     const key = fs.readFileSync(f, 'utf8').match(/usePageSeo\('(\w+)'/)?.[1]
     assert.ok(key, `${f} does not call usePageSeo`)
-    for (const [code, msgs] of [['en', en], ['es', es], ['pt', pt]] as const) {
+    for (const [code, msgs] of [['en', en], ['es', es]] as const) {
       const seo = (msgs as any).seo[key!]
       assert.ok(seo, `${code}: seo.${key} missing`)
       for (const k of ['title', 'description', 'keywords']) assert.ok(seo[k]?.trim(), `${code}: seo.${key}.${k}`)
@@ -26,7 +25,7 @@ test('every page sets its SEO through usePageSeo with title, description and key
 })
 
 test('legal pages have every section in all languages', () => {
-  for (const msgs of [en, es, pt] as any[]) {
+  for (const msgs of [en, es] as any[]) {
     assert.ok(msgs.legal.privacy.s7.p1.includes('{email}'))
     assert.ok(msgs.legal.terms.s8.p1.includes('{email}'))
     assert.ok(msgs.legal.disclaimer.s7.p1.includes('{email}'))
@@ -35,12 +34,11 @@ test('legal pages have every section in all languages', () => {
 })
 
 test('number formats follow the language', () => {
-  assert.equal(intlLocale('pt'), 'pt-BR')
+  assert.equal(intlLocale('es'), 'es-CL')
   assert.equal(fmtNumber(1234567.5, 'en', 2), '1,234,567.50')
   assert.equal(fmtNumber(1234567.5, 'es', 2), '1.234.567,50')
-  assert.equal(fmtNumber(1234567.5, 'pt', 2), '1.234.567,50')
   assert.equal(fmtFixed(3.14159, 'es', 2), '3,14')
-  assert.equal(fmtBillions(2_500_000_000, 'pt', 1), '$2,5B')
+  assert.equal(fmtBillions(2_500_000_000, 'es', 1), '$2,5B')
 })
 
 test('formatValue keeps en-US by default (stored text) and localizes only when asked', () => {
@@ -52,7 +50,7 @@ test('number helpers return a dash for missing or non-finite values', () => {
   for (const bad of [null, undefined, NaN, Infinity, -Infinity]) {
     assert.equal(fmtNumber(bad, 'en', 2), '—')
     assert.equal(fmtFixed(bad, 'es', 2), '—')
-    assert.equal(fmtBillions(bad, 'pt', 1), '—')
+    assert.equal(fmtBillions(bad, 'es', 1), '—')
   }
   assert.equal(fmtFixed(0, 'en', 2), '0.00')
 })

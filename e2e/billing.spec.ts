@@ -223,8 +223,8 @@ test('billing.unlock-after-upgrade: upgrading unlocks Pro nodes, Pro templates a
 })
 
 // One test per language would repeat the flow id, so the languages run inside this single owning test.
-test('billing.locales: the whole upgrade flow behaves the same in Spanish and Portuguese', async ({ page, context, baseURL }) => {
-  for (const locale of ['es', 'pt']) {
+test('billing.locales: the whole upgrade flow behaves the same in Spanish', async ({ page, context, baseURL }) => {
+  for (const locale of ['es']) {
     await context.clearCookies()
     await context.addCookies([{ name: 'kalmate-locale', value: locale, url: baseURL! }])
     await open(page, '/terminal/pipeline')

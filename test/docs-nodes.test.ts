@@ -11,19 +11,14 @@ const read = (rel: string) => readFileSync(`${root}${rel}`, 'utf8')
 const FILES = [
   'components/blog/pipeline-nodes-reference/En.vue',
   'components/blog/pipeline-nodes-reference/Es.vue',
-  'components/blog/pipeline-nodes-reference/Pt.vue',
   'components/blog/advanced-pipeline-mean-reversion/En.vue',
   'components/blog/advanced-pipeline-mean-reversion/Es.vue',
-  'components/blog/advanced-pipeline-mean-reversion/Pt.vue',
   'components/blog/first-pipeline-tutorial/En.vue',
   'components/blog/first-pipeline-tutorial/Es.vue',
-  'components/blog/first-pipeline-tutorial/Pt.vue',
   'components/blog/understanding-market-indicators/En.vue',
   'components/blog/understanding-market-indicators/Es.vue',
-  'components/blog/understanding-market-indicators/Pt.vue',
   'components/blog/what-is-a-financial-terminal/En.vue',
   'components/blog/what-is-a-financial-terminal/Es.vue',
-  'components/blog/what-is-a-financial-terminal/Pt.vue',
   'pages/blog/index.vue',
   'pages/index.vue',
   'pages/terminal/pipeline.vue',
@@ -69,12 +64,12 @@ describe('pipeline node documentation', () => {
   }
 })
 
-// Es/Pt articles must use the same node, port, field and option names the editor shows (i18n/locales/<lang>/nodes.ts).
+// Es articles must use the same node, port, field and option names the editor shows (i18n/locales/<lang>/nodes.ts).
 describe('localized node reference matches the editor names', () => {
-  for (const lang of ['es', 'pt'] as const) {
-    it(`pipeline-nodes-reference/${lang === 'es' ? 'Es' : 'Pt'}.vue uses the ${lang} names from nodes.ts`, async () => {
+  for (const lang of ['es'] as const) {
+    it(`pipeline-nodes-reference/Es.vue uses the ${lang} names from nodes.ts`, async () => {
       const nodes = (await import(`../i18n/locales/${lang}/nodes.ts`)).default as Record<string, any>
-      const page = read(`components/blog/pipeline-nodes-reference/${lang === 'es' ? 'Es' : 'Pt'}.vue`)
+      const page = read('components/blog/pipeline-nodes-reference/Es.vue')
       const names = (o?: Record<string, string>) => Object.values(o ?? {})
       for (const [type, n] of Object.entries(nodes)) {
         for (const name of [n.label, ...names(n.inputs), ...names(n.outputs), ...names(n.fields), ...names(n.options)]) {

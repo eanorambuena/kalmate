@@ -2,12 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
-import pt from '../i18n/locales/pt.ts'
 import { nodeDefinitions, currencies } from '../utils/pipeline/nodeDefinitions.ts'
 import { templates } from '../utils/pipeline/templates.ts'
 import { nodeKey, requiredNodeKeys, defaultLabelParts } from '../utils/pipeline/nodeText.ts'
 
-const langs = { en, es, pt } as Record<string, any>
+const langs = { en, es } as Record<string, any>
 
 function lookup(messages: any, key: string): unknown {
   return key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), messages)
@@ -72,7 +71,7 @@ test('default node labels like "Price Feed 2" are recognised, custom labels are 
 })
 
 test('every currency in the node has a localized name', () => {
-  for (const lang of ['en', 'es', 'pt']) {
+  for (const lang of ['en', 'es']) {
     const names = new Intl.DisplayNames([lang], { type: 'currency' })
     for (const c of currencies) assert.ok(names.of(c.code), `${lang} ${c.code}`)
   }

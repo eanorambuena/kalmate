@@ -1,10 +1,9 @@
-// Language switching (switcher, cookie, <html lang>) and a translation sweep of the key pages in es and pt.
+// Language switching (switcher, cookie, <html lang>) and a translation sweep of the key pages in es.
 // The sweep compares the page with the locale files instead of hardcoding wording, and uses data-testid selectors.
 import { test, expect, open, settle } from './support/fixtures'
 import { mockApi } from './support/mock'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
-import pt from '../i18n/locales/pt.ts'
 
 const switcher = (page: import('@playwright/test').Page) => page.getByTestId('language-switcher')
 const cookie = async (page: import('@playwright/test').Page) =>
@@ -13,7 +12,7 @@ const cookie = async (page: import('@playwright/test').Page) =>
 test('i18n.switch-cookie: choosing a language sets <html lang>, stores the cookie and survives a reload', async ({ page }) => {
   await open(page, '/terminal')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  for (const code of ['es', 'pt', 'en']) {
+  for (const code of ['es', 'en']) {
     await switcher(page).selectOption(code)
     await expect(page.locator('html')).toHaveAttribute('lang', code)
     await expect.poll(() => cookie(page)).toBe(code)
@@ -33,16 +32,24 @@ test('i18n.switcher-reload-value: after a reload the switcher shows the active l
   await expect(switcher(page)).toHaveValue('es')
 })
 
-test('i18n.detect-browser: a first visit with a Portuguese browser starts in pt', async ({ browser, baseURL }) => {
+test('i18n.detect-browser: a first visit with a Portuguese browser falls back to en', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, locale: 'pt-BR' })
   const page = await context.newPage()
   await mockApi(page)
   await open(page, '/terminal')
-  await expect(page.locator('html')).toHaveAttribute('lang', 'pt')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await context.close()
 })
 
-const LOCALES = { es, pt } as const
+test('i18n.stale-cookie: a leftover kalmate-locale=pt cookie falls back to en', async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: 'kalmate-locale', value: 'pt', url: baseURL! }])
+  await open(page, '/terminal')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(switcher(page)).toHaveValue('en')
+  await expect(page.getByTestId('language-switcher').locator('option')).toHaveCount(2)
+})
+
+const LOCALES = { es } as const
 
 test('i18n.page-sweep: landing, market, pricing and pipeline render translated text with the right <html lang>', async ({ page, baseURL }) => {
   for (const [code, messages] of Object.entries(LOCALES)) {
@@ -76,13 +83,12 @@ test('i18n.page-sweep: landing, market, pricing and pipeline render translated t
   }
   // The English copy is what the sweep must differ from.
   expect(en.landing.title).not.toBe(es.landing.title)
-  expect(en.landing.title).not.toBe(pt.landing.title)
 })
 
 test('i18n.seo-locale: og:locale follows the language, the others are alternates, and there is no hreflang', async ({ page }) => {
-  const og = { en: 'en_US', es: 'es_CL', pt: 'pt_BR' } as Record<string, string>
+  const og = { en: 'en_US', es: 'es_CL' } as Record<string, string>
   await open(page, '/')
-  for (const code of ['es', 'pt', 'en']) {
+  for (const code of ['es', 'en']) {
     await switcher(page).selectOption(code)
     await expect(page.locator('html')).toHaveAttribute('lang', code)
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', og[code]!)
@@ -93,7 +99,7 @@ test('i18n.seo-locale: og:locale follows the language, the others are alternates
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0)
 })
 
-// ---- English must not show through in es and pt ------------------------------------------------------------
+// ---- English must not show through in es ------------------------------------------------------------
 
 function flatten(obj: any, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {}
@@ -106,8 +112,8 @@ function flatten(obj: any, prefix = ''): Record<string, string> {
 }
 const EN = flatten(en)
 
-/** English phrases (two or more words, no placeholders) whose es/pt text differs: if one shows up, a string was not translated. */
-function englishPhrases(code: 'es' | 'pt'): string[] {
+/** English phrases (two or more words, no placeholders) whose es text differs: if one shows up, a string was not translated. */
+function englishPhrases(code: 'es'): string[] {
   const L = flatten(LOCALES[code])
   return Object.entries(EN)
     .filter(([k, v]) => v !== L[k] && !/[{}@|<>]/.test(v) && /^[\x20-\x7e]+$/.test(v) && v.trim().split(/\s+/).length >= 2 && v.length >= 12)
@@ -137,15 +143,15 @@ async function visibleText(page: P) {
   return ((await page.locator('body').innerText()) + '\n' + (await page.title())).toLowerCase()
 }
 
-async function expectNoEnglish(page: P, code: 'es' | 'pt', where: string) {
+async function expectNoEnglish(page: P, code: 'es', where: string) {
   const phrases = [...englishPhrases(code), ...KNOWN_LEAKS]
   const text = await visibleText(page)
   expect(phrases.filter(p => text.includes(p)), `${code} ${where}`).toEqual([])
 }
 
-test('i18n.no-english: no known English wording shows on any page in es and pt', async ({ page, baseURL }) => {
+test('i18n.no-english: no known English wording shows on any page in es', async ({ page, baseURL }) => {
   test.setTimeout(300_000)
-  for (const code of ['es', 'pt'] as const) {
+  for (const code of ['es'] as const) {
     await page.context().addCookies([{ name: 'kalmate-locale', value: code, url: baseURL! }])
     for (const path of SWEEP_PAGES) {
       await page.goto(path)
@@ -162,7 +168,7 @@ test('i18n.no-english: no known English wording shows on any page in es and pt',
 
 test('i18n.forecast-verdict: a run forecast node shows its verdict translated and numbers in the language\'s format', async ({ page, baseURL }) => {
   await page.addInitScript(() => { try { localStorage.setItem('kalmate-plan', 'pro'); localStorage.removeItem('kalmate-pipeline') } catch { /* ignore */ } })
-  for (const code of ['es', 'pt'] as const) {
+  for (const code of ['es'] as const) {
     await page.context().addCookies([{ name: 'kalmate-locale', value: code, url: baseURL! }])
     await open(page, '/terminal/pipeline')
     await page.getByTestId('template-forecast').click()

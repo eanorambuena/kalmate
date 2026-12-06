@@ -1,8 +1,7 @@
 import { test, expect, open, settle } from './support/fixtures'
 import es from '../i18n/locales/es.ts'
-import pt from '../i18n/locales/pt.ts'
 
-const LOCALES = { es, pt } as const
+const LOCALES = { es } as const
 
 test('error.404: an unknown URL shows the 404 page with a way back to the terminal', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist')

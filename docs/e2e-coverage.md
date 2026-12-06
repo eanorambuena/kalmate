@@ -18,8 +18,8 @@ names the flow.
 
 - **Pure logic** (pipeline engine, indicators, Kalman filter, rate limits, caches, Yahoo parsing, i18n key
   parity) stays in the unit tests under `test/`. E2E only proves the wiring a user can see.
-- **Translation wording.** `i18n.page-sweep` renders the key pages in es and pt and compares them with the locale
-  files (so a leftover English string fails), but it does not judge translation quality. `billing.locales` runs the payment flow in es and pt using test ids, so
+- **Translation wording.** `i18n.page-sweep` renders the key pages in es and compares them with the locale
+  files (so a leftover English string fails), but it does not judge translation quality. `billing.locales` runs the payment flow in es using test ids, so
   it checks behaviour, not wording.
 - **Real data.** Yahoo, mindicador, news and Groq are never contacted. `e2e/support/mock.ts` answers every
   `/api/*` request from fixtures and aborts every third-party host, so the suite is deterministic and offline.
@@ -137,7 +137,7 @@ English UI text, because the suite runs in English.
 | `billing.modal-close` | `e2e/billing.spec.ts` | the Pro modal closes with its close button and with Escape |
 | `billing.modal-to-pricing` | `e2e/billing.spec.ts` | the Pro modal upgrade button leads to the pricing page |
 | `billing.unlock-after-upgrade` | `e2e/billing.spec.ts` | upgrading unlocks Pro nodes, Pro templates and AI plans, also after a reload |
-| `billing.locales` | `e2e/billing.spec.ts` | the whole upgrade flow behaves the same in Spanish and Portuguese |
+| `billing.locales` | `e2e/billing.spec.ts` | the whole upgrade flow behaves the same in Spanish |
 | `billing.activate-buda` | `e2e/billing.spec.ts` | paying with Buda activates Pro |
 | `billing.activate-mach` | `e2e/billing.spec.ts` | paying with MACH activates Pro |
 | `billing.activate-github` | `e2e/billing.spec.ts` | paying with GitHub Sponsors activates Pro |
@@ -193,11 +193,12 @@ English UI text, because the suite runs in English.
 | --- | --- | --- |
 | `i18n.switch-cookie` | `e2e/i18n.spec.ts` | choosing a language sets <html lang>, stores the cookie and survives a reload |
 | `i18n.switcher-reload-value` | `e2e/i18n.spec.ts` | after a reload the switcher shows the active language |
-| `i18n.detect-browser` | `e2e/i18n.spec.ts` | a first visit with a Portuguese browser starts in pt |
-| `i18n.page-sweep` | `e2e/i18n.spec.ts` | landing, market, pricing and pipeline render translated text in es and pt with the right <html lang> |
+| `i18n.detect-browser` | `e2e/i18n.spec.ts` | a first visit with a Portuguese browser falls back to en |
+| `i18n.stale-cookie` | `e2e/i18n.spec.ts` | a leftover `kalmate-locale=pt` cookie falls back to en |
+| `i18n.page-sweep` | `e2e/i18n.spec.ts` | landing, market, pricing and pipeline render translated text in es with the right <html lang> |
 | `i18n.seo-locale` | `e2e/i18n.spec.ts` | og:locale follows the language, the others are alternates, and no hreflang is emitted |
-| `i18n.no-english` | `e2e/i18n.spec.ts` | no known English wording shows on any page (404 and the shortcuts help included) in es and pt |
-| `i18n.forecast-verdict` | `e2e/i18n.spec.ts` | a run forecast node shows its verdict translated in es and pt |
+| `i18n.no-english` | `e2e/i18n.spec.ts` | no known English wording shows on any page (404 and the shortcuts help included) in es |
+| `i18n.forecast-verdict` | `e2e/i18n.spec.ts` | a run forecast node shows its verdict translated in es |
 
 ### Error page
 
