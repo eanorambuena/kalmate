@@ -1,26 +1,26 @@
 <template>
   <header role="banner" class="bg-[#111] border-b border-[#2a2a2a] px-4 py-2 flex items-center justify-between sticky top-0 z-50 backdrop-blur-xl bg-[#111]/95">
-    <div class="flex items-center gap-4 md:gap-6">
+    <div class="flex items-center gap-4 md:gap-6 min-w-0">
       <NuxtLink to="/" class="text-[#00c853] font-bold text-lg tracking-wider shrink-0" :aria-label="$t('header.home')">
         KALMATE<span class="text-[#ccc]" aria-hidden="true">⌘</span>
       </NuxtLink>
-      <div class="hidden md:block flex-1 max-w-md">
+      <div class="hidden md:block flex-1 min-w-[9rem] max-w-md">
         <SearchBar />
       </div>
       <nav class="hidden md:flex gap-1 text-sm" :aria-label="$t('header.mainNav')">
         <NuxtLink
           v-for="link in navLinks" :key="link.to"
           :to="link.to"
-          class="px-3 py-1.5 rounded-md text-[#ccc] hover:text-white hover:bg-white/5 transition-all duration-200 flex items-center gap-1.5"
+          class="px-2 xl:px-3 py-1.5 rounded-md text-[#ccc] hover:text-white hover:bg-white/5 transition-all duration-200 flex items-center gap-1.5"
           :class="{ 'text-white bg-white/5': isActive(link.to) }"
           :aria-current="isActive(link.to) ? 'page' : undefined"
         >
           {{ $t(link.label) }}
-          <span class="text-[#ccc] text-[10px] font-mono" aria-hidden="true">[{{ link.key }}]</span>
+          <span class="hidden xl:inline text-[#ccc] text-[10px] font-mono" aria-hidden="true">[{{ link.key }}]</span>
         </NuxtLink>
       </nav>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-3 shrink-0">
       <LanguageSwitcher class="hidden md:block" />
       <button
         class="md:hidden text-[#ccc] hover:text-white transition-colors p-1"
