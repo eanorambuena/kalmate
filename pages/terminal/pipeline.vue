@@ -33,7 +33,9 @@ function showTutorial() {
 </script>
 
 <style>
-main#main-content {
+/* Full-bleed only while the editor is mounted: this is global CSS and would otherwise strip the layout
+   gutter from every other page once the pipeline chunk has loaded. */
+main#main-content:has(> .pipeline-page) {
   max-width: none !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
@@ -42,7 +44,9 @@ main#main-content {
 
 <template>
   <ClientOnly>
-    <PipelineEditor @help="showTutorial" />
+    <div class="pipeline-page">
+      <PipelineEditor @help="showTutorial" />
+    </div>
     <PipelineTutorial :key="tutorialKey" />
     <template #fallback>
       <div class="max-w-3xl mx-auto px-6 py-24 text-center">
