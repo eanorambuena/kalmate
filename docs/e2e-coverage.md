@@ -19,8 +19,7 @@ names the flow.
 - **Pure logic** (pipeline engine, indicators, Kalman filter, rate limits, caches, Yahoo parsing, i18n key
   parity) stays in the unit tests under `test/`. E2E only proves the wiring a user can see.
 - **Translation wording.** `i18n.page-sweep` renders the key pages in es and compares them with the locale
-  files (so a leftover English string fails), but it does not judge translation quality. `billing.locales` runs the payment flow in es using test ids, so
-  it checks behaviour, not wording.
+  files (so a leftover English string fails), but it does not judge translation quality.
 - **Real data.** Yahoo, mindicador, news and Groq are never contacted. `e2e/support/mock.ts` answers every
   `/api/*` request from fixtures and aborts every third-party host, so the suite is deterministic and offline.
 
@@ -143,35 +142,17 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `pipeline.canvas-controls` | `e2e/pipeline.spec.ts` | zoom, fit, lock and tutorial buttons have accessible names |
 | `pipeline.saver-download` | `e2e/pipeline.spec.ts` | a saved pipeline downloads as a .pipeline.json file |
 
-### Billing: pricing, payment steps and the Pro gate
+### Billing: pricing, fake-provider checkout and cancel
 
 | Flow | Owning spec | What the test proves |
 | --- | --- | --- |
-| `billing.plans-view` | `e2e/billing.spec.ts` | a new visitor is on the Free plan and can start an upgrade |
-| `billing.upgrade-steps` | `e2e/billing.spec.ts` | plans, then payment methods, then activation, then Pro is current |
-| `billing.back-buttons` | `e2e/billing.spec.ts` | Back steps from activation to methods and from methods to plans |
-| `billing.plan-persists` | `e2e/billing.spec.ts` | the Pro plan is stored and survives a reload, unlocking the editor |
-| `billing.plan-badge-reload` | `e2e/billing.spec.ts` | the pricing page still marks Pro as the current plan after a reload |
-| `billing.downgrade` | `e2e/billing.spec.ts` | choosing Free drops Pro and relocks the Pro nodes in the editor |
-| `billing.node-gated` | `e2e/billing.spec.ts` | a Free user clicking a Pro node in the sidebar sees the Pro modal and gets no node |
-| `billing.node-gated-drawer` | `e2e/billing.spec.ts` | the Pro gate also holds in the phone node drawer |
-| `billing.template-gated` | `e2e/billing.spec.ts` | a Free user choosing a Pro template sees the Pro modal and gets no nodes |
-| `billing.ai-gated` | `e2e/billing.spec.ts` | an AI plan with Pro nodes opens the Pro modal and adds nothing |
-| `billing.modal-close` | `e2e/billing.spec.ts` | the Pro modal closes with its close button and with Escape |
-| `billing.modal-to-pricing` | `e2e/billing.spec.ts` | the Pro modal upgrade button leads to the pricing page |
-| `billing.unlock-after-upgrade` | `e2e/billing.spec.ts` | upgrading unlocks Pro nodes, Pro templates and AI plans, also after a reload |
-| `billing.locales` | `e2e/billing.spec.ts` | the whole upgrade flow behaves the same in Spanish |
-| `billing.activate-buda` | `e2e/billing.spec.ts` | paying with Buda activates Pro |
-| `billing.activate-mach` | `e2e/billing.spec.ts` | paying with MACH activates Pro |
-| `billing.activate-github` | `e2e/billing.spec.ts` | paying with GitHub Sponsors activates Pro |
-| `billing.saved-load-gated` | `e2e/billing.spec.ts` | a Free user loading a saved pipeline with Pro nodes sees the Pro modal |
-| `billing.import-gated` | `e2e/billing.spec.ts` | a Free user importing a JSON pipeline with Pro nodes sees the Pro modal |
-| `billing.import-size-cap` | `e2e/billing.spec.ts` | a file over 1 MB is refused with an error |
-| `billing.runner-gated` | `e2e/billing.spec.ts` | after a downgrade the Pro nodes on the canvas fail with proRequired instead of running |
-| `billing.legacy-pro` | `e2e/billing.spec.ts` | a localStorage-only Pro user (no cookie) is Pro without hydration warnings |
-| `billing.cookie-precedence` | `e2e/billing.spec.ts` | the plan cookie wins over a stale localStorage value, without hydration warnings |
-| `billing.cross-tab` | `e2e/billing.spec.ts` | activating Pro in one tab unlocks the editor open in another |
-| `billing.modal-fits-phone` | `e2e/billing.spec.ts` | at 390px the Pro modal and its buttons stay inside the viewport |
+| `billing.signed-out-login` | `e2e/billing.spec.ts` | signed out, Get Pro goes to login and back to pricing after registering |
+| `billing.checkout-paid` | `e2e/billing.spec.ts` | fake checkout, a paid webhook, /billing/return shows success and pricing shows Pro |
+| `billing.pipeline-lock` | `e2e/billing.spec.ts` | Pro nodes are locked before paying and unlocked after |
+| `billing.checkout-once` | `e2e/billing.spec.ts` | double-clicking Pay sends one checkout request |
+| `billing.cancel-to-free` | `e2e/billing.spec.ts` | cancel with confirm returns to Free once the provider confirms; double-click sends one cancel |
+| `billing.logout` | `e2e/billing.spec.ts` | after logout pricing shows the signed-out state |
+| `billing.safe-redirect` | `e2e/billing.spec.ts` | open-redirect attempts in ?redirect= stay on this site |
 
 ### Landing page
 
@@ -245,18 +226,18 @@ Behaviour assertions do not belong in `visual.spec.ts`, and screenshots do not b
 | `visual.stock.desktop` | `e2e/visual.spec.ts` | stock page |
 | `visual.screener.desktop` | `e2e/visual.spec.ts` | screener |
 | `visual.pipeline.desktop` | `e2e/visual.spec.ts` | pipeline editor with a template and its chart |
-| `visual.pricing.desktop` | `e2e/visual.spec.ts` | pricing plans |
-| `visual.pricing-methods.desktop` | `e2e/visual.spec.ts` | payment methods step |
-| `visual.pricing-activate.desktop` | `e2e/visual.spec.ts` | payment activation step |
+| `visual.pricing-signed-out.desktop` | `e2e/visual.spec.ts` | pricing for a signed-out visitor |
+| `visual.pricing-free.desktop` | `e2e/visual.spec.ts` | pricing signed in on Free |
+| `visual.pricing-pro.desktop` | `e2e/visual.spec.ts` | pricing signed in on Pro |
 | `visual.pro-modal.desktop` | `e2e/visual.spec.ts` | Pro modal opened from a locked node |
 | `visual.landing.mobile` | `e2e/visual.spec.ts` | landing page |
 | `visual.market.mobile` | `e2e/visual.spec.ts` | market overview |
 | `visual.stock.mobile` | `e2e/visual.spec.ts` | stock page |
 | `visual.screener.mobile` | `e2e/visual.spec.ts` | screener |
 | `visual.pipeline.mobile` | `e2e/visual.spec.ts` | pipeline editor with a template and its chart |
-| `visual.pricing.mobile` | `e2e/visual.spec.ts` | pricing plans |
-| `visual.pricing-methods.mobile` | `e2e/visual.spec.ts` | payment methods step |
-| `visual.pricing-activate.mobile` | `e2e/visual.spec.ts` | payment activation step |
+| `visual.pricing-signed-out.mobile` | `e2e/visual.spec.ts` | pricing for a signed-out visitor |
+| `visual.pricing-free.mobile` | `e2e/visual.spec.ts` | pricing signed in on Free |
+| `visual.pricing-pro.mobile` | `e2e/visual.spec.ts` | pricing signed in on Pro |
 | `visual.pro-modal.mobile` | `e2e/visual.spec.ts` | Pro modal opened from a locked node |
 
 ## Known product bugs the suite pins down
@@ -270,8 +251,7 @@ blur handler calling `setTimeout` from the template) are fixed, so their `test.f
 
 ## Pro activation today
 
-Pro is activated on the honor system through `utils/billing/checkout.ts` (`honorProvider`); nothing verifies a
-payment. The plan lives in the `kalmate-plan` cookie (the SSR source of truth) and is mirrored to `localStorage`;
+Pro is set only by a verified provider webhook (see `docs/billing.md`). The e2e suite uses the test-only fake provider. The plan lives in the `kalmate-plan` cookie (the SSR source of truth) and is mirrored to `localStorage`;
 users with only the old `localStorage` value are migrated when no cookie exists. See `server/utils/entitlements.ts`
 for what a real provider needs.
 

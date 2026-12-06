@@ -52,5 +52,7 @@ export default defineConfig({
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
     stdout: 'ignore',
     stderr: 'pipe',
+    // Test-only payment provider (utils/billing/fake.ts). Never set in production.
+    env: { BILLING_FAKE_PROVIDER: '1', BILLING_FAKE_SECRET: 'e2e-billing-secret' },
   },
 })

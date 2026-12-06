@@ -69,7 +69,7 @@ function toggleMode() {
         <NuxtLink to="/terminal/portfolio" class="rounded-md bg-[#00c853] px-3 py-2 text-sm font-bold text-black hover:brightness-110">
           {{ $t('nav.portfolio') }}
         </NuxtLink>
-        <button type="button" class="rounded-md border border-[#2a2a2a] px-3 py-2 text-sm text-[#ccc] hover:text-white" @click="signOut">
+        <button type="button" class="rounded-md border border-[#2a2a2a] px-3 py-2 text-sm text-[#ccc] hover:text-white" data-testid="account-signout" @click="signOut">
           {{ $t('account.signOut') }}
         </button>
       </div>
@@ -119,7 +119,7 @@ function toggleMode() {
         {{ mode === 'login' ? $t('account.submitLogin') : $t('account.submitRegister') }}
       </button>
 
-      <button type="button" class="w-full text-center text-xs text-[#2979ff] hover:underline" @click="toggleMode">
+      <button type="button" class="w-full text-center text-xs text-[#2979ff] hover:underline" data-testid="account-mode" @click="toggleMode">
         {{ mode === 'login' ? $t('account.toRegister') : $t('account.toLogin') }}
       </button>
     </form>
