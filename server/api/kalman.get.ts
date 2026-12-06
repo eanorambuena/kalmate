@@ -1,19 +1,21 @@
-import { apiError } from '../utils/apiError'
 import { codedError } from '../../utils/pipeline/errors'
 import { getHistory } from '../../utils/yahoo'
 import { analyzeKalman, cleanHistory } from '../../utils/kalmanAnalysis'
 import { getCached, setCache } from '../../utils/cache'
-
-const RANGES = new Set(['3mo', '6mo', '1y', '5y'])
+import { toHttpError } from '../utils/services'
+import { KALMAN_RANGES, numberIn, optionOf, requiredSymbol } from '../utils/validate'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const symbol = typeof query.symbol === 'string' ? query.symbol.trim().toUpperCase() : ''
-  const range = typeof query.range === 'string' && RANGES.has(query.range) ? query.range : '1y'
-  const predict = Number.parseInt(String(query.predict ?? '10'), 10)
-
-  if (!symbol) {
-    throw apiError(400, 'symbolRequired')
+  let symbol: string
+  let range: (typeof KALMAN_RANGES)[number]
+  let predict: number
+  try {
+    symbol = requiredSymbol(query.symbol)
+    range = optionOf(query.range, 'range', KALMAN_RANGES) ?? '1y'
+    predict = Math.floor(numberIn(query.predict, 'predict', 1, 60) ?? 10)
+  } catch (err) {
+    toHttpError(err)
   }
 
   const cacheKey = `kalman:v2:${symbol}:${range}:${predict}`
@@ -21,7 +23,7 @@ export default defineEventHandler(async (event) => {
   if (cached) return cached
 
   try {
-    const history = await getHistory(symbol, range as any, '1d')
+    const history = await getHistory(symbol, range, '1d')
     const { timestamps, prices } = cleanHistory(history ?? [])
     if (prices.length < 10) {
       return { ...codedError('notEnoughData'), symbol }
@@ -30,7 +32,8 @@ export default defineEventHandler(async (event) => {
     const response = { symbol, timestamps, prices, ...analyzeKalman(prices, predict) }
     setCache(cacheKey, response, 300_000)
     return response
-  } catch (error: any) {
-    throw apiError(500, 'upstreamError', { message: String(error?.message ?? 'unknown error') })
+  } catch (error) {
+    // Unknown symbols answer 404, upstream failures 502, anything else 500.
+    toHttpError(error)
   }
 })

@@ -61,5 +61,10 @@ export default {
   "alertTypeInvalid": "type must be \"above\" or \"below\"",
   "portfolioFieldsRequired": "symbol, shares, and avgPrice required",
   "notEnoughData": "Not enough historical data",
-  "upstreamError": "Data service error: {message}"
+  "upstreamError": "Data service error: {message}",
+  "symbolInvalid": "Invalid symbol \"{symbol}\": use 1-15 characters A-Z, 0-9, ., ^, = or -",
+  "paramInvalid": "{name} must be a single value",
+  "optionInvalid": "{name} must be one of: {allowed}",
+  "numberInvalid": "{name} must be a number from {min} to {max}",
+  "textTooLong": "{name} must be at most {max} characters"
 }
