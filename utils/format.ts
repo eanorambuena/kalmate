@@ -17,13 +17,14 @@ export function fmtNumber(v: number | null | undefined, code: string | undefined
 }
 
 /**
- * Signed change for display: "-" for negative, "+" for positive, no sign for zero.
- * Uses the absolute value for the digits, so "-1.50" keeps its minus.
+ * Signed change for display: "-" for negative, "+" for positive. The sign follows the rounded value,
+ * so a tiny change like -0.001 shows "0.00" rather than "-0.00".
  */
 export function fmtSigned(v: number | null | undefined, code: string | undefined, min = 0, max = min): string {
   if (!isNum(v)) return NONE
-  const sign = v < 0 ? '-' : v > 0 ? '+' : ''
-  return sign + fmtNumber(Math.abs(v), code, min, max)
+  const rounded = Number(Math.abs(v).toFixed(max))
+  if (rounded === 0) return fmtNumber(0, code, min, max)
+  return (v < 0 ? '-' : '+') + fmtNumber(rounded, code, min, max)
 }
 
 /** Fixed number of decimals, like toFixed() but with the locale's separators. */
