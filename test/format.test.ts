@@ -42,7 +42,7 @@ test('fmtFixed: always the same number of decimals', () => {
 
 test('fmtBillions: dollars in billions with locale decimals', () => {
   assert.equal(fmtBillions(1.25e9, 'en'), '$1.25B')
-  assert.equal(fmtBillions(1.25e9, 'es'), '$1,25B')
+  assert.equal(fmtBillions(1.25e9, 'es'), 'US$1,25B')
   assert.equal(fmtBillions(undefined, 'en'), '—')
 })
 

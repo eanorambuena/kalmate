@@ -21,10 +21,10 @@ export function fmtFixed(v: number | null | undefined, code: string | undefined,
   return fmtNumber(v, code, digits, digits)
 }
 
-/** Market cap in billions, e.g. "$1.25B" / "$1,25B". */
+/** USD market cap in billions, e.g. "$1.25B" (en) / "US$1,25B" (es). */
 export function fmtBillions(v: number | null | undefined, code: string | undefined, digits = 2): string {
   if (!isNum(v)) return NONE
-  return '$' + fmtFixed(v / 1e9, code, digits) + 'B'
+  return currencySymbol('USD', code) + fmtFixed(v / 1e9, code, digits) + 'B'
 }
 
 /**
