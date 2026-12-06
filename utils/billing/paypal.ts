@@ -3,7 +3,7 @@
 //  - Webhooks: authenticity is checked with PayPal's verify-webhook-signature endpoint. Only a
 //    SUCCESS answer is accepted. The account comes from our own records (ownerOf); the custom_id in
 //    the event must match it or the event is rejected.
-import { ProviderUnsupported, WebhookRejected, type BillingProvider, type BillingStatus, type CheckoutAccount, type OwnerLookup, type VerifiedEvent, type WebhookRequest } from './gateway.ts'
+import { ProviderUnsupported, WebhookRejected, parseWebhookJson, type BillingProvider, type BillingStatus, type CheckoutAccount, type OwnerLookup, type VerifiedEvent, type WebhookRequest } from './gateway.ts'
 import type { PlanId } from './plans.ts'
 import type { FetchLike } from './flow.ts'
 
@@ -80,7 +80,7 @@ export function createPayPalProvider(cfg: PayPalConfig, fetchImpl: FetchLike = f
 
     async verifyWebhook(req: WebhookRequest, ownerOf: OwnerLookup): Promise<VerifiedEvent | null> {
       const h = req.headers
-      const event = JSON.parse(req.body) as { event_type?: string; resource?: { id?: string; custom_id?: string } }
+      const event = parseWebhookJson<{ event_type?: string; resource?: { id?: string; custom_id?: string } }>(req.body)
       const res = await api('/v1/notifications/verify-webhook-signature', {
         method: 'POST',
         body: {
