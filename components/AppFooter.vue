@@ -35,18 +35,20 @@
       <AdBanner />
 
       <div class="mt-10 pt-8 border-t border-[#1a1a1a]">
-        <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-[#666]">
+        <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-[#888]">
           <span>{{ $t('footer.data') }}</span>
           <span>{{ $t('footer.deploy') }}</span>
           <span class="flex items-center gap-2">
             {{ $t('footer.currency') }}
             <button
               class="font-mono px-2 py-0.5 rounded transition-colors"
+              :aria-pressed="currency === 'CLP'"
               :class="currency === 'CLP' ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-[#333] hover:text-white'"
               @click="setCurrency('CLP')"
             >CLP</button>
             <button
               class="font-mono px-2 py-0.5 rounded transition-colors"
+              :aria-pressed="currency === 'USD'"
               :class="currency === 'USD' ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-[#333] hover:text-white'"
               @click="setCurrency('USD')"
             >USD</button>
@@ -82,7 +84,7 @@
           </button>
         </div>
 
-        <div class="mt-8 text-center text-[10px] text-[#555]">
+        <div class="mt-8 text-center text-[10px] text-[#888]">
           &copy; {{ year }} {{ brandName }}. {{ $t('footer.license') }}
         </div>
       </div>
@@ -125,7 +127,7 @@ const brand = 'KALMATE⌘'
 const brandName = 'Kalmate'
 const email = 'a25.eanorambuena@gmail.com'
 const author = 'Emmanuel Norambuena'
-const year = 2026
+const year = new Date().getFullYear()
 const { currency, toggleCurrency } = useCurrency()
 function setCurrency(c: 'CLP' | 'USD') {
   if (currency.value !== c) toggleCurrency()

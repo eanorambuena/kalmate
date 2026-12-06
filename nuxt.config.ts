@@ -69,20 +69,20 @@ export default defineNuxtConfig({
       script: [
         {
           type: 'application/ld+json',
-          children: JSON.stringify({
+          innerHTML: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebApplication',
             name: 'Kalmate',
             url: 'https://kalmate.pages.dev',
             description: 'Free professional financial terminal with real-time market data, portfolio tracking, price alerts, stock screener, and professional candlestick charts.',
             applicationCategory: 'FinanceApplication',
-            operatingSystem: 'Any',
+            operatingSystem: 'Web',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           }),
         },
         {
           type: 'application/ld+json',
-          children: JSON.stringify({
+          innerHTML: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
@@ -95,11 +95,11 @@ export default defineNuxtConfig({
         },
         {
           type: 'application/ld+json',
-          children: JSON.stringify({
+          innerHTML: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'SoftwareSourceCode',
             name: 'Kalmate',
-            description: 'Open-source professional financial terminal built with Nuxt 3, Vue 3, and Tailwind CSS.',
+            description: 'Open-source professional financial terminal built with Nuxt 4, Vue 3, and Tailwind CSS.',
             codeRepository: 'https://github.com/eanorambuena/kalmate',
             programmingLanguage: 'TypeScript',
           }),

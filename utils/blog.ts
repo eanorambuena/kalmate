@@ -20,3 +20,8 @@ export const blogPosts: BlogPostMeta[] = [
 export function formatBlogDate(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
 }
+
+/** Newest first. Used by the blog index and the landing teaser. */
+export function sortPostsByDateDesc<T extends { date: string }>(posts: T[]): T[] {
+  return [...posts].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+}
