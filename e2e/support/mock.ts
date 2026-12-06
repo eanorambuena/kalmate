@@ -3,6 +3,8 @@ import {
   CHILE, NEWS, SEARCH_CATALOG, historyFor, kalmanFor, quoteFor, screenerRows,
   type AlertRow, type Holding,
 } from './data'
+import { createServices } from '../../utils/providers/services.ts'
+import { entitlementsFor, runPipelineRequest } from '../../server/utils/pipelineRun.ts'
 
 export interface ApiCall { method: string; path: string; query: Record<string, string>; body: any }
 
@@ -73,6 +75,10 @@ function apiFailure(route: Route, status: number, code: string, statusMessage: s
   return json(route, { statusCode: status, statusMessage, data: { code } }, status)
 }
 
+function mockPlan(api: MockApi): 'free' | 'pro' {
+  return api.user?.plan === 'pro' ? 'pro' : 'free'
+}
+
 /** The single password the mock accepts; any other password is "wrong". */
 export const MOCK_PASSWORD = 'correct-horse'
 
@@ -125,6 +131,20 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return json(route, query.symbols ? symbols.map(quoteFor) : quoteFor(symbols[0]!))
     }
     if (path === '/api/history') return json(route, historyFor(query.symbol ?? 'AAPL', query.range ?? '1mo', query.interval))
+    // Pipelines run on the server. The mock runs the same server logic, with the fixture candles as market data.
+    // The plan is the signed-in account's stored plan; signed out is Free.
+    if (path === '/api/pipeline/entitlements') return json(route, entitlementsFor(mockPlan(api)))
+    if (path === '/api/pipeline/run') {
+      const market = createServices({ upstream: { history: async (symbol: string, range: string, interval: string) => historyFor(symbol, range, interval) as any } })
+      const out = await runPipelineRequest(body, {
+        plan: mockPlan(api),
+        rateKey: 'e2e',
+        data: () => market,
+        limiter: { hit: () => ({ allowed: true, retryAfterSeconds: 0 }) },
+      })
+      if (out.status === 200) return json(route, out.body)
+      return json(route, { statusCode: out.status, statusMessage: out.message, data: out.data }, out.status)
+    }
     if (path === '/api/kalman') return json(route, kalmanFor(query.symbol ?? 'AAPL'))
     if (path === '/api/fundamentals/history') return json(route, fundamentalsHistoryFor(query.symbol ?? 'AAPL'))
     if (path === '/api/search') {

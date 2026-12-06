@@ -100,8 +100,11 @@ test('pipeline.run-chart: running a pipeline fetches prices and draws the chart'
   await open(page, '/terminal/pipeline')
   await loadTemplate(page, 'price-and-trend')
   // Auto-run is on, so the template runs by itself; pressing Run again is also allowed.
-  await expect.poll(() => api.callsTo('/api/history').length).toBeGreaterThan(0)
-  expect(api.callsTo('/api/history')[0]!.query).toMatchObject({ symbol: 'AAPL', range: '5y', interval: '1d' })
+  // The run is one POST to the server; the market-data fetch happens there, not in the browser.
+  await expect.poll(() => api.callsTo('/api/pipeline/run').length).toBeGreaterThan(0)
+  const run = api.callsTo('/api/pipeline/run').at(-1)!
+  expect(run.body.nodes.map((n: { type: string }) => n.type)).toEqual(expect.arrayContaining(['symbolInput', 'priceFeed', 'chartOutput']))
+  expect(run.body.nodes.find((n: { type: string }) => n.type === 'symbolInput').data.symbol).toBe('AAPL')
   await expect(node(page, 'chartOutput').locator('canvas').first()).toBeVisible()
   await page.getByTestId('autorun').click()
   await page.getByTestId('run').click()

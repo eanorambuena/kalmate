@@ -70,6 +70,18 @@ export interface ExecutionContext {
   data: Record<string, any>
   /** Per target handle: unit and human label ("<source node label> · <port label>") of what is connected. */
   meta?: Record<string, InputMeta>
+  services?: PipelineData
 }
 
 export type NodeExecutor = (ctx: ExecutionContext) => any | Promise<any>
+
+/**
+ * Market data the executors read. The server passes its own services (see server/utils/pipelineRun.ts);
+ * without them the executors call the app's `/api` routes.
+ */
+export interface PipelineData {
+  history(symbol: string, range: string, interval: string): Promise<any>
+  fundamentals(symbol: string, asOf: string): Promise<any>
+  fundamentalsHistory(symbol: string): Promise<any>
+  news(symbol?: string): Promise<any>
+}

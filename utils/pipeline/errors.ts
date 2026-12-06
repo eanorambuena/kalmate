@@ -89,6 +89,15 @@ export const ENGINE_ERRORS = {
   holdingNotFound: 'Position not found',
   alertNotFound: 'Alert not found',
   listFull: 'At most {max} entries are allowed',
+  // Pipeline run API (server/api/pipeline/run.post.ts)
+  bodyTooLarge: 'Request body too large (max {max} bytes)',
+  graphTooLarge: 'At most {max} nodes per pipeline',
+  graphTooManyEdges: 'At most {max} connections per pipeline',
+  dataTooLarge: 'Node {index} has too many items (max {max} per list)',
+  nodeIdInvalid: 'Node ids must be unique text of at most 64 characters',
+  pipelineRateLimited: 'Too many runs. Try again in about {seconds} seconds.',
+  pipelineUpstream: 'Market data is unavailable right now. Try again shortly.',
+  pipelineUnreachable: 'Could not reach the server. Check your connection and try again.',
 } as const
 
 export type EngineErrorCode = keyof typeof ENGINE_ERRORS
