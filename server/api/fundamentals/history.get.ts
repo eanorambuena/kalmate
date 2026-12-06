@@ -1,11 +1,10 @@
-import { apiError } from '../../utils/apiError'
 import { servicesFor, toHttpError } from '../../utils/services'
+import { requiredSymbol } from '../../utils/validate'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const symbol = String(query.symbol || '').trim()
-  if (!symbol) throw apiError(400, 'symbolRequired')
   try {
+    const symbol = requiredSymbol(query.symbol)
     return await servicesFor(event).fundamentalsHistory(symbol)
   } catch (err) {
     toHttpError(err)

@@ -1,4 +1,5 @@
 import type { QuoteData, HistoryData } from './types'
+import { DataError } from './dataError.ts'
 
 const BASE = 'https://query2.finance.yahoo.com'
 
@@ -12,17 +13,29 @@ const HEADERS = {
 
 const TIMEOUT_MS = 10_000
 
+/** Upstream failures become DataError: 404 when Yahoo does not know the request, 502 otherwise. */
 async function apiFetch(url: string) {
-  const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(TIMEOUT_MS) })
-  if (!res.ok) throw new Error(`Yahoo API ${res.status}: ${res.statusText}`)
-  return res.json()
+  let res: Response
+  try {
+    res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(TIMEOUT_MS) })
+  } catch (err) {
+    const timedOut = (err as Error)?.name === 'TimeoutError'
+    throw new DataError(502, timedOut ? 'Yahoo request timed out' : 'Yahoo request failed', !timedOut)
+  }
+  if (res.status === 404) throw new DataError(404, 'Not found on Yahoo')
+  if (!res.ok) throw new DataError(502, `Yahoo API ${res.status}`, res.status === 429 || res.status >= 500)
+  try {
+    return await res.json()
+  } catch {
+    throw new DataError(502, 'Yahoo returned invalid JSON')
+  }
 }
 
 export async function getQuote(symbol: string): Promise<QuoteData> {
   const data = await apiFetch(`${BASE}/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`)
   const result = data.chart?.result?.[0]
   const meta = result?.meta
-  if (!meta) throw new Error(`No quote data for ${symbol}`)
+  if (!meta) throw new DataError(404, `No quote data for ${symbol}`)
 
   const quote = result.indicators?.quote?.[0]
   return {
@@ -53,19 +66,25 @@ const MAX_RETRIES = 10
 /** Quotes in batches of QUOTE_BATCH with one retry each, so Yahoo is not hit with dozens of parallel calls. */
 export async function getQuotes(symbols: string[]): Promise<QuoteData[]> {
   let retries = MAX_RETRIES
+  const failures: unknown[] = []
   const once = (s: string) => getQuote(s).catch((err) => {
     // Retry only transient failures, within a per-call budget that keeps subrequests bounded.
-    if (retries <= 0 || (err as Error)?.name === 'TimeoutError') throw err
+    if (retries <= 0 || !(err instanceof DataError && err.transient)) throw err
     retries--
     return getQuote(s)
   })
   const out: (QuoteData | null)[] = []
   for (let i = 0; i < symbols.length; i += QUOTE_BATCH) {
     const batch = symbols.slice(i, i + QUOTE_BATCH)
-    out.push(...await Promise.all(batch.map(s => once(s).catch(() => null))))
+    out.push(...await Promise.all(batch.map(s => once(s).catch((err) => { failures.push(err); return null }))))
   }
   const found = out.filter((q): q is QuoteData => q !== null)
-  if (symbols.length > 0 && found.length === 0) throw new Error('Yahoo returned no quotes')
+  if (symbols.length > 0 && found.length === 0) {
+    const allUnknown = failures.every(e => e instanceof DataError && e.status === 404)
+    throw allUnknown
+      ? new DataError(404, 'No quotes found for these symbols')
+      : new DataError(502, 'Yahoo returned no quotes', failures.some(e => e instanceof DataError && e.transient))
+  }
   return found
 }
 
@@ -90,7 +109,7 @@ export async function getHistory(
   interval: '1m' | '5m' | '15m' | '1h' | '1d' = '1d',
 ): Promise<HistoryData[]> {
   const period1 = getPeriod1(range)
-  const url = `${BASE}/v8/finance/chart/${symbol}?period1=${Math.floor(period1.getTime() / 1000)}&period2=${Math.floor(Date.now() / 1000)}&interval=${interval}`
+  const url = `${BASE}/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${Math.floor(period1.getTime() / 1000)}&period2=${Math.floor(Date.now() / 1000)}&interval=${interval}`
   const data = await apiFetch(url)
   const result = data.chart?.result?.[0]
   if (!result) return []
