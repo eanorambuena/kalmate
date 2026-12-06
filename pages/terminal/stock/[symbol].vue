@@ -2,10 +2,13 @@
 import type { QuoteData, HistoryData } from '../../utils/types'
 import KalmanAnalysis from '../../../components/KalmanAnalysis.vue'
 import { useCurrency } from '~/composables/useCurrency'
+import { fmtNumber, fmtBillions } from '~/utils/format'
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
+const { locale } = useI18n()
 
 const route = useRoute()
 const symbol = route.params.symbol as string
+useHead({ title: `${symbol} | Kalmate` })
 
 const quote = ref<QuoteData | null>(null)
 const history = ref<HistoryData[]>([])
@@ -103,11 +106,11 @@ watch(range, () => {
             </div>
             <div>
               <span class="text-[#ccc] font-sans">{{ $t('stock.volume') }}: </span>
-              <span class="text-white font-mono">{{ quote.regularMarketVolume?.toLocaleString() ?? '-' }}</span>
+              <span class="text-white font-mono">{{ quote.regularMarketVolume != null ? fmtNumber(quote.regularMarketVolume, locale) : '-' }}</span>
             </div>
             <div>
               <span class="text-[#ccc] font-sans">{{ $t('stock.mktCap') }}: </span>
-              <span class="text-white font-mono">{{ quote.marketCap ? '$' + (quote.marketCap / 1e9).toFixed(2) + 'B' : '-' }}</span>
+              <span class="text-white font-mono">{{ quote.marketCap ? fmtBillions(quote.marketCap, locale, 2) : '-' }}</span>
             </div>
             <div>
               <span class="text-[#ccc] font-sans">{{ $t('stock.high52') }}: </span>

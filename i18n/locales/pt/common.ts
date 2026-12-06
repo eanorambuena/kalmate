@@ -9,5 +9,8 @@ export default {
   "delete": "Excluir",
   "deleteFail": "Não foi possível excluir",
   "cancel": "Cancelar",
-  "close": "Fechar"
+  "close": "Fechar",
+  "somethingWrong": "Algo deu errado",
+  "backToTerminal": "Voltar ao terminal",
+  "retry": "Tentar novamente"
 }

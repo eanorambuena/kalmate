@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const { t } = useI18n()
+const { t, locale } = useI18n()
+import { fmtFixed } from '~/utils/format'
 import type { AlertCondition } from '../utils/types'
 import { useToast } from '../composables/useToast'
 
@@ -77,6 +78,13 @@ async function fetchAlerts() {
   finally { loading.value = false }
 }
 
+const engineError = useEngineError()
+/** Server error for a toast: translated by code when the route sent one, else its message, else the generic text. */
+function failText(e: any, fallback: string): string {
+  const body = e?.data
+  return engineError({ errorCode: body?.data?.code ?? body?.code, errorParams: body?.data?.params ?? body?.params, error: body?.statusMessage }) || fallback
+}
+
 async function addAlert() {
   if (!symbol.value || !targetPrice.value) {
     addToast(t('alerts.fill'), 'error')
@@ -96,7 +104,7 @@ async function addAlert() {
     await fetchAlerts()
     addToast(t('alerts.created'), 'success')
   } catch (e: any) {
-    addToast(e?.data?.statusMessage || e?.message || t('alerts.createFail'), 'error')
+    addToast(failText(e, t('alerts.createFail')), 'error')
     console.error(e)
   }
 }
@@ -116,7 +124,7 @@ async function deleteAlert(id: string) {
     await fetchAlerts()
     addToast(t('alerts.deleted'), 'success')
   } catch (e: any) {
-    addToast(e?.data?.statusMessage || e?.message || t('common.deleteFail'), 'error')
+    addToast(failText(e, t('common.deleteFail')), 'error')
     console.error(e)
   }
 }
@@ -130,7 +138,7 @@ async function rearmAlert(id: string) {
     await fetchAlerts()
     addToast(t('alerts.rearmed'), 'success')
   } catch (e: any) {
-    addToast(e?.data?.statusMessage || e?.message || t('alerts.rearmFail'), 'error')
+    addToast(failText(e, t('alerts.rearmFail')), 'error')
     console.error(e)
   }
 }
@@ -158,7 +166,7 @@ watch(() => props.refreshKey, () => {
           />
           <div class="mt-1">
             <div v-if="loadingPrice" class="text-[#999] text-[10px] animate-pulse">{{ $t('alerts.loadingPrice') }}</div>
-            <div v-else-if="currentPrice" class="text-[#00c853] text-[10px] font-mono">${{ currentPrice.toFixed(2) }}</div>
+            <div v-else-if="currentPrice" class="text-[#00c853] text-[10px] font-mono">${{ fmtFixed(currentPrice, locale, 2) }}</div>
           </div>
           <div
             v-if="showSearch && symbol.length > 0"
@@ -195,7 +203,7 @@ watch(() => props.refreshKey, () => {
           class="bg-[#ffd600] text-black px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-[#ffe040] hover:shadow-lg hover:shadow-[#ffd600]/20 active:scale-95 transition-all duration-200 font-sans"
           @click="addAlert"
         >
-          CREATE
+          {{ $t('alerts.createBtn') }}
         </button>
       </div>
     </div>
@@ -211,7 +219,7 @@ watch(() => props.refreshKey, () => {
         </div>
       </div>
       <div v-else-if="alerts.length === 0" class="text-center text-[#888] py-12 text-sm bg-[#111] border border-[#2a2a2a] rounded-xl">
-        No alerts configured.
+        {{ $t('alerts.empty') }}
       </div>
       <div
         v-for="a in alerts"
@@ -225,7 +233,7 @@ watch(() => props.refreshKey, () => {
             class="text-sm font-mono font-medium"
             :class="a.type === 'above' ? 'text-[#00c853]' : 'text-[#ff1744]'"
           >
-            {{ a.type === 'above' ? '>' : '<' }} ${{ a.targetPrice.toFixed(2) }}
+            {{ a.type === 'above' ? '>' : '<' }} ${{ fmtFixed(a.targetPrice, locale, 2) }}
           </span>
           <span
             v-if="a.triggered"

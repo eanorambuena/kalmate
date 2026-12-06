@@ -15,11 +15,11 @@ export default {
   },
   "nodes": {
     "title": "Nodos disponibles",
-    "text": "Entrada: Symbol, Currency, Number, Price Feed. Proceso: Kalman Filter, Z-Score, Rebase to 100, Fundamentals, Fair Value, Compare to Reference, Math, Weighted Average, News. Salida: Chart, Candle Chart, Display, Alert."
+    "text": "Entrada: Símbolo, Moneda, Número, Price Feed. Proceso: Filtro de Kalman, Z-Score, Rebasar a 100, Fundamentales, Valor razonable, Comparar con referencia, Matemática, Promedio ponderado, Noticias. Salida: Gráfico, Gráfico de velas, Visor, Alerta."
   },
   "pro": {
     "title": "Nodos Pro",
-    "text": "SMA, EMA, RSI y Forecast. Forecast proyecta el precio con una banda del 95% y compara su precisión pasada con un pronóstico sin cambio. Mejora tu plan en Precios para desbloquearlos."
+    "text": "SMA, EMA, RSI y Pronóstico. El Pronóstico proyecta el precio con una banda del 95% y compara su precisión pasada con un pronóstico sin cambio. Mejora tu plan en Precios para desbloquearlos."
   },
   "run": {
     "title": "Ejecutar el pipeline",

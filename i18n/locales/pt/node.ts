@@ -6,5 +6,18 @@ export default {
   "candleEmpty": "Conecte um Price Feed e execute o pipeline para ver os candles",
   "chartEmpty": "Conecte uma série e execute o pipeline para ver o gráfico",
   "from": "De",
-  "addInput": "Adicionar entrada"
+  "addInput": "Adicionar entrada",
+  "to": "Para",
+  "inShort": "E{n}",
+  "weightOf": "Peso da entrada {n}",
+  "triggered": "Acionado",
+  "watching": "Monitorando",
+  "fairValue": "Valor justo {v}",
+  "pe": "P/L {v}",
+  "peVsMedian": "P/L {v} vs. mediana {m}",
+  "hitRate": "acertos {pct}% · n={n}",
+  "seriesN": "Série {n}",
+  "overlayN": "Sobreposição {n}",
+  "candleAria": "{label}: gráfico de candles",
+  "chartAria": "{label}: {n} séries"
 }

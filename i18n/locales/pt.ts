@@ -30,6 +30,7 @@ import blogText from './pt/blog.ts'
 import nodes from './pt/nodes.ts'
 import engine from './pt/engine.ts'
 import legal from './pt/legal.ts'
+import seo from './pt/seo.ts'
 
 export default {
   common,
@@ -63,4 +64,5 @@ export default {
   nodes,
   engine,
   legal,
+  seo,
 }

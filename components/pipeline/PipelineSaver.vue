@@ -33,7 +33,7 @@
             @keydown.enter="doRename(p.name)"
             @keydown.escape="editing = ''"
           />
-          <button data-testid="saver-rename-ok" class="text-[#00c853] text-[9px]" @click="doRename(p.name)">OK</button>
+          <button data-testid="saver-rename-ok" class="text-[#00c853] text-[9px]" @click="doRename(p.name)">{{ $t('saver.ok') }}</button>
         </div>
         <template v-else>
           <button data-testid="saver-load" class="flex-1 text-left text-[10px] text-[#bbb] hover:text-white truncate" @click="loadPipeline(p.name)">

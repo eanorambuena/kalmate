@@ -10,7 +10,7 @@
           :class="h === horizon ? 'bg-[#2a2a2a] text-white' : 'text-[#888] hover:text-white'"
           :aria-pressed="h === horizon"
           @click="setHorizon(h)"
-        >{{ h === 'ALL' ? 'All' : h }}</button>
+        >{{ h === 'ALL' ? $t('chart.all') : h }}</button>
       </div>
       <div class="flex-1" />
       <button
@@ -35,7 +35,7 @@
         ref="container"
         class="nodrag nowheel nopan absolute inset-0 rounded-md overflow-hidden"
         role="img"
-        :aria-label="ariaLabel"
+        :aria-label="ariaLabel ?? $t('chart.aria')"
       />
       <div class="pointer-events-none absolute top-1 left-1.5 z-10 flex flex-col gap-0.5 text-[10px] leading-tight max-w-[75%]">
         <span v-if="legend.date" class="text-[#888] font-mono">{{ legend.date }}</span>
@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue'
 import {
   createChart, ColorType, CrosshairMode, LineSeries, CandlestickSeries, LineStyle, PriceScaleMode,
   type IChartApi, type ISeriesApi, type SeriesType, type UTCTimestamp, type MouseEventParams,
@@ -76,8 +76,10 @@ const props = withDefaults(defineProps<{
   height?: string
   initialHorizon?: string
   ariaLabel?: string
-}>(), { candles: null, height: '220px', initialHorizon: '1Y', ariaLabel: 'Chart' })
+}>(), { candles: null, height: '220px', initialHorizon: '1Y', ariaLabel: undefined })
 
+const { t, locale } = useI18n()
+const localeTag = computed(() => ({ es: 'es-ES', pt: 'pt-BR' } as Record<string, string>)[locale.value] ?? 'en-US')
 const container = ref<HTMLDivElement>()
 const horizon = ref<string>(props.initialHorizon)
 const logScale = ref(false)
@@ -90,8 +92,8 @@ let candleData: CandlePoint[] = []
 type LegendRow = { key: string; label: string; color: string; value: string }
 const legend = ref<{ date: string; ohlc: string; rows: LegendRow[] }>({ date: '', ohlc: '', rows: [] })
 
-function fmtDate(t: number): string {
-  return new Date(t * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+function fmtDate(ts: number): string {
+  return new Date(ts * 1000).toLocaleDateString(localeTag.value, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
 }
 
 function updateLegend(time: number | null) {
@@ -103,7 +105,7 @@ function updateLegend(time: number | null) {
   if (candleData.length) {
     const idx = time == null ? candleData.length - 1 : lastIndexAtOrBefore(candleData, time)
     const c = idx >= 0 ? candleData[idx] : undefined
-    if (c) ohlc = `O ${formatValue(c.open, 'price')}  H ${formatValue(c.high, 'price')}  L ${formatValue(c.low, 'price')}  C ${formatValue(c.close, 'price')}`
+    if (c) ohlc = `${t('chart.open')} ${formatValue(c.open, 'price')}  ${t('chart.high')} ${formatValue(c.high, 'price')}  ${t('chart.low')} ${formatValue(c.low, 'price')}  ${t('chart.close')} ${formatValue(c.close, 'price')}`
   }
   // Only date the legend while hovering: at rest the lines end on different days (a forecast runs ahead).
   legend.value = { date: time != null ? fmtDate(time) : '', ohlc, rows }

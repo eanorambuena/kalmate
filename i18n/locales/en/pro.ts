@@ -10,5 +10,9 @@ export default {
     "ema": "EMA — Exponential moving averages",
     "forecast": "Forecast — Price projection with a 95% band and an accuracy check",
     "runs": "Unlimited pipeline runs"
-  }
+  },
+  "name": "Pro",
+  "badge": "PRO",
+  "price": "USD 9.99",
+  "methods": "MACH · Buda · GitHub Sponsors · Honor system"
 }

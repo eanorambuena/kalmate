@@ -1,4 +1,5 @@
 import { computed, ref, watch, onMounted } from 'vue'
+import { fmtNumber } from '../utils/format'
 
 const STORAGE_KEY = 'kalmate-currency'
 
@@ -24,13 +25,12 @@ watch(currency, (c) => {
 })
 
 export function useCurrency() {
+  const { locale } = useI18n()
+
   function formatPrice(value: number | undefined | null, decimals?: number): string {
     if (value == null || isNaN(value)) return '-'
     const d = decimals ?? (currency.value === 'CLP' ? 0 : 2)
-    if (currency.value === 'CLP') {
-      return '$' + value.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d })
-    }
-    return '$' + value.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
+    return '$' + fmtNumber(value, locale.value, d)
   }
 
   function formatChange(value: number | undefined | null): string {
@@ -42,7 +42,7 @@ export function useCurrency() {
   function formatChangePercent(value: number | undefined | null): string {
     if (value == null || isNaN(value)) return '-'
     const sign = value >= 0 ? '+' : ''
-    return sign + value.toFixed(2) + '%'
+    return sign + fmtNumber(value, locale.value, 2) + '%'
   }
 
   function toggleCurrency() {

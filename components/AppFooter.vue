@@ -3,12 +3,12 @@
     <div class="max-w-6xl mx-auto">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-10 text-center md:text-left">
         <div>
-          <div class="text-[#00c853] font-bold text-lg tracking-wider">KALMATE⌘</div>
+          <div class="text-[#00c853] font-bold text-lg tracking-wider">{{ brand }}</div>
           <p class="text-[#888] text-sm mt-3 leading-relaxed">
             {{ $t('footer.tagline') }}
           </p>
           <a href="mailto:a25.eanorambuena@gmail.com" class="inline-block text-[#888] text-xs mt-3 hover:text-white transition-colors">
-            a25.eanorambuena@gmail.com
+            {{ email }}
           </a>
         </div>
 
@@ -83,7 +83,7 @@
         </div>
 
         <div class="mt-8 text-center text-[10px] text-[#555]">
-          &copy; 2026 Kalmate. {{ $t('footer.license') }}
+          &copy; {{ year }} {{ brandName }}. {{ $t('footer.license') }}
         </div>
       </div>
     </div>
@@ -96,7 +96,7 @@
         <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4 bg-[#6366f1]/10 text-[#6366f1]">F</div>
         <h3 class="text-white font-bold text-lg mb-3">{{ m.fintual.label }}</h3>
         <p class="text-[#ccc] text-sm leading-relaxed mb-4">
-          <i18n-t keypath="footer.fintual.builtBy" tag="span"><template #name><strong class="text-white">Emmanuel Norambuena</strong></template></i18n-t>
+          <i18n-t keypath="footer.fintual.builtBy" tag="span"><template #name><strong class="text-white">{{ author }}</strong></template></i18n-t>
         </p>
         <p class="text-[#ccc] text-sm leading-relaxed mb-6">
           {{ $t('footer.fintual.body') }}
@@ -121,6 +121,11 @@ import { monetization as m } from '../utils/monetization'
 import { useCurrency } from '~/composables/useCurrency'
 
 const showFintualModal = ref(false)
+const brand = 'KALMATE⌘'
+const brandName = 'Kalmate'
+const email = 'a25.eanorambuena@gmail.com'
+const author = 'Emmanuel Norambuena'
+const year = 2026
 const { currency, toggleCurrency } = useCurrency()
 function setCurrency(c: 'CLP' | 'USD') {
   if (currency.value !== c) toggleCurrency()

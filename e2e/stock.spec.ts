@@ -5,7 +5,7 @@ test('stock.quote-chart: quote details and the candlestick chart render', async 
   await expect(page.getByRole('heading', { name: 'AAPL' })).toBeVisible()
   await expect(page.getByText('AAPL Test Corp')).toBeVisible()
   await expect(page.getByText('Prev Close:')).toBeVisible()
-  await expect(page.getByText('$2500.00B')).toBeVisible()
+  await expect(page.getByText('$2,500.00B')).toBeVisible()
   await expect(page.locator('canvas').first()).toBeVisible()
 })
 

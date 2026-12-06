@@ -4,5 +4,11 @@ export default {
   "logTitle": "Logarithmic price scale",
   "fitTitle": "Fit all data",
   "log": "Log",
-  "fit": "Fit"
+  "fit": "Fit",
+  "all": "All",
+  "aria": "Chart",
+  "open": "O",
+  "high": "H",
+  "low": "L",
+  "close": "C"
 }

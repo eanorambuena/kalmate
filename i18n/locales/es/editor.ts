@@ -20,5 +20,53 @@ export default {
   "generateTitle": "Generar pipeline con IA",
   "saveLoad": "Guardar/cargar pipelines",
   "dismiss": "Cerrar",
-  "clearConfirm": "¿Eliminar todos los nodos y conexiones?"
+  "clearConfirm": "¿Eliminar todos los nodos y conexiones?",
+  "groups": {
+    "input": "Entrada",
+    "process": "Proceso",
+    "output": "Salida",
+    "pro": "Pro"
+  },
+  "portTypes": {
+    "any": "cualquiera",
+    "symbol": "símbolo",
+    "price": "precio",
+    "series": "serie",
+    "signal": "señal",
+    "scalar": "número"
+  },
+  "noMatch": "Ningún nodo coincide con \"{query}\".",
+  "updated": "Actualizado {time}",
+  "errors": "{n} error | {n} errores",
+  "nodesBtn": "Nodos",
+  "clearAll": "Borrar todo",
+  "auto": "Auto",
+  "pro": "Pro",
+  "proNotice": "Este pipeline usa nodos Pro: {nodes}.",
+  "seo": {
+    "title": "Pipeline de datos y editor visual de nodos | Kalmate",
+    "description": "Crea pipelines visuales de datos financieros con el editor de nodos de Kalmate. Conecta indicadores como SMA, EMA, filtros de Kalman y Z-Score, rebasa activos para compararlos y agrega valor razonable o pronósticos arrastrando y soltando. Sin programar.",
+    "keywords": "pipeline kalmate, pipeline financiero, editor visual de nodos, pipeline de datos finanzas, arrastrar y soltar, indicadores técnicos, SMA, EMA, filtro de Kalman, finanzas sin código",
+    "ogDescription": "Crea pipelines visuales de datos financieros con el editor de nodos de Kalmate. Conecta indicadores como SMA, EMA, filtros de Kalman y Z-Score, y compara activos arrastrando y soltando.",
+    "twitterTitle": "Pipeline | Kalmate",
+    "twitterDescription": "Crea y ejecuta pipelines visuales de análisis en Kalmate."
+  },
+  "templates": {
+    "price-and-trend": {
+      "name": "Precio y tendencia",
+      "description": "El precio de una acción con su línea de tendencia suavizada por un filtro de Kalman."
+    },
+    "forecast": {
+      "name": "Pronóstico",
+      "description": "El precio con una banda de pronóstico a 30 días y el retorno esperado en ese horizonte."
+    },
+    "valuation": {
+      "name": "Valoración",
+      "description": "El precio frente a una referencia de valoración construida con los P/U y P/VL históricos de la propia empresa. Es un punto de referencia, no un pronóstico. Solo tickers que cotizan en EE. UU."
+    },
+    "compare-two-assets": {
+      "name": "Comparar dos activos",
+      "description": "Dos acciones rebasadas a 100 al inicio del año, para comparar sus movimientos en un solo gráfico."
+    }
+  }
 }

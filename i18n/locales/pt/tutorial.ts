@@ -15,11 +15,11 @@ export default {
   },
   "nodes": {
     "title": "Nós disponíveis",
-    "text": "Entrada: Symbol, Currency, Number, Price Feed. Processamento: Kalman Filter, Z-Score, Rebase to 100, Fundamentals, Fair Value, Compare to Reference, Math, Weighted Average, News. Saída: Chart, Candle Chart, Display, Alert."
+    "text": "Entrada: Símbolo, Moeda, Número, Price Feed. Processamento: Filtro de Kalman, Z-Score, Rebasear para 100, Fundamentos, Valor justo, Comparar com referência, Matemática, Média ponderada, Notícias. Saída: Gráfico, Gráfico de candles, Visor, Alerta."
   },
   "pro": {
     "title": "Nós Pro",
-    "text": "SMA, EMA, RSI e Forecast. O Forecast projeta o preço com uma banda de 95% e compara sua precisão passada com uma previsão sem mudança. Faça upgrade em Preços para desbloquear."
+    "text": "SMA, EMA, RSI e Previsão. A Previsão projeta o preço com uma banda de 95% e compara sua precisão passada com uma previsão sem mudança. Faça upgrade em Preços para desbloquear."
   },
   "run": {
     "title": "Executar o pipeline",

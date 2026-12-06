@@ -39,12 +39,12 @@
               @blur="hideTip"
             >
               <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :style="{ background: isLocked(n) ? '#444' : n.color }" />
-              {{ n.label }}
+              {{ nt.label(n.type) }}
             </button>
           </div>
         </div>
 
-        <p v-if="groups.length === 0" class="px-1 text-[10px] text-[#666]">No nodes match "{{ query }}".</p>
+        <p v-if="groups.length === 0" class="px-1 text-[10px] text-[#666]">{{ $t('editor.noMatch', { query }) }}</p>
       </div>
     </div>
 
@@ -58,8 +58,8 @@
           aria-live="polite"
         >
           <span v-if="running" class="text-[#2979ff]">{{ $t('editor.running') }}</span>
-          <span v-else-if="lastRunAt" class="text-[#888]">Updated {{ lastRunLabel }}</span>
-          <span v-if="errorCount > 0" class="ml-1.5 text-[#ff1744]">{{ errorCount }} error{{ errorCount === 1 ? '' : 's' }}</span>
+          <span v-else-if="lastRunAt" class="text-[#888]">{{ $t('editor.updated', { time: lastRunLabel }) }}</span>
+          <span v-if="errorCount > 0" class="ml-1.5 text-[#ff1744]">{{ $t('editor.errors', { n: errorCount }, errorCount) }}</span>
         </span>
 
         <div v-if="nodes.length > 0" class="w-px h-4 bg-[#333] mx-0.5" />
@@ -71,7 +71,7 @@
           data-testid="nodes-toggle"
           @click.stop="showNodes = !showNodes"
         >
-          Nodes
+          {{ $t('editor.nodesBtn') }}
         </button>
         <button
           class="px-2 py-1 rounded text-[10px] font-bold transition-all"
@@ -87,7 +87,7 @@
           data-testid="clear-all"
           @click="confirmClear"
         >
-          Clear All
+          {{ $t('editor.clearAll') }}
         </button>
         <button
           class="px-2 py-1 bg-[#1a1a1a] text-[#bbb] text-[10px] font-bold rounded hover:text-white transition-colors border border-transparent"
@@ -107,7 +107,7 @@
           @click="autorun = !autorun"
         >
           <component :is="autorun ? Pause : Play" class="w-3 h-3 inline -mt-px" />
-          Auto
+          {{ $t('editor.auto') }}
         </button>
         <button
           class="px-3 py-1 rounded text-[10px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
@@ -176,19 +176,19 @@
           <p class="text-[#999] text-[10px] mb-4 leading-relaxed">{{ $t('editor.templateHint') }}</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
-              v-for="t in templates"
-              :key="t.id"
+              v-for="tpl in templates"
+              :key="tpl.id"
               type="button"
               class="text-left bg-[#161616] hover:bg-[#1c1c1c] border border-[#2a2a2a] hover:border-[#00c853]/50 rounded-lg p-3 transition-colors"
-              :data-testid="`template-${t.id}`"
-              @click="applyTemplate(t)"
+              :data-testid="`template-${tpl.id}`"
+              @click="applyTemplate(tpl)"
             >
               <span class="flex items-center gap-1.5 text-[11px] font-bold text-white">
-                {{ t.name }}
-                <Lock v-if="t.pro && !isPro" class="w-2.5 h-2.5 text-[#ff69b4]" aria-label="Pro" />
-                <span v-if="t.pro" class="ml-auto text-[8px] font-bold text-[#ff69b4] bg-[#ff69b4]/10 px-1 rounded">PRO</span>
+                {{ tplText(tpl, 'name') }}
+                <Lock v-if="tpl.pro && !isPro" class="w-2.5 h-2.5 text-[#ff69b4]" :aria-label="$t('editor.pro')" />
+                <span v-if="tpl.pro" class="ml-auto text-[8px] font-bold text-[#ff69b4] bg-[#ff69b4]/10 px-1 rounded">{{ $t('pro.badge') }}</span>
               </span>
-              <span class="block text-[10px] text-[#999] leading-snug mt-1">{{ t.description }}</span>
+              <span class="block text-[10px] text-[#999] leading-snug mt-1">{{ tplText(tpl, 'description') }}</span>
             </button>
           </div>
         </div>
@@ -207,7 +207,7 @@
       class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] bg-[#161616] border border-[#ff69b4]/40 text-[11px] text-[#ddd] rounded-lg px-3 py-2"
       role="status"
     >
-      This pipeline uses Pro nodes: {{ lockedNotice.join(', ') }}.
+      {{ $t('editor.proNotice', { nodes: lockedNotice.join(', ') }) }}
     </div>
 
     <div v-if="pendingPlan" class="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="plan-mode-title">
@@ -238,16 +238,16 @@
         role="tooltip"
       >
         <div class="bg-[#161616] border border-[#333] rounded-lg p-3 shadow-xl">
-          <p class="text-white font-bold text-[11px] mb-1" :style="{ color: tip.def.color }">{{ tip.def.label }}</p>
-          <p class="text-[#bbb] text-[10px] leading-relaxed mb-2">{{ tip.def.description }}</p>
+          <p class="text-white font-bold text-[11px] mb-1" :style="{ color: tip.def.color }">{{ nt.label(tip.def.type) }}</p>
+          <p class="text-[#bbb] text-[10px] leading-relaxed mb-2">{{ nt.description(tip.def.type) }}</p>
 
           <div v-if="tip.def.inputs.length > 0" class="mb-1.5">
             <p class="text-[9px] uppercase tracking-wider text-[#888] mb-1">{{ $t('editor.inputs') }}</p>
             <div class="space-y-1">
               <div v-for="inp in tip.def.inputs" :key="inp.id" class="flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#2979ff] flex-shrink-0" />
-                <span class="text-[10px] text-[#ccc]">{{ inp.label }}</span>
-                <span class="text-[9px] text-[#777] font-mono ml-auto">{{ inp.type }}</span>
+                <span class="text-[10px] text-[#ccc]">{{ nt.input(tip.def.type, inp.id, inp.label) }}</span>
+                <span class="text-[9px] text-[#777] font-mono ml-auto">{{ portType(inp.type) }}</span>
               </div>
             </div>
           </div>
@@ -256,8 +256,8 @@
             <p class="text-[9px] uppercase tracking-wider text-[#888] mb-1">{{ $t('editor.outputs') }}</p>
             <div class="space-y-1">
               <div v-for="out in tip.def.outputs" :key="out.id" class="flex items-center gap-1.5">
-                <span class="text-[10px] text-[#ccc]">{{ out.label }}</span>
-                <span class="text-[9px] text-[#777] font-mono ml-auto">{{ out.type }}</span>
+                <span class="text-[10px] text-[#ccc]">{{ nt.output(tip.def.type, out.id, out.label) }}</span>
+                <span class="text-[9px] text-[#777] font-mono ml-auto">{{ portType(out.type) }}</span>
                 <span class="w-1.5 h-1.5 rounded-full bg-[#ff69b4] flex-shrink-0" />
               </div>
             </div>
@@ -269,7 +269,8 @@
 </template>
 
 <script setup lang="ts">
-const { t } = useI18n()
+const { t, te } = useI18n()
+const nt = useNodeText()
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
 import { layoutPlan, lockedTypes, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
@@ -325,17 +326,23 @@ let nodeCounter = 0
 
 const matchesQuery = (def: NodeDefinition) => {
   const q = query.value.trim().toLowerCase()
-  return !q || def.label.toLowerCase().includes(q)
+  return !q || def.label.toLowerCase().includes(q) || nt.label(def.type).toLowerCase().includes(q)
+}
+
+const portType = (type: string) => (te(`editor.portTypes.${type}`) ? t(`editor.portTypes.${type}`) : type)
+const tplText = (tpl: PipelineTemplate, field: 'name' | 'description') => {
+  const key = `editor.templates.${tpl.id}.${field}`
+  return te(key) ? t(key) : tpl[field]
 }
 
 const groups = computed(() => {
   const of = (category: NodeDefinition['category']) =>
     nodeDefinitions.filter(d => d.category === category && !d.pro && matchesQuery(d))
   return [
-    { key: 'input', title: 'Input', pro: false, items: of('input') },
-    { key: 'process', title: 'Process', pro: false, items: of('process') },
-    { key: 'output', title: 'Output', pro: false, items: of('output') },
-    { key: 'pro', title: 'Pro', pro: true, items: nodeDefinitions.filter(d => d.pro && matchesQuery(d)) },
+    { key: 'input', title: t('editor.groups.input'), pro: false, items: of('input') },
+    { key: 'process', title: t('editor.groups.process'), pro: false, items: of('process') },
+    { key: 'output', title: t('editor.groups.output'), pro: false, items: of('output') },
+    { key: 'pro', title: t('editor.groups.pro'), pro: true, items: nodeDefinitions.filter(d => d.pro && matchesQuery(d)) },
   ].filter(g => g.items.length > 0)
 })
 
@@ -638,7 +645,7 @@ function requestPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }) {
   if (!isPro.value) {
     const locked = lockedTypes(plan.nodes.map(n => n.type), t => !!nodeDefinitions.find(d => d.type === t)?.pro)
     if (locked.length) {
-      lockedNotice.value = locked.map(t => nodeDefinitions.find(d => d.type === t)?.label ?? t)
+      lockedNotice.value = locked.map(ty => nt.label(ty))
       showProModal.value = true
       return
     }
