@@ -423,10 +423,11 @@ export const executors: Record<string, NodeExecutor> = {
 
   alertOutput: async (ctx) => {
     const value = lastValue(ctx.inputs.value ?? ctx.inputs.signal)
-    if (value == null) return { value: null, triggered: false, message: 'No value', ...codedError('connectValue') }
+    if (value == null) return { value: null, triggered: false, status: 'noValue', ...codedError('connectValue') }
     const threshold = isFiniteNumber(ctx.data.threshold) ? ctx.data.threshold : 0
     const triggered = ctx.data.condition === 'below' ? value < threshold : value > threshold
-    return { value, triggered, message: triggered ? 'Triggered' : 'Watching' }
+    // Status is a code; the UI translates it (node.triggered / node.watching).
+    return { value, triggered, status: triggered ? 'triggered' : 'watching' }
   },
 }
 

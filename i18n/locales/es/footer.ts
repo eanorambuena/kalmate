@@ -5,7 +5,7 @@ export default {
   "about": "Acerca de",
   "contact": "Contacto",
   "blog": "Blog",
-  "legal": "Legal",
+  "legal": "Aviso legal",
   "privacy": "Política de privacidad",
   "terms": "Términos de servicio",
   "disclaimer": "Descargo de responsabilidad",

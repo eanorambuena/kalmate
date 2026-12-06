@@ -481,9 +481,9 @@ describe('alertOutput', () => {
     const hit = await exec('alertOutput')(ctx({ inputs: { value: 0.5 }, data: { threshold: 0.2 } }))
     const miss = await exec('alertOutput')(ctx({ inputs: { value: 0.1 }, data: { threshold: 0.2 } }))
     assert.equal(hit.triggered, true)
-    assert.equal(hit.message, 'Triggered')
+    assert.equal(hit.status, 'triggered')
     assert.equal(miss.triggered, false)
-    assert.equal(miss.message, 'Watching')
+    assert.equal(miss.status, 'watching')
   })
 
   it('triggers below the threshold for the below condition', async () => {
