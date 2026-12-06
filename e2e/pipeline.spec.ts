@@ -252,26 +252,30 @@ test('pipeline.saver-download: a saved pipeline downloads as a .pipeline.json fi
   expect((await download).suggestedFilename()).toBe('My_trend.pipeline.json')
 })
 
-test('pipeline.saver-touch: rename and delete buttons are tappable on a 390px screen without hovering', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await open(page, '/terminal/pipeline')
-  await page.evaluate(() => {
-    localStorage.setItem('kalmate-pipelines', JSON.stringify([
-      { name: 'Alpha', data: JSON.stringify({ nodes: [], edges: [], counter: 0, autorun: true }), savedAt: new Date().toISOString() },
-    ]))
+test.describe('touch device', () => {
+  test.use({ hasTouch: true })
+
+  test('pipeline.saver-touch: rename and delete buttons are tappable on a 390px screen without hovering', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page, '/terminal/pipeline')
+    await page.evaluate(() => {
+      localStorage.setItem('kalmate-pipelines', JSON.stringify([
+        { name: 'Alpha', data: JSON.stringify({ nodes: [], edges: [], counter: 0, autorun: true }), savedAt: new Date().toISOString() },
+      ]))
+    })
+    await page.reload()
+    await settle(page)
+    await page.getByTestId('saver-toggle').click()
+    await expect(page.getByTestId('saver-rename')).toBeVisible()
+    await expect(page.getByTestId('saver-rename')).toHaveAccessibleName('Rename Alpha')
+    await expect(page.getByTestId('saver-delete')).toHaveAccessibleName('Delete Alpha')
+    await page.getByTestId('saver-rename').tap()
+    await page.getByTestId('saver-rename-input').fill('Beta')
+    await page.getByTestId('saver-rename-ok').tap()
+    await expect(page.getByTestId('saver-load')).toHaveText('Beta')
+    await page.getByTestId('saver-delete').tap()
+    await expect(page.getByTestId('saver-load')).toHaveCount(0)
   })
-  await page.reload()
-  await settle(page)
-  await page.getByTestId('saver-toggle').click()
-  await expect(page.getByTestId('saver-rename')).toBeVisible()
-  await expect(page.getByTestId('saver-rename')).toHaveAccessibleName('Rename Alpha')
-  await expect(page.getByTestId('saver-delete')).toHaveAccessibleName('Delete Alpha')
-  await page.getByTestId('saver-rename').tap()
-  await page.getByTestId('saver-rename-input').fill('Beta')
-  await page.getByTestId('saver-rename-ok').tap()
-  await expect(page.getByTestId('saver-load')).toHaveText('Beta')
-  await page.getByTestId('saver-delete').tap()
-  await expect(page.getByTestId('saver-load')).toHaveCount(0)
 })
 
 test('pipeline.saver-keyboard: row buttons are keyboard reachable on desktop', async ({ page }) => {
