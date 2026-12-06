@@ -45,3 +45,17 @@ export function defaultLabelParts(stored: string, defs: NodeDefinition[]): { typ
   }
   return null
 }
+
+/**
+ * Legend labels from the runner look like "Price Feed 2 · Price Series": the stored node label,
+ * a separator and the English output port name. Returns the node type and port id so the UI can
+ * translate both halves, or null when the text is not of that form (for example a label the user typed).
+ */
+export function legendLabelParts(stored: string, defs: NodeDefinition[]): { type: string; n: string; portId: string } | null {
+  const i = stored.lastIndexOf(' · ')
+  if (i < 0) return null
+  const node = defaultLabelParts(stored.slice(0, i), defs)
+  if (!node) return null
+  const port = defs.find(d => d.type === node.type)?.outputs.find(o => o.label === stored.slice(i + 3))
+  return port ? { ...node, portId: port.id } : null
+}

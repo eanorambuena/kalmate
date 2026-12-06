@@ -1,5 +1,5 @@
-import { nodeDefinitions, currencies } from '../utils/pipeline/nodeDefinitions'
-import { nodeKey, defaultLabelParts } from '../utils/pipeline/nodeText'
+import { nodeDefinitions, currencies } from '../utils/pipeline/nodeDefinitions.ts'
+import { nodeKey, defaultLabelParts, legendLabelParts } from '../utils/pipeline/nodeText.ts'
 
 /** Translated node text by node type, falling back to the English definition. */
 export function useNodeText() {
@@ -24,6 +24,11 @@ export function useNodeText() {
    * with the same counter. Labels the user typed are shown untouched.
    */
   function displayLabel(stored: string): string {
+    const legend = legendLabelParts(stored, nodeDefinitions)
+    if (legend) {
+      const node = legend.n ? `${label(legend.type)} ${legend.n}` : label(legend.type)
+      return `${node} · ${output(legend.type, legend.portId)}`
+    }
     const parts = defaultLabelParts(stored, nodeDefinitions)
     if (!parts) return stored
     return parts.n ? `${label(parts.type)} ${parts.n}` : label(parts.type)

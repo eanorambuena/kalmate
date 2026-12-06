@@ -14,6 +14,22 @@ const isOpen = ref(false)
 const searching = ref(false)
 const noResults = ref(false)
 let debounceTimer: ReturnType<typeof setTimeout>
+let blurTimer: ReturnType<typeof setTimeout> | undefined
+
+function onFocus() {
+  clearTimeout(blurTimer)
+  isOpen.value = true
+}
+
+function onBlur() {
+  clearTimeout(blurTimer)
+  blurTimer = setTimeout(() => { isOpen.value = false; noResults.value = false }, 200)
+}
+
+onBeforeUnmount(() => {
+  clearTimeout(debounceTimer)
+  clearTimeout(blurTimer)
+})
 
 watch(query, (newVal) => {
   clearTimeout(debounceTimer)
@@ -42,6 +58,7 @@ watch(query, (newVal) => {
 })
 
 function selectSymbol(symbol: string) {
+  clearTimeout(blurTimer)
   query.value = ''
   results.value = []
   isOpen.value = false
@@ -63,8 +80,8 @@ function selectSymbol(symbol: string) {
       aria-controls="search-results"
       aria-activedescendant=""
       class="w-full bg-[#1a1a1a] border border-[#333] rounded px-3 py-1.5 text-sm text-white placeholder-[#888] focus:outline-none focus:border-[#00c853] font-sans"
-      @focus="isOpen = true"
-      @blur="setTimeout(() => { isOpen = false; noResults = false }, 200)"
+      @focus="onFocus"
+      @blur="onBlur"
     />
     <div
       v-if="isOpen && query.length > 0"

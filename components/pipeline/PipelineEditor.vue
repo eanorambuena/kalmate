@@ -270,7 +270,7 @@
 </template>
 
 <script setup lang="ts">
-const { t, te } = useI18n()
+const { t, te, locale } = useI18n()
 const nt = useNodeText()
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
@@ -296,6 +296,7 @@ import CandleNode from './nodes/CandleNode.vue'
 import ProModal from './ProModal.vue'
 import PipelineAI from './PipelineAI.vue'
 import { snapshotGraph } from '../../utils/pipeline/snapshot'
+import { intlLocale } from '../../utils/format'
 import PipelineSaver from './PipelineSaver.vue'
 import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search } from '@lucide/vue'
 
@@ -484,8 +485,7 @@ const errorCount = computed(() => nodes.value.filter(n => n.data?.result?.error)
 const lastRunLabel = computed(() => {
   const d = lastRunAt.value
   if (!d) return ''
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+  return d.toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 })
 
 /**

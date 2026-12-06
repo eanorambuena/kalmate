@@ -87,7 +87,15 @@ conflict there is a one-line fix.
 - [ ] Playwright sweep of every page in es and pt: screenshot, flag leftover English words
 - [ ] Fix whatever the sweep finds
 - [ ] Scanner also catches literal `:placeholder="'...'"` bindings, single-quoted attributes and `label=` props (review of #11)
-- [ ] SEO: `hreflang` alternates and `og:locale` per language (review of #11)
+- [x] SEO: `<html lang>`, `og:locale` and `og:locale:alternate` per language (`composables/useLocaleSeoHead.ts`, used by `app.vue` and `error.vue`)
+- [x] SEO decision: **no `hreflang`**. With `strategy: 'no_prefix'` every language is served from the same URL (the choice is a cookie),
+  and `hreflang` alternates must point to distinct URLs. Emitting the same URL for en, es and pt would be misleading to crawlers.
+  Revisit only if the strategy changes to `prefix` (then add alternates with `x-default`).
+- [x] 404 page: translated title and message, `<html lang>` set (the error page replaces `app.vue`, so it calls the same composable)
+- [x] Language switcher reflects the active locale on SSR and hydration (`:selected` on each option)
+- [x] `SearchBar` blur/close timer is cleared on unmount, refocus and selection
+- [x] Chart legend labels from the runner ("Price Feed 2 · Price Series") are translated by `displayLabel`; toolbar "Updated" time and portfolio share counts use the locale formats
+- [x] Unit tests for `displayLabel`, `currencyName`, `formatBlogDate` and the format utils; e2e sweep of landing, market, pricing, pipeline and 404 in es and pt
 - [ ] AI planner: node labels it generates follow the visitor's language (review of #11)
 - [ ] Production check on kalmate.pages.dev after deploy
 
