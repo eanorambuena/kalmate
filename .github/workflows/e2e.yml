@@ -45,11 +45,6 @@ jobs:
     name: Visual regression
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Baselines were generated on a different Linux host. Font rendering can differ by runner image, so a
-    # diff here is reported but does not block the PR until the baselines have been refreshed from CI once
-    # (download the "visual-report" artifact, or run `pnpm test:visual:update` on the same image). Remove
-    # this line then.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

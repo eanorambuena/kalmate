@@ -58,11 +58,13 @@ export function historyFor(symbol: string, range: string, interval = '1d') {
   const n = RANGE_POINTS[range] ?? 252
   const step = interval === '5m' ? 300 : interval === '1h' ? 3600 : DAY
   const base = basePrice(symbol)
+  const waveAt = (i: number) => Math.sin(i / 9) * base * 0.04 + Math.sin(i / 23) * base * 0.06 + (i / n) * base * 0.15
+  // Anchor the last close to the quote price so the chart's last point agrees with the page header.
+  const anchor = waveAt(n - 1)
   const out = []
   for (let i = 0; i < n; i++) {
     const t = LAST_DAY - (n - 1 - i) * step
-    const wave = Math.sin(i / 9) * base * 0.04 + Math.sin(i / 23) * base * 0.06 + (i / n) * base * 0.15
-    const close = round2(base + wave)
+    const close = round2(base + waveAt(i) - anchor)
     const open = round2(close - Math.sin(i) * 0.8)
     out.push({
       timestamp: t,
