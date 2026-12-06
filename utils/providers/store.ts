@@ -45,14 +45,34 @@ export function d1Store(db: D1Like | null): Store {
   }
 }
 
-export function memoryStore(): Store {
+export interface MemoryStoreOptions {
+  /** Upper bound on entries. Expired entries are evicted on every write, then the oldest go first. */
+  maxEntries?: number
+}
+
+export const MEMORY_STORE_MAX_ENTRIES = 200
+
+export function memoryStore(opts: MemoryStoreOptions = {}): Store {
+  const max = opts.maxEntries ?? MEMORY_STORE_MAX_ENTRIES
+  // Map keeps insertion order, so the first key is the oldest write.
   const map = new Map<string, StoredEntry<unknown>>()
   return {
     async get<T>(key: string) {
       return (map.get(key) as StoredEntry<T> | undefined) ?? null
     },
     async put<T>(key: string, value: T, opts: PutOptions) {
-      map.set(key, { value, expiresAt: Date.now() + opts.ttlMs })
+      const now = Date.now()
+      map.delete(key)
+      // Evict other expired entries first; the entry written now is kept even if its TTL is already spent.
+      for (const [k, entry] of map) {
+        if (entry.expiresAt <= now) map.delete(k)
+      }
+      map.set(key, { value, expiresAt: now + opts.ttlMs })
+      while (map.size > max) {
+        const oldest = map.keys().next().value
+        if (oldest === undefined) break
+        map.delete(oldest)
+      }
     },
   }
 }

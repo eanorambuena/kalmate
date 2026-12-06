@@ -1,7 +1,8 @@
 // Data services. Routes ask for market data and get the same shape whether it
 // came from a cache or from the upstream API.
 import * as yahoo from '../yahoo.ts'
-import { universeFor, marketCapFrom, screenRows, SCREENER_DEFAULT_SORT, SCREENER_MAX_ROWS } from '../screenerUniverse.ts'
+import { universeFor, marketCapFrom, screenRows, SCREENER_DEFAULT_SORT, SCREENER_MAX_ROWS, type ScreenerRow, type ScreenerSortKey, type ScreenerSortDir } from '../screenerUniverse.ts'
+import type { QuoteData } from '../types'
 import { snapshotAt, reduceCompanyFacts, quarterEnds, type CompanyFacts, type FundamentalsSnapshot, type StockSplit } from '../fundamentals.ts'
 import { SEC_CIKS } from '../secCiks.ts'
 import { getStoredTicker, saveTicker, type D1Like } from '../tickerStore.ts'
@@ -30,15 +31,23 @@ export interface Upstream {
   fetch: typeof fetch
 }
 
-export interface ScreenerParams { q?: string, minPrice?: number, maxPrice?: number, sortBy?: string, sortDir?: string }
-export interface ScreenerResult { rows: any[], partial: boolean, missing: string[] }
+export interface ScreenerParams { q?: string, minPrice?: number, maxPrice?: number, sortBy?: ScreenerSortKey, sortDir?: ScreenerSortDir }
+export interface ScreenerResult {
+  rows: ScreenerRow[]
+  /** True when some data is missing: a requested symbol had no quote, or market caps were not filled. */
+  partial: boolean
+  /** Requested symbols that had no quote. */
+  missing: string[]
+  /** True when more rows needed a market cap than MCAP_MAX_FILLS allows, so some market caps are null. */
+  mcapPartial: boolean
+}
 
 export interface Services {
   history(symbol: string, range: string, interval: string): Promise<any>
   quotes(symbols: string[]): Promise<any>
   search(query: string): Promise<any>
   news(symbol?: string): Promise<any>
-  screener(params: ScreenerParams): Promise<any[]>
+  screener(params: ScreenerParams): Promise<ScreenerRow[]>
   /** The same screen as `screener`, plus the requested symbols that had no quote (`partial` when any are missing). */
   screenerResult(params: ScreenerParams): Promise<ScreenerResult>
   fundamentals(symbol: string, asOf: string): Promise<FundamentalsSnapshot & { symbol: string }>
@@ -114,32 +123,47 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
     if (hit && hit.expiresAt > Date.now()) return hit.value
     let shares: number | null = null
     let ttlMs = 60 * MIN
+    let timer: ReturnType<typeof setTimeout> | undefined
     try {
-      const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('SEC timeout')), MCAP_TIMEOUT_MS))
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('SEC timeout')), MCAP_TIMEOUT_MS)
+      })
       shares = await Promise.race([(async () => {
         const { facts } = await loadFacts(symbol)
         const today = new Date().toISOString().slice(0, 10)
         return snapshotAt(facts, today, await splitsFor(symbol)).shares
       })(), timeout])
       if (shares) ttlMs = WEEK_MS
-    } catch { /* not an SEC filer, SEC slow or unavailable */ }
+    } catch { /* not an SEC filer, SEC slow or unavailable */ } finally {
+      clearTimeout(timer)
+    }
     await durable.put(key, shares, { source: 'sec', ttlMs }).catch(() => {})
     return shares
   }
 
   /**
-   * Fills a missing marketCap from SEC share counts. At most MCAP_MAX_FILLS
-   * symbols per call, MCAP_CONCURRENCY at a time, to respect SEC and Workers limits.
+   * Copies the rows and fills a missing marketCap from SEC share counts (0 when unknown).
+   * Cached quote objects are never changed. At most MCAP_MAX_FILLS rows are looked up per
+   * call, MCAP_CONCURRENCY at a time, to respect SEC and Workers limits. `skipped` counts
+   * the rows that needed a market cap but were not looked up.
    */
-  async function withMarketCaps<T>(quotes: T): Promise<T> {
-    const list = (Array.isArray(quotes) ? quotes : [quotes]) as any[]
-    const todo = list.filter(q => q && !q.marketCap && q.quoteType === 'EQUITY').slice(0, MCAP_MAX_FILLS)
+  async function fillMarketCaps(list: QuoteData[]): Promise<{ rows: QuoteData[], skipped: number }> {
+    const rows = list.map(q => ({ ...q }))
+    const eligible = rows.filter(q => q && !q.marketCap && q.quoteType === 'EQUITY')
+    const todo = eligible.slice(0, MCAP_MAX_FILLS)
     for (let i = 0; i < todo.length; i += MCAP_CONCURRENCY) {
       await Promise.all(todo.slice(i, i + MCAP_CONCURRENCY).map(async q => {
         q.marketCap = marketCapFrom(q.regularMarketPrice, await sharesFor(q.symbol))
       }))
     }
-    return quotes
+    return { rows, skipped: eligible.length - todo.length }
+  }
+
+  /** Single quote or list, copied with market caps filled. The input is not changed. */
+  async function withMarketCaps<T extends QuoteData | QuoteData[]>(quotes: T): Promise<T> {
+    if (Array.isArray(quotes)) return (await fillMarketCaps(quotes)).rows as T
+    const [filled] = (await fillMarketCaps([quotes])).rows
+    return filled as T
   }
 
   const self: Services = {
@@ -165,31 +189,42 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
     },
 
     screenerResult(params) {
-      const { q = 'stock market', minPrice, maxPrice, sortBy = SCREENER_DEFAULT_SORT, sortDir = 'desc' } = params
-      const key = `yahoo:screener:${JSON.stringify([q.trim().toLowerCase(), minPrice, maxPrice, sortBy, sortDir])}`
+      // One normalized query for the cache key, the preset lookup and the search.
+      const q = params.q?.trim().toLowerCase() || 'stock market'
+      const { minPrice, maxPrice, sortBy = SCREENER_DEFAULT_SORT, sortDir = 'desc' } = params
+      const key = `yahoo:screener:${JSON.stringify([q, minPrice, maxPrice, sortBy, sortDir])}`
       return cached<ScreenerResult>(storeFor(MIN), key, { source: 'yahoo', ttlMs: MIN }, async () => {
         const found = universeFor(q) ?? (await self.search(q))
           .filter((r: any) => r.quoteType === 'EQUITY')
           .map((r: any) => String(r.symbol ?? '').trim().toUpperCase())
           .filter(Boolean)
         const requested = [...new Set<string>(found)].slice(0, SCREENER_MAX_ROWS)
-        if (requested.length === 0) return { rows: [], partial: false, missing: [] }
+        if (requested.length === 0) return { rows: [], partial: false, missing: [], mcapPartial: false }
 
         // Yahoo "not found" for every symbol leaves nothing to show: an empty screen.
         // Outages (502) still fail the screen, since there is nothing to return.
-        let raw: any[]
+        let raw: QuoteData[]
         try {
-          const got = await self.quotes(requested) as any
+          const got = await self.quotes(requested) as QuoteData | QuoteData[]
           raw = (Array.isArray(got) ? got : [got]).filter(Boolean)
         } catch (err) {
           if (!(err instanceof DataError && err.status === 404)) throw err
           raw = []
         }
-        const received = new Set(raw.map((item: any) => String(item.symbol ?? '').toUpperCase()))
+        // Nothing loaded is an empty screen, not a partial one: there is no "some missing" to report.
+        if (raw.length === 0) return { rows: [], partial: false, missing: [], mcapPartial: false }
+
+        const received = new Set(raw.map(item => String(item.symbol ?? '').toUpperCase()))
         const missing = requested.filter(s => !received.has(s))
-        const withCaps = await withMarketCaps(raw) as any[]
+        const filled = await fillMarketCaps(raw)
+        // Unknown market caps are null, not 0, so they sort last.
+        const withCaps: ScreenerRow[] = filled.rows.map(r => ({
+          ...r,
+          marketCap: typeof r.marketCap === 'number' && r.marketCap > 0 ? r.marketCap : null,
+        }))
         const rows = screenRows(withCaps, { minPrice, maxPrice, sortBy, sortDir }).slice(0, SCREENER_MAX_ROWS)
-        return { rows, partial: missing.length > 0, missing }
+        const mcapPartial = filled.skipped > 0
+        return { rows, partial: missing.length > 0 || mcapPartial, missing, mcapPartial }
       })
     },
 
