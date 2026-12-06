@@ -280,7 +280,7 @@ function selectSearchResult(symbol: string) {
             <td class="px-3 py-2.5 text-right font-mono">{{ formatPrice(h.avgPrice) }}</td>
             <td class="px-3 py-2.5 text-right font-mono font-medium">
               <span v-if="quotes[h.symbol]" class="animate-count-up" :style="{ animationDelay: `${i * 50}ms` }">
-                {{ formatPrice(quotes[h.symbol].regularMarketPrice ?? 0) }}
+                {{ formatPrice(quotes[h.symbol]!.regularMarketPrice ?? 0) }}
               </span>
               <span v-else class="text-[#888]">...</span>
             </td>

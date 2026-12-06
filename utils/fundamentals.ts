@@ -136,7 +136,7 @@ function quarterSum(known: XbrlFact[]): number | null {
     if (!prev || q.filed > prev.filed) byEnd.set(q.end, q)
   }
   const last4 = [...byEnd.values()].sort(newestFirst).slice(0, 4)
-  if (last4.length === 4 && days(last4[3].end, last4[0].end) <= 300) {
+  if (last4.length === 4 && days(last4[3]!.end, last4[0]!.end) <= 300) {
     return last4.reduce((s, q) => s + q.val, 0)
   }
   return null
@@ -204,6 +204,6 @@ const KEPT_CONCEPTS = new Set<string>([...CONCEPTS.netIncome, ...CONCEPTS.eps, .
 export function reduceCompanyFacts(cf: CompanyFacts): CompanyFacts {
   const gaap = cf.facts?.['us-gaap'] ?? {}
   const kept: Record<string, { units?: Record<string, XbrlFact[]> }> = {}
-  for (const k of Object.keys(gaap)) if (KEPT_CONCEPTS.has(k)) kept[k] = gaap[k]
+  for (const k of Object.keys(gaap)) if (KEPT_CONCEPTS.has(k)) kept[k] = gaap[k]!
   return { facts: { 'us-gaap': kept } }
 }

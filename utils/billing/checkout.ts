@@ -115,7 +115,8 @@ export function createCheckout(provider: PaymentProvider, onPlan: (plan: PlanId)
     },
     send,
     method(): PaymentMethod | undefined {
-      return state.step === 'activate' ? provider.methods.find(m => m.id === state.methodId) : undefined
+      const current = state
+      return current.step === 'activate' ? provider.methods.find(m => m.id === current.methodId) : undefined
     },
     async activate(): Promise<ActivationResult> {
       if (state.step !== 'activate') return { status: 'failed', reason: 'noMethod' }

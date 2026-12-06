@@ -68,7 +68,7 @@ export function withTimestamps(values: number[], timestamps: number[]): Series {
   const n = Math.min(values.length, timestamps.length)
   const out: Series = []
   for (let i = 0; i < n; i++) {
-    out.push({ timestamp: timestamps[i], value: values[i] })
+    out.push({ timestamp: timestamps[i]!, value: values[i]! })
   }
   return out
 }
