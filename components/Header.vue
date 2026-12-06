@@ -22,24 +22,30 @@
     </div>
     <div class="flex items-center gap-3 shrink-0">
       <div class="flex items-center gap-2 text-xs" data-testid="account-indicator">
+        <!-- Narrow screens keep only the icon so the nav has room; the name and plan show from 2xl. -->
         <template v-if="account.user.value">
-          <span class="hidden md:inline max-w-[8rem] truncate text-[#ccc]" :title="account.user.value.username">{{ account.user.value.username }}</span>
-          <span class="hidden md:inline text-[10px] font-mono text-[#00c853]" data-testid="account-plan">{{ (account.user.value.plan ?? 'free').toUpperCase() }}</span>
+          <span class="hidden 2xl:inline max-w-[8rem] truncate text-[#ccc]" :title="account.user.value.username">{{ account.user.value.username }}</span>
+          <span class="hidden 2xl:inline text-[10px] font-mono text-[#00c853]" data-testid="account-plan">{{ (account.user.value.plan ?? 'free').toUpperCase() }}</span>
           <button
             type="button"
             class="whitespace-nowrap rounded-md px-2 py-1 text-[#ccc] hover:bg-white/5 hover:text-white"
+            :aria-label="$t('account.signOut')"
+            :title="$t('account.signOut')"
             @click="account.logout()"
           >
-            {{ $t('account.signOut') }}
+            <span class="hidden 2xl:inline">{{ $t('account.signOut') }}</span>
+            <span class="2xl:hidden" aria-hidden="true">⎋</span>
           </button>
         </template>
         <NuxtLink
           v-else
           to="/login"
           class="whitespace-nowrap rounded-md px-2 py-1 text-[#00c853] hover:bg-white/5"
-          :aria-label="$t('account.accountAria')"
+          :aria-label="$t('account.signIn')"
+          :title="$t('account.signIn')"
         >
-          {{ $t('account.signIn') }}
+          <span class="hidden 2xl:inline">{{ $t('account.signIn') }}</span>
+          <span class="2xl:hidden" aria-hidden="true">👤</span>
         </NuxtLink>
       </div>
       <LanguageSwitcher class="hidden xl:block" testid="language-switcher" />
