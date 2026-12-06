@@ -11,7 +11,7 @@
       <div class="bg-[#111] border border-[#222] rounded-2xl p-8 mb-8">
         <h2 class="text-xl font-bold text-white mb-4">{{ $t('contact.email') }}</h2>
         <p class="text-[#ccc] mb-2">{{ $t('contact.emailText') }}</p>
-        <a href="mailto:a25.eanorambuena@gmail.com" class="text-[#00c853] hover:underline text-lg font-medium">{{ email }}</a>
+        <a href="mailto:a25.eanorambuena@gmail.com" class="text-[#00c853] hover:underline text-lg font-medium break-all">{{ email }}</a>
       </div>
 
       <div class="bg-[#111] border border-[#222] rounded-2xl p-8 mb-8">
