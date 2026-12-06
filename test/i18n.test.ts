@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
 import { scanProject, scanTemplate } from '../scripts/i18n-scan.ts'
+import { isBlogArticle } from '../scripts/i18n-exemptions.mjs'
 
 function flatten(obj: any, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {}
@@ -43,4 +44,14 @@ test('no file gains hardcoded template text (shrink test/i18n-baseline.json as f
   const now = scanProject(fileURLToPath(new URL('..', import.meta.url)))
   const worse = Object.entries(now).filter(([f, n]) => n > (baseline[f] ?? 0)).map(([f, n]) => `${f}: ${n} (allowed ${baseline[f] ?? 0})`)
   assert.deepEqual(worse, [], 'run `node --experimental-strip-types scripts/i18n-scan.ts <file>` to list them')
+})
+
+test('scanner shares eslint exemptions: only per-language blog articles are skipped', () => {
+  assert.equal(isBlogArticle('components/blog/first-pipeline-tutorial/En.vue'), true)
+  assert.equal(isBlogArticle('components/blog/first-pipeline-tutorial/Es.vue'), true)
+  assert.equal(isBlogArticle('components/blog/BlogArticle.vue'), false)
+  assert.equal(isBlogArticle('components/blog/first-pipeline-tutorial/Pt.vue'), false)
+  assert.equal(isBlogArticle('components/blog/first-pipeline-tutorial/En.vue.bak'), false)
+  // Shared blog components are still scanned, and their raw text is reported.
+  assert.deepEqual(scanTemplate('<template><p>Shared raw text</p></template>'), ['Shared raw text'])
 })
