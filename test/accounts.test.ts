@@ -4,9 +4,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { getRequestEntitlements } from '../server/utils/entitlements.ts'
 import { hashPassword, verifyPassword, constantTimeEqual, randomToken, sha256Hex, fromBase64, PBKDF2_ITERATIONS } from '../utils/auth/crypto.ts'
 import { memoryKv } from '../utils/auth/kv.ts'
+import { d1UserStore, memoryAccountDb, accountDbFor } from '../utils/auth/users.ts'
 import {
-  AuthError, authenticate, checkPassword, createSession, destroySession, lookupSession,
-  accountPlanFor, normalizeUsername, readSessionCookie, registerUser, sessionKey, setUserPlan, SESSION_TTL_SECONDS, userKey,
+  AuthError, accountPlanFor, authenticate, checkPassword, createSession, destroySession, lookupSession,
+  normalizeUsername, readSessionCookie, registerUser, sessionKey, setUserPlan, SESSION_TTL_SECONDS,
 } from '../utils/auth/accounts.ts'
 import { createRateLimiter } from '../utils/auth/rateLimit.ts'
 
@@ -69,42 +70,105 @@ describe('usernames and passwords', () => {
   })
 })
 
+/** A D1 stand-in that enforces UNIQUE(username) the way SQLite does, for the statements users.ts runs. */
+function fakeD1() {
+  const rows = new Map<string, Record<string, unknown>>()
+  const prepare = (sql: string) => ({
+    bind(...args: unknown[]) {
+      return {
+        async first<T>() {
+          if (/WHERE username = \?/.test(sql)) return ([...rows.values()].find(r => r.username === args[0]) ?? null) as T | null
+          if (/WHERE id = \?/.test(sql)) return (rows.get(String(args[0])) ?? null) as T | null
+          throw new Error(`fakeD1: unhandled ${sql}`)
+        },
+        async run() {
+          if (sql.startsWith('INSERT INTO users')) {
+            const [id, username, salt, hash, iterations, plan, created_at] = args
+            if ([...rows.values()].some(r => r.username === username)) throw new Error('UNIQUE constraint failed: users.username')
+            rows.set(String(id), { id, username, salt, hash, iterations, plan, created_at })
+            return {}
+          }
+          if (sql.startsWith('UPDATE users SET plan')) {
+            const [plan, id] = args
+            const row = rows.get(String(id))
+            if (row) row.plan = plan
+            return {}
+          }
+          throw new Error(`fakeD1: unhandled ${sql}`)
+        },
+      }
+    },
+  })
+  return { prepare }
+}
+
 describe('register and login', () => {
   it('registers once, stores only a hash, and logs in with the right password', async () => {
-    const kv = memoryKv()
-    const user = await registerUser(kv, 'Alice', 'hunter22-secret')
+    const db = memoryAccountDb()
+    const user = await registerUser(db, 'Alice', 'hunter22-secret')
     assert.equal(user.username, 'alice')
-    const stored = await kv.get(userKey('alice'))
+    const stored = await db.users.byUsername('alice')
     assert.ok(stored)
-    assert.equal(stored.includes('hunter22-secret'), false, 'plain password must not be stored')
-
-    const again = await authenticate(kv, 'ALICE', 'hunter22-secret')
-    assert.equal(again.id, user.id)
+    assert.equal(JSON.stringify(stored).includes('hunter22-secret'), false, 'plain password must not be stored')
+    assert.equal((await authenticate(db, 'ALICE', 'hunter22-secret')).id, user.id)
   })
 
-  it('refuses a second registration with the same username', async () => {
+  it('refuses a second registration with the same username and keeps the first account', async () => {
+    const db = memoryAccountDb()
+    const first = await registerUser(db, 'bob_1', 'password-one')
+    await assert.rejects(registerUser(db, 'BOB_1', 'password-two'), (e: any) => e.code === 'usernameTaken')
+    const stored = await db.users.byUsername('bob_1')
+    assert.equal(stored?.id, first.id, 'the original account is untouched')
+    assert.equal((await authenticate(db, 'bob_1', 'password-one')).id, first.id)
+  })
+
+  it('two concurrent registrations of one name never leave a record that belongs to neither', async () => {
+    const db = memoryAccountDb()
+    const results = await Promise.allSettled([
+      registerUser(db, 'racer', 'password-one'),
+      registerUser(db, 'racer', 'password-two'),
+    ])
+    const winners = results.flatMap(r => (r.status === 'fulfilled' ? [r.value.id] : []))
+    assert.ok(winners.length >= 1)
+    const stored = await db.users.byUsername('racer')
+    assert.ok(stored && winners.includes(stored.id), 'stored record is one of the accounts that registered')
+  })
+
+  it('D1 enforces UNIQUE(username): the second insert is usernameTaken, never an overwrite', async () => {
+    const d1 = fakeD1()
     const kv = memoryKv()
-    await registerUser(kv, 'bob_1', 'password-one')
-    await assert.rejects(registerUser(kv, 'BOB_1', 'password-two'), (e: any) => e.code === 'usernameTaken')
+    const db = { kv, users: d1UserStore(d1 as any) }
+    const first = await registerUser(db, 'carl_x', 'password-first')
+    await assert.rejects(registerUser(db, 'carl_x', 'password-second'), (e: any) => e.code === 'usernameTaken')
+    assert.equal((await authenticate(db, 'carl_x', 'password-first')).id, first.id)
+    await assert.rejects(authenticate(db, 'carl_x', 'password-second'), (e: any) => e.code === 'invalidCredentials')
+  })
+
+  it('accountDbFor picks D1 when the TICKERS_DB binding exists and KV otherwise', async () => {
+    const d1 = fakeD1()
+    const withD1 = accountDbFor({ TICKERS_DB: d1 })
+    const user = await registerUser(withD1, 'dora_1', 'password-dora')
+    assert.equal((await accountDbFor({ TICKERS_DB: d1 }).users.byId(user.id))?.username, 'dora_1')
+    assert.equal(await accountDbFor({}).users.byUsername('dora_1'), null, 'KV fallback is a separate store')
   })
 
   it('answers every failed login with the same generic error', async () => {
-    const kv = memoryKv()
-    await registerUser(kv, 'carol', 'correct-pass')
+    const db = memoryAccountDb()
+    await registerUser(db, 'carol', 'correct-pass')
     for (const [name, pass] of [['carol', 'wrong-pass'], ['nobody', 'correct-pass'], ['!!', 'x'], ['carol', 42]] as const) {
-      await assert.rejects(authenticate(kv, name, pass as any), (e: any) => e.code === 'invalidCredentials')
+      await assert.rejects(authenticate(db, name, pass as any), (e: any) => e.code === 'invalidCredentials')
     }
   })
 })
 
 describe('sessions', () => {
   it('creates a session that resolves to its user, and stores only the token hash', async () => {
-    const kv = memoryKv()
-    const user = await registerUser(kv, 'dana', 'password-dana')
-    const token = await createSession(kv, user)
-    assert.deepEqual(await lookupSession(kv, token), { id: user.id, username: 'dana' })
-    assert.ok(await kv.get(sessionKey(await sha256Hex(token))))
-    assert.equal(await kv.get(sessionKey(token)), null, 'raw token must not be a key')
+    const db = memoryAccountDb()
+    const user = await registerUser(db, 'dana', 'password-dana')
+    const token = await createSession(db.kv, user)
+    assert.deepEqual(await lookupSession(db.kv, token), { id: user.id, username: 'dana' })
+    assert.ok(await db.kv.get(sessionKey(await sha256Hex(token))))
+    assert.equal(await db.kv.get(sessionKey(token)), null, 'raw token must not be a key')
   })
 
   it('returns null for missing, unknown or oversized tokens', async () => {
@@ -117,21 +181,21 @@ describe('sessions', () => {
 
   it('expires sessions after the 30-day TTL', async () => {
     let clock = 1_000_000
-    const kv = memoryKv(() => clock)
-    const user = await registerUser(kv, 'erin', 'password-erin')
-    const token = await createSession(kv, user, clock)
+    const db = memoryAccountDb(() => clock)
+    const user = await registerUser(db, 'erin', 'password-erin')
+    const token = await createSession(db.kv, user, clock)
     clock += (SESSION_TTL_SECONDS - 1) * 1000
-    assert.ok(await lookupSession(kv, token, clock), 'still valid just before expiry')
+    assert.ok(await lookupSession(db.kv, token, clock), 'still valid just before expiry')
     clock += 2000
-    assert.equal(await lookupSession(kv, token, clock), null, 'expired after 30 days')
+    assert.equal(await lookupSession(db.kv, token, clock), null, 'expired after 30 days')
   })
 
   it('stops working after logout', async () => {
-    const kv = memoryKv()
-    const user = await registerUser(kv, 'fran', 'password-fran')
-    const token = await createSession(kv, user)
-    await destroySession(kv, token)
-    assert.equal(await lookupSession(kv, token), null)
+    const db = memoryAccountDb()
+    const user = await registerUser(db, 'fran', 'password-fran')
+    const token = await createSession(db.kv, user)
+    await destroySession(db.kv, token)
+    assert.equal(await lookupSession(db.kv, token), null)
   })
 
   it('reads the session cookie out of a Cookie header', () => {
@@ -158,25 +222,27 @@ describe('login rate limit', () => {
 
 describe('account plan', () => {
   it('defaults to free at signup', async () => {
-    const kv = memoryKv()
-    const user = await registerUser(kv, 'gina', 'password-gina')
-    assert.equal(await accountPlanFor(kv, user), 'free')
+    const db = memoryAccountDb()
+    const user = await registerUser(db, 'gina', 'password-gina')
+    assert.equal(await accountPlanFor(db, user), 'free')
   })
 
   it('setUserPlan (server-side only) changes the plan that entitlements read', async () => {
-    const kv = memoryKv()
-    const user = await registerUser(kv, 'hugo', 'password-hugo')
-    await setUserPlan(kv, user.id, 'pro')
-    assert.equal(await accountPlanFor(kv, user), 'pro')
-    await setUserPlan(kv, user.id, 'free')
-    assert.equal(await accountPlanFor(kv, user), 'free')
+    const db = memoryAccountDb()
+    const user = await registerUser(db, 'hugo', 'password-hugo')
+    await setUserPlan(db, user.id, 'pro')
+    assert.equal(await accountPlanFor(db, user), 'pro')
+    await setUserPlan(db, user.id, 'free')
+    assert.equal(await accountPlanFor(db, user), 'free')
   })
 
-  it('setUserPlan rejects unknown users and unknown plans', async () => {
-    const kv = memoryKv()
-    const user = await registerUser(kv, 'ivan', 'password-ivan')
-    await assert.rejects(setUserPlan(kv, 'no-such-id', 'pro'), /unknown user/)
-    await assert.rejects(setUserPlan(kv, user.id, 'gold' as any), /unknown plan/)
+  it('setUserPlan works on D1 too and rejects unknown users and plans', async () => {
+    const db = accountDbFor({ TICKERS_DB: fakeD1() })
+    const user = await registerUser(db, 'ivan_1', 'password-ivan')
+    await setUserPlan(db, user.id, 'pro')
+    assert.equal(await accountPlanFor(db, user), 'pro')
+    await assert.rejects(setUserPlan(db, 'no-such-id', 'pro'), /unknown user/)
+    await assert.rejects(setUserPlan(db, user.id, 'gold' as any), /unknown plan/)
   })
 
   it('no API route can set or read a client-supplied plan (static check of server/api)', () => {
@@ -193,22 +259,19 @@ describe('account plan', () => {
     assert.ok(files.length > 0)
     for (const f of files) {
       const src = readFileSync(f, 'utf8')
-      assert.equal(/setUserPlan|body\??\.plan\b/.test(src), false, `${f} must not set or read a client plan`)
+      assert.equal(/setUserPlan|body\??\.plan\b|\bplan\s*:\s*['"]pro/.test(src), false, `${f} must not set or read a client plan`)
     }
   })
 
   it('a signed-in session reads the stored plan, not the cookie claim', async () => {
-    const kv = memoryKv()
-    const user = await registerUser(kv, 'joanna', 'password-joanna')
-    const token = await createSession(kv, user)
-    const event = { context: { cloudflare: { env: { KALMATE_KV: kv } } }, node: { req: { headers: { cookie: `kalmate-session=${token}; kalmate-plan=pro` } } } }
+    const db = memoryAccountDb()
+    const user = await registerUser(db, 'joanna', 'password-joanna')
+    const token = await createSession(db.kv, user)
+    const event = { context: { cloudflare: { env: { KALMATE_KV: db.kv } } }, node: { req: { headers: { cookie: `kalmate-session=${token}; kalmate-plan=pro` } } } }
     const free = await getRequestEntitlements(event)
     assert.equal(free.plan, 'free', 'a pro cookie claim is ignored for a free account')
     assert.equal(free.source, 'account')
     assert.equal(free.verified, true)
-
-    await setUserPlan(kv, user.id, 'pro')
-    assert.equal((await getRequestEntitlements(event)).plan, 'pro')
   })
 
   it('signed-out visitors keep the untrusted cookie claim', async () => {

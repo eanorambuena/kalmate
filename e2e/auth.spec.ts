@@ -23,7 +23,7 @@ test('auth.register: creating an account signs the visitor in', async ({ page, a
   await page.getByLabel('Password').fill('a-long-password')
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
   await expect(page).toHaveURL(/\/terminal\/portfolio$/)
-  expect(api.user).toEqual({ username: 'new-user' })
+  expect(api.user).toEqual({ username: 'new-user', plan: 'free' })
 })
 
 test('auth.gate: signed out, portfolio and alerts show a sign-in prompt and make no data calls', async ({ page, api }) => {
@@ -45,4 +45,17 @@ test('auth.sign-out: the header button ends the session and the portfolio asks t
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page.getByText('Sign in to save your portfolio')).toBeVisible()
   expect(api.user).toBeNull()
+})
+
+test('auth.plan-locked: on a signed-in free account, activating Pro on pricing does not upgrade it', async ({ page }) => {
+  await open(page, '/terminal/pricing')
+  await page.getByTestId('upgrade').click()
+  await expect(page.getByTestId('pricing-methods')).toBeVisible()
+  await page.getByTestId('method-github').click()
+  await expect(page.getByTestId('pricing-activate')).toBeVisible()
+  await page.getByTestId('activate-pro').click()
+  await expect(page.getByTestId('account-plan')).toHaveText('FREE')
+  await open(page, '/terminal/pricing')
+  await expect(page.getByTestId('plan-free')).toHaveAttribute('data-current', 'true')
+  await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'false')
 })

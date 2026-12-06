@@ -110,6 +110,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `auth.register` | `e2e/auth.spec.ts` | creating an account from the login page signs the visitor in |
 | `auth.gate` | `e2e/auth.spec.ts` | signed out, portfolio and alerts show a sign-in prompt and make no data calls |
 | `auth.sign-out` | `e2e/auth.spec.ts` | the header sign-out ends the session and the portfolio asks to sign in again |
+| `auth.plan-locked` | `e2e/auth.spec.ts` | on a signed-in free account, activating Pro on the pricing page does not upgrade it (the header shows FREE) |
 
 ### Pipeline editor and AI panel
 

@@ -10,7 +10,7 @@ export interface MockApi {
   portfolio: Holding[]
   alerts: AlertRow[]
   /** The signed-in account, or null when signed out. Starts signed in so the portfolio and alert specs run. */
-  user: { username: string } | null
+  user: { username: string; plan: 'free' | 'pro' } | null
   /** Usernames already taken, for the register flow. */
   takenUsernames: Set<string>
   calls: ApiCall[]
@@ -96,7 +96,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
   const api: MockApi = {
     portfolio: [],
     alerts: [],
-    user: { username: 'e2e-user' },
+    user: { username: 'e2e-user', plan: 'free' },
     takenUsernames: new Set(['taken-user']),
     calls: [],
     generatePlan: () => DEFAULT_PLAN,
@@ -148,14 +148,14 @@ export async function mockApi(page: Page): Promise<MockApi> {
       if (body?.password !== MOCK_PASSWORD || body?.username !== 'e2e-user') {
         return apiFailure(route, 401, 'invalidCredentials', 'Wrong username or password')
       }
-      api.user = { username: 'e2e-user' }
+      api.user = { username: 'e2e-user', plan: 'free' }
       return json(route, { id: 'u-e2e', username: 'e2e-user' })
     }
     if (path === '/api/auth/register') {
       const name = String(body?.username ?? '').toLowerCase()
       if (api.takenUsernames.has(name)) return apiFailure(route, 409, 'usernameTaken', 'That username is taken')
       api.takenUsernames.add(name)
-      api.user = { username: name }
+      api.user = { username: name, plan: 'free' }
       return json(route, { id: `u-${name}`, username: name })
     }
 

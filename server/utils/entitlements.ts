@@ -24,6 +24,7 @@ import { canUse, parsePlan, type Feature, type PlanId } from '../../utils/billin
 import { PLAN_COOKIE, readCookie } from '../../utils/billing/planStorage.ts'
 import { kvFor } from '../../utils/auth/kv.ts'
 import { accountPlanFor, lookupSession, readSessionCookie, type AccountUser } from '../../utils/auth/accounts.ts'
+import { accountDbFor } from '../../utils/auth/users.ts'
 
 async function sessionAccount(event: any): Promise<AccountUser | null> {
   const token = readSessionCookie(header(event, 'cookie'))
@@ -78,6 +79,6 @@ export function entitlementsForAccount(plan: PlanId): Entitlements {
  */
 export async function getRequestEntitlements(event: any): Promise<Entitlements> {
   const account = await sessionAccount(event)
-  if (account) return entitlementsForAccount(await accountPlanFor(kvFor(event.context?.cloudflare?.env), account))
+  if (account) return entitlementsForAccount(await accountPlanFor(accountDbFor(event.context?.cloudflare?.env), account))
   return getEntitlements(event)
 }

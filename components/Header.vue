@@ -24,6 +24,7 @@
       <div class="flex items-center gap-2 text-xs" data-testid="account-indicator">
         <template v-if="account.user.value">
           <span class="hidden md:inline max-w-[8rem] truncate text-[#ccc]" :title="account.user.value.username">{{ account.user.value.username }}</span>
+          <span class="hidden md:inline text-[10px] font-mono text-[#00c853]" data-testid="account-plan">{{ (account.user.value.plan ?? 'free').toUpperCase() }}</span>
           <button
             type="button"
             class="whitespace-nowrap rounded-md px-2 py-1 text-[#ccc] hover:bg-white/5 hover:text-white"

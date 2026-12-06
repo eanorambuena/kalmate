@@ -2,6 +2,7 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { memoryKv } from '../utils/auth/kv.ts'
 import { registerUser, createSession, lookupSession } from '../utils/auth/accounts.ts'
+import { memoryAccountDb } from '../utils/auth/users.ts'
 import {
   addAlert, addHolding, getAlerts, getPortfolio, removeAlert, removeHolding, updateAlert, updateHolding,
   alertsKey, portfolioKey,
@@ -71,11 +72,11 @@ describe('user A cannot see or change user B data', () => {
   })
 
   it('a session resolves to its own account, never another one', async () => {
-    const kv = memoryKv()
-    const a = await registerUser(kv, 'user_a', 'password-a-1')
-    const b = await registerUser(kv, 'user_b', 'password-b-1')
-    const tokenA = await createSession(kv, a)
-    const seen = await lookupSession(kv, tokenA)
+    const db = memoryAccountDb()
+    const a = await registerUser(db, 'user_a', 'password-a-1')
+    const b = await registerUser(db, 'user_b', 'password-b-1')
+    const tokenA = await createSession(db.kv, a)
+    const seen = await lookupSession(db.kv, tokenA)
     assert.equal(seen?.id, a.id)
     assert.notEqual(seen?.id, b.id)
   })

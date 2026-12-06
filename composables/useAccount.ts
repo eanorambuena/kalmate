@@ -6,6 +6,7 @@ export interface AccountUser { username: string; plan?: PlanId }
 
 export function useAccount() {
   const user = useState<AccountUser | null>('account-user', () => null)
+
   // null until the first check finishes, so pages can wait instead of flashing the signed-out prompt.
   const ready = useState<boolean>('account-ready', () => false)
   // The shared plan store. While signed in, the account's stored plan wins over the cookie claim.

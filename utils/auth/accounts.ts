@@ -1,24 +1,18 @@
-// Accounts and sessions, stored in KV:
-//   user:<username>        -> StoredUser (password hash, never sent to the browser)
-//   session:<sha256(token)> -> { userId, username, expires }  (the raw token only lives in the cookie)
+// Accounts and sessions.
+//   account records -> UserStore (D1 `users` table, or KV fallback; see users.ts)
+//   session:<sha256(token)> -> { userId, username, expires } in KV (the raw token only lives in the cookie)
 // Nothing here reads the request; routes pass the cookie value in, so this module is testable.
-import { hashPassword, randomToken, sha256Hex, verifyPassword, type PasswordRecord } from './crypto.ts'
+import { hashPassword, randomToken, sha256Hex, verifyPassword } from './crypto.ts'
 import type { KvLike } from './kv.ts'
-import { parsePlan, type PlanId } from '../billing/plans.ts'
+import type { AccountDb, StoredUser } from './users.ts'
+import type { PlanId } from '../billing/plans.ts'
+import { parsePlan } from '../billing/plans.ts'
 
 export const SESSION_COOKIE = 'kalmate-session'
 export const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60
 export const USERNAME_PATTERN = /^[a-z0-9_.-]{3,32}$/
 export const PASSWORD_MIN = 8
 export const PASSWORD_MAX = 128
-
-export interface StoredUser extends PasswordRecord {
-  id: string
-  username: string
-  createdAt: string
-  /** Stored by the server only. No route sets it; a verified payment webhook will, via setUserPlan. */
-  plan?: PlanId
-}
 
 export interface AccountUser {
   id: string
@@ -57,32 +51,21 @@ export function checkPassword(raw: unknown): string {
   return raw
 }
 
-export function userKey(username: string): string {
-  return `user:${username}`
-}
-
-/** userId -> username, so a server-side caller holding only the id can find the account record. */
-export function accountIndexKey(userId: string): string {
-  return `account:${userId}`
-}
-
 export function sessionKey(tokenHash: string): string {
   return `session:${tokenHash}`
 }
 
-function newId(): string {
-  return crypto.randomUUID()
-}
-
-export async function registerUser(kv: KvLike, rawUsername: unknown, rawPassword: unknown, now = new Date()): Promise<AccountUser> {
+/**
+ * Creates the account. The store decides uniqueness (D1 UNIQUE, or KV check-then-verify), so a
+ * second registration of a taken name gets usernameTaken and never overwrites the first account.
+ * The plan is always 'free' here; the request body is never read for it.
+ */
+export async function registerUser(db: AccountDb, rawUsername: unknown, rawPassword: unknown, now = new Date()): Promise<AccountUser> {
   const username = normalizeUsername(rawUsername)
   const password = checkPassword(rawPassword)
-  if (await kv.get(userKey(username))) throw new AuthError('usernameTaken')
   const record = await hashPassword(password)
-  // Plan is always 'free' at signup: the request body is never read for it.
-  const user: StoredUser = { id: newId(), username, ...record, createdAt: now.toISOString(), plan: 'free' }
-  await kv.put(userKey(username), JSON.stringify(user))
-  await kv.put(accountIndexKey(user.id), username)
+  const user: StoredUser = { id: crypto.randomUUID(), username, ...record, createdAt: now.toISOString(), plan: 'free' }
+  if (!await db.users.insert(user)) throw new AuthError('usernameTaken')
   return { id: user.id, username }
 }
 
@@ -90,16 +73,15 @@ export async function registerUser(kv: KvLike, rawUsername: unknown, rawPassword
  * Checks the credentials. Unknown users still run one PBKDF2 round so response time does not reveal
  * which usernames exist. Every failure is the same error.
  */
-export async function authenticate(kv: KvLike, rawUsername: unknown, rawPassword: unknown): Promise<AccountUser> {
+export async function authenticate(db: AccountDb, rawUsername: unknown, rawPassword: unknown): Promise<AccountUser> {
   const password = typeof rawPassword === 'string' ? rawPassword : ''
   let username: string | null = null
   try { username = normalizeUsername(rawUsername) } catch { username = null }
-  const raw = username ? await kv.get(userKey(username)) : null
-  if (!raw) {
+  const user = username ? await db.users.byUsername(username) : null
+  if (!user) {
     await hashPassword(password || 'x')
     throw new AuthError('invalidCredentials')
   }
-  const user = JSON.parse(raw) as StoredUser
   const ok = await verifyPassword(password, user)
   if (!ok) throw new AuthError('invalidCredentials')
   return { id: user.id, username: user.username }
@@ -133,6 +115,21 @@ export async function destroySession(kv: KvLike, token: string | null | undefine
   await kv.delete(sessionKey(await sha256Hex(token)))
 }
 
+/** The stored plan for a signed-in account. Missing or unknown rows are free. */
+export async function accountPlanFor(db: AccountDb, account: AccountUser): Promise<PlanId> {
+  const user = await db.users.byId(account.id)
+  return user && user.username === account.username ? parsePlan(user.plan ?? 'free') : 'free'
+}
+
+/**
+ * Server-side only: sets an account's plan. Not reachable from any route. Call it from a verified
+ * payment webhook (signature checked) once a provider exists. Throws when the user does not exist.
+ */
+export async function setUserPlan(db: AccountDb, userId: string, plan: PlanId): Promise<void> {
+  if (parsePlan(plan) !== plan) throw new Error('setUserPlan: unknown plan')
+  if (!await db.users.setPlan(userId, plan)) throw new Error('setUserPlan: unknown user')
+}
+
 /** Reads one cookie value out of a Cookie header. */
 export function readSessionCookie(header: string | null | undefined): string | null {
   if (!header) return null
@@ -142,28 +139,4 @@ export function readSessionCookie(header: string | null | undefined): string | n
     if (part.slice(0, eq).trim() === SESSION_COOKIE) return decodeURIComponent(part.slice(eq + 1).trim())
   }
   return null
-}
-
-async function readUser(kv: KvLike, username: string): Promise<StoredUser | null> {
-  const raw = await kv.get(userKey(username))
-  return raw ? JSON.parse(raw) as StoredUser : null
-}
-
-/** The stored plan for a signed-in account. Records without a plan are free. */
-export async function accountPlanFor(kv: KvLike, account: AccountUser): Promise<PlanId> {
-  const user = await readUser(kv, account.username)
-  return user && user.id === account.id ? parsePlan(user.plan ?? 'free') : 'free'
-}
-
-/**
- * Server-side only: sets an account's plan. Not reachable from any route. Call it from a verified
- * payment webhook (signature checked) once a provider exists. Throws when the user does not exist.
- */
-export async function setUserPlan(kv: KvLike, userId: string, plan: PlanId): Promise<void> {
-  const username = await kv.get(accountIndexKey(userId))
-  const user = username ? await readUser(kv, username) : null
-  if (!user) throw new Error('setUserPlan: unknown user')
-  if (parsePlan(plan) !== plan) throw new Error('setUserPlan: unknown plan')
-  user.plan = plan
-  await kv.put(userKey(user.username), JSON.stringify(user))
 }

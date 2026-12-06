@@ -11,6 +11,12 @@ import {
 } from '../utils/billing/planStorage.ts'
 
 const STATE_KEY = 'kalmate-plan'
+/** Same key and factory as useAccount's user state, so either composable can create it first. */
+const ACCOUNT_KEY = 'account-user'
+
+function accountState() {
+  return useState<{ username: string; plan?: PlanId } | null>(ACCOUNT_KEY, () => null)
+}
 
 function writeCookie(plan: PlanId) {
   document.cookie = planCookie(plan, location.protocol === 'https:')
@@ -41,8 +47,14 @@ export function usePlan() {
     return parsePlan(readCookie(document.cookie, PLAN_COOKIE))
   })
 
-  /** Changes the plan here, in localStorage and in the cookie (other tabs follow via `storage`). */
+  const signedIn = () => accountState().value != null
+
+  /**
+   * Changes the plan here, in localStorage and in the cookie (other tabs follow via `storage`).
+   * Signed in: the account's stored plan is the only truth, so a local change is ignored.
+   */
   function setPlan(next: PlanId) {
+    if (signedIn()) return
     plan.value = next
     if (import.meta.client) {
       writeStoredPlan(localStore(), next)
@@ -52,7 +64,7 @@ export function usePlan() {
 
   /** Settles the plan from cookie and localStorage (client only, after hydration; see resolvePlan). */
   function syncFromStorage() {
-    if (!import.meta.client) return
+    if (!import.meta.client || signedIn()) return
     const store = localStore()
     const raw = readCookie(document.cookie, PLAN_COOKIE)
     const cookie = raw === undefined ? null : parsePlan(raw)
@@ -65,6 +77,7 @@ export function usePlan() {
 
   /** Applies a `storage` event from another tab. */
   function onStorage(e: StorageEvent) {
+    if (signedIn()) return
     const next = planFromStorageEvent(e)
     if (next && next !== plan.value) {
       plan.value = next
@@ -73,6 +86,7 @@ export function usePlan() {
   }
 
   const isPro = computed(() => plan.value === 'pro')
+
 
   return {
     plan,
