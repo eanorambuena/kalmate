@@ -31,16 +31,14 @@
 </template>
 
 <script setup lang="ts">
-import { blogPosts, formatBlogDate } from '~/utils/blog'
+import { blogPosts, formatBlogDate, sortPostsByDateDesc } from '~/utils/blog'
 
 definePageMeta({ layout: 'landing' })
 
 const { t, locale } = useI18n()
 
 const now = new Date()
-const posts = blogPosts
-  .filter(p => new Date(p.date) <= now)
-  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+const posts = sortPostsByDateDesc(blogPosts.filter(p => new Date(p.date) <= now))
 
 useHead(() => ({
   title: t('blog.metaTitle'),

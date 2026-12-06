@@ -58,21 +58,32 @@
   <!-- Mobile bottom nav -->
   <nav class="xl:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#111]/95 backdrop-blur-xl border-t border-[#2a2a2a] flex justify-around py-1.5 safe-area-bottom" :aria-label="$t('header.mobileNav')">
     <NuxtLink
-      v-for="link in navLinks" :key="link.to"
+      v-for="link in primaryLinks" :key="link.to"
       :to="link.to"
-      class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-md transition-colors"
+      class="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 rounded-md transition-colors"
       :class="isActive(link.to) ? 'text-[#00c853]' : 'text-[#999] hover:text-[#ccc]'"
       :aria-current="isActive(link.to) ? 'page' : undefined"
     >
       <span class="text-lg" aria-hidden="true">{{ link.icon }}</span>
-      <span class="text-[10px] font-medium">{{ $t(link.label) }}</span>
+      <span class="max-w-full truncate text-[10px] font-medium">{{ $t(link.label) }}</span>
     </NuxtLink>
+    <button
+      type="button"
+      class="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 rounded-md transition-colors text-[#999] hover:text-[#ccc]"
+      :aria-expanded="mobileOpen"
+      aria-controls="mobile-drawer"
+      @click="mobileOpen = true"
+    >
+      <span class="text-lg" aria-hidden="true">⋯</span>
+      <span class="max-w-full truncate text-[10px] font-medium">{{ $t('header.more') }}</span>
+    </button>
   </nav>
 
   <!-- Mobile slide-out -->
   <Transition name="fade">
     <div
       v-if="mobileOpen"
+      id="mobile-drawer"
       class="fixed inset-0 z-40 xl:hidden"
       @click="mobileOpen = false"
     >
@@ -103,17 +114,19 @@ import { monetization } from '../utils/monetization'
 const route = useRoute()
 const mobileOpen = ref(false)
 
-const navLinks = [
-  { to: '/terminal', label: 'nav.market', key: '1', icon: '📊' },
-  { to: '/terminal/portfolio', label: 'nav.portfolio', key: '2', icon: '💼' },
+const navLinks: Array<{ to: string, label: string, key: string, icon: string, primary?: boolean }> = [
+  { to: '/terminal', label: 'nav.market', key: '1', icon: '📊', primary: true },
+  { to: '/terminal/portfolio', label: 'nav.portfolio', key: '2', icon: '💼', primary: true },
   { to: '/terminal/screener', label: 'nav.screener', key: '4', icon: '🔍' },
-  { to: '/terminal/alerts', label: 'nav.alerts', key: '3', icon: '🔔' },
-  { to: '/terminal/pipeline', label: 'nav.pipeline', key: '5', icon: '🔀' },
+  { to: '/terminal/alerts', label: 'nav.alerts', key: '3', icon: '🔔', primary: true },
+  { to: '/terminal/pipeline', label: 'nav.pipeline', key: '5', icon: '🔀', primary: true },
   { to: '/terminal/pricing', label: 'nav.pricing', key: '6', icon: '💎' },
   { to: '/about', label: 'nav.about', key: '7', icon: 'ℹ️' },
   { to: '/contact', label: 'nav.contact', key: '8', icon: '✉️' },
   { to: '/blog', label: 'nav.blog', key: '9', icon: '📝' },
 ]
+
+const primaryLinks = computed(() => navLinks.filter(link => link.primary))
 
 function isActive(to: string) {
   return route.path === to || route.path.startsWith(to + '/')

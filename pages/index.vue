@@ -3,31 +3,11 @@ const { t, locale } = useI18n()
 definePageMeta({ layout: 'landing' })
 
 import { canonicalUrl } from '../utils/seo'
-import { blogPosts as allPosts, formatBlogDate } from '../utils/blog'
+import { blogPosts as allPosts, formatBlogDate, sortPostsByDateDesc } from '../utils/blog'
 
 const canonical = canonicalUrl('/')
 
-usePageSeo('index', {
-  canonical,
-  extra: () => ({
-  script: [
-      {
-        type: 'application/ld+json',
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebApplication",
-          "name": "Kalmate",
-          "url": canonical,
-          "applicationCategory": "FinanceApplication",
-          "operatingSystem": "Web",
-          "description": t('seo.index.ogDescription'),
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-          "author": { "@type": "Person", "name": "Emmanuel Norambuena", "url": "https://eanorambuena.github.io" }
-        })
-      }
-    ]
-  }),
-})
+usePageSeo('index', { canonical })
 
 const { el: featuresEl, visible: featuresVisible } = useScrollReveal(0.1, 100)
 const { el: techEl, visible: techVisible } = useScrollReveal(0.2, 200)
@@ -42,11 +22,11 @@ const features = [
   { icon: '<svg class="w-6 h-6 text-[#00c853]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>', key: 'news' },
 ]
 
-const tech = ['Nuxt 3', 'Vue 3', 'TypeScript', 'Tailwind CSS', 'TradingView Charts', 'Yahoo Finance API', 'Cloudflare Pages', 'Nitro Server']
+const tech = ['Nuxt 4', 'Vue 3', 'TypeScript', 'Tailwind CSS', 'TradingView Charts', 'Yahoo Finance API', 'Cloudflare Pages', 'Nitro Server']
 
 // Landing teaser: the four posts below, in this order; every visible string comes from the `blog` namespace.
 const LANDING_SLUGS = ['what-is-a-financial-terminal', 'understanding-market-indicators', 'build-diversified-portfolio', 'first-pipeline-tutorial']
-const blogPosts = LANDING_SLUGS.map(slug => allPosts.find(p => p.slug === slug)!)
+const blogPosts = sortPostsByDateDesc(LANDING_SLUGS.map(slug => allPosts.find(p => p.slug === slug)!))
 
 const titleWords = computed(() => t('landing.title').split(' '))
 </script>
@@ -55,17 +35,20 @@ const titleWords = computed(() => t('landing.title').split(' '))
   <div class="min-h-screen bg-[#0a0a0a]">
     <Header />
 
+    <main class="focus:outline-none">
     <section class="min-h-screen flex items-center relative overflow-hidden">
       <div class="absolute inset-0 bg-gradient-to-br from-[#00c853]/5 via-transparent to-[#2979ff]/5" />
       <div class="max-w-6xl mx-auto px-6 relative z-10">
         <div class="max-w-3xl">
           <div data-testid="landing-kicker" class="text-[#00c853] text-sm font-mono tracking-widest mb-6 animate-fade-in-down">{{ $t('landing.kicker') }}</div>
           <h1 data-testid="landing-title" class="text-5xl md:text-7xl font-bold text-white leading-tight mb-6">
-            <span v-for="(word, i) in titleWords" :key="i"
-              class="inline-block mr-[0.3em] animate-word-stagger"
-              :class="{ 'bg-clip-text text-transparent bg-gradient-to-r from-[#00c853] to-[#2979ff]': i >= titleWords.length - 3 }"
-              :style="{ animationDelay: `${i * 0.1}s` }"
-            >{{ word }}</span>
+            <template v-for="(word, i) in titleWords" :key="i">
+              <span
+                class="inline-block animate-word-stagger"
+                :class="{ 'bg-clip-text text-transparent bg-gradient-to-r from-[#00c853] to-[#2979ff]': i >= titleWords.length - 3 }"
+                :style="{ animationDelay: `${i * 0.1}s` }"
+              >{{ word }}</span>{{ i < titleWords.length - 1 ? ' ' : '' }}
+            </template>
           </h1>
           <p class="text-[#ccc] text-lg md:text-xl leading-relaxed mb-8 max-w-xl animate-fade-in-up" style="animation-delay: 0.5s">
             {{ $t('landing.subtitle') }}
@@ -137,8 +120,8 @@ const titleWords = computed(() => t('landing.title').split(' '))
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <article v-for="(post, i) in blogPosts" :key="post.slug"
-            class="bg-[#111] border border-[#222] rounded-2xl p-8 hover:border-[#00c853]/30 transition-all duration-300"
-            style="{ animationDelay: `${0.1 + i * 0.1}s` }"
+            class="relative bg-[#111] border border-[#222] rounded-2xl p-8 hover:border-[#00c853]/30 transition-all duration-300"
+            :style="{ animationDelay: `${0.1 + i * 0.1}s` }"
           >
             <div class="flex items-center gap-3 text-xs text-[#888] mb-3">
               <span>{{ formatBlogDate(post.date, locale) }}</span>
@@ -146,14 +129,14 @@ const titleWords = computed(() => t('landing.title').split(' '))
               <span class="text-[#00c853]">{{ $t(`blog.categories.${post.category}`) }}</span>
             </div>
             <h3 class="text-xl font-bold text-white mb-3">
-              <a :href="`/blog/${post.slug}`" class="hover:text-[#00c853] transition-colors">
+              <a :href="`/blog/${post.slug}`" class="hover:text-[#00c853] transition-colors after:absolute after:inset-0 after:content-['']">
                 {{ $t(`blog.posts.${post.slug}.title`) }}
               </a>
             </h3>
             <p class="text-[#ccc] text-sm leading-relaxed mb-4">{{ $t(`blog.posts.${post.slug}.excerpt`) }}</p>
-            <a :href="`/blog/${post.slug}`" class="text-[#00c853] text-sm font-medium hover:underline">
+            <span class="text-[#00c853] text-sm font-medium" aria-hidden="true">
               {{ $t('landing.readMore') }}
-            </a>
+            </span>
           </article>
         </div>
         <div class="text-center mt-12">
@@ -163,6 +146,8 @@ const titleWords = computed(() => t('landing.title').split(' '))
         </div>
       </div>
     </section>
+
+    </main>
 
     <AppFooter />
   </div>

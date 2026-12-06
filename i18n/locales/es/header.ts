@@ -6,5 +6,6 @@ export default {
   "sponsorAria": "Patrocina Kalmate en GitHub",
   "liveAria": "Conexión en vivo activa",
   "live": "EN VIVO",
+  "more": "Más",
   "mobileNav": "Navegación móvil"
 }
