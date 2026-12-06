@@ -613,7 +613,7 @@ describe('full pipeline execution', () => {
         { id: 'e1', source: 's1', target: 'd1' },
       ],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.ok(results.s1)
     assert.equal(results.s1.symbol, 'AAPL')
     assert.ok(results.d1)
@@ -626,7 +626,7 @@ describe('full pipeline execution', () => {
       ],
       edges: [],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.equal(results.s1.symbol, 'AAPL')
   })
 
@@ -638,7 +638,7 @@ describe('full pipeline execution', () => {
       ],
       edges: [],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.ok(results.n1)
     assert.equal(results.n2.value, null)
   })
@@ -663,7 +663,7 @@ describe('full pipeline execution', () => {
         { id: 'e3', source: 'pf1', target: 'rsi1' },
       ],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.ok(results.pf1.price > 0)
     assert.ok(results.pf1.symbol === 'AAPL')
     assert.ok(results.sma1.smaSeries.length > 0)
@@ -680,7 +680,7 @@ describe('full pipeline execution', () => {
       ],
       edges: [],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.deepEqual(results.n1, { error: 'Unknown node type', errorCode: 'unknownNodeType' })
     assert.deepEqual(results.n2, { error: 'Unknown node type', errorCode: 'unknownNodeType' })
     assert.deepEqual(results.n3, { error: 'Unknown node type', errorCode: 'unknownNodeType' })
@@ -697,7 +697,7 @@ describe('full pipeline execution', () => {
         { id: 'e2', source: 'b', target: 'a' },
       ],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.deepEqual(results.a, { error: 'Circular connection', errorCode: 'circularConnection' })
     assert.deepEqual(results.b, { error: 'Circular connection', errorCode: 'circularConnection' })
   })
@@ -712,7 +712,7 @@ describe('full pipeline execution', () => {
       ],
       edges: [{ id: 'e1', source: 'n1', target: 'n2' }],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.ok(results.n1)
     assert.equal(results.n1.symbol, 'TEST')
     assert.ok(results.n2.error)
@@ -734,7 +734,7 @@ describe('full pipeline execution', () => {
         { id: 'e3', source: 'm1', target: 'p1', sourceHandle: 'scalar', targetHandle: 'value' },
       ],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.equal(results.s1.scalar, 1.2)
     assert.equal(results.m1.scalar, 2.4)
     assert.equal(results.p1.value, 2.4)
@@ -752,7 +752,7 @@ describe('full pipeline execution', () => {
         { id: 'e2', source: 'b', target: 'm', sourceHandle: 'scalar', targetHandle: 'operandB' },
       ],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.equal(results.m.scalar, 70)
   })
 
@@ -770,7 +770,7 @@ describe('full pipeline execution', () => {
         { id: 'e3', source: 'p', target: 'd', sourceHandle: 'scalar', targetHandle: 'value' },
       ],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     const expected = (100 * 2 + 200 * 1) / 3
     assert.equal(results.p.scalar, expected)
     assert.equal(results.d.value, expected)
@@ -799,7 +799,7 @@ describe('full pipeline execution', () => {
         { id: 'e5', source: 'sma1', target: 'cc1', sourceHandle: 'smaSeries', targetHandle: 'overlayA' },
       ],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.ok(results.pf1.price > 0)
     assert.ok(results.sma1.smaSeries.length > 0)
     assert.ok(results.ema1.emaSeries.length > 0)
@@ -827,7 +827,7 @@ describe('full pipeline execution', () => {
         { id: 'e4', source: 'fc1', target: 'ch1', sourceHandle: 'forecastSeries', targetHandle: 'overlayA' },
       ],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
 
     assert.ok(results.pf1.price > 0)
     assert.equal(results.fc1.forecastSeries.length, 11)
@@ -869,7 +869,7 @@ describe('full pipeline execution', () => {
         { id: 'e3', source: 'fc1', target: 'ch1', sourceHandle: 'forecastSeries', targetHandle: 'overlayA' },
       ],
     }
-    const results = await executePipeline(spec)
+    const results = await executePipeline(spec, { gate: false })
     assert.ok(results.pf1.price > 0)
     assert.equal(results.fc1.forecastSeries.length, 11)
     assert.equal(results.ch1.overlayA.length, results.fc1.forecastSeries.length)

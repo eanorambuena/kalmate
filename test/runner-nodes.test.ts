@@ -580,7 +580,7 @@ describe('executePipeline', () => {
         { id: 'e2', source: 'p', target: 'c', sourceHandle: 'priceSeries', targetHandle: 'mainSeries' },
       ],
     }
-    const results = await executePipeline(spec as any)
+    const results = await executePipeline(spec as any, { gate: false })
     assert.equal(results.c.series[0].label, 'Prices · Price Series')
     assert.equal(results.c.series[0].unit, 'price')
   })
@@ -600,7 +600,7 @@ describe('executePipeline', () => {
         { id: 'e3', source: 'n', target: 'd', sourceHandle: 'changePct', targetHandle: 'value' },
       ],
     }
-    const results = await executePipeline(spec as any)
+    const results = await executePipeline(spec as any, { gate: false })
     assert.equal(results.d.unit, 'percent')
     assert.match(results.d.text, /%$/)
   })
@@ -612,7 +612,7 @@ describe('executePipeline', () => {
       const results = await executePipeline({
         nodes: [{ id: 'a', type: 'scalarInput', position: { x: 0, y: 0 }, data: { type: 'scalarInput' } }],
         edges: [],
-      } as any)
+      } as any, { gate: false })
       assert.deepEqual(results.a, { error: 'boom', errorCode: 'unknownError' })
     } finally {
       ;(executors as any).scalarInput = original
@@ -629,7 +629,7 @@ describe('executePipeline', () => {
         { id: 'e1', source: 'm1', target: 'm2', sourceHandle: 'scalar', targetHandle: 'operandA' },
         { id: 'e2', source: 'm2', target: 'm1', sourceHandle: 'scalar', targetHandle: 'operandA' },
       ],
-    } as any)
+    } as any, { gate: false })
     assert.deepEqual(results.m1, { error: 'Circular connection', errorCode: 'circularConnection' })
     assert.deepEqual(results.m2, { error: 'Circular connection', errorCode: 'circularConnection' })
   })
@@ -638,7 +638,7 @@ describe('executePipeline', () => {
     const results = await executePipeline({
       nodes: [{ id: 'x', type: 'telegramOutput', position: { x: 0, y: 0 }, data: { type: 'telegramOutput' } }],
       edges: [],
-    } as any)
+    } as any, { gate: false })
     assert.deepEqual(results.x, { error: 'Unknown node type', errorCode: 'unknownNodeType' })
   })
 })

@@ -15,6 +15,8 @@ export default {
   "amount": "Valor: USD 9.99 (qualquer banco)",
   "already": "Já doou? Ative seu Pro:",
   "activate": "Já doei, ativar Pro 🎉",
+  "pending": "O pagamento está pendente. O Pro é ativado assim que for confirmado.",
+  "failed": "Não foi possível ativar. Tente de novo ou escolha outro método.",
   "honor": "Por enquanto funciona na confiança. Pagamentos automáticos em breve.",
   "free": "GRÁTIS",
   "methods": {

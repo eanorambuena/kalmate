@@ -59,7 +59,7 @@
         >
           <span v-if="running" class="text-[#2979ff]">{{ $t('editor.running') }}</span>
           <span v-else-if="lastRunAt" class="text-[#888]">{{ $t('editor.updated', { time: lastRunLabel }) }}</span>
-          <span v-if="errorCount > 0" class="ml-1.5 text-[#ff1744]">{{ $t('editor.errors', { n: errorCount }, errorCount) }}</span>
+          <span v-if="errorCount > 0" data-testid="error-count" :data-count="errorCount" class="ml-1.5 text-[#ff1744]">{{ $t('editor.errors', { n: errorCount }, errorCount) }}</span>
         </span>
 
         <div v-if="nodes.length > 0" class="w-px h-4 bg-[#333] mx-0.5" />
@@ -181,11 +181,12 @@
               type="button"
               class="text-left bg-[#161616] hover:bg-[#1c1c1c] border border-[#2a2a2a] hover:border-[#00c853]/50 rounded-lg p-3 transition-colors"
               :data-testid="`template-${tpl.id}`"
+              :data-locked="!canUseTemplate(tpl.id) ? 'true' : undefined"
               @click="applyTemplate(tpl)"
             >
               <span class="flex items-center gap-1.5 text-[11px] font-bold text-white">
                 {{ tplText(tpl, 'name') }}
-                <Lock v-if="tpl.pro && !isPro" class="w-2.5 h-2.5 text-[#ff69b4]" :aria-label="$t('editor.pro')" />
+                <Lock v-if="!canUseTemplate(tpl.id)" class="w-2.5 h-2.5 text-[#ff69b4]" :aria-label="$t('editor.pro')" />
                 <span v-if="tpl.pro" class="ml-auto text-[8px] font-bold text-[#ff69b4] bg-[#ff69b4]/10 px-1 rounded">{{ $t('pro.badge') }}</span>
               </span>
               <span class="block text-[10px] text-[#999] leading-snug mt-1">{{ tplText(tpl, 'description') }}</span>
@@ -228,7 +229,7 @@
       <button type="button" class="text-[#888] hover:text-white" :aria-label="$t('editor.dismiss')" @click="undoGraph = null">×</button>
     </div>
     <PipelineAI v-model="showAI" @apply="requestPlan" />
-    <PipelineSaver v-if="showSaver" @load="onPipelineLoad" @close="showSaver = false" />
+    <PipelineSaver v-if="showSaver" :can-use-node="canUseNode" @load="onPipelineLoad" @locked="showLocked" @close="showSaver = false" />
 
     <Teleport to="body">
       <div
@@ -273,7 +274,8 @@ const { t, te } = useI18n()
 const nt = useNodeText()
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
-import { layoutPlan, lockedTypes, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
+import { layoutPlan, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
+import { pipelineNodeTypes } from '../../utils/billing/plans'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
 import { nodeDefinitions } from '../../utils/pipeline/nodeDefinitions'
@@ -311,7 +313,7 @@ const nodes = ref<any[]>([])
 const edges = ref<any[]>([])
 const running = ref(false)
 const autorun = ref(true)
-const isPro = ref(false)
+const { plan, isPro, canUseNode, canUseTemplate, lockedNodeTypes } = usePlan()
 const eraserMode = ref(false)
 const showProModal = ref(false)
 const showNodes = ref(false)
@@ -346,7 +348,7 @@ const groups = computed(() => {
   ].filter(g => g.items.length > 0)
 })
 
-const isLocked = (def: NodeDefinition) => def.pro && !isPro.value
+const isLocked = (def: NodeDefinition) => !canUseNode(def.type)
 
 function buttonStyle(def: NodeDefinition) {
   if (isLocked(def)) return { background: '#111', color: '#555', border: '1px solid #222' }
@@ -526,7 +528,7 @@ async function runPipeline() {
         targetHandle: e.targetHandle,
       })),
     }
-    const res = await executePipeline(spec)
+    const res = await executePipeline(spec, { plan: plan.value })
     // Results go into each node's data. The signature ignores them, so this does not trigger another run.
     nodes.value = nodes.value.map((n: any) =>
       res[n.id] === undefined
@@ -547,6 +549,11 @@ async function runPipeline() {
 
 watch(signature, () => {
   if (autorun.value) scheduleRun()
+})
+
+// Upgrading (here or in another tab) re-runs so `proRequired` errors clear; downgrading shows them.
+watch(plan, () => {
+  if (autorun.value && nodes.value.length > 0) scheduleRun(0)
 })
 
 watch(autorun, (on) => {
@@ -593,13 +600,20 @@ function loadGraph(saved: any) {
   syncPortfolioInputs()
 }
 
+/** Opens the Pro modal listing the locked node types. */
+function showLocked(types: string[]) {
+  lockedNotice.value = types.map(ty => nt.label(ty))
+  showProModal.value = true
+}
+
 function onPipelineLoad(data: any) {
+  const locked = lockedNodeTypes(pipelineNodeTypes(data))
+  if (locked.length) return showLocked(locked)
   loadGraph(data)
   scheduleRun(300)
 }
 
 onMounted(() => {
-  isPro.value = (localStorage.getItem('kalmate-plan') || 'free') === 'pro'
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) loadGraph(JSON.parse(raw))
@@ -642,14 +656,8 @@ const { fitView } = useVueFlow()
 
 /** Entry point for AI plans and templates: gates Pro nodes, then asks Replace or Add. */
 function requestPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }) {
-  if (!isPro.value) {
-    const locked = lockedTypes(plan.nodes.map(n => n.type), t => !!nodeDefinitions.find(d => d.type === t)?.pro)
-    if (locked.length) {
-      lockedNotice.value = locked.map(ty => nt.label(ty))
-      showProModal.value = true
-      return
-    }
-  }
+  const locked = lockedNodeTypes(plan.nodes.map(n => n.type))
+  if (locked.length) return showLocked(locked)
   if (nodes.value.length === 0) return applyPlan(plan, 'add')
   pendingPlan.value = plan
 }
@@ -716,7 +724,7 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
 }
 
 function applyTemplate(t: PipelineTemplate) {
-  if (t.pro && !isPro.value) {
+  if (!canUseTemplate(t.id)) {
     showProModal.value = true
     return
   }

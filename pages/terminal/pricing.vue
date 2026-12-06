@@ -2,86 +2,54 @@
 const { t } = useI18n()
 const PRO = 'PRO'
 const PRICE = 'USD 9.99'
-const MACH_EMAIL = 'eanorambuena@uc.cl'
 import { canonicalUrl } from '../../utils/seo'
+import { honorProvider, createCheckout, type CheckoutEvent, type CheckoutState } from '../../utils/billing/checkout'
 
 const canonical = canonicalUrl('/terminal/pricing')
 
 usePageSeo('pricing', { canonical })
 
-const plan = ref<'free' | 'pro'>(getPlan())
-const step = ref<'plans' | 'methods' | 'activate'>('plans')
-const selectedMethod = ref('')
+const { plan, setPlan } = usePlan()
+const provider = honorProvider
+// The machine holds the state; this ref mirrors it so the template re-renders.
+const machine = createCheckout(provider, setPlan)
+const checkout = shallowRef<CheckoutState>(machine.state)
+/** Outcome of the last activation attempt that did not activate Pro. */
+const notice = ref<'' | 'pending' | 'failed'>('')
+const step = computed(() => checkout.value.step)
+const selectedMethod = computed(() => (checkout.value.step === 'activate' ? checkout.value.methodId : ''))
 
-function getPlan(): 'free' | 'pro' {
-  if (import.meta.client) {
-    return (localStorage.getItem('kalmate-plan') as 'free' | 'pro') || 'free'
-  }
-  return 'free'
+function send(event: CheckoutEvent) {
+  machine.send(event)
+  checkout.value = machine.state
+  notice.value = ''
 }
 
-function setPlan(p: 'free' | 'pro') {
-  plan.value = p
-  if (import.meta.client) {
-    localStorage.setItem('kalmate-plan', p)
-  }
+const goToMethods = () => send({ type: 'upgrade' })
+const selectMethod = (id: string) => send({ type: 'selectMethod', methodId: id })
+const back = () => send({ type: 'back' })
+
+async function activatePro() {
+  const result = await machine.activate()
+  checkout.value = machine.state
+  notice.value = result.status === 'active' ? '' : result.status
 }
 
-function goToMethods() {
-  step.value = 'methods'
-}
-
-function selectMethod(m: string) {
-  selectedMethod.value = m
-  step.value = 'activate'
-}
-
-function activatePro() {
-  setPlan('pro')
-  step.value = 'plans'
-}
-
-function back() {
-  step.value = selectedMethod ? 'methods' : 'plans'
-  selectedMethod.value = ''
-}
-
-const methods = computed(() => [
-  {
-    id: 'buda',
-    name: t('pricing.methods.buda.name'),
-    desc: t('pricing.methods.buda.desc'),
-    icon: '₿',
-    color: '#00c853',
-    bgColor: '#00c85310',
-    details: t('pricing.methods.buda.details'),
-    action: 'https://www.buda.com/link/eanorambuena',
-    actionLabel: t('pricing.methods.buda.action'),
-  },
-  {
-    id: 'mach',
-    name: t('pricing.methods.mach.name'),
-    desc: t('pricing.methods.mach.desc'),
-    icon: 'M',
-    color: '#00a3ff',
-    bgColor: '#00a3ff10',
-    details: t('pricing.methods.mach.details'),
-    action: 'https://app.soymach.com/rF2V/vv4l7jpk',
-    actionLabel: t('pricing.methods.mach.action'),
-    email: 'eanorambuena@uc.cl',
-  },
-  {
-    id: 'github',
-    name: 'GitHub Sponsors',
-    desc: t('pricing.methods.github.desc'),
-    icon: '♥',
-    color: '#ff69b4',
-    bgColor: '#ff69b410',
-    details: t('pricing.methods.github.details'),
-    action: 'https://github.com/sponsors/eanorambuena',
-    actionLabel: t('pricing.methods.github.action'),
-  },
-])
+/** Provider data plus translated text, looked up by method id. */
+const methods = computed(() => provider.methods.map(m => ({
+  id: m.id,
+  icon: m.icon,
+  color: m.color,
+  bgColor: m.color + '10',
+  action: m.url,
+  email: m.email,
+  qr: m.qr,
+  name: m.id === 'github' ? 'GitHub Sponsors' : t(`pricing.methods.${m.id}.name`),
+  desc: t(`pricing.methods.${m.id}.desc`),
+  details: t(`pricing.methods.${m.id}.details`),
+  actionLabel: t(`pricing.methods.${m.id}.action`),
+})))
+const current = computed(() => methods.value.find(m => m.id === selectedMethod.value))
 
 const features = computed(() => [
   { free: true, pro: true, label: t('pricing.features.f0') },
@@ -207,28 +175,28 @@ const features = computed(() => [
       <div v-if="step === 'activate'" data-testid="pricing-activate">
         <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" data-testid="back" @click="back">{{ $t('pricing.backMethods') }}</button>
         <div class="max-w-md mx-auto bg-[#111] border border-[#222] rounded-2xl p-8 text-center">
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4" :style="{ background: methods.find(m => m.id === selectedMethod)?.bgColor, color: methods.find(m => m.id === selectedMethod)?.color }">
-            {{ methods.find(m => m.id === selectedMethod)?.icon }}
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4" :style="{ background: current?.bgColor, color: current?.color }">
+            {{ current?.icon }}
           </div>
-          <h3 class="text-white font-bold text-lg mb-2">{{ methods.find(m => m.id === selectedMethod)?.name }}</h3>
-          <p class="text-[#aaa] text-sm mb-6">{{ methods.find(m => m.id === selectedMethod)?.details }}</p>
+          <h3 class="text-white font-bold text-lg mb-2">{{ current?.name }}</h3>
+          <p class="text-[#aaa] text-sm mb-6">{{ current?.details }}</p>
 
-          <div v-if="selectedMethod === 'mach'" class="bg-[#0a0a0a] border border-[#333] rounded-xl p-4 mb-6">
-            <img src="/qr-mach.jpg" :alt="'QR MACH'" class="w-48 h-48 mx-auto rounded-lg mb-4">
+          <div v-if="current?.qr" class="bg-[#0a0a0a] border border-[#333] rounded-xl p-4 mb-6">
+            <img :src="current.qr" :alt="'QR MACH'" class="w-48 h-48 mx-auto rounded-lg mb-4">
             <p class="text-[#aaa] text-xs mb-1 text-center">{{ $t('pricing.manual') }}</p>
-            <p class="text-white font-mono text-sm break-all text-center">{{ MACH_EMAIL }}</p>
+            <p class="text-white font-mono text-sm break-all text-center">{{ current.email }}</p>
             <p class="text-[#aaa] text-xs mt-2 text-center">{{ $t('pricing.amount') }}</p>
           </div>
 
           <a
-            v-if="methods.find(m => m.id === selectedMethod)?.action"
-            :href="methods.find(m => m.id === selectedMethod)?.action"
+            v-if="current?.action"
+            :href="current?.action"
             target="_blank"
             rel="noopener noreferrer"
             class="block w-full py-3 rounded-xl text-sm font-bold text-center mb-4 transition-all no-underline"
-            :style="{ background: methods.find(m => m.id === selectedMethod)?.color + '20', color: methods.find(m => m.id === selectedMethod)?.color, border: '1px solid ' + methods.find(m => m.id === selectedMethod)?.color + '40' }"
+            :style="{ background: current?.color + '20', color: current?.color, border: '1px solid ' + current?.color + '40' }"
           >
-            {{ methods.find(m => m.id === selectedMethod)?.actionLabel }} →
+            {{ current?.actionLabel }} →
           </a>
 
           <div class="border-t border-[#222] pt-5 mt-5">
@@ -240,6 +208,14 @@ const features = computed(() => [
             >
               {{ $t('pricing.activate') }}
             </button>
+            <p
+              v-if="notice"
+              role="status"
+              data-testid="activation-notice"
+              :data-status="notice"
+              class="text-xs mt-3"
+              :class="notice === 'failed' ? 'text-[#ff1744]' : 'text-[#ffab00]'"
+            >{{ $t(`pricing.${notice}`) }}</p>
             <p class="text-[#aaa] text-[10px] mt-3">{{ $t('pricing.honor') }}</p>
           </div>
         </div>

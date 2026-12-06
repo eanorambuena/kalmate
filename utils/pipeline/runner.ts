@@ -8,6 +8,7 @@ import { rollingZScore, compareToReference, fairValueFromMultiples } from '../va
 import { forecastWithBacktest, isForecastModel } from '../forecasting.ts'
 import { averageSentiment } from '../sentiment.ts'
 import { codedError, errorFrom, apiFailure, PipelineError } from './errors.ts'
+import { canUseNode, DEFAULT_PLAN, type PlanId } from '../billing/plans.ts'
 
 type Point = { timestamp: number; value: number }
 type Candle = { timestamp: number; open: number; high: number; low: number; close: number }
@@ -432,8 +433,22 @@ function portMeta(src: PipelineNode, handle: string, srcResult: any): InputMeta 
   return { unit, label: `${nodeLabel} · ${port?.label ?? handle}` }
 }
 
-export async function executePipeline(spec: PipelineSpec): Promise<Record<string, any>> {
+export interface ExecuteOptions {
+  /**
+   * The caller's plan. Pro nodes fail with `proRequired` (and do not run) when the plan may not use
+   * them. The gate fails closed: without a plan the caller is treated as Free.
+   */
+  plan?: PlanId
+  /**
+   * Set to false to skip the plan gate entirely. Only for callers with no user plan (server-side
+   * tools, engine tests); never pass it from UI code.
+   */
+  gate?: boolean
+}
+
+export async function executePipeline(spec: PipelineSpec, options: ExecuteOptions = {}): Promise<Record<string, any>> {
   const nodeMap = new Map<string, PipelineNode>(spec.nodes.map(n => [n.id, n]))
+  const gatePlan: PlanId | null = options.gate === false ? null : (options.plan ?? DEFAULT_PLAN)
   const results: Record<string, any> = {}
   const incoming = new Map<string, PipelineEdge[]>()
   const outgoing = new Map<string, string[]>()
@@ -479,6 +494,7 @@ export async function executePipeline(spec: PipelineSpec): Promise<Record<string
   const runNode = async (id: string): Promise<any> => {
     const node = nodeMap.get(id)!
     if (!Object.prototype.hasOwnProperty.call(executors, node.type)) return codedError('unknownNodeType')
+    if (gatePlan && !canUseNode(gatePlan, node.type)) return codedError('proRequired')
     const inputs: Record<string, any> = {}
     const meta: Record<string, InputMeta> = {}
     for (const e of incoming.get(id)!) {

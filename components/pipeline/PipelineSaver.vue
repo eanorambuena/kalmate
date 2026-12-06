@@ -45,23 +45,36 @@
         </template>
       </div>
 
-      <div v-if="savedPipelines.length > 0" class="mt-2 pt-2 border-t border-[#222] flex gap-1">
-        <button class="flex-1 text-[9px] text-[#bbb] hover:text-white py-1 rounded bg-[#1a1a1a] hover:bg-[#222] transition-colors" @click="importPipeline">
+      <div class="mt-2 pt-2 border-t border-[#222] flex gap-1">
+        <button data-testid="saver-import" class="flex-1 text-[9px] text-[#bbb] hover:text-white py-1 rounded bg-[#1a1a1a] hover:bg-[#222] transition-colors" @click="importPipeline">
           {{ $t('saver.import') }}
         </button>
-        <input ref="fileInput" type="file" accept=".json" class="hidden" @change="onFileSelected" />
+        <input ref="fileInput" data-testid="saver-file" type="file" accept=".json" class="hidden" @change="onFileSelected" />
       </div>
+      <p v-if="importError" role="alert" data-testid="saver-import-error" class="text-[#ff1744] text-[9px] mt-1">{{ $t(`saver.${importError}`) }}</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { pipelineNodeTypes } from '../../utils/billing/plans'
+
+const props = defineProps<{
+  /** Plan gate from the shared store (`usePlan().canUseNode`). */
+  canUseNode: (type: string) => boolean
+}>()
 
 const emit = defineEmits<{
   load: [data: { nodes: any[]; edges: any[]; results: any; counter: number; autorun: boolean }]
   close: []
+  /** A saved or imported pipeline uses node types the current plan cannot use. */
+  locked: [types: string[]]
 }>()
+
+function lockedIn(data: unknown): string[] {
+  return [...new Set(pipelineNodeTypes(data).filter(t => !props.canUseNode(t)))]
+}
 
 const STORAGE_KEY = 'kalmate-pipelines'
 const ACTIVE_KEY = 'kalmate-pipeline'
@@ -116,6 +129,8 @@ function loadPipeline(name: string) {
   if (!p) return
   try {
     const data = JSON.parse(p.data)
+    const locked = lockedIn(data)
+    if (locked.length) return emit('locked', locked)
     localStorage.setItem(ACTIVE_KEY, p.data)
     emit('load', data)
   } catch {}
@@ -152,18 +167,30 @@ function downloadPipeline(name: string) {
   URL.revokeObjectURL(url)
 }
 
+/** Largest pipeline file accepted by Import; real pipelines are a few KB. */
+const MAX_IMPORT_BYTES = 1024 * 1024
+const importError = ref<'' | 'tooLarge'>('')
+
 function importPipeline() {
+  importError.value = ''
   fileInput.value?.click()
 }
 
 function onFileSelected(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
+  importError.value = ''
+  if (file.size > MAX_IMPORT_BYTES) {
+    importError.value = 'tooLarge'
+    ;(e.target as HTMLInputElement).value = ''
+    return
+  }
   const reader = new FileReader()
   reader.onload = () => {
     const content = reader.result as string
     try {
-      JSON.parse(content)
+      const locked = lockedIn(JSON.parse(content))
+      if (locked.length) return emit('locked', locked)
       const name = file.name.replace(/\.pipeline\.json$/, '').replace(/_/g, ' ')
       const entry: SavedPipeline = { name, data: content, savedAt: new Date().toISOString() }
       savedPipelines.value.push(entry)

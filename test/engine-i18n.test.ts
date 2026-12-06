@@ -43,7 +43,7 @@ test('runner results carry a code that matches the English error', async () => {
       { id: 'c', type: 'smaIndicator', data: { period: 20 } },
     ],
     edges: [],
-  } as any)
+  } as any, { gate: false })
   assert.equal(res.a.errorCode, 'connectTwoInputs')
   assert.equal(res.b.errorCode, 'unknownNodeType')
   assert.equal(res.c.errorCode, 'needPoints')
@@ -58,7 +58,7 @@ test('cycles are coded', async () => {
       { id: 'e1', source: 'a', target: 'b', sourceHandle: 'scalar', targetHandle: 'operandA' },
       { id: 'e2', source: 'b', target: 'a', sourceHandle: 'scalar', targetHandle: 'operandA' },
     ],
-  } as any)
+  } as any, { gate: false })
   assert.equal(res.a.errorCode, 'circularConnection')
 })
 

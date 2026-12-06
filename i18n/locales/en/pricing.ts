@@ -15,6 +15,8 @@ export default {
   "amount": "Amount: USD 9.99 (any bank)",
   "already": "Already donated? Activate your Pro:",
   "activate": "I donated, activate Pro 🎉",
+  "pending": "The payment is pending. Pro activates as soon as it is confirmed.",
+  "failed": "Activation failed. Try again or choose another method.",
   "honor": "Honor system for now. Automated payments coming soon.",
   "free": "FREE",
   "methods": {
