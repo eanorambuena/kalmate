@@ -193,7 +193,7 @@ English UI text, because the suite runs in English.
 | --- | --- | --- |
 | `i18n.switch-cookie` | `e2e/i18n.spec.ts` | choosing a language sets <html lang>, stores the cookie and survives a reload |
 | `i18n.switcher-reload-value` | `e2e/i18n.spec.ts` | after a reload the switcher shows the active language |
-| `i18n.detect-browser` | `e2e/i18n.spec.ts` | a first visit with a Portuguese browser falls back to en |
+| `i18n.detect-browser` | `e2e/i18n.spec.ts` | a first visit with an unsupported browser locale (fr-FR) falls back to en |
 | `i18n.stale-cookie` | `e2e/i18n.spec.ts` | a leftover `kalmate-locale=pt` cookie falls back to en |
 | `i18n.page-sweep` | `e2e/i18n.spec.ts` | landing, market, pricing and pipeline render translated text in es with the right <html lang> |
 | `i18n.seo-locale` | `e2e/i18n.spec.ts` | og:locale follows the language, the others are alternates, and no hreflang is emitted |

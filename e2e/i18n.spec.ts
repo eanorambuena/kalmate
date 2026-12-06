@@ -32,8 +32,8 @@ test('i18n.switcher-reload-value: after a reload the switcher shows the active l
   await expect(switcher(page)).toHaveValue('es')
 })
 
-test('i18n.detect-browser: a first visit with a Portuguese browser falls back to en', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, locale: 'pt-BR' })
+test('i18n.detect-browser: a first visit with an unsupported browser locale (fr-FR) falls back to en', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, locale: 'fr-FR' })
   const page = await context.newPage()
   await mockApi(page)
   await open(page, '/terminal')
