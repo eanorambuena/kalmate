@@ -1,0 +1,35 @@
+name: Update visual baselines
+
+# Manual run: regenerates the Playwright screenshot baselines on the same ubuntu-latest image the
+# "Visual regression" job uses, then uploads them as an artifact. Download it and commit the files
+# into e2e/__screenshots__/ so baselines match CI font rendering.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Regenerate baselines
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Update visual snapshots
+        run: pnpm test:visual:update -- --trace off
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: e2e/__screenshots__/
+          retention-days: 14
