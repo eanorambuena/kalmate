@@ -1,0 +1,119 @@
+import type { Page, Route } from '@playwright/test'
+import {
+  CHILE, NEWS, SEARCH_CATALOG, historyFor, kalmanFor, quoteFor, screenerRows,
+  type AlertRow, type Holding,
+} from './data'
+
+export interface ApiCall { method: string; path: string; query: Record<string, string>; body: any }
+
+export interface MockApi {
+  portfolio: Holding[]
+  alerts: AlertRow[]
+  calls: ApiCall[]
+  /** Reply of /api/generate-pipeline. Return null to answer 500 (the app then falls back to its local generator). */
+  generatePlan: (() => unknown) | null
+  /** Symbols whose /api/quote answers 404. */
+  failQuotes: Set<string>
+  callsTo(path: string): ApiCall[]
+}
+
+const JSON_HEADERS = { 'content-type': 'application/json' }
+
+function json(route: Route, body: unknown, status = 200) {
+  return route.fulfill({ status, headers: JSON_HEADERS, body: JSON.stringify(body) })
+}
+
+export const DEFAULT_PLAN = {
+  nodes: [
+    { type: 'symbolInput', data: { symbol: 'MSFT' } },
+    { type: 'priceFeed', data: {} },
+    { type: 'chartOutput', data: {} },
+  ],
+  edges: [
+    { source: 0, target: 1, sourceHandle: 'symbol', targetHandle: 'symbol' },
+    { source: 1, target: 2, sourceHandle: 'priceSeries', targetHandle: 'mainSeries' },
+  ],
+}
+
+/**
+ * Serves every /api/* request from memory and blocks all third-party hosts, so the suite is
+ * deterministic and runs offline. Returns the mutable state so tests can seed and inspect it.
+ */
+export async function mockApi(page: Page): Promise<MockApi> {
+  const api: MockApi = {
+    portfolio: [],
+    alerts: [],
+    calls: [],
+    generatePlan: () => DEFAULT_PLAN,
+    failQuotes: new Set(),
+    callsTo(path) { return api.calls.filter(c => c.path === path) },
+  }
+  let nextId = 1
+
+  // Registered first, so the API route below wins for same-origin requests.
+  await page.route(url => !['localhost', '127.0.0.1'].includes(url.hostname), route => route.abort())
+
+  await page.route(url => url.pathname.startsWith('/api/'), async (route) => {
+    const req = route.request()
+    const url = new URL(req.url())
+    const path = url.pathname
+    const method = req.method()
+    const query = Object.fromEntries(url.searchParams.entries())
+    let body: any = null
+    try { body = req.postDataJSON() } catch { /* no body */ }
+    api.calls.push({ method, path, query, body })
+
+    if (path === '/api/quote') {
+      const symbols = (query.symbols ?? query.symbol ?? '').split(',').filter(Boolean)
+      if (symbols.some(s => api.failQuotes.has(s))) return json(route, { statusMessage: 'Not found' }, 404)
+      return json(route, query.symbols ? symbols.map(quoteFor) : quoteFor(symbols[0]!))
+    }
+    if (path === '/api/history') return json(route, historyFor(query.symbol ?? 'AAPL', query.range ?? '1mo', query.interval))
+    if (path === '/api/kalman') return json(route, kalmanFor(query.symbol ?? 'AAPL'))
+    if (path === '/api/search') {
+      const q = (query.q ?? '').toLowerCase()
+      return json(route, SEARCH_CATALOG.filter(r => r.symbol.toLowerCase().startsWith(q) || r.shortname.toLowerCase().includes(q)))
+    }
+    if (path === '/api/screener') return json(route, screenerRows())
+    if (path === '/api/news') return json(route, NEWS)
+    if (path === '/api/indicadores-chile') return json(route, CHILE)
+
+    if (path === '/api/portfolio') {
+      if (method === 'POST') {
+        const h: Holding = { id: `h${nextId++}`, symbol: body.symbol, shares: body.shares, avgPrice: body.avgPrice, createdAt: '2026-12-04T00:00:00Z' }
+        api.portfolio.push(h)
+        return json(route, h)
+      }
+      return json(route, { holdings: api.portfolio })
+    }
+    if (path.startsWith('/api/portfolio/') && method === 'DELETE') {
+      api.portfolio = api.portfolio.filter(h => h.id !== path.split('/').pop())
+      return json(route, { ok: true })
+    }
+
+    if (path === '/api/alerts/check') return json(route, { checked: api.alerts.length, triggered: 0, results: [] })
+    if (path === '/api/alerts') {
+      if (method === 'POST') {
+        const a: AlertRow = { id: `a${nextId++}`, symbol: body.symbol, type: body.type, targetPrice: body.targetPrice, triggered: false, createdAt: '2026-12-04T00:00:00Z' }
+        api.alerts.push(a)
+        return json(route, a)
+      }
+      return json(route, api.alerts)
+    }
+    if (path.startsWith('/api/alerts/')) {
+      const id = path.split('/').pop()
+      if (method === 'DELETE') api.alerts = api.alerts.filter(a => a.id !== id)
+      if (method === 'PATCH') api.alerts = api.alerts.map(a => (a.id === id ? { ...a, ...body } : a))
+      return json(route, { ok: true })
+    }
+
+    if (path === '/api/generate-pipeline') {
+      const plan = api.generatePlan?.()
+      return plan == null ? json(route, { error: 'unavailable' }, 500) : json(route, plan)
+    }
+
+    return json(route, { statusMessage: `Unmocked ${path}` }, 404)
+  })
+
+  return api
+}

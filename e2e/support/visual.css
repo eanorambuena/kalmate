@@ -1,0 +1,22 @@
+/* Applied to every visual snapshot: hide dev-only overlays and anything that moves. */
+#nuxt-devtools-container,
+nuxt-devtools,
+nuxt-error-overlay,
+vite-error-overlay {
+  display: none !important;
+}
+
+*,
+*::before,
+*::after {
+  animation: none !important;
+  transition: none !important;
+  caret-color: transparent !important;
+  scroll-behavior: auto !important;
+}
+
+/* Elements that stay hidden until scrolled into view must be visible in a still frame. */
+[class*="reveal"] {
+  opacity: 1 !important;
+  transform: none !important;
+}
