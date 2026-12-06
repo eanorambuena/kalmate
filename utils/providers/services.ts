@@ -1,7 +1,7 @@
 // Data services. Routes ask for market data and get the same shape whether it
 // came from a cache or from the upstream API.
 import * as yahoo from '../yahoo.ts'
-import { universeFor, marketCapFrom } from '../screenerUniverse.ts'
+import { universeFor, marketCapFrom, screenRows, SCREENER_DEFAULT_SORT, SCREENER_MAX_ROWS } from '../screenerUniverse.ts'
 import { snapshotAt, reduceCompanyFacts, quarterEnds, type CompanyFacts, type FundamentalsSnapshot, type StockSplit } from '../fundamentals.ts'
 import { SEC_CIKS } from '../secCiks.ts'
 import { getStoredTicker, saveTicker, type D1Like } from '../tickerStore.ts'
@@ -30,12 +30,17 @@ export interface Upstream {
   fetch: typeof fetch
 }
 
+export interface ScreenerParams { q?: string, minPrice?: number, maxPrice?: number, sortBy?: string, sortDir?: string }
+export interface ScreenerResult { rows: any[], partial: boolean, missing: string[] }
+
 export interface Services {
   history(symbol: string, range: string, interval: string): Promise<any>
   quotes(symbols: string[]): Promise<any>
   search(query: string): Promise<any>
   news(symbol?: string): Promise<any>
-  screener(params: { q?: string, minPrice?: number, maxPrice?: number, sortBy?: string, sortDir?: string }): Promise<any[]>
+  screener(params: ScreenerParams): Promise<any[]>
+  /** The same screen as `screener`, plus the requested symbols that had no quote (`partial` when any are missing). */
+  screenerResult(params: ScreenerParams): Promise<ScreenerResult>
   fundamentals(symbol: string, asOf: string): Promise<FundamentalsSnapshot & { symbol: string }>
   fundamentalsHistory(symbol: string): Promise<{
     symbol: string
@@ -159,25 +164,37 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
       return cached(storeFor(5 * MIN), `yahoo:news:${symbol || 'all'}`, { source: 'yahoo', ttlMs: 5 * MIN }, () => up.news(symbol))
     },
 
+    screenerResult(params) {
+      const { q = 'stock market', minPrice, maxPrice, sortBy = SCREENER_DEFAULT_SORT, sortDir = 'desc' } = params
+      const key = `yahoo:screener:${JSON.stringify([q.trim().toLowerCase(), minPrice, maxPrice, sortBy, sortDir])}`
+      return cached<ScreenerResult>(storeFor(MIN), key, { source: 'yahoo', ttlMs: MIN }, async () => {
+        const found = universeFor(q) ?? (await self.search(q))
+          .filter((r: any) => r.quoteType === 'EQUITY')
+          .map((r: any) => String(r.symbol ?? '').trim().toUpperCase())
+          .filter(Boolean)
+        const requested = [...new Set<string>(found)].slice(0, SCREENER_MAX_ROWS)
+        if (requested.length === 0) return { rows: [], partial: false, missing: [] }
+
+        // Yahoo "not found" for every symbol leaves nothing to show: an empty screen.
+        // Outages (502) still fail the screen, since there is nothing to return.
+        let raw: any[]
+        try {
+          const got = await self.quotes(requested) as any
+          raw = (Array.isArray(got) ? got : [got]).filter(Boolean)
+        } catch (err) {
+          if (!(err instanceof DataError && err.status === 404)) throw err
+          raw = []
+        }
+        const received = new Set(raw.map((item: any) => String(item.symbol ?? '').toUpperCase()))
+        const missing = requested.filter(s => !received.has(s))
+        const withCaps = await withMarketCaps(raw) as any[]
+        const rows = screenRows(withCaps, { minPrice, maxPrice, sortBy, sortDir }).slice(0, SCREENER_MAX_ROWS)
+        return { rows, partial: missing.length > 0, missing }
+      })
+    },
+
     async screener(params) {
-      const { q = 'stock market', minPrice, maxPrice, sortBy = 'change', sortDir = 'desc' } = params
-      const symbols = universeFor(q) ?? (await self.search(q))
-        .filter((r: any) => r.quoteType === 'EQUITY')
-        .slice(0, 30)
-        .map((r: any) => r.symbol)
-      if (symbols.length === 0) return []
-      const quotes = await withMarketCaps(await self.quotes(symbols) as any)
-      const filtered = (quotes as any[]).filter(item => {
-        if (minPrice !== undefined && (item.regularMarketPrice ?? 0) < minPrice) return false
-        if (maxPrice !== undefined && (item.regularMarketPrice ?? 0) > maxPrice) return false
-        return true
-      })
-      filtered.sort((a: any, b: any) => {
-        const aVal = a[sortBy] ?? 0
-        const bVal = b[sortBy] ?? 0
-        return sortDir === 'desc' ? bVal - aVal : aVal - bVal
-      })
-      return filtered.slice(0, 30)
+      return (await self.screenerResult(params)).rows
     },
 
     async fundamentals(symbol, asOf) {
