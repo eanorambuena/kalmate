@@ -100,7 +100,7 @@ const features = computed(() => [
     <div class="max-w-4xl mx-auto">
 
       <!-- Plans -->
-      <div v-if="step === 'plans'">
+      <div v-if="step === 'plans'" data-testid="pricing-plans">
         <div class="text-center mb-12">
           <p class="text-[#00c853] text-xs font-mono tracking-widest mb-3">{{ $t('nav.pricing') }}</p>
           <h1 class="text-4xl font-bold text-white mb-3">{{ $t('pricing.title') }}</h1>
@@ -111,6 +111,8 @@ const features = computed(() => [
           <div
             class="bg-[#111] border rounded-2xl p-8 cursor-pointer transition-all duration-200"
             :class="plan === 'free' ? 'border-[#00c853] ring-1 ring-[#00c853]/30' : 'border-[#222] hover:border-[#333]'"
+            data-testid="plan-free"
+            :data-current="plan === 'free'"
             @click="setPlan('free')"
           >
             <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">{{ $t('pricing.free') }}</p>
@@ -125,6 +127,8 @@ const features = computed(() => [
           </div>
 
           <div
+            data-testid="plan-pro"
+            :data-current="plan === 'pro'"
             class="bg-[#111] border rounded-2xl p-8 transition-all duration-200 relative overflow-hidden"
             :class="plan === 'pro' ? 'border-[#ff69b4] ring-1 ring-[#ff69b4]/30' : 'border-[#222]'"
           >
@@ -138,6 +142,7 @@ const features = computed(() => [
             <button
               v-if="plan !== 'pro'"
               class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#ff69b4] text-black hover:bg-[#ff85c8] transition-all"
+              data-testid="upgrade"
               @click="goToMethods"
             >
               {{ $t('pricing.upgrade') }}
@@ -170,8 +175,8 @@ const features = computed(() => [
       </div>
 
       <!-- Payment Methods -->
-      <div v-if="step === 'methods'">
-        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" @click="back">{{ $t('pricing.backPlans') }}</button>
+      <div v-if="step === 'methods'" data-testid="pricing-methods">
+        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" data-testid="back" @click="back">{{ $t('pricing.backPlans') }}</button>
         <div class="text-center mb-10">
           <p class="text-[#ff69b4] text-xs font-mono tracking-widest mb-3">{{ $t('pricing.upgradeKicker') }}</p>
           <h2 class="text-3xl font-bold text-white mb-2">{{ $t('pricing.chooseMethod') }}</h2>
@@ -181,6 +186,7 @@ const features = computed(() => [
           <div
             v-for="m in methods" :key="m.id"
             class="bg-[#111] border border-[#222] rounded-2xl p-6 hover:border-[#333] transition-all cursor-pointer"
+            :data-testid="`method-${m.id}`"
             @click="selectMethod(m.id)"
           >
             <div class="flex items-center gap-4">
@@ -198,8 +204,8 @@ const features = computed(() => [
       </div>
 
       <!-- Activation -->
-      <div v-if="step === 'activate'">
-        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" @click="back">{{ $t('pricing.backMethods') }}</button>
+      <div v-if="step === 'activate'" data-testid="pricing-activate">
+        <button class="text-[#aaa] hover:text-white text-xs mb-8 transition-colors" data-testid="back" @click="back">{{ $t('pricing.backMethods') }}</button>
         <div class="max-w-md mx-auto bg-[#111] border border-[#222] rounded-2xl p-8 text-center">
           <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4" :style="{ background: methods.find(m => m.id === selectedMethod)?.bgColor, color: methods.find(m => m.id === selectedMethod)?.color }">
             {{ methods.find(m => m.id === selectedMethod)?.icon }}
@@ -229,6 +235,7 @@ const features = computed(() => [
             <p class="text-[#aaa] text-xs mb-3">{{ $t('pricing.already') }}</p>
             <button
               class="w-full py-3 rounded-xl text-sm font-bold bg-[#ff69b4] text-black hover:bg-[#ff85c8] transition-all"
+              data-testid="activate-pro"
               @click="activatePro"
             >
               {{ $t('pricing.activate') }}

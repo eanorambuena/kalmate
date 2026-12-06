@@ -10,6 +10,7 @@
           <Search class="w-3 h-3 text-[#666] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             v-model="query"
+            data-testid="node-search"
             type="search"
             :placeholder="$t('editor.search')"
             :aria-label="$t('editor.search')"
@@ -25,6 +26,8 @@
           <div class="space-y-0.5">
             <button
               v-for="n in g.items" :key="n.type"
+              :data-testid="`node-${n.type}`"
+              :data-locked="isLocked(n) ? 'true' : undefined"
               type="button"
               class="w-full px-2.5 py-1.5 rounded text-[10px] font-bold text-left transition-colors flex items-center gap-2"
               :style="buttonStyle(n)"
@@ -65,6 +68,7 @@
           type="button"
           class="md:hidden px-2 py-1 rounded text-[10px] font-bold bg-[#1a1a1a] text-[#bbb] hover:text-white"
           :aria-expanded="showNodes"
+          data-testid="nodes-toggle"
           @click.stop="showNodes = !showNodes"
         >
           {{ $t('editor.nodesBtn') }}
@@ -80,6 +84,7 @@
         </button>
         <button
           class="px-2 py-1 bg-[#1a1a1a] text-[#bbb] text-[10px] font-bold rounded hover:text-white transition-colors border border-transparent"
+          data-testid="clear-all"
           @click="confirmClear"
         >
           {{ $t('editor.clearAll') }}
@@ -98,6 +103,7 @@
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
           :class="autorun ? 'bg-[#00c853]/20 text-[#00c853] border border-[#00c853]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
           :aria-pressed="autorun"
+          data-testid="autorun"
           @click="autorun = !autorun"
         >
           <component :is="autorun ? Pause : Play" class="w-3 h-3 inline -mt-px" />
@@ -107,6 +113,7 @@
           class="px-3 py-1 rounded text-[10px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           :class="autorun ? 'bg-[#222] text-[#bbb]' : 'bg-[#00c853] text-black hover:bg-[#00e863]'"
           :disabled="nodes.length === 0 || running || autorun"
+          data-testid="run"
           @click="runPipeline"
         >
           <Play class="w-3 h-3 inline -mt-px" /> {{ $t('editor.run') }}
@@ -118,6 +125,7 @@
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
           :class="showAI ? 'bg-[#00c853]/20 text-[#00c853] border border-[#00c853]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
           :title="$t('editor.generateTitle')"
+          data-testid="ai-toggle"
           @click="showAI = !showAI"
         >
           <Sparkles class="w-3.5 h-3.5 inline -mt-px" />
@@ -127,6 +135,7 @@
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
           :class="showSaver ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
           :title="$t('editor.saveLoad')"
+          data-testid="saver-toggle"
           @click="showSaver = !showSaver"
         >
           <Folder class="w-3.5 h-3.5" />
@@ -171,6 +180,7 @@
               :key="tpl.id"
               type="button"
               class="text-left bg-[#161616] hover:bg-[#1c1c1c] border border-[#2a2a2a] hover:border-[#00c853]/50 rounded-lg p-3 transition-colors"
+              :data-testid="`template-${tpl.id}`"
               @click="applyTemplate(tpl)"
             >
               <span class="flex items-center gap-1.5 text-[11px] font-bold text-white">
@@ -205,16 +215,16 @@
         <h2 id="plan-mode-title" class="text-white text-sm font-bold mb-1">{{ $t('editor.hasNodes') }}</h2>
         <p class="text-[#999] text-[11px] mb-4">{{ $t('editor.replaceHint') }}</p>
         <div class="flex flex-wrap gap-2 justify-end">
-          <button type="button" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="pendingPlan = null">{{ $t('common.cancel') }}</button>
-          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#1a1a1a] text-white border border-[#333]" @click="choosePlanMode('add')">{{ $t('editor.addNext') }}</button>
-          <button type="button" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black" @click="choosePlanMode('replace')">{{ $t('editor.replace') }}</button>
+          <button type="button" data-testid="plan-cancel" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="pendingPlan = null">{{ $t('common.cancel') }}</button>
+          <button type="button" data-testid="plan-add" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#1a1a1a] text-white border border-[#333]" @click="choosePlanMode('add')">{{ $t('editor.addNext') }}</button>
+          <button type="button" data-testid="plan-replace" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black" @click="choosePlanMode('replace')">{{ $t('editor.replace') }}</button>
         </div>
       </div>
     </div>
 
     <div v-if="undoGraph" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-[#161616] border border-[#333] rounded-lg px-3 py-2 text-[11px] text-[#ddd]" role="status">
       {{ $t('editor.replaced') }}
-      <button type="button" class="font-bold text-[#00c853] hover:underline" @click="undoReplace">{{ $t('editor.undo') }}</button>
+      <button type="button" data-testid="undo-replace" class="font-bold text-[#00c853] hover:underline" @click="undoReplace">{{ $t('editor.undo') }}</button>
       <button type="button" class="text-[#888] hover:text-white" :aria-label="$t('editor.dismiss')" @click="undoGraph = null">×</button>
     </div>
     <PipelineAI v-model="showAI" @apply="requestPlan" />

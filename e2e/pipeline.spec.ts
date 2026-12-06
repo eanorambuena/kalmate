@@ -1,0 +1,253 @@
+import { test, expect, open, settle } from './support/fixtures'
+import type { Page } from '@playwright/test'
+
+const nodes = (page: Page) => page.locator('.vue-flow__node')
+const edges = (page: Page) => page.locator('.vue-flow__edge')
+const node = (page: Page, type: string) => page.locator(`.vue-flow__node[data-id^="${type}-"]`)
+
+/** Loads a free template onto an empty canvas. */
+async function loadTemplate(page: Page, id: string) {
+  await page.getByTestId(`template-${id}`).click()
+  await expect(nodes(page).first()).toBeVisible()
+}
+
+test('pipeline.empty-state: an empty canvas offers starter templates and the AI entry point', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await expect(page.getByTestId('template-price-and-trend')).toBeVisible()
+  await expect(page.getByTestId('template-forecast')).toContainText('PRO')
+  await expect(page.getByTestId('template-compare-two-assets')).toBeVisible()
+  await expect(nodes(page)).toHaveCount(0)
+})
+
+test('pipeline.tutorial: first visit shows the tutorial, which walks through its steps and stays dismissed', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('tutorial-reset')) {
+      localStorage.removeItem('kalmate-pipeline-tutorial')
+      sessionStorage.setItem('tutorial-reset', '1')
+    }
+  })
+  await open(page, '/terminal/pipeline')
+  const dialogNext = page.getByRole('button', { name: 'Next' })
+  await expect(dialogNext).toBeVisible()
+  for (let i = 0; i < 5; i++) await dialogNext.click()
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(dialogNext).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('kalmate-pipeline-tutorial'))).toBe('done')
+  await page.reload()
+  await settle(page)
+  await expect(page.getByTestId('template-price-and-trend')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Next' })).toHaveCount(0)
+})
+
+test('pipeline.search-nodes: the sidebar search filters the node list', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await expect(page.getByTestId('node-priceFeed')).toBeVisible()
+  await page.getByTestId('node-search').fill('kalman')
+  await expect(page.getByTestId('node-kalmanFilter')).toBeVisible()
+  await expect(page.getByTestId('node-priceFeed')).toHaveCount(0)
+})
+
+test('pipeline.add-node-sidebar: clicking a node in the desktop sidebar adds it to the canvas', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('node-symbolInput').click()
+  await expect(node(page, 'symbolInput')).toBeVisible()
+  await expect(nodes(page)).toHaveCount(1)
+  // The empty-state templates give way to the canvas.
+  await expect(page.getByTestId('template-price-and-trend')).toHaveCount(0)
+})
+
+test('pipeline.add-node-drawer: on a phone the Nodes button opens a drawer that closes after adding', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/terminal/pipeline')
+  await expect(page.getByTestId('node-symbolInput')).toBeHidden()
+  await page.getByTestId('nodes-toggle').click()
+  await expect(page.getByTestId('node-symbolInput')).toBeVisible()
+  await page.getByTestId('node-symbolInput').click()
+  await expect(nodes(page)).toHaveCount(1)
+  await expect(page.getByTestId('node-symbolInput')).toBeHidden()
+})
+
+test('pipeline.connect: dragging from an output handle to an input handle creates an edge', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('node-symbolInput').click()
+  await page.getByTestId('node-priceFeed').click()
+  await expect(nodes(page)).toHaveCount(2)
+  await page.locator('.vue-flow__controls-fitview').click() // both nodes on screen
+  // Each handle has an invisible twin for dragging from the other side, so aim by coordinates.
+  const centre = async (type: string) => {
+    const box = (await node(page, type).locator('.vue-flow__handle[data-handleid="symbol"]').boundingBox())!
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  }
+  await expect.poll(async () => (await centre('priceFeed')).y).toBeLessThan(800)
+  const from = await centre('symbolInput')
+  const to = await centre('priceFeed')
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 })
+  await page.mouse.move(to.x, to.y, { steps: 5 })
+  await page.mouse.up()
+  await expect(edges(page)).toHaveCount(1)
+})
+
+test('pipeline.template-load: a template builds its nodes and connections', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  await expect(nodes(page)).toHaveCount(4)
+  await expect(edges(page)).toHaveCount(4)
+})
+
+test('pipeline.run-chart: running a pipeline fetches prices and draws the chart', async ({ page, api }) => {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  // Auto-run is on, so the template runs by itself; pressing Run again is also allowed.
+  await expect.poll(() => api.callsTo('/api/history').length).toBeGreaterThan(0)
+  expect(api.callsTo('/api/history')[0]!.query).toMatchObject({ symbol: 'AAPL', range: '5y', interval: '1d' })
+  await expect(node(page, 'chartOutput').locator('canvas').first()).toBeVisible()
+  await page.getByTestId('autorun').click()
+  await page.getByTestId('run').click()
+  await expect(node(page, 'chartOutput').locator('canvas').first()).toBeVisible()
+})
+
+test('pipeline.delete-node: selecting a node and pressing Backspace removes it', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('node-symbolInput').click()
+  await node(page, 'symbolInput').click({ position: { x: 20, y: 10 } })
+  await page.keyboard.press('Backspace')
+  await expect(nodes(page)).toHaveCount(0)
+})
+
+test('pipeline.clear-all: Clear All asks for confirmation and empties the canvas', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  page.once('dialog', d => d.accept())
+  await page.getByTestId('clear-all').click()
+  await expect(nodes(page)).toHaveCount(0)
+  await expect(page.getByTestId('template-price-and-trend')).toBeVisible()
+})
+
+test('pipeline.autosave: the canvas survives a reload', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('kalmate-pipeline'))).toBe(true)
+  await page.reload()
+  await settle(page)
+  await expect(nodes(page)).toHaveCount(4)
+  await expect(edges(page)).toHaveCount(4)
+})
+
+test('pipeline.ai-generate: describing a pipeline calls the AI endpoint and builds the returned plan', async ({ page, api }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-input').fill('chart MSFT')
+  await page.getByTestId('ai-send').click()
+  await expect(nodes(page)).toHaveCount(3)
+  await expect(edges(page)).toHaveCount(2)
+  expect(api.callsTo('/api/generate-pipeline')[0]!.body).toEqual({ query: 'chart MSFT' })
+})
+
+test('pipeline.ai-fallback: when the AI endpoint fails the local generator still builds a pipeline', async ({ page, api }) => {
+  api.generatePlan = null
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-input').fill('chart AAPL')
+  await page.getByTestId('ai-send').click()
+  await expect(node(page, 'symbolInput')).toBeVisible()
+  await expect(node(page, 'priceFeed')).toBeVisible()
+  await expect(node(page, 'chartOutput')).toBeVisible()
+})
+
+test('pipeline.ai-invalid: a query that describes nothing is rejected without touching the canvas', async ({ page, api }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-input').fill('hi')
+  await page.getByTestId('ai-send').click()
+  await expect(page.getByTestId('ai-panel')).toContainText('Describe the pipeline you want to build')
+  expect(api.callsTo('/api/generate-pipeline')).toHaveLength(0)
+  await expect(nodes(page)).toHaveCount(0)
+})
+
+test('pipeline.plan-replace-undo: Replace swaps the canvas for the new plan and Undo restores the old one', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  await expect(nodes(page)).toHaveCount(4)
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-input').fill('chart MSFT')
+  await page.getByTestId('ai-send').click()
+  await page.getByTestId('plan-replace').click()
+  await expect(nodes(page)).toHaveCount(3)
+  await page.getByTestId('undo-replace').click()
+  await expect(nodes(page)).toHaveCount(4)
+  await expect(node(page, 'kalmanFilter')).toBeVisible()
+})
+
+test('pipeline.plan-add: "Add next to it" keeps the current nodes and appends the new plan', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-input').fill('chart MSFT')
+  await page.getByTestId('ai-send').click()
+  await page.getByTestId('plan-add').click()
+  await expect(nodes(page)).toHaveCount(7)
+})
+
+test('pipeline.plan-cancel: cancelling the Replace/Add choice leaves the canvas unchanged', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-input').fill('chart MSFT')
+  await page.getByTestId('ai-send').click()
+  await page.getByTestId('plan-cancel').click()
+  await expect(page.getByTestId('plan-replace')).toHaveCount(0)
+  await expect(nodes(page)).toHaveCount(4)
+})
+
+test('pipeline.save-load: a named pipeline can be saved, cleared away and loaded back', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('kalmate-pipeline'))).toBe(true)
+  await page.getByTestId('saver-toggle').click()
+  await page.getByTestId('saver-name').fill('My trend')
+  await page.getByTestId('saver-save').click()
+  await expect(page.getByTestId('saver-load')).toHaveText('My trend')
+  page.once('dialog', d => d.accept())
+  await page.getByTestId('clear-all').click()
+  await expect(nodes(page)).toHaveCount(0)
+  await page.getByTestId('saver-load').click()
+  await expect(nodes(page)).toHaveCount(4)
+  await expect(edges(page)).toHaveCount(4)
+})
+
+/** Opens the saver with one saved pipeline called "My trend". */
+async function withSavedPipeline(page: Page) {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('kalmate-pipeline'))).toBe(true)
+  await page.getByTestId('saver-toggle').click()
+  await page.getByTestId('saver-name').fill('My trend')
+  await page.getByTestId('saver-save').click()
+  await expect(page.getByTestId('saver-load')).toHaveText('My trend')
+}
+
+test('pipeline.saver-rename: a saved pipeline can be renamed', async ({ page }) => {
+  await withSavedPipeline(page)
+  await page.getByTestId('saver-load').hover()
+  await page.getByTestId('saver-rename').click()
+  await page.getByTestId('saver-rename-input').fill('Renamed')
+  await page.getByTestId('saver-rename-ok').click()
+  await expect(page.getByTestId('saver-load')).toHaveText('Renamed')
+})
+
+test('pipeline.saver-delete: a saved pipeline can be deleted from the list', async ({ page }) => {
+  await withSavedPipeline(page)
+  await page.getByTestId('saver-load').hover()
+  await page.getByTestId('saver-delete').click()
+  await expect(page.getByTestId('saver-load')).toHaveCount(0)
+})
+
+test('pipeline.saver-download: a saved pipeline downloads as a .pipeline.json file', async ({ page }) => {
+  await withSavedPipeline(page)
+  await page.getByTestId('saver-load').hover()
+  const download = page.waitForEvent('download')
+  await page.getByTestId('saver-download').click()
+  expect((await download).suggestedFilename()).toBe('My_trend.pipeline.json')
+})

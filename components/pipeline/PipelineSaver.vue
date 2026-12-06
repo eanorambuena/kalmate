@@ -9,12 +9,13 @@
       <div class="flex gap-1 mb-2">
         <input
           v-model="newName"
+          data-testid="saver-name"
           type="text"
           :placeholder="$t('saver.name')"
           class="flex-1 bg-[#222] border border-[#444] rounded px-2 py-1 text-white text-[10px] font-mono outline-none focus:border-[#2979ff]"
           @keydown.enter="saveCurrent"
         />
-        <button class="bg-[#2979ff] hover:bg-[#2962ff] text-white text-[10px] font-bold px-2 py-1 rounded-lg transition-colors disabled:opacity-40" :disabled="!newName.trim()" @click="saveCurrent">
+        <button data-testid="saver-save" class="bg-[#2979ff] hover:bg-[#2962ff] text-white text-[10px] font-bold px-2 py-1 rounded-lg transition-colors disabled:opacity-40" :disabled="!newName.trim()" @click="saveCurrent">
           {{ $t('saver.save') }}
         </button>
       </div>
@@ -27,19 +28,20 @@
         <div v-if="editing === p.name" class="flex-1 flex gap-1">
           <input
             v-model="renameValue"
+            data-testid="saver-rename-input"
             class="flex-1 bg-[#222] border border-[#444] rounded px-1.5 py-0.5 text-white text-[10px] font-mono outline-none"
             @keydown.enter="doRename(p.name)"
             @keydown.escape="editing = ''"
           />
-          <button class="text-[#00c853] text-[9px]" @click="doRename(p.name)">{{ $t('saver.ok') }}</button>
+          <button data-testid="saver-rename-ok" class="text-[#00c853] text-[9px]" @click="doRename(p.name)">{{ $t('saver.ok') }}</button>
         </div>
         <template v-else>
-          <button class="flex-1 text-left text-[10px] text-[#bbb] hover:text-white truncate" @click="loadPipeline(p.name)">
+          <button data-testid="saver-load" class="flex-1 text-left text-[10px] text-[#bbb] hover:text-white truncate" @click="loadPipeline(p.name)">
             {{ p.name }}
           </button>
-          <button class="text-[#666] hover:text-[#2979ff] text-[9px] hidden group-hover:inline" @click="startRename(p.name)" :title="$t('saver.rename')">✎</button>
-          <button class="text-[#666] hover:text-[#2979ff] text-[9px] hidden group-hover:inline" @click="downloadPipeline(p.name)" :title="$t('saver.download')">↓</button>
-          <button class="text-[#666] hover:text-[#ff1744] text-[9px] hidden group-hover:inline" @click="deletePipeline(p.name)" :title="$t('common.delete')">✕</button>
+          <button data-testid="saver-rename" class="text-[#666] hover:text-[#2979ff] text-[9px] hidden group-hover:inline" @click="startRename(p.name)" :title="$t('saver.rename')">✎</button>
+          <button data-testid="saver-download" class="text-[#666] hover:text-[#2979ff] text-[9px] hidden group-hover:inline" @click="downloadPipeline(p.name)" :title="$t('saver.download')">↓</button>
+          <button data-testid="saver-delete" class="text-[#666] hover:text-[#ff1744] text-[9px] hidden group-hover:inline" @click="deletePipeline(p.name)" :title="$t('common.delete')">✕</button>
         </template>
       </div>
 
