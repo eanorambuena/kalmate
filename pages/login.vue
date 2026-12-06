@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useEngineError } from '../composables/useEngineError'
+import { safeRedirect } from '../composables/safeRedirect'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -15,10 +16,10 @@ const error = ref('')
 const busy = ref(false)
 const notice = ref('')
 
-/** Only same-site paths: `?next=//evil.example` or absolute URLs fall back to the portfolio. */
+/** `?redirect=` (or the older `?next=`), validated as a same-site path; anything else falls back to the portfolio. */
 function safeNext(): string {
-  const next = route.query.next
-  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/terminal/portfolio'
+  const raw = typeof route.query.redirect === 'string' ? route.query.redirect : route.query.next
+  return safeRedirect(raw, '/terminal/portfolio')
 }
 
 function messageFrom(err: unknown): string {
