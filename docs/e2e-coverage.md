@@ -80,8 +80,10 @@ English UI text, because the suite runs in English.
 | --- | --- | --- |
 | `portfolio.empty` | `e2e/portfolio.spec.ts` | with no holdings the table invites adding one |
 | `portfolio.summary` | `e2e/portfolio.spec.ts` | holdings show live price, P&L per row and the portfolio summary |
-| `portfolio.add` | `e2e/portfolio.spec.ts` | filling the form adds a position through the API |
-| `portfolio.validation` | `e2e/portfolio.spec.ts` | submitting an incomplete form shows an error and sends nothing |
+| `portfolio.add` | `e2e/portfolio.spec.ts` | filling the form adds a position to this browser's localStorage, with no API call |
+| `portfolio.persist` | `e2e/portfolio.spec.ts` | positions added in this browser survive a reload |
+| `portfolio.validation` | `e2e/portfolio.spec.ts` | submitting an incomplete form shows an error and stores nothing |
+| `portfolio.invalid` | `e2e/portfolio.spec.ts` | a malformed symbol is rejected with a message and stores nothing |
 | `portfolio.remove` | `e2e/portfolio.spec.ts` | deleting a position asks to confirm, then removes it |
 | `portfolio.symbol-suggest` | `e2e/portfolio.spec.ts` | typing a symbol suggests matches that fill the field |
 
@@ -89,8 +91,10 @@ English UI text, because the suite runs in English.
 
 | Flow | Owning spec | What the test proves |
 | --- | --- | --- |
-| `alerts.create` | `e2e/alerts.spec.ts` | filling the form creates an alert |
-| `alerts.validation` | `e2e/alerts.spec.ts` | an incomplete form shows an error and creates nothing |
+| `alerts.create` | `e2e/alerts.spec.ts` | filling the form creates an alert in this browser's localStorage |
+| `alerts.validation` | `e2e/alerts.spec.ts` | an incomplete form shows an error and stores nothing |
+| `alerts.invalid` | `e2e/alerts.spec.ts` | a negative target is rejected with a message and stores nothing |
+| `alerts.check` | `e2e/alerts.spec.ts` | stored alerts are checked in the browser against batched quotes and marked when they fire |
 | `alerts.delete` | `e2e/alerts.spec.ts` | deleting an alert asks to confirm, then removes it |
 | `alerts.rearm` | `e2e/alerts.spec.ts` | a triggered alert can be re-armed |
 

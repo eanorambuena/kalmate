@@ -12,6 +12,7 @@ export default {
   "value": "VALUE",
   "fill": "Fill in all fields",
   "addFail": "Failed to add position",
+  "invalid": "Check the symbol (letters, digits, . ^ = -), shares and price",
   "deleted": "Position deleted",
   "addBtn": "ADD",
   "empty": "No positions. Add one above."

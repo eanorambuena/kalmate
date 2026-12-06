@@ -11,6 +11,7 @@ export default {
   "fill": "Completa el símbolo y el precio objetivo",
   "created": "Alerta creada",
   "createFail": "No se pudo crear la alerta",
+  "invalid": "Revisa el símbolo e ingresa un precio objetivo mayor que cero",
   "deleted": "Alerta eliminada",
   "rearmed": "Alerta reactivada",
   "rearmFail": "No se pudo reactivar la alerta",

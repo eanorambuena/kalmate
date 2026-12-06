@@ -1,15 +1,5 @@
 // Deterministic fixtures for the offline e2e suite. No randomness, no wall clock.
 
-export interface Holding { id: string; symbol: string; shares: number; avgPrice: number; createdAt: string }
-export interface AlertRow {
-  id: string
-  symbol: string
-  type: 'above' | 'below'
-  targetPrice: number
-  triggered: boolean
-  createdAt: string
-}
-
 /** Last trading day of the fixture history (unix seconds, 2026-12-04 00:00 UTC). */
 export const LAST_DAY = Date.UTC(2026, 11, 4) / 1000
 const DAY = 86_400

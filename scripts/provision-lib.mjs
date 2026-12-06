@@ -18,13 +18,6 @@ export function extractJson(text) {
   throw new Error('No JSON found in wrangler output')
 }
 
-/** Finds the KV namespace by title. Older wrangler versions prefixed the title with the project name. */
-export function findKvNamespace(list, title) {
-  return list.find(n => n.title === title)
-    ?? list.find(n => typeof n.title === 'string' && n.title.endsWith(`-${title}`))
-    ?? null
-}
-
 export function findD1Database(list, name) {
   const db = list.find(d => d.name === name)
   if (!db) return null
@@ -42,11 +35,10 @@ export function isPermissionError(message) {
 }
 
 /** Appends resolved bindings to the committed wrangler.toml, replacing any previous rendered block. */
-export function renderWranglerToml(base, { kvId, d1Name, d1Id }) {
+export function renderWranglerToml(base, { d1Name, d1Id }) {
   const marker = '# --- provisioned bindings (generated in CI, do not commit) ---'
   const clean = base.split(marker)[0].trimEnd()
   const blocks = []
-  if (kvId) blocks.push(`[[kv_namespaces]]\nbinding = "KALMATE_KV"\nid = "${kvId}"`)
   if (d1Id) blocks.push(`[[d1_databases]]\nbinding = "TICKERS_DB"\ndatabase_name = "${d1Name}"\ndatabase_id = "${d1Id}"\nmigrations_dir = "migrations"`)
   return `${clean}\n\n${marker}\n${blocks.join('\n\n')}${blocks.length ? '\n' : ''}`
 }

@@ -2,22 +2,16 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // @ts-ignore plain ESM helper used by the CI provisioning script
-import { extractJson, findKvNamespace, findD1Database, hasPagesProject, renderWranglerToml } from '../scripts/provision-lib.mjs'
+import { extractJson, findD1Database, hasPagesProject, renderWranglerToml } from '../scripts/provision-lib.mjs'
 
 describe('provisioning helpers', () => {
   it('extracts JSON after a wrangler banner and warnings', () => {
-    const out = '\n ⛅️ wrangler 4.157.0\n───────────────\n▲ [WARNING] something\n\n[\n  { "id": "abc", "title": "KALMATE_KV" }\n]\n'
-    assert.deepEqual(extractJson(out), [{ id: 'abc', title: 'KALMATE_KV' }])
+    const out = '\n ⛅️ wrangler 4.157.0\n───────────────\n▲ [WARNING] something\n\n[\n  { "id": "abc", "name": "kalmate-tickers" }\n]\n'
+    assert.deepEqual(extractJson(out), [{ id: 'abc', name: 'kalmate-tickers' }])
   })
 
   it('throws when the output has no JSON', () => {
     assert.throws(() => extractJson('✘ [ERROR] Unknown argument: json'))
-  })
-
-  it('reuses an existing KV namespace, including the legacy prefixed title', () => {
-    assert.equal(findKvNamespace([{ id: '1', title: 'other' }, { id: '2', title: 'KALMATE_KV' }], 'KALMATE_KV')?.id, '2')
-    assert.equal(findKvNamespace([{ id: '3', title: 'kalmate-KALMATE_KV' }], 'KALMATE_KV')?.id, '3')
-    assert.equal(findKvNamespace([{ id: '4', title: 'NOT_KALMATE_KV_X' }], 'KALMATE_KV'), null)
   })
 
   it('reads the D1 id from the uuid field', () => {
@@ -32,17 +26,18 @@ describe('provisioning helpers', () => {
 
   it('renders bindings once, even when run twice', () => {
     const base = 'name = "kalmate"\n'
-    const once = renderWranglerToml(base, { kvId: 'k', d1Name: 'kalmate-tickers', d1Id: 'd' })
-    const twice = renderWranglerToml(once, { kvId: 'k', d1Name: 'kalmate-tickers', d1Id: 'd' })
+    const once = renderWranglerToml(base, { d1Name: 'kalmate-tickers', d1Id: 'd' })
+    const twice = renderWranglerToml(once, { d1Name: 'kalmate-tickers', d1Id: 'd' })
     assert.equal(once, twice)
     assert.equal(once.match(/\[\[d1_databases\]\]/g)?.length, 1)
-    assert.match(once, /binding = "KALMATE_KV"\nid = "k"/)
+    assert.doesNotMatch(once, /kv_namespaces/)
   })
 
   it('the provisioning script only uses flags that wrangler accepts', () => {
     const src = readFileSync('scripts/provision.mjs', 'utf8')
     assert.doesNotMatch(src, /'kv', 'namespace', 'list', '--json'/)
     assert.doesNotMatch(src, /'create', [A-Z0-9_]+, '--json'/)
+    assert.doesNotMatch(src, /kv_namespaces|KALMATE_KV/)
   })
 })
 
@@ -56,11 +51,10 @@ describe('provisioning degrades when the token lacks a permission', () => {
   })
 
   it('omits a binding whose resource could not be provisioned', () => {
-    const out = renderWranglerToml('name = "kalmate"\n', { kvId: null, d1Name: 'kalmate-tickers', d1Id: 'd' })
-    assert.doesNotMatch(out, /kv_namespaces/)
+    const out = renderWranglerToml('name = "kalmate"\n', { d1Name: 'kalmate-tickers', d1Id: 'd' })
     assert.match(out, /d1_databases/)
-    const none = renderWranglerToml('name = "kalmate"\n', { kvId: null, d1Name: 'kalmate-tickers', d1Id: null })
-    assert.doesNotMatch(none, /kv_namespaces|d1_databases/)
+    const none = renderWranglerToml('name = "kalmate"\n', { d1Name: 'kalmate-tickers', d1Id: null })
+    assert.doesNotMatch(none, /d1_databases/)
   })
 
   it('the workflow only applies migrations when D1 was provisioned', () => {

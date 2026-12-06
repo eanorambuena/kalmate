@@ -1,14 +1,15 @@
 import type { Page, Route } from '@playwright/test'
 import {
   CHILE, NEWS, SEARCH_CATALOG, historyFor, kalmanFor, quoteFor, screenerRows,
-  type AlertRow, type Holding,
 } from './data'
 
 export interface ApiCall { method: string; path: string; query: Record<string, string>; body: any }
 
+/** localStorage keys that hold a visitor's portfolio and alerts (utils/privateData.ts). */
+export const PORTFOLIO_KEY = 'kalmate.portfolio.v1'
+export const ALERTS_KEY = 'kalmate.alerts.v1'
+
 export interface MockApi {
-  portfolio: Holding[]
-  alerts: AlertRow[]
   calls: ApiCall[]
   /** Reply of /api/generate-pipeline. Return null to answer 500 (the app then falls back to its local generator). */
   generatePlan: (() => unknown) | null
@@ -62,15 +63,11 @@ export const DEFAULT_PLAN = {
  */
 export async function mockApi(page: Page): Promise<MockApi> {
   const api: MockApi = {
-    portfolio: [],
-    alerts: [],
     calls: [],
     generatePlan: () => DEFAULT_PLAN,
     failQuotes: new Set(),
     callsTo(path) { return api.calls.filter(c => c.path === path) },
   }
-  let nextId = 1
-
   // Registered first, so the API route below wins for same-origin requests.
   await page.route(url => !['localhost', '127.0.0.1'].includes(url.hostname), route => route.abort())
 
@@ -100,34 +97,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
     if (path === '/api/news') return json(route, NEWS)
     if (path === '/api/indicadores-chile') return json(route, CHILE)
 
-    if (path === '/api/portfolio') {
-      if (method === 'POST') {
-        const h: Holding = { id: `h${nextId++}`, symbol: body.symbol, shares: body.shares, avgPrice: body.avgPrice, createdAt: '2026-12-04T00:00:00Z' }
-        api.portfolio.push(h)
-        return json(route, h)
-      }
-      return json(route, { holdings: api.portfolio })
-    }
-    if (path.startsWith('/api/portfolio/') && method === 'DELETE') {
-      api.portfolio = api.portfolio.filter(h => h.id !== path.split('/').pop())
-      return json(route, { ok: true })
-    }
-
-    if (path === '/api/alerts/check') return json(route, { checked: api.alerts.length, triggered: 0, results: [] })
-    if (path === '/api/alerts') {
-      if (method === 'POST') {
-        const a: AlertRow = { id: `a${nextId++}`, symbol: body.symbol, type: body.type, targetPrice: body.targetPrice, triggered: false, createdAt: '2026-12-04T00:00:00Z' }
-        api.alerts.push(a)
-        return json(route, a)
-      }
-      return json(route, api.alerts)
-    }
-    if (path.startsWith('/api/alerts/')) {
-      const id = path.split('/').pop()
-      if (method === 'DELETE') api.alerts = api.alerts.filter(a => a.id !== id)
-      if (method === 'PATCH') api.alerts = api.alerts.map(a => (a.id === id ? { ...a, ...body } : a))
-      return json(route, { ok: true })
-    }
+    // Portfolio and alerts never reach the server: any /api/portfolio or /api/alerts call is unmocked (404).
 
     if (path === '/api/generate-pipeline') {
       const plan = api.generatePlan?.()
@@ -138,4 +108,27 @@ export async function mockApi(page: Page): Promise<MockApi> {
   })
 
   return api
+}
+
+/**
+ * Seeds this browser's portfolio and alerts before the app loads. Runs once per tab, so a reload keeps
+ * whatever the test (or the user) changed since.
+ */
+export async function seedPrivateData(page: Page, seed: { portfolio?: unknown[], alerts?: unknown[] }) {
+  await page.addInitScript((s: { portfolio?: unknown[], alerts?: unknown[] }) => {
+    try {
+      if (sessionStorage.getItem('e2e-seeded')) return
+      sessionStorage.setItem('e2e-seeded', '1')
+      if (s.portfolio) localStorage.setItem('kalmate.portfolio.v1', JSON.stringify(s.portfolio))
+      if (s.alerts) localStorage.setItem('kalmate.alerts.v1', JSON.stringify(s.alerts))
+    } catch { /* storage unavailable */ }
+  }, seed)
+}
+
+/** Reads a stored list back from the page's localStorage (null when the key was never written). */
+export async function storedList(page: Page, key: string): Promise<any[] | null> {
+  return page.evaluate((k) => {
+    const raw = localStorage.getItem(k)
+    return raw == null ? null : JSON.parse(raw)
+  }, key)
 }

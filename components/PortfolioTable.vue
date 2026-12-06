@@ -4,11 +4,14 @@ import type { PortfolioHolding, QuoteData } from '../utils/types'
 import { fmtNumber } from '~/utils/format'
 import { useToast } from '../composables/useToast'
 import { useCurrency } from '~/composables/useCurrency'
+import { usePortfolio } from '~/composables/usePortfolio'
+import { fetchBatchQuotes } from '~/composables/useBatchQuotes'
+import { normalizeSymbol, positiveNumber } from '~/utils/privateData'
 
 const { add: addToast } = useToast()
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
 
-const holdings = ref<PortfolioHolding[]>([])
+const { holdings, load: loadHoldings, add: saveHolding, remove: removeHolding } = usePortfolio()
 const quotes = ref<Record<string, QuoteData>>({})
 const newSymbol = ref('')
 const newShares = ref('')
@@ -19,51 +22,35 @@ const showSearch = ref(false)
 const loading = ref(true)
 let searchTimer: ReturnType<typeof setTimeout>
 
-async function fetchPortfolio() {
-  try {
-    const data = await $fetch('/api/portfolio')
-    holdings.value = (data as any).holdings ?? []
-  } catch (e) { console.error(e) }
-  finally { loading.value = false }
-}
-
 async function fetchQuotes() {
-  if (holdings.value.length === 0) return
-  try {
-    const symbols = holdings.value.map(h => h.symbol).join(',')
-    const data = await $fetch(`/api/quote?symbols=${symbols}`)
-    const map: Record<string, QuoteData> = {}
-    const arr = Array.isArray(data) ? data : [data]
-    arr.forEach((q: any) => { map[q.symbol] = q })
-    quotes.value = map
-  } catch (e) { console.error(e) }
+  if (holdings.value.length === 0) {
+    quotes.value = {}
+    return
+  }
+  quotes.value = await fetchBatchQuotes(holdings.value.map(h => h.symbol))
 }
 
-async function addHolding() {
+function addHolding() {
   if (!newSymbol.value || !newShares.value || !newAvgPrice.value) {
     addToast(t('portfolio.fill'), 'error')
     return
   }
-  try {
-    await $fetch('/api/portfolio', {
-      method: 'POST',
-      body: {
-        symbol: newSymbol.value.toUpperCase(),
-        shares: Number(newShares.value),
-        avgPrice: Number(newAvgPrice.value),
-      },
-    })
-    const symbol = newSymbol.value.toUpperCase()
-    newSymbol.value = ''
-    newShares.value = ''
-    newAvgPrice.value = ''
-    await fetchPortfolio()
-    await fetchQuotes()
-    addToast(`${symbol || 'Position'} added`, 'success')
-  } catch (e) {
-    addToast(t('portfolio.addFail'), 'error')
-    console.error(e)
+  const symbol = normalizeSymbol(newSymbol.value)
+  const shares = positiveNumber(newShares.value)
+  const avgPrice = positiveNumber(newAvgPrice.value)
+  if (!symbol || shares == null || avgPrice == null) {
+    addToast(t('portfolio.invalid'), 'error')
+    return
   }
+  const saved = saveHolding({ symbol, shares, avgPrice })
+  if (!saved) {
+    addToast(t('portfolio.addFail'), 'error')
+    return
+  }
+  newSymbol.value = ''
+  newShares.value = ''
+  newAvgPrice.value = ''
+  addToast(`${symbol} added`, 'success')
 }
 
 function calcTotalPnL() {
@@ -90,17 +77,13 @@ function cancelDelete() {
   deletingId.value = null
 }
 
-async function deleteHolding(id: string) {
-  try {
-    await $fetch(`/api/portfolio/${id}`, { method: 'DELETE' })
-    deletingId.value = null
-    await fetchPortfolio()
-    await fetchQuotes()
-    addToast(t('portfolio.deleted'), 'success')
-  } catch (e) {
+function deleteHolding(id: string) {
+  if (!removeHolding(id)) {
     addToast(t('common.deleteFail'), 'error')
-    console.error(e)
+    return
   }
+  deletingId.value = null
+  addToast(t('portfolio.deleted'), 'success')
 }
 
 function calcPnL(h: PortfolioHolding) {
@@ -114,7 +97,8 @@ function calcPnL(h: PortfolioHolding) {
 }
 
 onMounted(() => {
-  fetchPortfolio()
+  loadHoldings()
+  loading.value = false
 })
 
 watch(holdings, () => { fetchQuotes() }, { deep: true })

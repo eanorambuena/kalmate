@@ -36,10 +36,6 @@ export interface PortfolioHolding {
   createdAt: string
 }
 
-export interface PortfolioData {
-  holdings: PortfolioHolding[]
-}
-
 export interface AlertCondition {
   id: string
   symbol: string

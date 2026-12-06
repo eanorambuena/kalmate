@@ -1,14 +1,15 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
 import { fmtFixed, currencySymbol } from '~/utils/format'
-import type { AlertCondition } from '../utils/types'
 import { useToast } from '../composables/useToast'
+import { useAlertList } from '~/composables/useAlertList'
+import { normalizeSymbol, positiveNumber } from '~/utils/privateData'
 
 const { add: addToast } = useToast()
 
 const props = defineProps<{ refreshKey?: number }>()
 
-const alerts = ref<AlertCondition[]>([])
+const { alerts, load: loadAlerts, add: saveAlert, remove: removeAlert, rearm: rearmStoredAlert } = useAlertList()
 const symbol = ref('')
 const type = ref<'above' | 'below'>('above')
 const targetPrice = ref('')
@@ -70,43 +71,29 @@ function selectSearchResult(sym: string) {
   showSearch.value = false
 }
 
-async function fetchAlerts() {
-  try {
-    const data = await $fetch('/api/alerts')
-    alerts.value = data as AlertCondition[]
-  } catch { /* ignore */ }
-  finally { loading.value = false }
+function fetchAlerts() {
+  loadAlerts()
+  loading.value = false
 }
 
-const engineError = useEngineError()
-/** Server error for a toast: translated by code when the route sent one, else its message, else the generic text. */
-function failText(e: any, fallback: string): string {
-  const body = e?.data
-  return engineError({ errorCode: body?.data?.code ?? body?.code, errorParams: body?.data?.params ?? body?.params, error: body?.statusMessage }) || fallback
-}
-
-async function addAlert() {
+function addAlert() {
   if (!symbol.value || !targetPrice.value) {
     addToast(t('alerts.fill'), 'error')
     return
   }
-  try {
-    await $fetch('/api/alerts', {
-      method: 'POST',
-      body: {
-        symbol: symbol.value.toUpperCase(),
-        type: type.value,
-        targetPrice: Number(targetPrice.value),
-      },
-    })
-    symbol.value = ''
-    targetPrice.value = ''
-    await fetchAlerts()
-    addToast(t('alerts.created'), 'success')
-  } catch (e: any) {
-    addToast(failText(e, t('alerts.createFail')), 'error')
-    console.error(e)
+  const cleanSymbol = normalizeSymbol(symbol.value)
+  const target = positiveNumber(targetPrice.value)
+  if (!cleanSymbol || target == null) {
+    addToast(t('alerts.invalid'), 'error')
+    return
   }
+  if (!saveAlert({ symbol: cleanSymbol, type: type.value, targetPrice: target })) {
+    addToast(t('alerts.createFail'), 'error')
+    return
+  }
+  symbol.value = ''
+  targetPrice.value = ''
+  addToast(t('alerts.created'), 'success')
 }
 
 function confirmDelete(id: string) {
@@ -117,30 +104,21 @@ function cancelDelete() {
   deletingId.value = null
 }
 
-async function deleteAlert(id: string) {
-  try {
-    await $fetch(`/api/alerts/${id}`, { method: 'DELETE' })
-    deletingId.value = null
-    await fetchAlerts()
-    addToast(t('alerts.deleted'), 'success')
-  } catch (e: any) {
-    addToast(failText(e, t('common.deleteFail')), 'error')
-    console.error(e)
+function deleteAlert(id: string) {
+  if (!removeAlert(id)) {
+    addToast(t('common.deleteFail'), 'error')
+    return
   }
+  deletingId.value = null
+  addToast(t('alerts.deleted'), 'success')
 }
 
-async function rearmAlert(id: string) {
-  try {
-    await $fetch(`/api/alerts/${id}`, {
-      method: 'PATCH',
-      body: { triggered: false },
-    })
-    await fetchAlerts()
-    addToast(t('alerts.rearmed'), 'success')
-  } catch (e: any) {
-    addToast(failText(e, t('alerts.rearmFail')), 'error')
-    console.error(e)
+function rearmAlert(id: string) {
+  if (!rearmStoredAlert(id)) {
+    addToast(t('alerts.rearmFail'), 'error')
+    return
   }
+  addToast(t('alerts.rearmed'), 'success')
 }
 
 onMounted(fetchAlerts)

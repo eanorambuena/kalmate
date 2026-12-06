@@ -97,7 +97,7 @@ test('server 500 paths carry a code so the UI keeps the upstream message', async
   const e = apiFailure({ statusMessage: 'Data service error: boom', data: { code: 'upstreamError', params: { message: 'boom' } } }, 500)
   assert.equal(e.code, 'upstreamError')
   assert.deepEqual(e.params, { message: 'boom' })
-  for (const f of ['server/utils/services.ts', 'server/api/alerts/check.post.ts', 'server/api/indicadores-chile.get.ts', 'server/api/kalman.get.ts']) {
+  for (const f of ['server/utils/services.ts', 'server/api/indicadores-chile.get.ts', 'server/api/kalman.get.ts']) {
     assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /createError\(/, `${f} throws an uncoded error`)
   }
 })

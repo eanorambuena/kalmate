@@ -30,7 +30,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
 
-      - name: Provision infrastructure (Pages, KV, D1) and render wrangler.toml
+      - name: Provision infrastructure (Pages, D1) and render wrangler.toml
         id: provision
         run: node scripts/provision.mjs
 
