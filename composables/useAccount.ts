@@ -29,8 +29,13 @@ export function useAccount() {
     }
     // Clear the account before resolving the plan: syncFromStorage ignores the store while signed in.
     user.value = account
-    if (account) planStore.plan.value = parsePlan(account.plan)
-    else planStore.syncFromStorage()
+    if (account) {
+      const accountPlan = parsePlan(account.plan)
+      planStore.plan.value = accountPlan
+      planStore.mirrorAccountPlan(accountPlan)
+    } else {
+      planStore.syncFromStorage()
+    }
     ready.value = true
   }
 

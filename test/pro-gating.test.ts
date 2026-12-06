@@ -75,6 +75,34 @@ describe('server gate: signed-in accounts', () => {
   })
 })
 
+describe('SSR plan resolver: the session decides, the cookie is ignored when a session exists', () => {
+  it('session Free + cookie pro resolves to free', async () => {
+    const e = await getRequestEntitlements(await eventFor({ signedIn: true, plan: 'free', claim: 'pro' }))
+    assert.equal(e.plan, 'free')
+    assert.equal(e.source, 'account')
+  })
+
+  it('session Pro + cookie free resolves to pro', async () => {
+    const e = await getRequestEntitlements(await eventFor({ signedIn: true, plan: 'pro', claim: 'free' }))
+    assert.equal(e.plan, 'pro')
+    assert.equal(e.source, 'account')
+  })
+
+  it('no session gives the cookie claim, untrusted', async () => {
+    const e = await getRequestEntitlements(await eventFor({ claim: 'pro' }))
+    assert.equal(e.plan, 'pro')
+    assert.equal(e.source, 'cookie')
+    assert.equal(e.verified, false)
+  })
+
+  it('the SSR plugin seeds the same state keys the composables read', () => {
+    const src = readFileSync(new URL('../plugins/plan.server.ts', import.meta.url), 'utf8')
+    assert.match(src, /useState<PlanId>\('kalmate-plan'/)
+    assert.match(src, /useState<AccountUser \| null>\('account-user'/)
+    assert.match(src, /'account-ready'/)
+  })
+})
+
 describe('static guards on the Pro gate', () => {
   it('no API route gates on the client plan claim (kalmate-plan cookie or x-kalmate-plan header)', () => {
     const root = new URL('../server/api/', import.meta.url)
@@ -92,7 +120,9 @@ describe('static guards on the Pro gate', () => {
 
   it('useAccount clears the account plan when the session ends (no stale Pro after sign-out)', () => {
     const src = readFileSync(new URL('../composables/useAccount.ts', import.meta.url), 'utf8')
-    assert.match(src, /else planStore\.syncFromStorage\(\)/)
-    assert.match(src, /planStore\.plan\.value = parsePlan\(account\.plan\)/)
+    assert.match(src, /planStore\.syncFromStorage\(\)/)
+    assert.match(src, /planStore\.mirrorAccountPlan\(accountPlan\)/)
+    assert.match(src, /const accountPlan = parsePlan\(account\.plan\)/)
+    assert.match(src, /planStore\.plan\.value = accountPlan/)
   })
 })

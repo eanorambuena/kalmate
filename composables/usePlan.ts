@@ -87,11 +87,20 @@ export function usePlan() {
 
   const isPro = computed(() => plan.value === 'pro')
 
+  /**
+   * Signed in: overwrites the cookie with the account's plan, so the mirror never claims a plan the
+   * session does not have. The server ignores the cookie while a session exists; this keeps it honest
+   * for the signed-out view after sign-out.
+   */
+  function mirrorAccountPlan(next: PlanId) {
+    if (import.meta.client) writeCookie(next)
+  }
 
   return {
     plan,
     isPro,
     setPlan,
+    mirrorAccountPlan,
     syncFromStorage,
     onStorage,
     can: (feature: Feature) => canUse(plan.value, feature),
