@@ -34,7 +34,7 @@ const COMMON_KEYS = [
   'common.shortcuts.screener', 'nav.pipeline', 'nav.blog', 'footer.blog', 'blog.title', 'editor.auto', // same word in Spanish
 ]
 const ALLOW_KEYS: Record<'es', Set<string>> = {
-  es: new Set([...COMMON_KEYS, 'node.chartAria']), // "series" is also Spanish
+  es: new Set([...COMMON_KEYS, 'node.chartAria', 'chile.names.euro', 'chile.names.bitcoin']), // "series", "Euro" and "Bitcoin" are also Spanish
 }
 
 function sameAsEnglish(code: 'es', L: Record<string, string>): string[] {

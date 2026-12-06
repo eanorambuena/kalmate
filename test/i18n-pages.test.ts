@@ -38,7 +38,7 @@ test('number formats follow the language', () => {
   assert.equal(fmtNumber(1234567.5, 'en', 2), '1,234,567.50')
   assert.equal(fmtNumber(1234567.5, 'es', 2), '1.234.567,50')
   assert.equal(fmtFixed(3.14159, 'es', 2), '3,14')
-  assert.equal(fmtBillions(2_500_000_000, 'es', 1), '$2,5B')
+  assert.equal(fmtBillions(2_500_000_000, 'es', 1), 'US$2,5B')
 })
 
 test('formatValue keeps en-US by default (stored text) and localizes only when asked', () => {

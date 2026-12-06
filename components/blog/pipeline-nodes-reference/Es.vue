@@ -6,7 +6,7 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Gratis vs Pro</h2>
     <p>Los nodos <strong class="text-[#00c853]">Gratis</strong> (17 tipos) cubren lo básico: símbolos, precios, filtro de Kalman, z-score, rebase, fundamentales, valor razonable, gráficos y visualización.</p>
-    <p>Los nodos <strong class="text-[#ff69b4]">Pro</strong> (4 tipos) agregan SMA, EMA, RSI y Pronóstico. USD 9.99 una sola vez, para siempre.</p>
+    <p>Los nodos <strong class="text-[#ff69b4]">Pro</strong> (4 tipos) agregan SMA, EMA, RSI y Pronóstico. USD 9,99 una sola vez, para siempre.</p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
       <h3 class="text-[#2979ff] text-sm font-mono tracking-widest mb-3">NODOS DE ENTRADA</h3>

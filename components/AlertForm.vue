@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
-import { fmtFixed } from '~/utils/format'
+import { fmtFixed, currencySymbol } from '~/utils/format'
 import type { AlertCondition } from '../utils/types'
 import { useToast } from '../composables/useToast'
 
@@ -166,7 +166,7 @@ watch(() => props.refreshKey, () => {
           />
           <div class="mt-1">
             <div v-if="loadingPrice" class="text-[#999] text-[10px] animate-pulse">{{ $t('alerts.loadingPrice') }}</div>
-            <div v-else-if="currentPrice" class="text-[#00c853] text-[10px] font-mono">${{ fmtFixed(currentPrice, locale, 2) }}</div>
+            <div v-else-if="currentPrice" class="text-[#00c853] text-[10px] font-mono">{{ currencySymbol('USD', locale) }}{{ fmtFixed(currentPrice, locale, 2) }}</div>
           </div>
           <div
             v-if="showSearch && symbol.length > 0"
@@ -233,7 +233,7 @@ watch(() => props.refreshKey, () => {
             class="text-sm font-mono font-medium"
             :class="a.type === 'above' ? 'text-[#00c853]' : 'text-[#ff1744]'"
           >
-            {{ a.type === 'above' ? '>' : '<' }} ${{ fmtFixed(a.targetPrice, locale, 2) }}
+            {{ a.type === 'above' ? '>' : '<' }} {{ currencySymbol('USD', locale) }}{{ fmtFixed(a.targetPrice, locale, 2) }}
           </span>
           <span
             v-if="a.triggered"

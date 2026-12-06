@@ -82,7 +82,7 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">El Pipeline: el superpoder de Kalmate</h2>
     <p>
-      A diferencia de las terminales tradicionales, Kalmate incluye un <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">pipeline de datos visual</NuxtLink> donde conectas nodos para armar análisis a tu medida. Arrastra un <strong class="text-white">Símbolo</strong>, conéctalo a un <strong class="text-white">Fuente de precios</strong>, luego a un <strong class="text-white">Filtro de Kalman</strong> y a un <strong class="text-white">Gráfico</strong>, sin programar.
+      A diferencia de las terminales tradicionales, Kalmate incluye un <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">pipeline de datos visual</NuxtLink> donde conectas nodos para armar análisis a tu medida. Arrastra un <strong class="text-white">Símbolo</strong>, conéctalo a un nodo <strong class="text-white">Fuente de precios</strong>, luego a un <strong class="text-white">Filtro de Kalman</strong> y a un <strong class="text-white">Gráfico</strong>, sin programar.
     </p>
     <p>
       17 tipos de nodo son gratuitos y 4 nodos pro (SMA, EMA, RSI, Pronóstico) suman indicadores avanzados y pronósticos.
