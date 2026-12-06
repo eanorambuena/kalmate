@@ -1,8 +1,10 @@
 <script setup lang="ts">
-const { t } = useI18n()
-const PRO = 'PRO'
-const PRICE = 'USD 9.99'
 import { canonicalUrl } from '../../utils/seo'
+import { fmtCurrencyCode } from '../../utils/format'
+const { t, locale } = useI18n()
+const PRO = 'PRO'
+// One-time price, formatted per language (en "USD 9.99", es "USD 9,99").
+const price = computed(() => fmtCurrencyCode(9.99, locale.value, 'USD'))
 import { honorProvider, createCheckout, type CheckoutEvent, type CheckoutState } from '../../utils/billing/checkout'
 
 const canonical = canonicalUrl('/terminal/pricing')
@@ -46,7 +48,7 @@ const methods = computed(() => provider.methods.map(m => ({
   qr: m.qr,
   name: m.id === 'github' ? 'GitHub Sponsors' : t(`pricing.methods.${m.id}.name`),
   desc: t(`pricing.methods.${m.id}.desc`),
-  details: t(`pricing.methods.${m.id}.details`),
+  details: t(`pricing.methods.${m.id}.details`, { price: price.value }),
   actionLabel: t(`pricing.methods.${m.id}.action`),
 })))
 const current = computed(() => methods.value.find(m => m.id === selectedMethod.value))
@@ -104,7 +106,7 @@ const features = computed(() => [
               {{ PRO }}
             </div>
             <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">{{ PRO }}</p>
-            <p class="text-4xl font-bold text-white mb-1">{{ PRICE }}</p>
+            <p class="text-4xl font-bold text-white mb-1">{{ price }}</p>
             <p class="text-[#aaa] text-sm mb-1">{{ $t('pricing.once') }}</p>
             <p class="text-[#aaa] text-sm mb-6">{{ $t('pricing.unlock') }}</p>
             <button
@@ -185,7 +187,7 @@ const features = computed(() => [
             <img :src="current.qr" :alt="'QR MACH'" class="w-48 h-48 mx-auto rounded-lg mb-4">
             <p class="text-[#aaa] text-xs mb-1 text-center">{{ $t('pricing.manual') }}</p>
             <p class="text-white font-mono text-sm break-all text-center">{{ current.email }}</p>
-            <p class="text-[#aaa] text-xs mt-2 text-center">{{ $t('pricing.amount') }}</p>
+            <p class="text-[#aaa] text-xs mt-2 text-center">{{ $t('pricing.amount', { price }) }}</p>
           </div>
 
           <a

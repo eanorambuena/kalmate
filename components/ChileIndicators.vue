@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import type { ChileIndicator } from '~/utils/types'
 import { fmtNumber, fmtDate } from '~/utils/format'
+import { chileIndicatorKey } from '~/utils/chile'
 
-const { locale } = useI18n()
+const { t, te, locale } = useI18n()
+
+/** Translated indicator name; unknown codes keep the source name without its parenthetical. */
+function indicatorName(ind: ChileIndicator): string {
+  const key = chileIndicatorKey(ind.codigo)
+  if (key && te(key)) return t(key)
+  return ind.nombre.replace(/\(.*?\)/, '').trim()
+}
 
 const FORMAT_CONFIG: Record<string, { decimals: number; suffix?: string }> = {
   uf: { decimals: 0 },
@@ -96,7 +104,7 @@ onMounted(() => {
       >
         <div class="flex items-center gap-2 mb-1">
           <span class="text-[10px] font-mono font-bold bg-[#0d47a1] text-white px-1.5 py-0.5 rounded">{{ ICONS[ind.codigo] || ind.codigo }}</span>
-          <span class="text-xs text-[#bbb] font-sans font-medium truncate">{{ ind.nombre.replace(/\(.*?\)/, '').trim() }}</span>
+          <span class="text-xs text-[#bbb] font-sans font-medium truncate">{{ indicatorName(ind) }}</span>
         </div>
         <div class="text-lg font-mono font-bold mt-1 tracking-tight text-white">
           {{ formatVal(ind) }}

@@ -32,6 +32,7 @@ const ALLOWED_WORDS = new Set([
 /** Keys where the Spanish word is the normal word too (cognates / loan words). Keep short and justified. */
 const ALLOWED_KEYS = new Set<string>([
   'node.chartAria', // "series" is also Spanish
+  'chile.names.euro', // "Euro" is the same word in Spanish
 ])
 
 /** True when a value may equal English without being a translation gap. */
