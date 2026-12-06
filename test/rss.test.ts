@@ -2,16 +2,16 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
 // Mock Nitro/H3 globals for test context
-globalThis.defineEventHandler = (fn: any) => fn
+;(globalThis as any).defineEventHandler = (fn: any) => fn
 let capturedType = ''
-globalThis.setHeader = (event: any, name: string, value: string) => {
+;(globalThis as any).setHeader = (event: any, name: string, value: string) => {
   capturedType = value
 }
 
 describe('RSS feed', () => {
   it('defineEventHandler recibe event y retorna XML valido', async () => {
     const { default: handler } = await import('../server/api/rss.get.ts')
-    const result = await handler({})
+    const result = await handler({} as any)
 
     assert.ok(typeof result === 'string', 'debe retornar string')
     assert.ok(result.startsWith('<?xml'), 'debe comenzar con XML declaration')

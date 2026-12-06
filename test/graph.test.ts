@@ -87,7 +87,7 @@ describe('graphSignature', () => {
   it('changes when an edge is added, removed or rewired', () => {
     const base = graphSignature([sym, feed, sma], edges)
     assert.notEqual(graphSignature([sym, feed, sma], edges.slice(0, 1)), base)
-    const rewired = [edges[0], { ...edges[1], targetHandle: 'other' }]
+    const rewired = [edges[0]!, { ...edges[1]!, targetHandle: 'other' }]
     assert.notEqual(graphSignature([sym, feed, sma], rewired), base)
   })
 
@@ -177,20 +177,20 @@ describe('withConnection', () => {
   it('adds an edge with an edgeId and the standard style', () => {
     const out = withConnection([], { source: 'a', sourceHandle: 'out', target: 'b', targetHandle: 'in' })
     assert.equal(out.length, 1)
-    assert.equal(out[0].id, 'e-a-out-b-in')
-    assert.equal(out[0].source, 'a')
-    assert.equal(out[0].target, 'b')
-    assert.equal(out[0].sourceHandle, 'out')
-    assert.equal(out[0].targetHandle, 'in')
-    assert.deepEqual(out[0].style, { stroke: '#555', strokeWidth: 2 })
+    assert.equal(out[0]!.id, 'e-a-out-b-in')
+    assert.equal(out[0]!.source, 'a')
+    assert.equal(out[0]!.target, 'b')
+    assert.equal(out[0]!.sourceHandle, 'out')
+    assert.equal(out[0]!.targetHandle, 'in')
+    assert.deepEqual(out[0]!.style, { stroke: '#555', strokeWidth: 2 })
   })
 
   it('replaces an existing edge into the same input (one edge per input)', () => {
     const before = withConnection([], { source: 'a', sourceHandle: 'out', target: 'chart', targetHandle: 'mainSeries' })
     const after = withConnection(before, { source: 'b', sourceHandle: 'out2', target: 'chart', targetHandle: 'mainSeries' })
     assert.equal(after.length, 1)
-    assert.equal(after[0].source, 'b')
-    assert.equal(after[0].id, 'e-b-out2-chart-mainSeries')
+    assert.equal(after[0]!.source, 'b')
+    assert.equal(after[0]!.id, 'e-b-out2-chart-mainSeries')
   })
 
   it('keeps edges into other inputs of the same node', () => {
@@ -208,9 +208,9 @@ describe('withConnection', () => {
 
   it('swaps a reversed drag before storing it', () => {
     const out = withConnection([], { source: 'b', sourceHandle: 'left:priceSeries', target: 'a', targetHandle: 'right:smaSeries' })
-    assert.equal(out[0].source, 'a')
-    assert.equal(out[0].target, 'b')
-    assert.equal(out[0].targetHandle, 'priceSeries')
+    assert.equal(out[0]!.source, 'a')
+    assert.equal(out[0]!.target, 'b')
+    assert.equal(out[0]!.targetHandle, 'priceSeries')
   })
 })
 
@@ -220,7 +220,7 @@ describe('stripResults', () => {
       ...feed,
       data: { ...feed.data, result: { priceSeries: Array.from({ length: 1000 }, (_, i) => ({ timestamp: i, value: i })) } },
     }
-    const [out] = stripResults([withResult])
+    const out = stripResults([withResult])[0]!
     assert.equal('result' in out.data, false)
     assert.equal(out.id, feed.id)
     assert.deepEqual(out.position, feed.position)
@@ -235,7 +235,7 @@ describe('stripResults', () => {
   })
 
   it('leaves nodes without a result unchanged in content', () => {
-    const [out] = stripResults([sma])
+    const out = stripResults([sma])[0]!
     assert.deepEqual(out.data, sma.data)
   })
 })

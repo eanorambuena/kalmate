@@ -28,8 +28,8 @@ for (const [code, msgs] of [['es', es]] as const) {
   test(`${code} keeps every {placeholder} and has no empty text`, () => {
     for (const k of Object.keys(EN)) {
       if (!(k in L)) continue
-      assert.deepEqual(params(L[k]), params(EN[k]), `${code}:${k}`)
-      assert.ok(EN[k] === '' || L[k].trim() !== '', `${code}:${k} is empty`)
+      assert.deepEqual(params(L[k]!), params(EN[k]!), `${code}:${k}`)
+      assert.ok(EN[k] === '' || L[k]!.trim() !== '', `${code}:${k} is empty`)
     }
   })
 }

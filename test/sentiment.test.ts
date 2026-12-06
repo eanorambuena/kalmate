@@ -38,7 +38,7 @@ describe('headlineSentiment', () => {
 describe('averageSentiment', () => {
   it('is the mean of per-headline scores', () => {
     const headlines = ['record profit', 'lawsuit filed', 'annual meeting']
-    const expected = (headlineSentiment(headlines[0]) + headlineSentiment(headlines[1]) + headlineSentiment(headlines[2])) / 3
+    const expected = (headlineSentiment(headlines[0]!) + headlineSentiment(headlines[1]!) + headlineSentiment(headlines[2]!)) / 3
     assert.equal(averageSentiment(headlines), expected)
   })
 

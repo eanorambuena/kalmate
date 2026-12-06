@@ -35,7 +35,7 @@ describe('validatePlan', () => {
 
   it('rejects an unknown node type', () => {
     const p = validPlan()
-    p.nodes[1].type = 'telegramOutput'
+    p.nodes[1]!.type = 'telegramOutput'
     assert.equal(validatePlan(p).ok, false)
   })
 
@@ -53,25 +53,25 @@ describe('validatePlan', () => {
 
   it('rejects edge indices that are out of range, fractional or equal', () => {
     const outOfRange = validPlan()
-    outOfRange.edges[0].target = 9
+    outOfRange.edges[0]!.target = 9
     assert.equal(validatePlan(outOfRange).ok, false)
 
     const fractional = validPlan()
-    fractional.edges[0].source = 0.5
+    fractional.edges[0]!.source = 0.5
     assert.equal(validatePlan(fractional).ok, false)
 
     const selfLoop = validPlan()
-    selfLoop.edges[0].target = 0
+    selfLoop.edges[0]!.target = 0
     assert.equal(validatePlan(selfLoop).ok, false)
   })
 
   it('rejects handles that the node does not declare', () => {
     const badSource = validPlan()
-    badSource.edges[0].sourceHandle = 'price'
+    badSource.edges[0]!.sourceHandle = 'price'
     assert.equal(validatePlan(badSource).ok, false)
 
     const badTarget = validPlan()
-    badTarget.edges[1].targetHandle = 'overlayD'
+    badTarget.edges[1]!.targetHandle = 'overlayD'
     assert.equal(validatePlan(badTarget).ok, false)
   })
 
@@ -89,7 +89,7 @@ describe('validatePlan', () => {
     }
     // rsiValue/smaSeries types are signal/series; both are accepted by 'any' inputs.
     assert.deepEqual(validatePlan(p), { ok: true })
-    p.edges[1].targetHandle = 'inX'
+    p.edges[1]!.targetHandle = 'inX'
     assert.equal(validatePlan(p).ok, false)
   })
 

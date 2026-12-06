@@ -70,9 +70,9 @@ describe('fairValueFromMultiples', () => {
     const r = fairValueFromMultiples(prices, points, { eps: 5, bookValuePerShare: null })
     assert.equal(r.fairValueSeries.length, 10)
     const ts = r.fairValueSeries.map(p => p.timestamp)
-    assert.ok(ts.every((t, i) => i === 0 || t > ts[i - 1]))
+    assert.ok(ts.every((t, i) => i === 0 || t > ts[i - 1]!))
     assert.equal(ts[0], Date.parse(asOfs(10)[0] + 'T00:00:00Z'))
-    assert.equal(r.fairValueSeries[0].value, 80)
+    assert.equal(r.fairValueSeries[0]!.value, 80)
   })
 
   it('returns an error for an empty price series', () => {
