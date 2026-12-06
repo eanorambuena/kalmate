@@ -77,7 +77,7 @@ conflict there is a one-line fix.
 - [ ] Lower these files in `test/i18n-baseline.json` to 0
 
 ### PR E — blog (`feat/i18n-blog`)
-- [ ] Each article body lives in `components/blog/<slug>/{En,Es,Pt}.vue`; the page picks one by locale
+- [ ] Each article body lives in `components/blog/<slug>/{En,Es}.vue`; the page picks one by locale
 - [ ] Blog index cards, titles and SEO meta per language
 - [ ] Node names in articles match the names shown in the editor (from PR B keys)
 - [ ] Scanner skips `components/blog/**` (it is already per-language content); pages drop to 0

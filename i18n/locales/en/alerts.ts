@@ -18,6 +18,6 @@ export default {
   "empty": "No alerts configured.",
   "notification": {
     "title": "Alert triggered",
-    "body": "{symbol} {op} ${target}, now ${price}"
+    "body": "{symbol} {op} {target}, now {price}"
   }
 }

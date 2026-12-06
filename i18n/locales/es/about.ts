@@ -15,7 +15,7 @@ export default {
     "screener": "Buscador inteligente",
     "screenerDesc": "Encuentra oportunidades entre miles de instrumentos",
     "pipeline": "Pipeline de datos",
-    "pipelineDesc": "Crea flujos de análisis personalizados con nodos visuales"
+    "pipelineDesc": "Crea pipelines de análisis personalizados con nodos visuales"
   },
   "osTitle": "Código abierto",
   "os": "Kalmate es de código abierto y gratis para siempre. Puedes contribuir, reportar problemas o hacer un fork del proyecto en GitHub.",

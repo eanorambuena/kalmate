@@ -25,6 +25,7 @@ export default {
     "alerts": "Alertas",
     "screener": "Buscador",
     "search": "Buscar",
+    "searchKeys": "/ o g",
     "reload": "Recargar",
     "help": "Ayuda",
     "close": "Pulsa ? o Escape para cerrar"

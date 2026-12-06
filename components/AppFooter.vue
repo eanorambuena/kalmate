@@ -93,7 +93,7 @@
     <div class="bg-[#111] border border-[#333] rounded-2xl p-8 max-w-md w-full shadow-2xl">
       <button class="absolute top-4 right-4 text-[#ccc] hover:text-white text-lg cursor-pointer" @click="showFintualModal = false">✕</button>
       <div class="text-center">
-        <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4 bg-[#6366f1]/10 text-[#6366f1]">F</div>
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4 bg-[#6366f1]/10 text-[#6366f1]">{{ $t('footer.fintualMark') }}</div>
         <h3 class="text-white font-bold text-lg mb-3">{{ $t('footer.fintualLabel') }}</h3>
         <p class="text-[#ccc] text-sm leading-relaxed mb-4">
           <i18n-t keypath="footer.fintual.builtBy" tag="span"><template #name><strong class="text-white">{{ author }}</strong></template></i18n-t>

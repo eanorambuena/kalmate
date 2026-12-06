@@ -1,6 +1,6 @@
 export default defineNuxtPlugin(() => {
   const router = useRouter()
-  const { t } = (useNuxtApp().$i18n as any)
+  const { t } = useNuxtApp().$i18n
 
   function handler(e: KeyboardEvent) {
     if ((e.target as HTMLElement)?.matches('input, textarea, select')) return
@@ -26,7 +26,7 @@ export default defineNuxtPlugin(() => {
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.portfolio')}</span><span class="text-[#00c853] font-mono">2</span></div>
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.alerts')}</span><span class="text-[#00c853] font-mono">3</span></div>
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.screener')}</span><span class="text-[#00c853] font-mono">4</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.search')}</span><span class="text-[#00c853] font-mono">/ , g</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.search')}</span><span class="text-[#00c853] font-mono">${t('common.shortcuts.searchKeys')}</span></div>
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.reload')}</span><span class="text-[#00c853] font-mono">r</span></div>
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.help')}</span><span class="text-[#00c853] font-mono">?</span></div>
             </div>

@@ -11,7 +11,7 @@ export default {
   },
   "connect": {
     "title": "Conectar nodos",
-    "text": "Arrastra desde un puerto de salida (verde) a uno de entrada (azul) para conectar nodos. El flujo va de izquierda a derecha."
+    "text": "Arrastra desde un puerto de salida (verde) a uno de entrada (azul) para conectar nodos. El pipeline va de izquierda a derecha."
   },
   "nodes": {
     "title": "Nodos disponibles",

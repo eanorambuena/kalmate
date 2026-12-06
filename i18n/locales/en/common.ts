@@ -25,6 +25,7 @@ export default {
     "alerts": "Alerts",
     "screener": "Screener",
     "search": "Search",
+    "searchKeys": "/ or g",
     "reload": "Reload",
     "help": "Help",
     "close": "Press ? or Escape to close"
