@@ -1,6 +1,11 @@
 import { test as base, expect, type Page } from '@playwright/test'
 import { mockApi, type MockApi } from './mock'
 
+interface Options {
+  /** Uncaught page errors (message substrings) a test knowingly lives with; pin each one in its own test.fail test. */
+  ignoredPageErrors: string[]
+}
+
 interface Fixtures {
   /** In-memory API plus blocked third parties. Mutate its state before navigating to seed a test. */
   api: MockApi
@@ -8,18 +13,16 @@ interface Fixtures {
   pageErrors: string[]
 }
 
-export const test = base.extend<Fixtures>({
+export const test = base.extend<Fixtures & Options>({
+  ignoredPageErrors: [[], { option: true }],
   // Auto: every test is offline and deterministic whether or not it inspects the mock.
   api: [async ({ page }, use) => {
     await use(await mockApi(page))
   }, { auto: true }],
-  pageErrors: [async ({ page }, use) => {
+  pageErrors: [async ({ page, ignoredPageErrors }, use) => {
     const errors: string[] = []
     page.on('pageerror', (e) => {
-      // Known product bug: SearchBar.vue calls setTimeout from its template (@blur), which Vue cannot resolve.
-      // Remove this filter together with the fix.
-      if (e.message.includes('_ctx.setTimeout is not a function')) return
-      errors.push(e.message)
+      if (!ignoredPageErrors.some(m => e.message.includes(m))) errors.push(e.message)
     })
     await use(errors)
     expect(errors, 'uncaught page errors').toEqual([])
@@ -45,8 +48,10 @@ export async function open(page: Page, path: string) {
 export async function settle(page: Page) {
   // Dev mode lazily loads chunks (and may reload once after optimizing dependencies); let that settle.
   await page.waitForLoadState('networkidle')
+  // Hydrated = the Vue app is mounted on #__nuxt and Nuxt finished hydrating (dev exposes useNuxtApp globally).
   await page.waitForFunction(() => {
+    const mounted = !!(document.querySelector('#__nuxt') as any)?.__vue_app__
     const nuxt = (window as any).useNuxtApp?.()
-    return nuxt ? nuxt.isHydrating === false : document.readyState === 'complete'
+    return mounted && (nuxt ? nuxt.isHydrating === false : document.readyState === 'complete')
   })
 }

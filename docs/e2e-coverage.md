@@ -63,6 +63,7 @@ English UI text, because the suite runs in English.
 | --- | --- | --- |
 | `search.pick-result` | `e2e/search.spec.ts` | typing in the header search lists matches and picking one opens the stock |
 | `search.no-results` | `e2e/search.spec.ts` | an unknown query shows the empty message |
+| `search.blur-error` | `e2e/search.spec.ts` | leaving the search box raises no uncaught error |
 
 ### Screener
 
@@ -115,6 +116,9 @@ English UI text, because the suite runs in English.
 | `pipeline.plan-add` | `e2e/pipeline.spec.ts` | "Add next to it" keeps the current nodes and appends the new plan |
 | `pipeline.plan-cancel` | `e2e/pipeline.spec.ts` | cancelling the Replace/Add choice leaves the canvas unchanged |
 | `pipeline.save-load` | `e2e/pipeline.spec.ts` | a named pipeline can be saved, cleared away and loaded back |
+| `pipeline.saver-rename` | `e2e/pipeline.spec.ts` | a saved pipeline can be renamed |
+| `pipeline.saver-delete` | `e2e/pipeline.spec.ts` | a saved pipeline can be deleted from the list |
+| `pipeline.saver-download` | `e2e/pipeline.spec.ts` | a saved pipeline downloads as a .pipeline.json file |
 
 ### Billing: pricing, payment steps and the Pro gate
 
@@ -226,5 +230,21 @@ the moment it is fixed, which is the signal to delete the `test.fail` line.
   markup (Free) wins over hydration and a Pro user sees "Upgrade" again.
 - `i18n.switcher-reload-value`: after a reload the language `<select>` shows EN while the page is in the chosen
   language.
-- `SearchBar.vue` calls `setTimeout` from its template, which throws `_ctx.setTimeout is not a function` on blur.
-  `e2e/support/fixtures.ts` filters that one error so the rest of the suite can assert "no uncaught page errors".
+- `search.blur-error`: `SearchBar.vue` calls `setTimeout` from its template, which throws
+  `_ctx.setTimeout is not a function` on blur. `search.pick-result` tolerates exactly that error through the
+  `ignoredPageErrors` fixture option, every other test fails on any uncaught page error.
+
+## Pro activation today
+
+Pro is activated by the "I donated, activate Pro" button and stored in `localStorage` (`kalmate-plan`) only; there is
+no server-side check and nothing to verify a payment. The `billing.*` tests describe that behaviour. PR H changes how
+Pro is granted, and these tests must be updated with it.
+
+## Determinism rules
+
+- Cold dev server: `e2e/support/global-setup.ts` visits every route twice (API mocked) before the first test, and
+  `open()`/`settle()` wait for network idle, a mounted Vue app and `isHydrating === false` before any interaction.
+- Fonts: visual tests inject the bundled DejaVu Sans / Sans Mono (`e2e/fixtures/fonts`, free license in
+  `LICENSE-DejaVu.txt`) for every element, and register them under the name the chart canvas asks for, so the
+  baselines do not depend on the machine's fonts.
+- Waiting: no fixed sleeps in the visual spec; waits are state based (`expect.poll`, locators, `document.fonts`).

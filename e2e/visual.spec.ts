@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
 import { test, expect, open } from './support/fixtures'
+import { forceBundledFonts } from './support/fonts'
 
 const STYLE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'support', 'visual.css')
 const NOW = '2026-12-04T12:00:00Z'
@@ -14,6 +15,7 @@ const PHONE = { width: 390, height: 844 }
 test.beforeEach(async ({ page }) => {
   // Frozen wall clock: relative times ("2h ago") and "Updated ..." labels never change between runs.
   await page.clock.setFixedTime(new Date(NOW))
+  await forceBundledFonts(page)
 })
 
 /** Time-dependent or live regions are painted over so they cannot cause diffs. */
@@ -26,6 +28,8 @@ function masks(page: Page) {
 
 async function snap(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready)
+  // The bundled faces must be the ones actually painted, never a system fallback.
+  await expect.poll(() => page.evaluate(() => document.fonts.check('12px "E2E Sans"') && document.fonts.check('12px "E2E Mono"'))).toBe(true)
   await expect(page).toHaveScreenshot(`${name}.png`, {
     stylePath: STYLE,
     mask: masks(page),
@@ -37,7 +41,17 @@ async function snap(page: Page, name: string) {
 
 async function settleChart(page: Page) {
   await expect(page.locator('canvas').first()).toBeVisible()
-  await page.waitForTimeout(800)
+}
+
+/** Resolves once the element's bounding box stops changing between two polls (animations and fit-view done). */
+async function stable(page: Page, selector: string) {
+  let last = ''
+  await expect.poll(async () => {
+    const now = await page.locator(selector).first().evaluate(el => JSON.stringify(el.getBoundingClientRect()))
+    const same = now === last
+    last = now
+    return same
+  }, { intervals: [100, 200, 300] }).toBe(true)
 }
 
 async function pipelineWithTemplate(page: Page) {
@@ -45,7 +59,8 @@ async function pipelineWithTemplate(page: Page) {
   await page.getByTestId('template-price-and-trend').click()
   await expect(page.locator('.vue-flow__node')).toHaveCount(4)
   await expect(page.locator('.vue-flow__node[data-id^="chartOutput-"] canvas').first()).toBeVisible()
-  await page.waitForTimeout(1200) // fit-view animation and chart paint
+  await stable(page, '.vue-flow__viewport')
+  await stable(page, '.vue-flow__node[data-id^="chartOutput-"]')
 }
 
 async function pricingMethods(page: Page) {

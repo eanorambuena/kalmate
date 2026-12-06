@@ -216,3 +216,38 @@ test('pipeline.save-load: a named pipeline can be saved, cleared away and loaded
   await expect(nodes(page)).toHaveCount(4)
   await expect(edges(page)).toHaveCount(4)
 })
+
+/** Opens the saver with one saved pipeline called "My trend". */
+async function withSavedPipeline(page: Page) {
+  await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
+  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('kalmate-pipeline'))).toBe(true)
+  await page.getByTestId('saver-toggle').click()
+  await page.getByTestId('saver-name').fill('My trend')
+  await page.getByTestId('saver-save').click()
+  await expect(page.getByTestId('saver-load')).toHaveText('My trend')
+}
+
+test('pipeline.saver-rename: a saved pipeline can be renamed', async ({ page }) => {
+  await withSavedPipeline(page)
+  await page.getByTestId('saver-load').hover()
+  await page.getByTestId('saver-rename').click()
+  await page.getByTestId('saver-rename-input').fill('Renamed')
+  await page.getByTestId('saver-rename-ok').click()
+  await expect(page.getByTestId('saver-load')).toHaveText('Renamed')
+})
+
+test('pipeline.saver-delete: a saved pipeline can be deleted from the list', async ({ page }) => {
+  await withSavedPipeline(page)
+  await page.getByTestId('saver-load').hover()
+  await page.getByTestId('saver-delete').click()
+  await expect(page.getByTestId('saver-load')).toHaveCount(0)
+})
+
+test('pipeline.saver-download: a saved pipeline downloads as a .pipeline.json file', async ({ page }) => {
+  await withSavedPipeline(page)
+  await page.getByTestId('saver-load').hover()
+  const download = page.waitForEvent('download')
+  await page.getByTestId('saver-download').click()
+  expect((await download).suggestedFilename()).toBe('My_trend.pipeline.json')
+})
