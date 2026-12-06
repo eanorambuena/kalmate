@@ -9,6 +9,10 @@ export interface ApiCall { method: string; path: string; query: Record<string, s
 export interface MockApi {
   portfolio: Holding[]
   alerts: AlertRow[]
+  /** The signed-in account, or null when signed out. Starts signed in so the portfolio and alert specs run. */
+  user: { username: string; plan: 'free' | 'pro' } | null
+  /** Usernames already taken, for the register flow. */
+  takenUsernames: Set<string>
   calls: ApiCall[]
   /** Reply of /api/generate-pipeline. Return null to answer 500 (the app then falls back to its local generator). */
   generatePlan: (() => unknown) | null
@@ -64,6 +68,14 @@ function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, headers: JSON_HEADERS, body: JSON.stringify(body) })
 }
 
+/** Same shape as the server's apiError: a message plus a stable `data.code` the UI translates. */
+function apiFailure(route: Route, status: number, code: string, statusMessage: string) {
+  return json(route, { statusCode: status, statusMessage, data: { code } }, status)
+}
+
+/** The single password the mock accepts; any other password is "wrong". */
+export const MOCK_PASSWORD = 'correct-horse'
+
 export const DEFAULT_PLAN = {
   nodes: [
     { type: 'symbolInput', data: { symbol: 'MSFT' } },
@@ -84,6 +96,8 @@ export async function mockApi(page: Page): Promise<MockApi> {
   const api: MockApi = {
     portfolio: [],
     alerts: [],
+    user: { username: 'e2e-user', plan: 'free' },
+    takenUsernames: new Set(['taken-user']),
     calls: [],
     generatePlan: () => DEFAULT_PLAN,
     failQuotes: new Set(),
@@ -124,6 +138,31 @@ export async function mockApi(page: Page): Promise<MockApi> {
     }
     if (path === '/api/news') return json(route, NEWS)
     if (path === '/api/indicadores-chile') return json(route, CHILE)
+
+    if (path === '/api/auth/me') return json(route, { user: api.user })
+    if (path === '/api/auth/logout') {
+      api.user = null
+      return json(route, { success: true })
+    }
+    if (path === '/api/auth/login') {
+      if (body?.password !== MOCK_PASSWORD || body?.username !== 'e2e-user') {
+        return apiFailure(route, 401, 'invalidCredentials', 'Wrong username or password')
+      }
+      api.user = { username: 'e2e-user', plan: 'free' }
+      return json(route, { id: 'u-e2e', username: 'e2e-user' })
+    }
+    if (path === '/api/auth/register') {
+      const name = String(body?.username ?? '').toLowerCase()
+      if (api.takenUsernames.has(name)) return apiFailure(route, 409, 'usernameTaken', 'That username is taken')
+      api.takenUsernames.add(name)
+      api.user = { username: name, plan: 'free' }
+      return json(route, { id: `u-${name}`, username: name })
+    }
+
+    // Per-account data needs a session, like the server (401 with the same code).
+    if ((path.startsWith('/api/portfolio') || path.startsWith('/api/alerts')) && !api.user) {
+      return apiFailure(route, 401, 'authRequired', 'Sign in to continue')
+    }
 
     if (path === '/api/portfolio') {
       if (method === 'POST') {

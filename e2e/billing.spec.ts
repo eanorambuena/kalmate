@@ -4,6 +4,12 @@ import { test, expect, open, settle } from './support/fixtures'
 import { DEFAULT_PLAN } from './support/mock'
 import type { Page } from '@playwright/test'
 
+// These flows test the anonymous plan (cookie and localStorage). A signed-in account's plan is stored on
+// the server and cannot be changed locally; that rule is covered by auth.plan-locked in auth.spec.ts.
+test.beforeEach(({ api }) => {
+  api.user = null
+})
+
 const nodes = (page: Page) => page.locator('.vue-flow__node')
 const plan = (page: Page) => page.evaluate(() => localStorage.getItem('kalmate-plan'))
 const modal = (page: Page) => page.getByTestId('pro-modal')

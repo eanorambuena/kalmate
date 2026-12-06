@@ -21,6 +21,33 @@
       </nav>
     </div>
     <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-2 text-xs" data-testid="account-indicator">
+        <!-- Narrow screens keep only the icon so the nav has room; the name and plan show from 2xl. -->
+        <template v-if="account.user.value">
+          <span class="hidden 2xl:inline max-w-[8rem] truncate text-[#ccc]" :title="account.user.value.username">{{ account.user.value.username }}</span>
+          <span class="hidden 2xl:inline text-[10px] font-mono text-[#00c853]" data-testid="account-plan">{{ (account.user.value.plan ?? 'free').toUpperCase() }}</span>
+          <button
+            type="button"
+            class="whitespace-nowrap rounded-md px-2 py-1 text-[#ccc] hover:bg-white/5 hover:text-white"
+            :aria-label="$t('account.signOut')"
+            :title="$t('account.signOut')"
+            @click="account.logout()"
+          >
+            <span class="hidden 2xl:inline">{{ $t('account.signOut') }}</span>
+            <span class="2xl:hidden" aria-hidden="true">⎋</span>
+          </button>
+        </template>
+        <NuxtLink
+          v-else
+          to="/login"
+          class="whitespace-nowrap rounded-md px-2 py-1 text-[#00c853] hover:bg-white/5"
+          :aria-label="$t('account.signIn')"
+          :title="$t('account.signIn')"
+        >
+          <span class="hidden 2xl:inline">{{ $t('account.signIn') }}</span>
+          <span class="2xl:hidden" aria-hidden="true">👤</span>
+        </NuxtLink>
+      </div>
       <LanguageSwitcher class="hidden xl:block" testid="language-switcher" />
       <button
         class="xl:hidden text-[#ccc] hover:text-white transition-colors p-1"
@@ -113,6 +140,10 @@ import { monetization } from '../utils/monetization'
 
 const route = useRoute()
 const mobileOpen = ref(false)
+
+// The header is on every page, so it is the one place that asks the server who is signed in.
+const account = useAccount()
+onMounted(() => { account.refresh() })
 
 const navLinks: Array<{ to: string, label: string, key: string, icon: string, primary?: boolean }> = [
   { to: '/terminal', label: 'nav.market', key: '1', icon: '📊', primary: true },

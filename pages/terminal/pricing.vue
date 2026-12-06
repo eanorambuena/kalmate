@@ -12,6 +12,7 @@ const canonical = canonicalUrl('/terminal/pricing')
 usePageSeo('pricing', { canonical })
 
 const { plan, setPlan } = usePlan()
+const account = useAccount()
 const provider = honorProvider
 // The machine holds the state; this ref mirrors it so the template re-renders.
 const machine = createCheckout(provider, setPlan)
@@ -68,6 +69,11 @@ const features = computed(() => [
 <template>
   <div class="min-h-screen bg-[#0a0a0a] py-16 px-6">
     <div class="max-w-4xl mx-auto">
+
+      <!-- Signed in: the account's stored plan is the only plan, so say so instead of a silent no-op. -->
+      <p v-if="account.user.value" class="mb-6 text-center text-xs text-[#ccc]" data-testid="account-plan-note">
+        {{ $t('account.planManagedNote') }}
+      </p>
 
       <!-- Plans -->
       <div v-if="step === 'plans'" data-testid="pricing-plans">

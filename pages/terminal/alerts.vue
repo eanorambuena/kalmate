@@ -5,8 +5,13 @@ const canonical = canonicalUrl('/terminal/alerts')
 
 usePageSeo('alerts', { canonical })
 
+const { user, ready } = useAccount()
 const { startPolling, isPolling, refreshKey } = useAlerts()
-onMounted(() => startPolling(30000))
+
+// Polling calls /api/alerts/check, which needs a session, so it starts only once an account is known.
+watch(user, (current) => {
+  if (current && !isPolling.value) startPolling(30000)
+}, { immediate: true })
 </script>
 
 <template>
@@ -17,5 +22,6 @@ onMounted(() => startPolling(30000))
       {{ isPolling ? $t('header.live') : $t('alerts.off') }}
     </span>
   </div>
-  <AlertForm :refresh-key="refreshKey" />
+  <AlertForm v-if="user" :refresh-key="refreshKey" />
+  <SignInPrompt v-else-if="ready" :title="$t('account.promptAlertsTitle')" />
 </template>

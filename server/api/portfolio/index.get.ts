@@ -1,5 +1,7 @@
+import { requireUser } from '../../utils/auth'
 import { getPortfolio } from '../../../utils/store'
 
 export default defineEventHandler(async (event) => {
-  return getPortfolio(event.context.cloudflare?.env)
+  const user = await requireUser(event)
+  return getPortfolio(user.id, event.context.cloudflare?.env)
 })

@@ -31,6 +31,7 @@ import nodes from './en/nodes.ts'
 import engine from './en/engine.ts'
 import legal from './en/legal.ts'
 import seo from './en/seo.ts'
+import account from './en/account.ts'
 
 export default {
   common,
@@ -65,4 +66,5 @@ export default {
   engine,
   legal,
   seo,
+  account,
 }
