@@ -1,9 +1,10 @@
-import { test, expect, open } from './support/fixtures'
+import { test, expect, open, settle } from './support/fixtures'
 
 test('screener.initial: opening the screener runs the default query and lists results', async ({ page, api }) => {
   await open(page, '/terminal/screener')
   await expect(page.getByRole('link', { name: 'NVDA' })).toBeVisible()
   expect(api.callsTo('/api/screener')[0]!.query).toMatchObject({ q: 'technology stocks', sortBy: 'regularMarketChange', sortDir: 'desc' })
+  expect(api.callsTo('/api/screener')).toHaveLength(1)
 })
 
 test('screener.presets: a preset button re-runs the screen with its query and sort', async ({ page, api }) => {
@@ -12,6 +13,8 @@ test('screener.presets: a preset button re-runs the screen with its query and so
   await expect.poll(() => api.callsTo('/api/screener').length).toBe(2)
   expect(api.callsTo('/api/screener')[1]!.query).toMatchObject({ q: 'stock market', sortBy: 'regularMarketChangePercent', sortDir: 'asc' })
   await expect(page.locator('#scr-query')).toHaveValue('stock market')
+  await expect(page.getByRole('button', { name: 'Top Losers' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Top Gainers' })).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('screener.filters: custom price range, sort and order are sent when pressing SCREEN', async ({ page, api }) => {
@@ -28,8 +31,71 @@ test('screener.filters: custom price range, sort and order are sent when pressin
   })
 })
 
+test('screener.url: filters live in the URL and survive a reload', async ({ page, api }) => {
+  await open(page, '/terminal/screener?q=banks&min=10&max=250&sort=marketCap&dir=asc')
+  await expect(page.getByRole('link', { name: 'NVDA' })).toBeVisible()
+  expect(api.callsTo('/api/screener').at(-1)!.query).toMatchObject({
+    q: 'banks', minPrice: '10', maxPrice: '250', sortBy: 'marketCap', sortDir: 'asc',
+  })
+  await expect(page.locator('#scr-min')).toHaveValue('10')
+  await expect(page.getByRole('button', { name: /Search: banks/ })).toBeVisible()
+
+  await page.locator('#scr-query').fill('chips')
+  await page.locator('#scr-query').press('Enter')
+  await expect(page).toHaveURL(/[?&]q=chips/)
+
+  await page.reload()
+  await settle(page)
+  await expect(page.locator('#scr-query')).toHaveValue('chips')
+  expect(api.callsTo('/api/screener').at(-1)!.query).toMatchObject({ q: 'chips', minPrice: '10' })
+})
+
+test('screener.url-reset: removing a chip and resetting clear the filter from the URL', async ({ page }) => {
+  await open(page, '/terminal/screener?q=banks&min=10')
+  await page.getByRole('button', { name: 'Remove filter: Min price: 10' }).click()
+  await expect(page).not.toHaveURL(/min=/)
+  await expect(page.locator('#scr-min')).toHaveValue('')
+  await page.getByRole('button', { name: 'Reset filters' }).first().click()
+  await expect(page).toHaveURL(/\/terminal\/screener$/)
+  await expect(page.locator('#scr-query')).toHaveValue('technology stocks')
+})
+
+test('screener.sort: clicking a column header sorts the request and sets aria-sort', async ({ page, api }) => {
+  await open(page, '/terminal/screener')
+  const price = page.getByRole('columnheader', { name: 'PRICE' })
+  await expect(price).toHaveAttribute('aria-sort', 'none')
+  await price.getByRole('button').click()
+  await expect(price).toHaveAttribute('aria-sort', 'descending')
+  expect(api.callsTo('/api/screener').at(-1)!.query).toMatchObject({ sortBy: 'regularMarketPrice', sortDir: 'desc' })
+  await price.getByRole('button').click()
+  await expect(price).toHaveAttribute('aria-sort', 'ascending')
+  expect(api.callsTo('/api/screener').at(-1)!.query).toMatchObject({ sortBy: 'regularMarketPrice', sortDir: 'asc' })
+  await expect(page.getByRole('columnheader', { name: 'CHANGE', exact: true })).toHaveAttribute('aria-sort', 'none')
+})
+
+test('screener.empty: no matches shows the empty state with a hint and a reset action', async ({ page }) => {
+  await page.route('**/api/screener**', route => route.fulfill({ json: [] }))
+  await open(page, '/terminal/screener?q=nothing-matches')
+  await expect(page.getByText('No stocks match these filters.')).toBeVisible()
+  await expect(page.getByText('Try a wider price range')).toBeVisible()
+  await expect(page.getByRole('table')).toHaveCount(0)
+  await page.unroute('**/api/screener**')
+  await page.getByRole('button', { name: 'Reset filters' }).last().click()
+  await expect(page.getByRole('link', { name: 'NVDA' })).toBeVisible()
+})
+
 test('screener.open-stock: a result row links to its stock page', async ({ page }) => {
   await open(page, '/terminal/screener')
   await page.getByRole('link', { name: 'MSFT' }).click()
   await expect(page).toHaveURL(/\/terminal\/stock\/MSFT$/)
+})
+
+test('screener.mobile: the table scrolls inside its box and the page does not overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/terminal/screener')
+  await expect(page.getByRole('link', { name: 'NVDA' })).toBeVisible()
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+  const scrollable = await page.locator('table').evaluate(t => t.parentElement!.scrollWidth > t.parentElement!.clientWidth)
+  expect(scrollable).toBe(true)
 })

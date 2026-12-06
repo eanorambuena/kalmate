@@ -79,6 +79,11 @@ English UI text, because the suite runs in English.
 | `screener.presets` | `e2e/screener.spec.ts` | a preset button re-runs the screen with its query and sort |
 | `screener.filters` | `e2e/screener.spec.ts` | custom price range, sort and order are sent when pressing SCREEN |
 | `screener.open-stock` | `e2e/screener.spec.ts` | a result row links to its stock page |
+| `screener.url` | `e2e/screener.spec.ts` | filters in the URL seed the screen, and Enter plus a reload keep them |
+| `screener.url-reset` | `e2e/screener.spec.ts` | removing a filter chip or resetting clears the matching URL params |
+| `screener.sort` | `e2e/screener.spec.ts` | a column header sorts the request and sets aria-sort |
+| `screener.empty` | `e2e/screener.spec.ts` | no matches shows the empty state with a hint and a reset action |
+| `screener.mobile` | `e2e/screener.spec.ts` | at phone width the page does not overflow and the table scrolls in its box |
 
 ### Portfolio
 
