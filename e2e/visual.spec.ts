@@ -33,6 +33,8 @@ async function snap(page: Page, name: string) {
   await expect(page).toHaveScreenshot(`${name}.png`, {
     stylePath: STYLE,
     mask: masks(page),
+    // Masked regions are painted flat dark grey instead of Playwright's default magenta.
+    maskColor: '#2a2a2a',
     maxDiffPixelRatio: 0.01,
     animations: 'disabled',
     caret: 'hide',
