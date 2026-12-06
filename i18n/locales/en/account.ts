@@ -1,0 +1,23 @@
+export default {
+  "signIn": "Sign in",
+  "signUp": "Create account",
+  "signOut": "Sign out",
+  "signedInAs": "Signed in as {name}",
+  "accountAria": "Account",
+  "title": "Account",
+  "intro": "Your portfolio and alerts are saved on our server and visible only to your account.",
+  "username": "Username",
+  "password": "Password",
+  "usernameHint": "3-32 characters: a-z, 0-9, _, . or -",
+  "passwordHint": "8-128 characters",
+  "submitLogin": "Sign in",
+  "submitRegister": "Create account",
+  "toRegister": "New here? Create an account",
+  "toLogin": "Already have an account? Sign in",
+  "done": "You are signed in",
+  "signedOut": "You are signed out",
+  "promptTitle": "Sign in to save your portfolio",
+  "promptAlertsTitle": "Sign in to save your alerts",
+  "promptBody": "Positions and alerts are stored per account, so they follow you across devices.",
+  "promptAction": "Sign in or create an account"
+}

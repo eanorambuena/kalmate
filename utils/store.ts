@@ -1,117 +1,90 @@
-import fs from 'node:fs'
-import path from 'node:path'
+// Per-account portfolio and alerts, stored in KV under keys that include the owner:
+//   portfolio:<userId>, alerts:<userId>
+// Every function takes the userId first. Callers must get it from the server-side session only
+// (never from the request), so one account can never read or change another account's rows.
 import type { PortfolioData, PortfolioHolding, AlertCondition } from './types'
+import { kvFor } from './auth/kv.ts'
 
-const DATA_DIR = path.resolve(process.cwd(), 'data')
-const PORTFOLIO_FILE = path.join(DATA_DIR, 'portfolio.json')
-const ALERTS_FILE = path.join(DATA_DIR, 'alerts.json')
+export const MAX_HOLDINGS = 200
+export const MAX_ALERTS = 200
 
-function ensureDataDir() {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true })
-    }
-  } catch {
-    // fs not available (Cloudflare Workers, etc.)
-  }
+export function portfolioKey(userId: string): string {
+  return `portfolio:${userId}`
 }
 
-function readJSON<T>(filePath: string, defaultValue: T): T {
-  try {
-    ensureDataDir()
-    if (!fs.existsSync(filePath)) {
-      return defaultValue
-    }
-    const raw = fs.readFileSync(filePath, 'utf-8')
-    return JSON.parse(raw) as T
-  } catch {
-    return defaultValue
-  }
-}
-
-function writeJSON<T>(filePath: string, data: T) {
-  try {
-    ensureDataDir()
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8')
-  } catch {
-    // fs not available — silently skip persistence
-  }
+export function alertsKey(userId: string): string {
+  return `alerts:${userId}`
 }
 
 // Portfolio
-export async function getPortfolio(env?: any): Promise<PortfolioData> {
-  if (env?.KALMATE_KV) {
-    const raw = await env.KALMATE_KV.get('portfolio')
-    return raw ? JSON.parse(raw) : { holdings: [] }
-  }
-  return readJSON<PortfolioData>(PORTFOLIO_FILE, { holdings: [] })
+export async function getPortfolio(userId: string, env?: any): Promise<PortfolioData> {
+  const raw = await kvFor(env).get(portfolioKey(userId))
+  return raw ? JSON.parse(raw) as PortfolioData : { holdings: [] }
 }
 
-export async function savePortfolio(data: PortfolioData, env?: any) {
-  if (env?.KALMATE_KV) {
-    await env.KALMATE_KV.put('portfolio', JSON.stringify(data))
-    return
-  }
-  writeJSON(PORTFOLIO_FILE, data)
+export async function savePortfolio(userId: string, data: PortfolioData, env?: any) {
+  await kvFor(env).put(portfolioKey(userId), JSON.stringify(data))
 }
 
-export async function addHolding(holding: PortfolioHolding, env?: any): Promise<PortfolioHolding> {
-  const portfolio = await getPortfolio(env)
+export async function addHolding(userId: string, holding: PortfolioHolding, env?: any): Promise<PortfolioHolding> {
+  const portfolio = await getPortfolio(userId, env)
   portfolio.holdings.push(holding)
-  await savePortfolio(portfolio, env)
+  await savePortfolio(userId, portfolio, env)
   return holding
 }
 
-export async function removeHolding(id: string, env?: any) {
-  const portfolio = await getPortfolio(env)
+/** True when a holding with that id belonged to this user and was removed. */
+export async function removeHolding(userId: string, id: string, env?: any): Promise<boolean> {
+  const portfolio = await getPortfolio(userId, env)
+  const before = portfolio.holdings.length
   portfolio.holdings = portfolio.holdings.filter(h => h.id !== id)
-  await savePortfolio(portfolio, env)
+  if (portfolio.holdings.length === before) return false
+  await savePortfolio(userId, portfolio, env)
+  return true
 }
 
-export async function updateHolding(id: string, update: Partial<PortfolioHolding>, env?: any) {
-  const portfolio = await getPortfolio(env)
+/** True when a holding with that id belonged to this user and was updated. */
+export async function updateHolding(userId: string, id: string, update: Partial<PortfolioHolding>, env?: any): Promise<boolean> {
+  const portfolio = await getPortfolio(userId, env)
   const index = portfolio.holdings.findIndex(h => h.id === id)
-  if (index !== -1) {
-    portfolio.holdings[index] = { ...portfolio.holdings[index]!, ...update }
-    await savePortfolio(portfolio, env)
-  }
+  if (index === -1) return false
+  portfolio.holdings[index] = { ...portfolio.holdings[index]!, ...update }
+  await savePortfolio(userId, portfolio, env)
+  return true
 }
 
 // Alerts
-export async function getAlerts(env?: any): Promise<AlertCondition[]> {
-  if (env?.KALMATE_KV) {
-    const raw = await env.KALMATE_KV.get('alerts')
-    return raw ? JSON.parse(raw) : []
-  }
-  return readJSON<AlertCondition[]>(ALERTS_FILE, [])
+export async function getAlerts(userId: string, env?: any): Promise<AlertCondition[]> {
+  const raw = await kvFor(env).get(alertsKey(userId))
+  return raw ? JSON.parse(raw) as AlertCondition[] : []
 }
 
-export async function saveAlerts(alerts: AlertCondition[], env?: any) {
-  if (env?.KALMATE_KV) {
-    await env.KALMATE_KV.put('alerts', JSON.stringify(alerts))
-    return
-  }
-  writeJSON(ALERTS_FILE, alerts)
+export async function saveAlerts(userId: string, alerts: AlertCondition[], env?: any) {
+  await kvFor(env).put(alertsKey(userId), JSON.stringify(alerts))
 }
 
-export async function addAlert(alert: AlertCondition, env?: any): Promise<AlertCondition> {
-  const alerts = await getAlerts(env)
+export async function addAlert(userId: string, alert: AlertCondition, env?: any): Promise<AlertCondition> {
+  const alerts = await getAlerts(userId, env)
   alerts.push(alert)
-  await saveAlerts(alerts, env)
+  await saveAlerts(userId, alerts, env)
   return alert
 }
 
-export async function removeAlert(id: string, env?: any) {
-  const alerts = await getAlerts(env)
+/** True when an alert with that id belonged to this user and was removed. */
+export async function removeAlert(userId: string, id: string, env?: any): Promise<boolean> {
+  const alerts = await getAlerts(userId, env)
   const filtered = alerts.filter(a => a.id !== id)
-  await saveAlerts(filtered, env)
+  if (filtered.length === alerts.length) return false
+  await saveAlerts(userId, filtered, env)
+  return true
 }
 
-export async function updateAlert(id: string, update: Partial<AlertCondition>, env?: any) {
-  const alerts = await getAlerts(env)
+/** True when an alert with that id belonged to this user and was updated. */
+export async function updateAlert(userId: string, id: string, update: Partial<AlertCondition>, env?: any): Promise<boolean> {
+  const alerts = await getAlerts(userId, env)
   const index = alerts.findIndex(a => a.id === id)
-  if (index !== -1) {
-    alerts[index] = { ...alerts[index]!, ...update }
-    await saveAlerts(alerts, env)
-  }
+  if (index === -1) return false
+  alerts[index] = { ...alerts[index]!, ...update }
+  await saveAlerts(userId, alerts, env)
+  return true
 }

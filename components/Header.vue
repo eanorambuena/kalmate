@@ -21,6 +21,26 @@
       </nav>
     </div>
     <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-2 text-xs" data-testid="account-indicator">
+        <template v-if="account.user.value">
+          <span class="hidden md:inline max-w-[8rem] truncate text-[#ccc]" :title="account.user.value.username">{{ account.user.value.username }}</span>
+          <button
+            type="button"
+            class="whitespace-nowrap rounded-md px-2 py-1 text-[#ccc] hover:bg-white/5 hover:text-white"
+            @click="account.logout()"
+          >
+            {{ $t('account.signOut') }}
+          </button>
+        </template>
+        <NuxtLink
+          v-else
+          to="/login"
+          class="whitespace-nowrap rounded-md px-2 py-1 text-[#00c853] hover:bg-white/5"
+          :aria-label="$t('account.accountAria')"
+        >
+          {{ $t('account.signIn') }}
+        </NuxtLink>
+      </div>
       <LanguageSwitcher class="hidden xl:block" testid="language-switcher" />
       <button
         class="xl:hidden text-[#ccc] hover:text-white transition-colors p-1"
@@ -113,6 +133,10 @@ import { monetization } from '../utils/monetization'
 
 const route = useRoute()
 const mobileOpen = ref(false)
+
+// The header is on every page, so it is the one place that asks the server who is signed in.
+const account = useAccount()
+onMounted(() => { account.refresh() })
 
 const navLinks: Array<{ to: string, label: string, key: string, icon: string, primary?: boolean }> = [
   { to: '/terminal', label: 'nav.market', key: '1', icon: '📊', primary: true },

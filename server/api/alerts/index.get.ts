@@ -1,5 +1,7 @@
+import { requireUser } from '../../utils/auth'
 import { getAlerts } from '../../../utils/store'
 
 export default defineEventHandler(async (event) => {
-  return getAlerts(event.context.cloudflare?.env)
+  const user = await requireUser(event)
+  return getAlerts(user.id, event.context.cloudflare?.env)
 })

@@ -78,6 +78,13 @@ export function numberIn(value: unknown, name: string, min: number, max: number)
   return n
 }
 
+/** A finite number in [min, max] from a JSON number or numeric string. Throws numberInvalid otherwise. */
+export function boundedNumber(value: unknown, name: string, min: number, max: number): number {
+  const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN
+  if (!Number.isFinite(n) || n < min || n > max) throw new InputError('numberInvalid', { name, min, max })
+  return n
+}
+
 /** Trimmed text of at most `max` characters. Undefined when blank, unless `requiredCode` makes it required. */
 export function optionalText(value: unknown, name: string, max: number, requiredCode?: EngineErrorCode): string | undefined {
   const raw = singleString(value, name)?.trim()

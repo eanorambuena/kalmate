@@ -66,5 +66,14 @@ export default {
   "paramInvalid": "{name} debe ser un único valor",
   "optionInvalid": "{name} debe ser uno de: {allowed}",
   "numberInvalid": "{name} debe ser un número de {min} a {max}",
-  "textTooLong": "{name} debe tener como máximo {max} caracteres"
+  "textTooLong": "{name} debe tener como máximo {max} caracteres",
+  "authRequired": "Inicia sesión para continuar",
+  "invalidCredentials": "Usuario o contraseña incorrectos",
+  "usernameInvalid": "El usuario debe tener 3-32 caracteres: a-z, 0-9, _, . o -",
+  "passwordInvalid": "La contraseña debe tener entre 8 y 128 caracteres",
+  "usernameTaken": "Ese usuario ya existe",
+  "authRateLimited": "Demasiados intentos. Vuelve a intentarlo en unos minutos.",
+  "holdingNotFound": "Posición no encontrada",
+  "alertNotFound": "Alerta no encontrada",
+  "listFull": "Se permiten como máximo {max} elementos"
 }

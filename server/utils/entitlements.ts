@@ -22,14 +22,25 @@
  */
 import { canUse, parsePlan, type Feature, type PlanId } from '../../utils/billing/plans.ts'
 import { PLAN_COOKIE, readCookie } from '../../utils/billing/planStorage.ts'
+import { kvFor } from '../../utils/auth/kv.ts'
+import { accountPlanFor, lookupSession, readSessionCookie, type AccountUser } from '../../utils/auth/accounts.ts'
+
+async function sessionAccount(event: any): Promise<AccountUser | null> {
+  const token = readSessionCookie(header(event, 'cookie'))
+  return lookupSession(kvFor(event.context?.cloudflare?.env), token)
+}
 
 export const PLAN_HEADER = 'x-kalmate-plan'
 
 export interface Entitlements {
   plan: PlanId
-  /** Where the plan came from. Only `verified` (not produced yet) may be trusted. */
-  source: 'cookie' | 'header' | 'default'
-  verified: false
+  /**
+   * Where the plan came from. `account` is the plan stored on a signed-in account (server-side
+   * record, verified by the session). The cookie, header and default sources are signed-out
+   * visitors only and are never trusted.
+   */
+  source: 'account' | 'cookie' | 'header' | 'default'
+  verified: boolean
   can: (feature: Feature) => boolean
 }
 
@@ -47,10 +58,26 @@ function header(event: EntitlementsEvent, name: string): string | undefined {
   return Array.isArray(raw) ? raw.join('; ') : raw
 }
 
+/** Entitlements for a signed-out visitor, from the plan claim (cookie or header). Not trusted. */
 export function getEntitlements(event: EntitlementsEvent): Entitlements {
   const claimedHeader = header(event, PLAN_HEADER)
   const claimedCookie = readCookie(header(event, 'cookie'), PLAN_COOKIE)
   const source = claimedHeader ? 'header' : claimedCookie ? 'cookie' : 'default'
   const plan = parsePlan(claimedHeader ?? claimedCookie)
   return { plan, source, verified: false, can: feature => canUse(plan, feature) }
+}
+
+/** Entitlements from a signed-in account's stored plan. The session is the verification. */
+export function entitlementsForAccount(plan: PlanId): Entitlements {
+  return { plan, source: 'account', verified: true, can: feature => canUse(plan, feature) }
+}
+
+/**
+ * Entitlements for a request: the account's stored plan when a valid session cookie exists,
+ * otherwise the signed-out claim above. Routes that gate paid features should use this one.
+ */
+export async function getRequestEntitlements(event: any): Promise<Entitlements> {
+  const account = await sessionAccount(event)
+  if (account) return entitlementsForAccount(await accountPlanFor(kvFor(event.context?.cloudflare?.env), account))
+  return getEntitlements(event)
 }

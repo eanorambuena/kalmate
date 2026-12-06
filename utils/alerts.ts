@@ -1,8 +1,9 @@
-import { getAlerts, updateAlert } from './store'
-import { getQuote } from './yahoo'
+import { getAlerts, updateAlert } from './store.ts'
+import { getQuote } from './yahoo.ts'
 
-export async function checkAlerts(env?: any) {
-  const alerts = (await getAlerts(env)).filter(a => !a.triggered)
+/** Checks only this account's untriggered alerts. `userId` must come from the server-side session. */
+export async function checkAlerts(userId: string, env?: any) {
+  const alerts = (await getAlerts(userId, env)).filter(a => !a.triggered)
   const results: { alert: any; currentPrice: number; triggered: boolean }[] = []
 
   for (const alert of alerts) {
@@ -13,7 +14,7 @@ export async function checkAlerts(env?: any) {
         ? currentPrice >= alert.targetPrice
         : currentPrice <= alert.targetPrice
 
-      await updateAlert(alert.id, {
+      await updateAlert(userId, alert.id, {
         triggered,
         lastChecked: new Date().toISOString(),
       }, env)

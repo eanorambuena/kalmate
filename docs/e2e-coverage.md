@@ -100,6 +100,17 @@ English UI text, because the suite runs in English.
 | `alerts.delete` | `e2e/alerts.spec.ts` | deleting an alert asks to confirm, then removes it |
 | `alerts.rearm` | `e2e/alerts.spec.ts` | a triggered alert can be re-armed |
 
+### Accounts
+
+Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; the auth specs change that.
+
+| Flow | Owning spec | What the test proves |
+| --- | --- | --- |
+| `auth.login` | `e2e/auth.spec.ts` | a wrong password shows one error, the right one opens the portfolio with the account shown in the header |
+| `auth.register` | `e2e/auth.spec.ts` | creating an account from the login page signs the visitor in |
+| `auth.gate` | `e2e/auth.spec.ts` | signed out, portfolio and alerts show a sign-in prompt and make no data calls |
+| `auth.sign-out` | `e2e/auth.spec.ts` | the header sign-out ends the session and the portfolio asks to sign in again |
+
 ### Pipeline editor and AI panel
 
 | Flow | Owning spec | What the test proves |
