@@ -2,6 +2,7 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServices, DataError } from '../utils/providers/services.ts'
 import { memoryStore } from '../utils/providers/store.ts'
+import { cached } from '../utils/providers/cache.ts'
 import { SCREENER_UNIVERSES, screenRows } from '../utils/screenerUniverse.ts'
 import { getQuote } from '../utils/yahoo.ts'
 import { SYMBOL_PATTERN } from '../server/utils/validate.ts'
@@ -61,6 +62,28 @@ describe('screener sorting', () => {
     assert.deepEqual(desc.map((r: any) => r.symbol), ['MCC', 'MCA', 'MCB'])
     const asc = await svc.screener({ q: 'mcap-asc', sortBy: 'marketCap', sortDir: 'asc' })
     assert.deepEqual(asc.map((r: any) => r.symbol), ['MCA', 'MCC', 'MCB'])
+  })
+
+  it('orders currency groups the same whatever the input order when counts tie', () => {
+    const rows = [
+      { symbol: 'CLPROW', currency: 'CLP', regularMarketPrice: 5, marketCap: 1e12 },
+      { symbol: 'EURROW', currency: 'EUR', regularMarketPrice: 6, marketCap: 2e9 },
+    ]
+    const forward = screenRows(rows, { sortBy: 'marketCap', sortDir: 'desc' }).map(r => r.symbol)
+    const reversed = screenRows([...rows].reverse(), { sortBy: 'marketCap', sortDir: 'desc' }).map(r => r.symbol)
+    assert.deepEqual(forward, reversed)
+    assert.deepEqual(forward, ['CLPROW', 'EURROW'])
+  })
+
+  it('breaks a count tie in favor of USD, then currency code, with unknown currency last', () => {
+    const rows = [
+      { symbol: 'NULLROW', currency: null, marketCap: 9e12 },
+      { symbol: 'EURR', currency: 'EUR', marketCap: 1 },
+      { symbol: 'USDR', currency: 'USD', marketCap: 1 },
+      { symbol: 'CLPR', currency: 'CLP', marketCap: 1 },
+    ]
+    const out = screenRows(rows, { sortBy: 'marketCap', sortDir: 'desc' }).map(r => r.symbol)
+    assert.deepEqual(out, ['USDR', 'CLPR', 'EURR', 'NULLROW'])
   })
 
   it('sorts market cap only within one currency: other currencies follow the USD rows', async () => {
@@ -249,12 +272,21 @@ describe('screener data bounds and caching', () => {
 describe('screener cache bounds', () => {
   const opts = { source: 'test', ttlMs: 60_000 }
 
-  it('evicts expired entries on write', async () => {
+  it('keeps expired entries while under the cap, so stale fallbacks survive', async () => {
     const store = memoryStore()
     await store.put('expired-a', 1, { ...opts, ttlMs: -1 })
     await store.put('fresh-b', 2, opts)
-    assert.equal(await store.get('expired-a'), null)
+    assert.equal((await store.get<number>('expired-a'))?.value, 1)
     assert.equal((await store.get<number>('fresh-b'))?.value, 2)
+  })
+
+  it('serves a stale entry when it expired and another key was written since', async () => {
+    const store = memoryStore()
+    await cached(store, 'stale-a', opts, async () => 'A-v1')
+    await store.put('stale-a', 'A-v1', { ...opts, ttlMs: -1 })
+    await cached(store, 'other-b', opts, async () => 'B-v1')
+    const value = await cached(store, 'stale-a', opts, async () => { throw new Error('upstream down') })
+    assert.equal(value, 'A-v1')
   })
 
   it('drops the oldest entries beyond maxEntries', async () => {

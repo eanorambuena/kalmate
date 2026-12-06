@@ -63,19 +63,20 @@ function sortValue(row: Record<string, any>, key: ScreenerSortKey): number | nul
 
 /**
  * The currency whose rows lead a currency-denominated sort: the most common one among
- * the rows, ties going to USD.
+ * the rows. Ties go to USD, then to the alphabetically first code, so the result does
+ * not depend on input order.
  */
 function leadingCurrency(rows: Record<string, any>[]): string {
   const counts = new Map<string, number>()
   for (const row of rows) {
     if (typeof row.currency === 'string') counts.set(row.currency, (counts.get(row.currency) ?? 0) + 1)
   }
-  let lead = 'USD'
-  let best = counts.get('USD') ?? 0
-  for (const [code, n] of counts) {
-    if (n > best) { lead = code; best = n }
-  }
-  return lead
+  const ranked = [...counts].sort(([a, na], [b, nb]) => {
+    if (na !== nb) return nb - na
+    if (a === 'USD' || b === 'USD') return a === 'USD' ? -1 : 1
+    return a < b ? -1 : a > b ? 1 : 0
+  })
+  return ranked[0]?.[0] ?? 'USD'
 }
 
 /**
