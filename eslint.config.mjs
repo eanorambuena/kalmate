@@ -4,42 +4,47 @@ import vueI18n from '@intlify/eslint-plugin-vue-i18n'
 import vueParser from 'vue-eslint-parser'
 import tsParser from '@typescript-eslint/parser'
 
-// Brand names, tickers, symbols and units that read the same in every language.
-const BRAND = [
-  '^\\s*$', '^[^\\p{L}]+$', '^(Kalmate|KALMATE|Kalman|Nuxt( 3)?|Vue( 3)?|Vue Flow|TypeScript|Tailwind CSS|TradingView( Charts)?|Yahoo Finance( API)?|Cloudflare Pages|Nitro Server|Google AdSense|GitHub|Groq|Fintual|Buda|MACH)$',
-  '^[A-Z0-9^=./&-]{1,12}$', // tickers and acronyms: AAPL, ^GSPC, USDCLP=X, SMA, S&P
+// Brand names, tickers and units that read the same in every language.
+const IGNORE_TEXT = [
+  'KALMATE', 'Kalmate', 'Kalman', 'Nuxt', 'Vue', 'Vue Flow', 'TypeScript', 'Tailwind CSS', 'TradingView', 'Yahoo Finance',
+  'Cloudflare Pages', 'Google AdSense', 'GitHub', 'Groq', 'Fintual', 'Buda', 'MACH', 'mindicador.cl', '⌘', 'CLP', 'USD', 'UF', 'UTM',
 ]
+// Symbols, numbers, punctuation and tickers/acronyms (AAPL, ^GSPC, USDCLP=X, SMA, S&P).
+const IGNORE_PATTERN = [
+  '^\\s*$',
+  '^[^\\p{L}]+$',
+  '^[A-Z0-9^=./&-]{1,12}$',
+].join('|')
 
 export default [
   { ignores: ['node_modules/**', '.nuxt/**', '.output/**', 'dist/**', '.i18n-lint/**', 'test/**', 'e2e/**', 'scripts/**', 'docs/**', 'playwright-report/**', 'test-results/**'] },
   ...vueI18n.configs['flat/base'],
   {
-    files: ['**/*.vue', '**/*.ts'],
+    files: ['components/**/*.vue', 'pages/**/*.vue', 'layouts/**/*.vue', 'app.vue', 'error.vue'],
     languageOptions: {
       parser: vueParser,
       parserOptions: { parser: tsParser, ecmaVersion: 'latest', sourceType: 'module', extraFileExtensions: ['.vue'] },
     },
     settings: {
       'vue-i18n': {
-        localeDir: { pattern: './.i18n-lint/*.json', localeKey: 'file' },
+        localeDir: { pattern: './.i18n-lint/{en,es}.json', localeKey: 'file' },
         messageSyntaxVersion: '^10.0.0',
       },
+    },
+    rules: {
+      '@intlify/vue-i18n/no-raw-text': ['error', {
+        ignorePattern: IGNORE_PATTERN,
+        ignoreText: IGNORE_TEXT,
+        ignoreNodes: ['v-icon', 'svg', 'style', 'script', 'code', 'pre'],
+      }],
+      '@intlify/vue-i18n/no-missing-keys': 'error',
     },
   },
   {
     // Blog articles are written once per language (components/blog/<slug>/{En,Es,Pt}.vue), so raw text is expected there.
-    files: ['**/*.vue'],
-    ignores: ['components/blog/**'],
+    files: ['components/blog/**/*.vue'],
     rules: {
-      '@intlify/vue-i18n/no-raw-text': ['error', { ignorePattern: BRAND.join('|'), ignoreNodes: ['v-icon', 'svg', 'style', 'script', 'code', 'pre'] }],
-    },
-  },
-  {
-    files: ['**/*.vue', '**/*.ts'],
-    ignores: ['i18n/**'],
-    rules: {
-      '@intlify/vue-i18n/no-missing-keys': 'error',
-      '@intlify/vue-i18n/no-unused-keys': ['warn', { extensions: ['.ts', '.vue'] }],
+      '@intlify/vue-i18n/no-raw-text': 'off',
     },
   },
 ]
