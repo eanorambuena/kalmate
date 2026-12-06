@@ -15,7 +15,7 @@ export default {
   },
   "nodes": {
     "title": "Nodos disponibles",
-    "text": "Entrada: Símbolo, Moneda, Número, Price Feed. Proceso: Filtro de Kalman, Z-Score, Rebasar a 100, Fundamentales, Valor razonable, Comparar con referencia, Matemática, Promedio ponderado, Noticias. Salida: Gráfico, Gráfico de velas, Visor, Alerta."
+    "text": "Entrada: Símbolo, Moneda, Número, Fuente de precios. Proceso: Filtro de Kalman, Z-Score, Rebasar a 100, Fundamentales, Valor razonable, Comparar con referencia, Matemática, Promedio ponderado, Noticias. Salida: Gráfico, Gráfico de velas, Visor, Alerta."
   },
   "pro": {
     "title": "Nodos Pro",

@@ -13,6 +13,8 @@ export default {
   "deploy": "Deploy: Cloudflare Pages",
   "currency": "Currency:",
   "license": "Open source under MIT License.",
+  "budaLabel": "Donate with Buda (crypto in Chile)",
+  "fintualLabel": "Invest with Fintual (CMF regulated)",
   "fintual": {
     "builtBy": "This site was built by {name}.",
     "body": "If you want to support me with this referral, when Fintual asks if someone recommended you, just say you know me. It helps me keep building free tools like this one.",

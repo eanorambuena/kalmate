@@ -15,7 +15,7 @@ export default {
   },
   "nodes": {
     "title": "Nós disponíveis",
-    "text": "Entrada: Símbolo, Moeda, Número, Price Feed. Processamento: Filtro de Kalman, Z-Score, Rebasear para 100, Fundamentos, Valor justo, Comparar com referência, Matemática, Média ponderada, Notícias. Saída: Gráfico, Gráfico de candles, Visor, Alerta."
+    "text": "Entrada: Símbolo, Moeda, Número, Fonte de preços. Processamento: Filtro de Kalman, Z-Score, Rebasear para 100, Fundamentos, Valor justo, Comparar com referência, Matemática, Média ponderada, Notícias. Saída: Gráfico, Gráfico de candles, Visor, Alerta."
   },
   "pro": {
     "title": "Nós Pro",

@@ -1,5 +1,6 @@
 export default defineNuxtPlugin(() => {
   const router = useRouter()
+  const { t } = (useNuxtApp().$i18n as any)
 
   function handler(e: KeyboardEvent) {
     if ((e.target as HTMLElement)?.matches('input, textarea, select')) return
@@ -15,21 +16,21 @@ export default defineNuxtPlugin(() => {
       overlay.id = 'kb-help-overlay'
       overlay.setAttribute('role', 'dialog')
       overlay.setAttribute('aria-modal', 'true')
-      overlay.setAttribute('aria-label', 'Keyboard shortcuts')
+      overlay.setAttribute('aria-label', t('common.shortcuts.title'))
       overlay.innerHTML = `
         <div class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.7)">
           <div class="bg-[#111] border border-[#333] rounded p-6 max-w-sm w-full mx-4">
-            <div class="text-[#aaa] text-xs mb-4 tracking-wider">KEYBOARD SHORTCUTS</div>
+            <div class="text-[#aaa] text-xs mb-4 tracking-wider">${t('common.shortcuts.title')}</div>
             <div class="space-y-2 text-sm">
-              <div class="flex justify-between"><span class="text-[#bbb]">Market</span><span class="text-[#00c853] font-mono">1</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">Portfolio</span><span class="text-[#00c853] font-mono">2</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">Alerts</span><span class="text-[#00c853] font-mono">3</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">Screener</span><span class="text-[#00c853] font-mono">4</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">Search</span><span class="text-[#00c853] font-mono">/ or g</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">Reload</span><span class="text-[#00c853] font-mono">r</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">Help</span><span class="text-[#00c853] font-mono">?</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.market')}</span><span class="text-[#00c853] font-mono">1</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.portfolio')}</span><span class="text-[#00c853] font-mono">2</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.alerts')}</span><span class="text-[#00c853] font-mono">3</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.screener')}</span><span class="text-[#00c853] font-mono">4</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.search')}</span><span class="text-[#00c853] font-mono">/ , g</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.reload')}</span><span class="text-[#00c853] font-mono">r</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.help')}</span><span class="text-[#00c853] font-mono">?</span></div>
             </div>
-            <div class="text-[#555] text-xs mt-4 text-center">Press ? or Escape to close</div>
+            <div class="text-[#555] text-xs mt-4 text-center">${t('common.shortcuts.close')}</div>
           </div>
         </div>
       `

@@ -5,6 +5,17 @@ export default {
   "BONDS": "TÍTULOS",
   "COMMODITIES": "COMMODITIES",
   "CRYPTO": "CRIPTO",
+  "names": {
+    "GCF": "OURO",
+    "SIF": "PRATA",
+    "CLF": "PETRÓLEO BRUTO",
+    "NGF": "GÁS NATURAL",
+    "HGF": "COBRE",
+    "TNX": "EUA 10A",
+    "TYX": "EUA 30A",
+    "FVX": "EUA 5A",
+    "IRX": "EUA 3M"
+  },
   "dataAria": "Dados de mercado: {title}",
   "quotesAria": "Cotações: {title}",
   "changeAria": "Variação: {v}",

@@ -9,7 +9,7 @@
       <div class="flex items-center gap-2 text-sm text-[#ccc] flex-wrap">
         <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Símbolo</span>
         <span class="text-[#555]">→</span>
-        <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Price Feed</span>
+        <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Fuente de precios</span>
         <span class="text-[#555]">→</span>
         <span class="bg-[#00c853]/20 border border-[#00c853]/30 px-3 py-1 rounded">Z-Score</span>
         <span class="text-[#555]">→</span>
@@ -21,18 +21,18 @@
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">¿Qué es la reversión a la media?</h2>
     <p>La reversión a la media supone que los precios tienden a volver hacia su promedio con el tiempo. Un Z-Score bajo -2 indica que el precio está inusualmente bajo frente a su propio historial reciente; sobre +2, inusualmente alto. Un RSI bajo 30 se interpreta como sobreventa y sobre 70 como sobrecompra. Ninguno es una garantía: el pipeline solo muestra dónde se encuentra el activo.</p>
 
-    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 1: Agrega Símbolo y Price Feed</h2>
+    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 1: Agrega Símbolo y Fuente de precios</h2>
     <ol class="list-decimal pl-6 space-y-2">
       <li>Abre <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">/terminal/pipeline</NuxtLink>.</li>
       <li>Arrastra un nodo <strong class="text-white">Símbolo</strong> al lienzo y define su ticker como <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">AAPL</code>.</li>
-      <li>Arrastra un nodo <strong class="text-white">Price Feed</strong> y conecta la salida de Símbolo a su entrada.</li>
+      <li>Arrastra un nodo <strong class="text-white">Fuente de precios</strong> y conecta la salida de Símbolo a su entrada.</li>
     </ol>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 2: Agrega el Z-Score</h2>
     <p>El Z-Score compara el logaritmo del precio con su media móvil y su desviación estándar dentro de la ventana.</p>
     <ol class="list-decimal pl-6 space-y-2">
       <li>Arrastra un nodo <strong class="text-white">Z-Score</strong> al lienzo.</li>
-      <li>Conecta la salida <strong>Serie de precios</strong> de Price Feed con la entrada del Z-Score.</li>
+      <li>Conecta la salida <strong>Serie de precios</strong> de la Fuente de precios con la entrada del Z-Score.</li>
       <li>Deja la <strong>Ventana (días)</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">252</code> días (aproximadamente un año bursátil).</li>
     </ol>
 
@@ -43,9 +43,9 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 3: Agrega el RSI y un Gráfico</h2>
     <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra un nodo <strong class="text-white">RSI</strong> (nodo Pro) al lienzo y conéctale la Serie de precios de Price Feed.</li>
+      <li>Arrastra un nodo <strong class="text-white">RSI</strong> (nodo Pro) al lienzo y conéctale la Serie de precios de la Fuente de precios.</li>
       <li>Deja el <strong>Período (días)</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">14</code> (el estándar).</li>
-      <li>Arrastra un nodo <strong class="text-white">Gráfico</strong>. Conecta la Serie de precios de Price Feed a <strong>Serie principal</strong>.</li>
+      <li>Arrastra un nodo <strong class="text-white">Gráfico</strong>. Conecta la Serie de precios de la Fuente de precios a <strong>Serie principal</strong>.</li>
       <li>Conecta la salida <strong>Serie RSI</strong> del nodo RSI a una superposición. El gráfico la dibuja en un panel debajo del precio.</li>
     </ol>
 

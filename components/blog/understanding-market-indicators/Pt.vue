@@ -162,9 +162,9 @@
     </p>
     <ol class="list-decimal pl-6 space-y-2">
       <li>Adicione um nó <strong class="text-white">Símbolo</strong> e defina-o como <code class="text-[#00c853]">AAPL</code></li>
-      <li>Adicione um nó <strong class="text-white">Price Feed</strong> e conecte o Símbolo a ele</li>
-      <li>Adicione um nó <strong class="text-white">SMA</strong> (período 20) e conecte a Série de preços do Price Feed a ele</li>
-      <li>Adicione um <strong class="text-white">Filtro de Kalman</strong> e conecte a Série de preços do Price Feed a ele</li>
+      <li>Adicione um nó <strong class="text-white">Fonte de preços</strong> e conecte o Símbolo a ele</li>
+      <li>Adicione um nó <strong class="text-white">SMA</strong> (período 20) e conecte a Série de preços da Fonte de preços a ele</li>
+      <li>Adicione um <strong class="text-white">Filtro de Kalman</strong> e conecte a Série de preços da Fonte de preços a ele</li>
       <li>Adicione um nó <strong class="text-white">Gráfico</strong>: Série de preços em Série principal, SMA em Sobreposição A e a saída Suavizado do Kalman em Sobreposição B</li>
       <li>Compare as linhas suavizadas — veja como o Kalman se adapta enquanto a SMA fica atrasada</li>
     </ol>

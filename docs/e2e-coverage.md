@@ -196,6 +196,8 @@ English UI text, because the suite runs in English.
 | `i18n.detect-browser` | `e2e/i18n.spec.ts` | a first visit with a Portuguese browser starts in pt |
 | `i18n.page-sweep` | `e2e/i18n.spec.ts` | landing, market, pricing and pipeline render translated text in es and pt with the right <html lang> |
 | `i18n.seo-locale` | `e2e/i18n.spec.ts` | og:locale follows the language, the others are alternates, and no hreflang is emitted |
+| `i18n.no-english` | `e2e/i18n.spec.ts` | no known English wording shows on any page (404 and the shortcuts help included) in es and pt |
+| `i18n.forecast-verdict` | `e2e/i18n.spec.ts` | a run forecast node shows its verdict translated in es and pt |
 
 ### Error page
 
@@ -240,7 +242,7 @@ the moment it is fixed, which is the signal to delete the `test.fail` line.
 
 None at the moment. The two earlier ones (the language switcher showing EN after a reload, and the `SearchBar`
 blur handler calling `setTimeout` from the template) are fixed, so their `test.fail` markers and the
-`ignoredPageErrors` tolerance are gone.
+`ignoredPageErrors` tolerance are gone (the unused option is removed from the fixtures).
 
 ## Pro activation today
 

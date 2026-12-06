@@ -224,7 +224,9 @@ describe('forecastNode', () => {
     const final = out.forecastSeries.at(-1)!.value
     assert.ok(Math.abs(out.expectedReturn - (final / last - 1)) < 1e-9)
     for (const k of ['skill', 'hitRate', 'coverage', 'n']) assert.equal(typeof out[k], 'number', k)
-    assert.equal(typeof out.verdict, 'string')
+    assert.ok(['shortHistory', 'beat', 'noEdge'].includes(out.verdictCode), String(out.verdictCode))
+    assert.equal(out.verdict, undefined, 'no English prose in the result')
+    if (out.verdictCode === 'beat') assert.equal(typeof out.verdictParams.pct, 'number')
   })
 
   it('treats a legacy algorithm or an unknown model as auto', async () => {

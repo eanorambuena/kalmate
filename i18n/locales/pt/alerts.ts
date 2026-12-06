@@ -15,5 +15,9 @@ export default {
   "rearmed": "Alerta reativado",
   "rearmFail": "Não foi possível reativar o alerta",
   "createBtn": "CRIAR",
-  "empty": "Nenhum alerta configurado."
+  "empty": "Nenhum alerta configurado.",
+  "notification": {
+    "title": "Alerta acionado",
+    "body": "{symbol} {op} ${target}, agora ${price}"
+  }
 }

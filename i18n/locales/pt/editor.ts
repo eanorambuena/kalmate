@@ -61,7 +61,7 @@ export default {
       "description": "O preço com uma banda de previsão de 30 dias e o retorno esperado nesse horizonte."
     },
     "valuation": {
-      "name": "Valuation",
+      "name": "Avaliação",
       "description": "O preço frente a uma referência de valuation construída com os P/L e P/VP históricos da própria empresa. É um ponto de referência, não uma previsão. Apenas tickers listados nos EUA."
     },
     "compare-two-assets": {

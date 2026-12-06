@@ -6,6 +6,7 @@ export function useQuotePoller(
   markets: typeof ALL_MARKETS,
   intervalMs = 60_000,
 ) {
+  const { t } = useI18n()
   const categories = ref<CategoryData[]>([])
   const pending = ref(true)
   const error = ref<string | null>(null)
@@ -19,7 +20,7 @@ export function useQuotePoller(
       categories.value = distributeQuotes(result, markets)
       error.value = null
     } catch (e: any) {
-      error.value = e?.message || 'Failed to fetch quotes'
+      error.value = e?.message || t('common.quotesFailed')
     } finally {
       pending.value = false
     }

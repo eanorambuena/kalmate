@@ -56,7 +56,8 @@ import {
   createChart, ColorType, CrosshairMode, LineSeries, CandlestickSeries, LineStyle, PriceScaleMode,
   type IChartApi, type ISeriesApi, type SeriesType, type UTCTimestamp, type MouseEventParams,
 } from 'lightweight-charts'
-import { formatValue } from '../../utils/pipeline/values'
+import { formatValue as formatValueIn } from '../../utils/pipeline/values'
+import { intlLocale } from '../../utils/format'
 import {
   HORIZONS, toLineData, toBandData, toCandleData, assignPanes, visibleFrom, legendAt,
   type SeriesPoint, type LinePoint, type CandlePoint,
@@ -79,7 +80,8 @@ const props = withDefaults(defineProps<{
 }>(), { candles: null, height: '220px', initialHorizon: '1Y', ariaLabel: undefined })
 
 const { t, locale } = useI18n()
-const localeTag = computed(() => ({ es: 'es-ES', pt: 'pt-BR' } as Record<string, string>)[locale.value] ?? 'en-US')
+const localeTag = computed(() => intlLocale(locale.value))
+const formatValue = (v: any, unit?: string) => formatValueIn(v, unit, localeTag.value)
 const container = ref<HTMLDivElement>()
 const horizon = ref<string>(props.initialHorizon)
 const logScale = ref(false)

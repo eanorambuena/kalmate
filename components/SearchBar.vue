@@ -100,7 +100,7 @@ function selectSymbol(symbol: string) {
         v-for="r in results"
         :key="r.symbol"
         role="option"
-        :aria-label="`${r.symbol} - ${r.shortname || r.longname || ''} on ${r.exchange || ''}`"
+        :aria-label="$t('search.resultAria', { symbol: r.symbol, name: r.shortname || r.longname || '', exchange: r.exchange || '' })"
         class="w-full text-left px-3 py-2 hover:bg-[#2a2a2a] border-b border-[#222] last:border-0"
         @mousedown="selectSymbol(r.symbol)"
       >

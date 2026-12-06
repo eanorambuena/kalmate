@@ -15,5 +15,9 @@ export default {
   "rearmed": "Alert re-armed",
   "rearmFail": "Failed to re-arm alert",
   "createBtn": "CREATE",
-  "empty": "No alerts configured."
+  "empty": "No alerts configured.",
+  "notification": {
+    "title": "Alert triggered",
+    "body": "{symbol} {op} ${target}, now ${price}"
+  }
 }

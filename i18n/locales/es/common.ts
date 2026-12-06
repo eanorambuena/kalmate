@@ -15,5 +15,18 @@ export default {
   "retry": "Reintentar",
   "notFoundTitle": "Página no encontrada",
   "notFound": "La página que buscas no existe.",
-  "errorTitle": "Error"
+  "errorTitle": "Algo salió mal",
+  "errorDetail": "Ocurrió un error inesperado. Inténtalo de nuevo o vuelve al terminal.",
+  "quotesFailed": "No se pudieron obtener las cotizaciones",
+  "shortcuts": {
+    "title": "ATAJOS DE TECLADO",
+    "market": "Mercado",
+    "portfolio": "Portafolio",
+    "alerts": "Alertas",
+    "screener": "Screener",
+    "search": "Buscar",
+    "reload": "Recargar",
+    "help": "Ayuda",
+    "close": "Pulsa ? o Escape para cerrar"
+  }
 }

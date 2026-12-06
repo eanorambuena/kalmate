@@ -1,6 +1,8 @@
 import type { AlertCondition } from '~/utils/types'
+import { fmtNumber } from '~/utils/format'
 
 export function useAlerts() {
+  const { t, locale } = useI18n()
   const triggeredAlerts = ref<Set<string>>(new Set())
   const pollingInterval = ref<ReturnType<typeof setInterval> | null>(null)
   const isPolling = ref(false)
@@ -28,8 +30,14 @@ export function useAlerts() {
               const triggered = result.results.find(r => r.alert.id === alertId)
               if (!triggered) return
               try {
-                const notification = new Notification('Alert Triggered', {
-                  body: `${triggered.alert.symbol} ${triggered.alert.type === 'above' ? '>' : '<'} $${triggered.alert.targetPrice} at $${triggered.currentPrice}`,
+                const a = triggered.alert
+                const notification = new Notification(t('alerts.notification.title'), {
+                  body: t('alerts.notification.body', {
+                    symbol: a.symbol,
+                    op: a.type === 'above' ? '>' : '<',
+                    target: fmtNumber(a.targetPrice, locale.value, 0, 2),
+                    price: fmtNumber(triggered.currentPrice, locale.value, 0, 2),
+                  }),
                 })
                 setTimeout(() => notification.close(), 5000)
               } catch {

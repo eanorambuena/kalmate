@@ -1,11 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test'
 import { mockApi, type MockApi } from './mock'
 
-interface Options {
-  /** Uncaught page errors (message substrings) a test knowingly lives with; pin each one in its own test.fail test. */
-  ignoredPageErrors: string[]
-}
-
 interface Fixtures {
   /** In-memory API plus blocked third parties. Mutate its state before navigating to seed a test. */
   api: MockApi
@@ -13,16 +8,15 @@ interface Fixtures {
   pageErrors: string[]
 }
 
-export const test = base.extend<Fixtures & Options>({
-  ignoredPageErrors: [[], { option: true }],
+export const test = base.extend<Fixtures>({
   // Auto: every test is offline and deterministic whether or not it inspects the mock.
   api: [async ({ page }, use) => {
     await use(await mockApi(page))
   }, { auto: true }],
-  pageErrors: [async ({ page, ignoredPageErrors }, use) => {
+  pageErrors: [async ({ page }, use) => {
     const errors: string[] = []
     page.on('pageerror', (e) => {
-      if (!ignoredPageErrors.some(m => e.message.includes(m))) errors.push(e.message)
+      errors.push(e.message)
     })
     await use(errors)
     expect(errors, 'uncaught page errors').toEqual([])

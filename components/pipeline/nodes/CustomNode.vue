@@ -105,6 +105,7 @@
         v-for="(line, i) in extras"
         :key="i"
         class="text-[9px] leading-snug"
+        data-testid="node-extra"
         :class="line.cls"
         :title="line.text"
       >{{ line.text }}</p>
@@ -153,12 +154,13 @@
 </template>
 
 <script setup lang="ts">
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const engineError = useEngineError()
 import { computed, nextTick, ref } from 'vue'
 import { Handle, Position, useVueFlow } from '@vue-flow/core'
 import { nodeDefinitions, currencies } from '../../../utils/pipeline/nodeDefinitions'
-import { formatValue } from '../../../utils/pipeline/values'
+import { formatValue as formatValueIn } from '../../../utils/pipeline/values'
+import { fmtFixed, intlLocale } from '../../../utils/format'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -167,6 +169,8 @@ const props = defineProps({
 
 const { removeNodes } = useVueFlow()
 const nt = useNodeText()
+/** Values shown to the person follow the app language (separators, grouping). */
+const formatValue = (v: any, unit?: string) => formatValueIn(v, unit, intlLocale(locale.value))
 
 const def = computed(() => nodeDefinitions.find(n => n.type === props.data.type) || nodeDefinitions[0]!)
 const label = computed(() => nt.displayLabel(props.data.label || def.value.label))
@@ -190,7 +194,8 @@ const headline = computed<{ text: string; cls: string } | null>(() => {
   if (!r || r.error) return null
   if (def.value.type === 'display') {
     if (r.text == null) return null
-    return { text: String(r.text), cls: toneFor(r.unit, r.value) }
+    const shown = typeof r.value === 'number' && r.unit !== 'text' ? formatValue(r.value, r.unit) : String(r.text)
+    return { text: shown, cls: toneFor(r.unit, r.value) }
   }
   if (def.value.type === 'alertOutput') {
     return r.value == null ? null : { text: formatValue(r.value), cls: 'text-white' }
@@ -216,10 +221,11 @@ const extras = computed<Line[]>(() => {
   switch (def.value.type) {
     case 'forecastNode': {
       const out: Line[] = []
-      if (typeof r.verdict === 'string' && r.verdict) {
+      if (typeof r.verdictCode === 'string' && r.verdictCode) {
+        const p = r.verdictParams ?? {}
         out.push({
-          text: r.verdict,
-          cls: (r.verdict.startsWith('Beat') ? GREEN : 'text-[#ffab00]') + ' line-clamp-2',
+          text: t(`node.verdict.${r.verdictCode}`, { ...p, pct: fmtFixed(p.pct, locale.value, 1) }),
+          cls: (r.verdictCode === 'beat' ? GREEN : 'text-[#ffab00]') + ' line-clamp-2',
         })
       }
       if (typeof r.n === 'number' && r.n >= 4 && typeof r.hitRate === 'number') {
@@ -232,7 +238,7 @@ const extras = computed<Line[]>(() => {
         .slice(0, 3)
         .map((h: string) => ({ text: h, cls: 'text-[#bbb] truncate' }))
     case 'compareReference':
-      return r.label ? [{ text: String(r.label), cls: 'text-[#bbb] truncate' }] : []
+      return r.labelCode ? [{ text: t(`node.reference.${r.labelCode}`), cls: 'text-[#bbb] truncate' }] : []
     case 'fairValue': {
       const parts: string[] = []
       if (r.fairValue != null) parts.push(t('node.fairValue', { v: formatValue(r.fairValue, 'price') }))

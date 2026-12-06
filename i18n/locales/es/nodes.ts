@@ -1,7 +1,7 @@
 export default {
   "currencyInput": {
     "label": "Moneda",
-    "description": "Elige dos monedas (p. ej. USD a CLP) para armar el ticker de su tipo de cambio. Conéctalo a Price Feed para obtener el historial de la tasa.",
+    "description": "Elige dos monedas (p. ej. USD a CLP) para armar el ticker de su tipo de cambio. Conéctalo a la Fuente de precios para obtener el historial de la tasa.",
     "outputs": {
       "symbol": "Símbolo"
     }
@@ -27,7 +27,7 @@ export default {
     }
   },
   "priceFeed": {
-    "label": "Price Feed",
+    "label": "Fuente de precios",
     "description": "Obtiene el último precio y hasta 5 años de historial diario de un símbolo. Es la fuente de todos los datos de precio.",
     "inputs": {
       "symbol": "Símbolo"

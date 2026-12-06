@@ -15,5 +15,18 @@ export default {
   "retry": "Tentar novamente",
   "notFoundTitle": "Página não encontrada",
   "notFound": "A página que você procura não existe.",
-  "errorTitle": "Erro"
+  "errorTitle": "Algo deu errado",
+  "errorDetail": "Ocorreu um erro inesperado. Tente novamente ou volte ao terminal.",
+  "quotesFailed": "Não foi possível obter as cotações",
+  "shortcuts": {
+    "title": "ATALHOS DE TECLADO",
+    "market": "Mercado",
+    "portfolio": "Portfólio",
+    "alerts": "Alertas",
+    "screener": "Screener",
+    "search": "Buscar",
+    "reload": "Recarregar",
+    "help": "Ajuda",
+    "close": "Pressione ? ou Escape para fechar"
+  }
 }

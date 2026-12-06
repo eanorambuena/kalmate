@@ -7,7 +7,7 @@ export default {
   "upgrade": "Fazer upgrade para Pro",
   "comparison": "Comparação de recursos",
   "backPlans": "← Voltar aos planos",
-  "upgradeKicker": "UPGRADE",
+  "upgradeKicker": "MELHORAR",
   "chooseMethod": "Escolha uma forma de pagamento",
   "methodsSub": "Doe qualquer valor por qualquer um destes métodos e ative o Pro.",
   "backMethods": "← Voltar aos métodos",

@@ -71,14 +71,14 @@
             rel="noopener noreferrer"
             class="inline-flex items-center gap-2 px-4 py-2 bg-[#00c853]/10 text-[#00c853] border border-[#00c853]/20 rounded-lg text-xs font-medium hover:bg-[#00c853]/20 transition-all"
           >
-            {{ m.buda.label }}
+            {{ $t('footer.budaLabel') }}
           </a>
           <button
             v-if="m.fintual.enabled"
             class="inline-flex items-center gap-2 px-4 py-2 bg-[#6366f1]/10 text-[#6366f1] border border-[#6366f1]/20 rounded-lg text-xs font-medium hover:bg-[#6366f1]/20 transition-all cursor-pointer"
             @click="showFintualModal = true"
           >
-            {{ m.fintual.label }}
+            {{ $t('footer.fintualLabel') }}
           </button>
         </div>
 
@@ -94,7 +94,7 @@
       <button class="absolute top-4 right-4 text-[#ccc] hover:text-white text-lg cursor-pointer" @click="showFintualModal = false">✕</button>
       <div class="text-center">
         <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4 bg-[#6366f1]/10 text-[#6366f1]">F</div>
-        <h3 class="text-white font-bold text-lg mb-3">{{ m.fintual.label }}</h3>
+        <h3 class="text-white font-bold text-lg mb-3">{{ $t('footer.fintualLabel') }}</h3>
         <p class="text-[#ccc] text-sm leading-relaxed mb-4">
           <i18n-t keypath="footer.fintual.builtBy" tag="span"><template #name><strong class="text-white">{{ author }}</strong></template></i18n-t>
         </p>
@@ -108,7 +108,7 @@
           class="inline-flex items-center gap-2 px-6 py-3 bg-[#6366f1] text-white rounded-xl text-sm font-bold hover:bg-[#6366f1]/90 transition-all no-underline"
           @click="showFintualModal = false"
         >
-          {{ $t('footer.fintual.go', { name: m.fintual.label }) }}
+          {{ $t('footer.fintual.go', { name: 'Fintual' }) }}
         </a>
       </div>
     </div>
