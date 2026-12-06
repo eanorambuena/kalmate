@@ -23,7 +23,7 @@ export default {
     "market": "Mercado",
     "portfolio": "Portafolio",
     "alerts": "Alertas",
-    "screener": "Screener",
+    "screener": "Buscador",
     "search": "Buscar",
     "reload": "Recargar",
     "help": "Ayuda",

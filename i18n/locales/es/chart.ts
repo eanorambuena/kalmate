@@ -3,7 +3,7 @@ export default {
   "range": "Rango",
   "logTitle": "Escala de precio logarítmica",
   "fitTitle": "Ajustar a todos los datos",
-  "log": "Log",
+  "log": "Logarítmica",
   "fit": "Ajustar",
   "all": "Todo",
   "aria": "Gráfico",
