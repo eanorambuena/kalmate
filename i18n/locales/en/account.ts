@@ -19,5 +19,6 @@ export default {
   "promptTitle": "Sign in to save your portfolio",
   "promptAlertsTitle": "Sign in to save your alerts",
   "promptBody": "Positions and alerts are stored per account, so they follow you across devices.",
-  "promptAction": "Sign in or create an account"
+  "promptAction": "Sign in or create an account",
+  "planManagedNote": "Your plan is kept on your account, so changes made in this browser do not apply while you are signed in."
 }

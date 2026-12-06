@@ -38,6 +38,13 @@ export function clearSessionCookie(event: any) {
   setCookie(event, SESSION_COOKIE, '', { ...cookieOptions(event), maxAge: 0 })
 }
 
+/**
+ * The caller's address for rate limiting. On Cloudflare `cf-connecting-ip` is set by the edge and
+ * cannot be forged by the client; `x-forwarded-for` is client-controlled, so it is used only when
+ * that header is absent (local dev).
+ */
 export function clientIp(event: any): string {
-  return getRequestIP(event, { xForwardedFor: true }) ?? 'unknown'
+  const cf = event.node?.req?.headers?.['cf-connecting-ip'] ?? event.headers?.get?.('cf-connecting-ip')
+  if (cf) return String(cf).trim()
+  return getRequestIP(event, { xForwardedFor: false }) ?? 'unknown'
 }

@@ -19,5 +19,6 @@ export default {
   "promptTitle": "Inicia sesión para guardar tu portafolio",
   "promptAlertsTitle": "Inicia sesión para guardar tus alertas",
   "promptBody": "Las posiciones y alertas se guardan por cuenta, así que te siguen entre dispositivos.",
-  "promptAction": "Inicia sesión o crea una cuenta"
+  "promptAction": "Inicia sesión o crea una cuenta",
+  "planManagedNote": "Tu plan se guarda en tu cuenta, así que los cambios hechos en este navegador no se aplican mientras tengas la sesión iniciada."
 }
