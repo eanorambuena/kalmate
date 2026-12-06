@@ -1,6 +1,9 @@
 import type { AlertCondition } from '~/utils/types'
+import { useCurrency } from '~/composables/useCurrency'
 
 export function useAlerts() {
+  const { t } = useI18n()
+  const { formatPrice } = useCurrency()
   const triggeredAlerts = ref<Set<string>>(new Set())
   const pollingInterval = ref<ReturnType<typeof setInterval> | null>(null)
   const isPolling = ref(false)
@@ -28,8 +31,14 @@ export function useAlerts() {
               const triggered = result.results.find(r => r.alert.id === alertId)
               if (!triggered) return
               try {
-                const notification = new Notification('Alert Triggered', {
-                  body: `${triggered.alert.symbol} ${triggered.alert.type === 'above' ? '>' : '<'} $${triggered.alert.targetPrice} at $${triggered.currentPrice}`,
+                const a = triggered.alert
+                const notification = new Notification(t('alerts.notification.title'), {
+                  body: t('alerts.notification.body', {
+                    symbol: a.symbol,
+                    op: a.type === 'above' ? '>' : '<',
+                    target: formatPrice(a.targetPrice),
+                    price: formatPrice(triggered.currentPrice),
+                  }),
                 })
                 setTimeout(() => notification.close(), 5000)
               } catch {

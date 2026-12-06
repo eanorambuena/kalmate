@@ -1,4 +1,5 @@
 import { test, expect, open } from './support/fixtures'
+import en from '../i18n/locales/en.ts'
 
 test('nav.desktop: the header links navigate between the terminal sections and mark the active one', async ({ page }) => {
   await open(page, '/terminal')
@@ -37,7 +38,7 @@ test('nav.keyboard: number keys jump between sections and ? opens the shortcuts 
   await expect(page).toHaveURL(/\/terminal$/)
   await page.keyboard.press('?')
   // The overlay wrapper itself has no box; its dialog content does.
-  await expect(page.locator('#kb-help-overlay').getByText('KEYBOARD SHORTCUTS')).toBeVisible()
+  await expect(page.locator('#kb-help-overlay').getByText(en.common.shortcuts.title)).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.locator('#kb-help-overlay')).toHaveCount(0)
 })

@@ -9,7 +9,7 @@
       <div class="flex items-center gap-2 text-sm text-[#ccc] flex-wrap">
         <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Símbolo</span>
         <span class="text-[#555]">→</span>
-        <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Price Feed</span>
+        <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Fuente de precios</span>
         <span class="text-[#555]">→</span>
         <span class="bg-[#00c853]/20 border border-[#00c853]/30 px-3 py-1 rounded">Filtro de Kalman</span>
         <span class="text-[#555]">→</span>
@@ -27,32 +27,32 @@
       <li>Haz clic en el nodo y define su <strong>Ticker</strong> como <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">AAPL</code>.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 3: Agrega un nodo Price Feed</h2>
-    <p>Price Feed obtiene el último precio y hasta 5 años de historial diario del símbolo. Tiene tres salidas: Precio, Serie de precios y Serie de velas. Este tutorial usa la Serie de precios.</p>
+    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 3: Agrega un nodo Fuente de precios</h2>
+    <p>La Fuente de precios obtiene el último precio y hasta 5 años de historial diario del símbolo. Tiene tres salidas: Precio, Serie de precios y Serie de velas. Este tutorial usa la Serie de precios.</p>
     <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra <strong class="text-white">Price Feed</strong> al lienzo, a la derecha de Símbolo.</li>
-      <li>Conecta la salida <strong>Símbolo</strong> del nodo Símbolo con la entrada <strong>Símbolo</strong> de Price Feed.</li>
+      <li>Arrastra <strong class="text-white">Fuente de precios</strong> al lienzo, a la derecha de Símbolo.</li>
+      <li>Conecta la salida <strong>Símbolo</strong> del nodo Símbolo con la entrada <strong>Símbolo</strong> de la Fuente de precios.</li>
     </ol>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 4: Agrega un nodo Filtro de Kalman</h2>
     <p>El Filtro de Kalman estima el nivel subyacente de una serie de precios con ruido. Su salida de desviación muestra qué tan lejos está el precio de ese nivel.</p>
     <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra <strong class="text-white">Filtro de Kalman</strong> al lienzo, a la derecha de Price Feed.</li>
-      <li>Conecta la salida <strong>Serie de precios</strong> de Price Feed con la entrada del Filtro de Kalman.</li>
+      <li>Arrastra <strong class="text-white">Filtro de Kalman</strong> al lienzo, a la derecha de la Fuente de precios.</li>
+      <li>Conecta la salida <strong>Serie de precios</strong> de la Fuente de precios con la entrada del Filtro de Kalman.</li>
       <li>Deja <strong>Suavizado</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">Equilibrado</code>. Reactivo sigue al precio más de cerca; Suave se retrasa más y elimina más ruido.</li>
     </ol>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 5: Agrega un Gráfico</h2>
     <ol class="list-decimal pl-6 space-y-2">
       <li>Arrastra <strong class="text-white">Gráfico</strong> desde el grupo Salida hasta el lienzo.</li>
-      <li>Conecta la salida <strong>Serie de precios</strong> de Price Feed con la entrada <strong>Serie principal</strong> del Gráfico.</li>
+      <li>Conecta la salida <strong>Serie de precios</strong> de la Fuente de precios con la entrada <strong>Serie principal</strong> del Gráfico.</li>
       <li>Conecta la salida <strong>Suavizado</strong> del Filtro de Kalman con <strong>Superposición A</strong>.</li>
     </ol>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 6: Ejecuta el pipeline</h2>
     <p>Haz clic en el botón <strong class="text-[#00c853]">▶ Ejecutar</strong> de la barra de herramientas. En unos segundos:</p>
     <ul class="list-disc pl-6 space-y-2">
-      <li>Price Feed carga el historial de AAPL.</li>
+      <li>La Fuente de precios carga el historial de AAPL.</li>
       <li>El Filtro de Kalman entrega el nivel suavizado y la desviación respecto de él.</li>
       <li>El Gráfico dibuja el precio con la línea suavizada encima.</li>
     </ul>
@@ -64,7 +64,7 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">¿Qué sigue?</h2>
     <ul class="list-disc pl-6 space-y-2">
-      <li>Agrega un nodo <strong class="text-white">Z-Score</strong> después de Price Feed para ver qué tan lejos está el precio de su propio promedio reciente.</li>
+      <li>Agrega un nodo <strong class="text-white">Z-Score</strong> después de la Fuente de precios para ver qué tan lejos está el precio de su propio promedio reciente.</li>
       <li>Cambia <strong class="text-white">Gráfico</strong> por <strong class="text-white">Gráfico de velas</strong> para ver velas de apertura, máximo, mínimo y cierre.</li>
       <li>Agrega un nodo <strong class="text-white">Alerta</strong> para marcar cuándo un valor cruza un umbral. La alerta muestra su estado en el editor.</li>
       <li>Lee <NuxtLink to="/blog/advanced-pipeline-mean-reversion" class="text-[#00c853] hover:underline">Pipeline avanzado: reversión a la media con Z-Score y RSI</NuxtLink>.</li>

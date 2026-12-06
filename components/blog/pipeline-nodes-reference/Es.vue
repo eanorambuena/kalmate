@@ -13,7 +13,7 @@
       <div class="space-y-4">
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">1. Moneda <span class="text-[#00c853] font-normal">(Gratis)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Elige dos monedas (por ejemplo, USD a CLP). Conéctalo a Price Feed para obtener el historial del tipo de cambio.</p>
+          <p class="text-[#ccc] text-xs mt-1">Elige dos monedas (por ejemplo, USD a CLP). Conéctalo a la Fuente de precios para obtener el historial del tipo de cambio.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> ninguna. <span class="text-white">Salidas:</span> Símbolo. <span class="text-white">Parámetros:</span> monedas De y A (por defecto USD a CLP).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
@@ -27,7 +27,7 @@
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> ninguna. <span class="text-white">Salidas:</span> Símbolo. <span class="text-white">Parámetros:</span> Ticker (por defecto AAPL).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">4. Price Feed <span class="text-[#00c853] font-normal">(Gratis)</span></p>
+          <p class="text-white font-bold text-sm">4. Fuente de precios <span class="text-[#00c853] font-normal">(Gratis)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Obtiene el último precio y hasta 5 años de historial diario de un símbolo. Es la fuente de todos los datos de precios.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Símbolo. <span class="text-white">Salidas:</span> Precio, Serie de precios, Serie de velas. <span class="text-white">Parámetros:</span> ninguno.</p>
         </div>
@@ -134,13 +134,13 @@
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Guía rápida de decisión</h2>
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
       <div class="space-y-3 text-sm [&>p]:flex [&>p]:gap-2">
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Mirar un precio:</strong><span class="text-[#ccc]">Símbolo → Price Feed → Gráfico</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Suavizar datos con ruido:</strong><span class="text-[#ccc]">Símbolo → Price Feed → Filtro de Kalman (Suavizado) → superposición del Gráfico</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Seguir la tendencia:</strong><span class="text-[#ccc]">Símbolo → Price Feed → SMA o EMA → Gráfico</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Detectar precios extremos:</strong><span class="text-[#ccc]">Símbolo → Price Feed → Z-Score → Alerta (activar bajo -2)</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Comparar dos activos:</strong><span class="text-[#ccc]">Símbolo → Price Feed → Rebasar a 100, para cada activo, hacia un mismo Gráfico</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Revisar la valoración:</strong><span class="text-[#ccc]">Símbolo y Price Feed → Valor razonable → Visor (Potencial %)</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Proyectar el precio:</strong><span class="text-[#ccc]">Price Feed → Pronóstico → superposición del Gráfico, y Retorno esperado → Visor</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Mirar un precio:</strong><span class="text-[#ccc]">Símbolo → Fuente de precios → Gráfico</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Suavizar datos con ruido:</strong><span class="text-[#ccc]">Símbolo → Fuente de precios → Filtro de Kalman (Suavizado) → superposición del Gráfico</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Seguir la tendencia:</strong><span class="text-[#ccc]">Símbolo → Fuente de precios → SMA o EMA → Gráfico</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Detectar precios extremos:</strong><span class="text-[#ccc]">Símbolo → Fuente de precios → Z-Score → Alerta (activar bajo -2)</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Comparar dos activos:</strong><span class="text-[#ccc]">Símbolo → Fuente de precios → Rebasar a 100, para cada activo, hacia un mismo Gráfico</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Revisar la valoración:</strong><span class="text-[#ccc]">Símbolo y Fuente de precios → Valor razonable → Visor (Potencial %)</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Proyectar el precio:</strong><span class="text-[#ccc]">Fuente de precios → Pronóstico → superposición del Gráfico, y Retorno esperado → Visor</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combinar señales:</strong><span class="text-[#ccc]">RSI y Z-Score → Promedio ponderado → Visor</span></p>
       </div>
     </div>

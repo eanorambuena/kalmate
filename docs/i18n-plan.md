@@ -1,6 +1,6 @@
-# Plan: full internationalization (en / es / pt)
+# Plan: full internationalization (en / es)
 
-Goal: every user-visible text in Kalmate shows in the visitor's language (English, Spanish, Portuguese),
+Goal: every user-visible text in Kalmate shows in the visitor's language (English, Spanish),
 and CI stops new hardcoded text from coming back.
 
 Tooling: `@nuxtjs/i18n` (already installed, `no_prefix`, cookie `kalmate-locale`).
@@ -42,10 +42,10 @@ conflict there is a one-line fix.
 ## Master checklist
 
 ### PR A — foundation (`feat/i18n-foundation`)
-- [x] Split `i18n/locales/{en,es,pt}.ts` into one file per namespace
+- [x] Split `i18n/locales/{en,es}.ts` into one file per namespace
 - [x] Empty `nodes`, `engine`, `legal` namespaces ready for B, C and D
 - [x] `scripts/i18n-scan.ts`: lists text written straight into `.vue` templates
-- [x] `test/i18n.test.ts`: es/pt have exactly the English keys, same `{placeholders}`, no empty strings
+- [x] `test/i18n.test.ts`: es has exactly the English keys, same `{placeholders}`, no empty strings
 - [x] Ratchet test: no file may gain hardcoded text (`test/i18n-baseline.json`)
 - [x] This plan
 - [ ] `pnpm test` + build green, 2 reviewers, merge
@@ -77,30 +77,31 @@ conflict there is a one-line fix.
 - [ ] Lower these files in `test/i18n-baseline.json` to 0
 
 ### PR E — blog (`feat/i18n-blog`)
-- [ ] Each article body lives in `components/blog/<slug>/{En,Es,Pt}.vue`; the page picks one by locale
+- [ ] Each article body lives in `components/blog/<slug>/{En,Es}.vue`; the page picks one by locale
 - [ ] Blog index cards, titles and SEO meta per language
 - [ ] Node names in articles match the names shown in the editor (from PR B keys)
 - [ ] Scanner skips `components/blog/**` (it is already per-language content); pages drop to 0
 
 ### PR F — lock-down (`feat/i18n-lockdown`, after B–E merge)
 - [ ] `test/i18n-baseline.json` is `{}`, so any new hardcoded text fails CI
-- [ ] Playwright sweep of every page in es and pt: screenshot, flag leftover English words
+- [ ] Playwright sweep of every page in es: screenshot, flag leftover English words
 - [ ] Fix whatever the sweep finds
 - [ ] Scanner also catches literal `:placeholder="'...'"` bindings, single-quoted attributes and `label=` props (review of #11)
 - [x] SEO: `<html lang>`, `og:locale` and `og:locale:alternate` per language (`composables/useLocaleSeoHead.ts`, used by `app.vue` and `error.vue`)
 - [x] SEO decision: **no `hreflang`**. With `strategy: 'no_prefix'` every language is served from the same URL (the choice is a cookie),
-  and `hreflang` alternates must point to distinct URLs. Emitting the same URL for en, es and pt would be misleading to crawlers.
+  and `hreflang` alternates must point to distinct URLs. Emitting the same URL for en and es would be misleading to crawlers.
   Revisit only if the strategy changes to `prefix` (then add alternates with `x-default`).
 - [x] 404 page: translated title and message, `<html lang>` set (the error page replaces `app.vue`, so it calls the same composable)
 - [x] Language switcher reflects the active locale on SSR and hydration (`:selected` on each option)
 - [x] `SearchBar` blur/close timer is cleared on unmount, refocus and selection
 - [x] Chart legend labels from the runner ("Price Feed 2 · Price Series") are translated by `displayLabel`; toolbar "Updated" time and portfolio share counts use the locale formats
-- [x] Unit tests for `displayLabel`, `currencyName`, `formatBlogDate` and the format utils; e2e sweep of landing, market, pricing, pipeline and 404 in es and pt
+- [x] Unit tests for `displayLabel`, `currencyName`, `formatBlogDate` and the format utils; e2e sweep of landing, market, pricing, pipeline and 404 in es
 - [ ] AI planner: node labels it generates follow the visitor's language (review of #11)
 - [ ] Production check on kalmate.pages.dev after deploy
 
 ## Rules for every PR
 - Conventional Commits, `pnpm` only, `pnpm test` + `pnpm build` green before push.
-- Translations are natural Spanish (neutral, Latin American) and Brazilian Portuguese, not word-for-word.
+- Translations are natural Spanish (neutral, Latin American), not word-for-word.
+- Only `en` and `es` are supported. Portuguese was removed (`feat(i18n)!: drop Portuguese locale`); a stale `kalmate-locale=pt` cookie falls back to `en`.
 - Brand and tickers stay as they are (Kalmate, AAPL, Kalman); "Pipeline" stays as a product word.
 - No buy/sell advice wording in any language (see `AGENTS.md`).

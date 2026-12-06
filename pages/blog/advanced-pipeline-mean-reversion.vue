@@ -11,7 +11,6 @@ definePageMeta({ layout: 'landing' })
 const bodies = {
   en: defineAsyncComponent(() => import('~/components/blog/advanced-pipeline-mean-reversion/En.vue')),
   es: defineAsyncComponent(() => import('~/components/blog/advanced-pipeline-mean-reversion/Es.vue')),
-  pt: defineAsyncComponent(() => import('~/components/blog/advanced-pipeline-mean-reversion/Pt.vue')),
 } as const
 
 const { locale } = useI18n()

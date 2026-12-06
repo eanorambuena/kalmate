@@ -21,7 +21,7 @@
       </nav>
     </div>
     <div class="flex items-center gap-3 shrink-0">
-      <LanguageSwitcher class="hidden xl:block" />
+      <LanguageSwitcher class="hidden xl:block" testid="language-switcher" />
       <button
         class="xl:hidden text-[#ccc] hover:text-white transition-colors p-1"
         @click="mobileOpen = !mobileOpen"
@@ -91,7 +91,7 @@
             <span class="text-[#ccc] text-xs font-mono ml-auto">[{{ link.key }}]</span>
           </NuxtLink>
         </div>
-        <div class="mt-6 px-4"><LanguageSwitcher /></div>
+        <div class="mt-6 px-4"><LanguageSwitcher testid="language-switcher-mobile" /></div>
       </div>
     </div>
   </Transition>

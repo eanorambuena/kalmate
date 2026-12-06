@@ -67,3 +67,20 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  i18n-lint:
+    name: i18n lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint raw text and missing i18n keys
+        run: pnpm lint:i18n

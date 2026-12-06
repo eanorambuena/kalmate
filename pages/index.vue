@@ -1,8 +1,9 @@
 <script setup lang="ts">
-const { t } = useI18n()
+const { t, locale } = useI18n()
 definePageMeta({ layout: 'landing' })
 
 import { canonicalUrl } from '../utils/seo'
+import { blogPosts as allPosts, formatBlogDate } from '../utils/blog'
 
 const canonical = canonicalUrl('/')
 
@@ -43,12 +44,9 @@ const features = [
 
 const tech = ['Nuxt 3', 'Vue 3', 'TypeScript', 'Tailwind CSS', 'TradingView Charts', 'Yahoo Finance API', 'Cloudflare Pages', 'Nitro Server']
 
-const blogPosts = [
-  { slug: 'what-is-a-financial-terminal', title: 'What Is a Financial Terminal and Why Do You Need One?', excerpt: 'Bloomberg costs $24K/year. Kalmate is free. Compare costs, explore 29 symbols across 6 asset classes, and see real-time AAPL data in action.', category: 'Education', date: 'June 15, 2026' },
-  { slug: 'understanding-market-indicators', title: 'Understanding Market Indicators: SMA, EMA, and Kalman Filters', excerpt: 'See SMA(3) vs EMA(3) calculated step by step with real numbers. Learn when to use each indicator and try them live in Kalmate\'s Pipeline.', category: 'Tutorial', date: 'June 10, 2026' },
-  { slug: 'build-diversified-portfolio', title: 'How to Build a Diversified Portfolio in 2026', excerpt: 'Step-by-step guide with real symbols: SPY, QQQ, ^TNX, GC=F, BTC-USD. Track your diversified portfolio live in Kalmate\'s free Portfolio Tracker.', category: 'Education', date: 'June 5, 2026' },
-  { slug: 'first-pipeline-tutorial', title: 'Your First Pipeline: Symbol → Price Feed → Kalman Filter → Chart', excerpt: 'Step-by-step beginner tutorial: build a price-smoothing pipeline in a few minutes. Drag nodes, connect them, and see AAPL history smoothed on a chart.', category: 'Tutorial', date: 'June 21, 2026' },
-]
+// Landing teaser: the four posts below, in this order; every visible string comes from the `blog` namespace.
+const LANDING_SLUGS = ['what-is-a-financial-terminal', 'understanding-market-indicators', 'build-diversified-portfolio', 'first-pipeline-tutorial']
+const blogPosts = LANDING_SLUGS.map(slug => allPosts.find(p => p.slug === slug)!)
 
 const titleWords = computed(() => t('landing.title').split(' '))
 </script>
@@ -143,16 +141,16 @@ const titleWords = computed(() => t('landing.title').split(' '))
             style="{ animationDelay: `${0.1 + i * 0.1}s` }"
           >
             <div class="flex items-center gap-3 text-xs text-[#888] mb-3">
-              <span>{{ post.date }}</span>
+              <span>{{ formatBlogDate(post.date, locale) }}</span>
               <span class="w-1 h-1 rounded-full bg-[#555]" />
-              <span class="text-[#00c853]">{{ post.category }}</span>
+              <span class="text-[#00c853]">{{ $t(`blog.categories.${post.category}`) }}</span>
             </div>
             <h3 class="text-xl font-bold text-white mb-3">
               <a :href="`/blog/${post.slug}`" class="hover:text-[#00c853] transition-colors">
-                {{ post.title }}
+                {{ $t(`blog.posts.${post.slug}.title`) }}
               </a>
             </h3>
-            <p class="text-[#ccc] text-sm leading-relaxed mb-4">{{ post.excerpt }}</p>
+            <p class="text-[#ccc] text-sm leading-relaxed mb-4">{{ $t(`blog.posts.${post.slug}.excerpt`) }}</p>
             <a :href="`/blog/${post.slug}`" class="text-[#00c853] text-sm font-medium hover:underline">
               {{ $t('landing.readMore') }}
             </a>

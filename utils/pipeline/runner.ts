@@ -14,6 +14,12 @@ type Point = { timestamp: number; value: number }
 type Candle = { timestamp: number; open: number; high: number; low: number; close: number }
 
 const DAY = 86_400_000
+/** compareToReference label to the code the UI translates (node.reference.*). */
+const REFERENCE_CODES = { 'Above reference': 'above', 'At reference': 'at', 'Below reference': 'below', 'No reference': 'none' } as const
+
+/** How the backtest compares with a "no change" forecast; translated in the UI (node.verdict.*). */
+export type ForecastVerdictCode = 'shortHistory' | 'beat' | 'noEdge'
+
 const MIN_FORECAST_POINTS = 60
 const NEWS_HEADLINES = 5
 const CHART_HANDLES = ['mainSeries', 'overlayA', 'overlayB', 'overlayC'] as const
@@ -183,16 +189,16 @@ export const executors: Record<string, NodeExecutor> = {
     const steps = numParam(ctx.data.steps, 5, 252, 30, true)
     const model: ForecastModel = isForecastModel(ctx.data.model) ? ctx.data.model : 'auto'
     const s = normalizeSeries(ctx.inputs.priceSeries)
-    const empty = { forecastSeries: [], expectedReturn: null, skill: null, hitRate: null, coverage: null, n: 0 }
+    const empty = { forecastSeries: [], expectedReturn: null, skill: null, hitRate: null, coverage: null, n: 0, verdictCode: null as ForecastVerdictCode | null }
     if (s.length < MIN_FORECAST_POINTS) {
-      return { ...empty, verdict: '', ...codedError('needPointsForecast', { count: MIN_FORECAST_POINTS }) }
+      return { ...empty, ...codedError('needPointsForecast', { count: MIN_FORECAST_POINTS }) }
     }
-    if (hasNonPositive(s)) return { ...empty, verdict: '', ...codedError('pricesPositive') }
+    if (hasNonPositive(s)) return { ...empty, ...codedError('pricesPositive') }
     let fit
     try {
       fit = forecastWithBacktest(s.map(p => p.value), steps, model, 16)
     } catch (e: any) {
-      return { ...empty, verdict: '', ...errorFrom(e, 'forecastFailed') }
+      return { ...empty, ...errorFrom(e, 'forecastFailed') }
     }
     const { path, backtest } = fit
     const last = s[s.length - 1]!
@@ -206,11 +212,9 @@ export const executors: Record<string, NodeExecutor> = {
         upper: path.upper[i]!,
       })
     }
-    const verdict = backtest.n < 4
-      ? 'Not enough history to check accuracy'
-      : backtest.skill > 0.005
-        ? `Beat "no change" by ${(backtest.skill * 100).toFixed(1)}% over ${backtest.n} past forecasts`
-        : 'No edge over "no change" on this series'
+    // Structured on purpose: the UI translates verdictCode (+ verdictParams); no English prose lives here.
+    const verdictCode: ForecastVerdictCode = backtest.n < 4 ? 'shortHistory' : backtest.skill > 0.005 ? 'beat' : 'noEdge'
+    const verdictParams = verdictCode === 'beat' ? { pct: Number((backtest.skill * 100).toFixed(1)), n: backtest.n } : undefined
     return {
       forecastSeries,
       expectedReturn: path.values[steps - 1]! / last.value - 1,
@@ -218,7 +222,8 @@ export const executors: Record<string, NodeExecutor> = {
       hitRate: backtest.hitRate,
       coverage: backtest.coverage,
       n: backtest.n,
-      verdict,
+      verdictCode,
+      ...(verdictParams ? { verdictParams } : {}),
     }
   },
 
@@ -284,12 +289,13 @@ export const executors: Record<string, NodeExecutor> = {
     const reference = lastValue(ctx.inputs.reference)
     const band = numParam(ctx.data.band, 0, 50, 2) / 100
     if (price == null) {
-      return { diffPct: null, label: 'No reference', undervalued: 0, overvalued: 0, ...codedError('connectPriceSeries') }
+      return { diffPct: null, label: 'No reference', labelCode: 'none', undervalued: 0, overvalued: 0, ...codedError('connectPriceSeries') }
     }
     const cmp = compareToReference(price, reference, band)
     return {
       diffPct: cmp.diffPct,
       label: cmp.label,
+      labelCode: REFERENCE_CODES[cmp.label],
       undervalued: cmp.label === 'Below reference' ? 1 : 0,
       overvalued: cmp.label === 'Above reference' ? 1 : 0,
     }
@@ -417,10 +423,11 @@ export const executors: Record<string, NodeExecutor> = {
 
   alertOutput: async (ctx) => {
     const value = lastValue(ctx.inputs.value ?? ctx.inputs.signal)
-    if (value == null) return { value: null, triggered: false, message: 'No value', ...codedError('connectValue') }
+    if (value == null) return { value: null, triggered: false, status: 'noValue', ...codedError('connectValue') }
     const threshold = isFiniteNumber(ctx.data.threshold) ? ctx.data.threshold : 0
     const triggered = ctx.data.condition === 'below' ? value < threshold : value > threshold
-    return { value, triggered, message: triggered ? 'Triggered' : 'Watching' }
+    // Status is a code; the UI translates it (node.triggered / node.watching).
+    return { value, triggered, status: triggered ? 'triggered' : 'watching' }
   },
 }
 

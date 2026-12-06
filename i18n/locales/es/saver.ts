@@ -1,5 +1,5 @@
 export default {
-  "title": "Pipelines",
+  "title": "Pipelines guardados",
   "name": "Nombre del pipeline...",
   "rename": "Renombrar",
   "download": "Descargar",

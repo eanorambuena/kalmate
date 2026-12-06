@@ -310,7 +310,7 @@ function selectSearchResult(symbol: string) {
               </button>
               <span v-else class="flex gap-1 text-xs">
                 <button class="text-[#ff1744] font-bold px-1 hover:text-[#ff5252] transition-colors" @click="deleteHolding(h.id)">{{ $t('common.del') }}</button>
-                <button class="text-[#999] hover:text-[#ccc] px-1 transition-colors" @click="cancelDelete">X</button>
+                <button class="text-[#999] hover:text-[#ccc] px-1 transition-colors" :aria-label="$t('common.cancel')" @click="cancelDelete">&times;</button>
               </span>
             </td>
           </tr>

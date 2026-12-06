@@ -5,7 +5,6 @@ import { formatBlogDate, blogPosts } from '../utils/blog.ts'
 test('formatBlogDate: long date in each language', () => {
   assert.equal(formatBlogDate('2026-06-15', 'en'), 'June 15, 2026')
   assert.equal(formatBlogDate('2026-06-15', 'es'), '15 de junio de 2026')
-  assert.equal(formatBlogDate('2026-06-15', 'pt'), '15 de junho de 2026')
 })
 
 test('formatBlogDate: the day does not shift with the machine time zone', () => {

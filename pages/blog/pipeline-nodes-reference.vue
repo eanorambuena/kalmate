@@ -11,7 +11,6 @@ definePageMeta({ layout: 'landing' })
 const bodies = {
   en: defineAsyncComponent(() => import('~/components/blog/pipeline-nodes-reference/En.vue')),
   es: defineAsyncComponent(() => import('~/components/blog/pipeline-nodes-reference/Es.vue')),
-  pt: defineAsyncComponent(() => import('~/components/blog/pipeline-nodes-reference/Pt.vue')),
 } as const
 
 const { locale } = useI18n()

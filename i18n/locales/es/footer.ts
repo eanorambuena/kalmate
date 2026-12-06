@@ -5,7 +5,7 @@ export default {
   "about": "Acerca de",
   "contact": "Contacto",
   "blog": "Blog",
-  "legal": "Legal",
+  "legal": "Aviso legal",
   "privacy": "Política de privacidad",
   "terms": "Términos de servicio",
   "disclaimer": "Descargo de responsabilidad",
@@ -13,6 +13,9 @@ export default {
   "deploy": "Despliegue: Cloudflare Pages",
   "currency": "Moneda:",
   "license": "Código abierto bajo licencia MIT.",
+  "budaLabel": "Dona con Buda (cripto en Chile)",
+  "fintualLabel": "Invierte con Fintual (regulada por la CMF)",
+  "fintualMark": "F",
   "fintual": {
     "builtBy": "Este sitio fue creado por {name}.",
     "body": "Si quieres apoyarme con este referido, cuando Fintual te pregunte si alguien te lo recomendó, solo di que me conoces. Me ayuda a seguir creando herramientas gratuitas como esta.",

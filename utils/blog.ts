@@ -1,4 +1,5 @@
 // Blog posts: slug, publish date (ISO) and category key. All visible text lives in the `blog` i18n namespace.
+import { intlLocale } from './format.ts'
 export type BlogCategory = 'education' | 'tutorial' | 'reference'
 
 export interface BlogPostMeta {
@@ -17,5 +18,5 @@ export const blogPosts: BlogPostMeta[] = [
 ]
 
 export function formatBlogDate(iso: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
+  return new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
 }

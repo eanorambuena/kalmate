@@ -262,7 +262,7 @@ watch(() => props.refreshKey, () => {
             >✕</button>
             <span v-else class="flex gap-1 text-xs">
               <button class="text-[#ff1744] font-bold px-1.5 hover:text-[#ff5252] transition-colors font-sans" @click="deleteAlert(a.id)">{{ $t('common.del') }}</button>
-              <button class="text-[#999] hover:text-[#ccc] px-1.5 transition-colors font-sans" @click="cancelDelete">X</button>
+              <button class="text-[#999] hover:text-[#ccc] px-1.5 transition-colors font-sans" :aria-label="$t('common.cancel')" @click="cancelDelete">&times;</button>
             </span>
           </template>
         </div>

@@ -5,7 +5,6 @@ import { intlLocale, fmtNumber, fmtFixed, fmtBillions, fmtDate } from '../utils/
 test('intlLocale: maps app languages and falls back to en-US', () => {
   assert.equal(intlLocale('en'), 'en-US')
   assert.equal(intlLocale('es'), 'es-CL')
-  assert.equal(intlLocale('pt'), 'pt-BR')
   assert.equal(intlLocale('fr'), 'en-US')
   assert.equal(intlLocale(undefined), 'en-US')
 })
@@ -13,9 +12,8 @@ test('intlLocale: maps app languages and falls back to en-US', () => {
 test('fmtNumber: separators follow the language (CLP amounts, share counts)', () => {
   assert.equal(fmtNumber(1234567, 'en'), '1,234,567')
   assert.equal(fmtNumber(1234567, 'es'), '1.234.567')
-  assert.equal(fmtNumber(1234567, 'pt'), '1.234.567')
   assert.equal(fmtNumber(1234.5, 'es', 0, 6), '1.234,5')
-  assert.equal(fmtNumber(0.123456, 'pt', 0, 6), '0,123456')
+  assert.equal(fmtNumber(0.123456, 'es', 0, 6), '0,123456')
 })
 
 test('fmtNumber: missing or non-finite values show a dash', () => {
@@ -25,7 +23,7 @@ test('fmtNumber: missing or non-finite values show a dash', () => {
 test('fmtFixed: always the same number of decimals', () => {
   assert.equal(fmtFixed(5, 'en'), '5.00')
   assert.equal(fmtFixed(5, 'es'), '5,00')
-  assert.equal(fmtFixed(1.23456, 'pt', 3), '1,235')
+  assert.equal(fmtFixed(1.23456, 'es', 3), '1,235')
   assert.equal(fmtFixed(null, 'en'), '—')
 })
 
@@ -39,5 +37,4 @@ test('fmtDate: month names follow the language', () => {
   const d = new Date(Date.UTC(2026, 5, 15, 12))
   assert.match(fmtDate(d, 'en', { month: 'long', timeZone: 'UTC' }), /June/)
   assert.match(fmtDate(d, 'es', { month: 'long', timeZone: 'UTC' }), /junio/)
-  assert.match(fmtDate(d, 'pt', { month: 'long', timeZone: 'UTC' }), /junho/)
 })

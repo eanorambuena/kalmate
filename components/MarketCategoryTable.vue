@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useCurrency } from '~/composables/useCurrency'
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
+const instrumentName = useInstrumentName()
 
 import type { CategoryItem } from '~/utils/quotePoller'
 
@@ -50,12 +51,12 @@ const props = defineProps<{
               <NuxtLink
                 :to="`/terminal/stock/${item.symbol}`"
                 class="text-[#00c853] font-mono font-bold hover:underline hover:text-[#00e060] transition-colors"
-                :aria-label="`${item.symbol} - ${item.name}`"
+                :aria-label="`${item.symbol} - ${instrumentName(item.symbol, item.name)}`"
               >
                 {{ item.symbol }}
               </NuxtLink>
             </td>
-            <td class="px-3 py-2.5 text-[#bbb] text-xs hidden sm:table-cell font-sans truncate max-w-[160px]">{{ item.name }}</td>
+            <td class="px-3 py-2.5 text-[#bbb] text-xs hidden sm:table-cell font-sans truncate max-w-[160px]">{{ instrumentName(item.symbol, item.name) }}</td>
             <td class="px-3 py-2.5 text-right font-mono font-medium" :aria-label="$t('screener.opt.price')">
               {{ typeof item.price === 'number' ? formatPrice(item.price) : '...' }}
             </td>

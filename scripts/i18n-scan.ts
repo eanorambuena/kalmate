@@ -6,7 +6,7 @@ const ROOTS = ['app.vue', 'error.vue', 'components', 'layouts', 'pages']
 // Brand names, tickers and symbols that read the same in every language.
 const IGNORE = /^(Kalmate|KALMATE|AAPL|MSFT|GOOGL|TSLA|NVDA|USD|CLP|UF|UTM|IPSA|S&P 500|NASDAQ|DOW|BTC|ETH|GitHub|Groq|Yahoo Finance|Kalman|Vue Flow|Nuxt)$/
 
-// Blog articles are written once per language (components/blog/<slug>/{En,Es,Pt}.vue) by design.
+// Blog articles are written once per language (components/blog/<slug>/{En,Es}.vue) by design.
 const SKIP = /(^|[\\/])components[\\/]blog([\\/]|$)/
 
 function files(p: string): string[] {

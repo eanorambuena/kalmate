@@ -32,11 +32,9 @@ export const monetization = {
   buda: {
     enabled: true,
     url: 'https://www.buda.com/link/eanorambuena',
-    label: 'Donate with Buda (crypto in Chile)',
   },
   fintual: {
     enabled: true,
     url: 'https://fintual.cl/r/emmanueln24',
-    label: 'Invest with Fintual (CMF regulated)',
   },
 }

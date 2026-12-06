@@ -11,7 +11,6 @@ definePageMeta({ layout: 'landing' })
 const bodies = {
   en: defineAsyncComponent(() => import('~/components/blog/understanding-market-indicators/En.vue')),
   es: defineAsyncComponent(() => import('~/components/blog/understanding-market-indicators/Es.vue')),
-  pt: defineAsyncComponent(() => import('~/components/blog/understanding-market-indicators/Pt.vue')),
 } as const
 
 const { locale } = useI18n()

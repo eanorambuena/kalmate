@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
-import pt from '../i18n/locales/pt.ts'
 import { scanProject, scanTemplate } from '../scripts/i18n-scan.ts'
 
 function flatten(obj: any, prefix = ''): Record<string, string> {
@@ -19,7 +18,7 @@ function flatten(obj: any, prefix = ''): Record<string, string> {
 const params = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort()
 
 const EN = flatten(en)
-for (const [code, msgs] of [['es', es], ['pt', pt]] as const) {
+for (const [code, msgs] of [['es', es]] as const) {
   const L = flatten(msgs)
   test(`${code} has exactly the English keys`, () => {
     assert.deepEqual(Object.keys(EN).filter(k => !(k in L)), [], `missing in ${code}`)

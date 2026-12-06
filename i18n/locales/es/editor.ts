@@ -40,7 +40,7 @@ export default {
   "errors": "{n} error | {n} errores",
   "nodesBtn": "Nodos",
   "clearAll": "Borrar todo",
-  "auto": "Auto",
+  "auto": "Automático",
   "pro": "Pro",
   "proNotice": "Este pipeline usa nodos Pro: {nodes}.",
   "seo": {

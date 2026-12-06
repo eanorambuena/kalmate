@@ -15,6 +15,17 @@ export default {
   "fairValue": "Fair value {v}",
   "pe": "P/E {v}",
   "peVsMedian": "P/E {v} vs median {m}",
+  "verdict": {
+    "shortHistory": "Not enough history to check accuracy",
+    "beat": "Beat \"no change\" by {pct}% over {n} past forecasts",
+    "noEdge": "No edge over \"no change\" on this series"
+  },
+  "reference": {
+    "above": "Above reference",
+    "at": "At reference",
+    "below": "Below reference",
+    "none": "No reference"
+  },
   "hitRate": "hit rate {pct}% · n={n}",
   "seriesN": "Series {n}",
   "overlayN": "Overlay {n}",

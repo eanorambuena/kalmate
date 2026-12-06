@@ -15,5 +15,19 @@ export default {
   "retry": "Retry",
   "notFoundTitle": "Page not found",
   "notFound": "The page you are looking for does not exist.",
-  "errorTitle": "Error"
+  "errorTitle": "Something went wrong",
+  "errorDetail": "An unexpected error occurred. Try again, or go back to the terminal.",
+  "quotesFailed": "Failed to fetch quotes",
+  "shortcuts": {
+    "title": "KEYBOARD SHORTCUTS",
+    "market": "Market",
+    "portfolio": "Portfolio",
+    "alerts": "Alerts",
+    "screener": "Screener",
+    "search": "Search",
+    "searchKeys": "/ or g",
+    "reload": "Reload",
+    "help": "Help",
+    "close": "Press ? or Escape to close"
+  }
 }
