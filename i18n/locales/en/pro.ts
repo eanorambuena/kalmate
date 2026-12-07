@@ -1,7 +1,7 @@
 export default {
   "feature": "PRO FEATURE",
   "tagline": "Take your analysis to the next level",
-  "once": "Once, forever. No subscription.",
+  "once": "Per month. Cancel anytime.",
   "activate": "Activate Pro Now",
   "unlock": "Unlock",
   "f": {

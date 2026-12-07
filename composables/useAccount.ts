@@ -3,7 +3,8 @@
 // The plan is derived from this account by usePlan; no local value can change it.
 import type { PlanId } from '../utils/billing/plans.ts'
 
-export interface AccountUser { username: string; plan?: PlanId }
+/** trialEndsAt (ms) is set only while a free Pro trial runs; the plan then reads 'pro'. */
+export interface AccountUser { username: string; plan?: PlanId; trialEndsAt?: number | null }
 
 /** One check plus one retry: a transient network error must not decide the account. */
 const CHECK_ATTEMPTS = 2

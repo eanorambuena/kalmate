@@ -18,13 +18,13 @@ export interface SsrAccountState {
 }
 
 export async function resolveSsrAccount(
-  resolve: () => Promise<{ user: AccountUser; plan: PlanId } | null>,
+  resolve: () => Promise<{ user: AccountUser; plan: PlanId; trialEndsAt?: number | null } | null>,
 ): Promise<SsrAccountState> {
   try {
     const resolved = await resolve()
     if (!resolved) return { account: null, plan: DEFAULT_PLAN, ready: true, error: false }
     return {
-      account: { username: resolved.user.username, plan: resolved.plan },
+      account: { username: resolved.user.username, plan: resolved.plan, trialEndsAt: resolved.trialEndsAt ?? null },
       plan: resolved.plan,
       ready: true,
       error: false,

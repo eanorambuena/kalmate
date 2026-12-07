@@ -54,6 +54,6 @@ export default defineConfig({
     stderr: 'pipe',
     // Test-only payment provider (utils/billing/fake.ts). Never set in production.
     // AUTH_RATE_LIMIT_MAX: the suite signs in many accounts from one IP (default limit: 10 per 15 minutes).
-    env: { BILLING_ENV: 'test', BILLING_FAKE_PROVIDER: '1', BILLING_FAKE_SECRET: 'e2e-billing-secret', AUTH_RATE_LIMIT_MAX: '1000' },
+    env: { BILLING_ENV: 'test', BILLING_FAKE_PROVIDER: '1', BILLING_FAKE_SECRET: 'e2e-billing-secret', AUTH_RATE_LIMIT_MAX: '1000', TRIAL_DISABLED: '1' },
   },
 })

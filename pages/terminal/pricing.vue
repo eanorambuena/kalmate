@@ -10,8 +10,15 @@ const PRO = 'PRO'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const { t, locale } = useI18n()
-// One-time price, formatted per language (en "USD 9.99", es "USD 9,99").
-const price = computed(() => fmtCurrencyCode(9.99, locale.value, 'USD'))
+// Monthly price: CLP 9,990 through Flow (Chile), USD 9.99 through PayPal. Visitors in Chile
+// (Cloudflare's CF-IPCountry header, read during SSR) see the CLP price first; everyone else sees USD.
+const PRICE_CLP = 9990
+const PRICE_USD = 9.99
+const country = useState<string | null>('visitorCountry', () => import.meta.server ? (useRequestHeaders(['cf-ipcountry'])['cf-ipcountry'] ?? null) : null)
+const inChile = computed(() => country.value?.toUpperCase() === 'CL')
+const priceClp = computed(() => fmtCurrencyCode(PRICE_CLP, locale.value, 'CLP'))
+const priceUsd = computed(() => fmtCurrencyCode(PRICE_USD, locale.value, 'USD'))
+const price = computed(() => inChile.value ? priceClp.value : priceUsd.value)
 
 const canonical = canonicalUrl(PRICING_PATH)
 usePageSeo('pricing', { canonical })
@@ -30,7 +37,15 @@ const status = computed<'loading' | 'signedOut' | 'free' | 'pro'>(() => {
   if (!account.ready.value) return 'loading'
   const user = account.user.value
   if (!user) return 'signedOut'
-  return user.plan === 'pro' ? 'pro' : 'free'
+  // A trial is Pro to the features, but the account can (and should) still subscribe here.
+  return user.plan === 'pro' && !user.trialEndsAt ? 'pro' : 'free'
+})
+
+/** Whole days left in a running free trial (at least 1), or 0 when there is none. */
+const trialDaysLeft = computed(() => {
+  const end = account.user.value?.trialEndsAt
+  if (!end) return 0
+  return Math.max(1, Math.ceil((end - Date.now()) / 86_400_000))
 })
 
 const email = ref('')
@@ -160,7 +175,10 @@ const features = computed(() => [
           <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">{{ PRO }}</p>
           <p class="text-4xl font-bold text-white mb-1">{{ price }}</p>
           <p class="text-[#aaa] text-sm mb-1">{{ $t('pricing.once') }}</p>
-          <p class="text-[#aaa] text-sm mb-6">{{ $t('pricing.unlock') }}</p>
+          <p class="text-[#aaa] text-sm mb-2">{{ $t('pricing.unlock') }}</p>
+          <p v-if="trialDaysLeft" class="text-sm text-[#ffd700] mb-6" data-testid="trial-active">{{ $t('pricing.trialActive', { days: trialDaysLeft }) }}</p>
+          <p v-else-if="status === 'signedOut'" class="text-sm text-[#00c853] mb-6" data-testid="trial-note">{{ $t('pricing.trialNote') }}</p>
+          <div v-else class="mb-4" />
 
           <!-- Signed out: sign in first, then come back here. -->
           <template v-if="status === 'signedOut'">
@@ -201,7 +219,7 @@ const features = computed(() => [
                 class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#ff69b4] text-black hover:bg-[#ff85c8] disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="pay-flow"
               >
-                {{ pending === 'flow' ? $t('pricing.redirecting') : $t('pricing.payFlow') }}
+                {{ pending === 'flow' ? $t('pricing.redirecting') : `${$t('pricing.payFlow')} · ${priceClp}` }}
               </button>
             </form>
             <button
@@ -212,8 +230,9 @@ const features = computed(() => [
               data-testid="pay-paypal"
               @click="payWith('paypal')"
             >
-              {{ pending === 'paypal' ? $t('pricing.redirecting') : $t('pricing.payPaypal') }}
+              {{ pending === 'paypal' ? $t('pricing.redirecting') : `${$t('pricing.payPaypal')} · ${priceUsd}` }}
             </button>
+            <p class="text-xs text-[#aaa]">{{ $t('pricing.flowNote') }}</p>
           </div>
 
           <!-- Signed in, Pro -->

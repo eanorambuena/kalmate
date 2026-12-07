@@ -18,7 +18,7 @@ export default {
   "viewAll": "VER TODOS LOS ARTÍCULOS →",
   "pricingKicker": "PLANES",
   "pricingTitle": "Gratis para empezar. Pro cuando necesites más.",
-  "pricingSub": "La terminal completa es gratis. Pro desbloquea nodos avanzados del pipeline con un pago único.",
+  "pricingSub": "La terminal completa es gratis. Pro desbloquea nodos avanzados del pipeline con un plan mensual. Las cuentas nuevas tienen 14 días de Pro gratis.",
   "seePricing": "Ver precios",
   "getPro": "Obtener Pro",
   "features": {
