@@ -114,6 +114,16 @@ export function planFromRefs(rows: readonly Pick<RefRow, 'status' | 'paidUntil'>
   return rows.some(r => entitledAt(r, now)) ? 'pro' : 'free'
 }
 
+/**
+ * When the entitlement from these rows ends: the latest paid_until among the entitled rows, or null when any
+ * entitled row has no end (a renewing subscription) or there is none. Pure; the D1 batch computes the same value.
+ */
+export function proUntilFromRefs(rows: readonly Pick<RefRow, 'status' | 'paidUntil'>[], now: number): number | null {
+  const live = rows.filter(r => entitledAt(r, now))
+  if (live.length === 0 || live.some(r => r.paidUntil === null)) return null
+  return Math.max(...live.map(r => r.paidUntil as number))
+}
+
 // ---------- D1 ----------
 
 export interface D1Like {
@@ -284,13 +294,22 @@ export function d1BillingStore(db: D1Like): BillingStore {
          WHERE user_id = ? AND provider_ref = ? AND status = 'pending' AND ${gate}`,
         c.now, c.userId, c.providerRef, ...gateArgs,
       ))
+      // The plan and its expiry come from the same rows, in the same batch. pro_until is the latest paid_until
+      // of the entitled rows, or NULL when one of them renews. Mirrors proUntilFromRefs.
       statements.push(prep(
-        `UPDATE users SET plan = CASE WHEN EXISTS (
+        `UPDATE users SET
+           plan = CASE WHEN EXISTS (
              SELECT 1 FROM billing_refs WHERE user_id = ? AND status IN ${ENTITLED_SQL}
                AND (paid_until IS NULL OR paid_until > ?)
-           ) THEN 'pro' ELSE 'free' END
+           ) THEN 'pro' ELSE 'free' END,
+           pro_until = (
+             SELECT CASE WHEN COUNT(*) = 0 OR SUM(CASE WHEN paid_until IS NULL THEN 1 ELSE 0 END) > 0
+                         THEN NULL ELSE MAX(paid_until) END
+             FROM billing_refs WHERE user_id = ? AND status IN ${ENTITLED_SQL}
+               AND (paid_until IS NULL OR paid_until > ?)
+           )
          WHERE id = ? AND ${gate}`,
-        c.userId, c.now, c.userId, ...gateArgs,
+        c.userId, c.now, c.userId, c.now, c.userId, ...gateArgs,
       ))
       const results = await db.batch(statements)
       return c.event ? changesOf(results[0]) === 1 : true
@@ -470,7 +489,8 @@ export function kvBillingStore(kv: KvLike, users?: UserStore): BillingStore {
         }
         const rec = await readRecord(kv, c.userId)
         if (rec && rec.ref === c.providerRef && rec.state === 'pending') await write(c.userId, { ...rec, state: 'canceled' })
-        await store.setPlan(c.userId, planFromRefs(await userRefs(kv, c.userId), c.now))
+        const rows = await userRefs(kv, c.userId)
+        await store.setPlan(c.userId, planFromRefs(rows, c.now), proUntilFromRefs(rows, c.now))
         if (c.event) await kv.put(eventKey(c.event.id), '1')
         return true
       })

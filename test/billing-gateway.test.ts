@@ -118,7 +118,7 @@ function sqliteD1(sqlite: DatabaseSync) {
 /** One D1 database shared by any number of "isolates", each with its own KV and in-process state. */
 function sharedD1() {
   const sqlite = new DatabaseSync(':memory:')
-  for (const file of ['0003_users.sql', '0004_billing.sql', '0005_billing_state.sql']) sqlite.exec(readFileSync(MIGRATIONS + file, 'utf8'))
+  for (const file of ['0003_users.sql', '0004_billing.sql', '0005_billing_state.sql', '0006_pro_until.sql']) sqlite.exec(readFileSync(MIGRATIONS + file, 'utf8'))
   return { sqlite, d1: sqliteD1(sqlite) }
 }
 
@@ -520,11 +520,11 @@ describe('Flow expiry', () => {
     const alice = await registerUser(a.db, 'alice', 'correct horse battery')
     await startCheckout(a.deps, alice)
     await applyBillingEvent(a.deps, { userId: alice.id, status: 'paid', providerRef: 'fake-ref-1', eventId: 'e1', paidUntil: t + 30 * DAY })
-    assert.equal(await accountPlanFor(a.db, alice), 'pro')
+    assert.equal(await accountPlanFor(a.db, alice, t), 'pro')
     t += 31 * DAY
     const again = await startCheckout(a.deps, alice)
     assert.equal(again.status, 'created', 'a lapsed period allows a new checkout')
-    assert.equal(await accountPlanFor(a.db, alice), 'free')
+    assert.equal(await accountPlanFor(a.db, alice, t), 'free')
   })
 
   it('planFromRefs honours paid_until and treats a canceling row as still paid', () => {
@@ -534,6 +534,53 @@ describe('Flow expiry', () => {
     assert.equal(planFromRefs([{ status: 'active', paidUntil: 1000 }], now), 'free')
     assert.equal(planFromRefs([{ status: 'canceling', paidUntil: null }], now), 'pro')
     assert.equal(planFromRefs([{ status: 'canceled', paidUntil: null }, { status: 'failed', paidUntil: null }], now), 'free')
+  })
+})
+
+describe('Flow pro expires at read time (no billing action needed)', () => {
+  it('Flow paid, clock advanced past paid_until: the plan read is free and is persisted, with no billing action', async () => {
+    const { d1 } = sharedD1()
+    const f = fakeProvider()
+    let t = 1_000_000
+    const a = isolate(d1, f.provider, () => t)
+    const alice = await registerUser(a.db, 'alice', 'correct horse battery')
+    await startCheckout(a.deps, alice)
+    await applyBillingEvent(a.deps, { userId: alice.id, status: 'paid', providerRef: 'fake-ref-1', eventId: 'e1', paidUntil: t + 30 * DAY })
+    assert.equal(await accountPlanFor(a.db, alice, t), 'pro')
+    t += 31 * DAY
+    assert.equal(await accountPlanFor(a.db, alice, t), 'free', 'lapsed Flow period reads as free')
+    assert.equal(entitlementsForAccount(await accountPlanFor(a.db, alice, t)).can('proNodes'), false)
+    assert.equal((await a.db.users.byId(alice.id))?.plan, 'free', 'the downgrade is persisted')
+    assert.equal(await accountPlanFor(a.db, alice, t), 'free', 'idempotent')
+  })
+
+  it('a Flow period that is still running reads as pro', async () => {
+    const { d1 } = sharedD1()
+    const f = fakeProvider()
+    let t = 1_000_000
+    const a = isolate(d1, f.provider, () => t)
+    const alice = await registerUser(a.db, 'alice', 'correct horse battery')
+    await startCheckout(a.deps, alice)
+    await applyBillingEvent(a.deps, { userId: alice.id, status: 'paid', providerRef: 'fake-ref-1', eventId: 'e1', paidUntil: t + 30 * DAY })
+    t += 29 * DAY
+    assert.equal(await accountPlanFor(a.db, alice, t), 'pro')
+  })
+
+  it('manually granted Pro (no billing rows) keeps working', async () => {
+    const { d1 } = sharedD1()
+    const a = isolate(d1, fakeProvider().provider)
+    const alice = await registerUser(a.db, 'alice', 'correct horse battery')
+    await setUserPlan(a.db, alice.id, 'pro')
+    assert.equal(await accountPlanFor(a.db, alice, 9e15), 'pro')
+  })
+
+  it('a PayPal (renewing, no paid_until) subscription never expires at read time', async () => {
+    const { d1 } = sharedD1()
+    const a = isolate(d1, fakeProvider().provider)
+    const alice = await registerUser(a.db, 'alice', 'correct horse battery')
+    await a.store.recordRef('paypal', 'I-1', alice.id, 0)
+    await a.store.commit(a.db.users, { userId: alice.id, provider: 'paypal', providerRef: 'I-1', to: 'active', paidUntil: null, now: 1, event: { id: 'paypal:E1', status: 'paid' } })
+    assert.equal(await accountPlanFor(a.db, alice, 9e15), 'pro')
   })
 })
 

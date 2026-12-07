@@ -23,7 +23,8 @@ internals, and plans are never taken from the request.
 - `utils/billing/service.ts`: `startCheckout`, `cancelSubscription`, `applyBillingEvent`, `ownerLookup`.
 - `server/utils/billingRuntime.ts`: env, account db, KV and the billing store for a request.
 - Migrations: `0004_billing.sql` (pushed; tables `billing_subscriptions`, `billing_refs`, `billing_events`),
-  `0005_billing_state.sql` (per-reference `status`, `paid_until`, `lease_until`, `updated_at`; event `nonce`).
+  `0005_billing_state.sql` (per-reference `status`, `paid_until`, `lease_until`, `updated_at`; event `nonce`),
+  `0006_pro_until.sql` (`users.pro_until`, the cached end of the billing-derived Pro period).
 
 ## State model
 
@@ -161,10 +162,10 @@ and the test `fakeAllowed` checks each condition. The fake's secret is compared 
 - **Flow getStatus** is a GET whose query string carries `apiKey` and the signature `s`. We do not log these URLs,
   but a proxy or Flow's own access log may record them. This is Flow's API form, and this change could not verify
   the current Flow documentation for a POST alternative, so we accept the risk.
-- **Flow expiry is enforced on billing actions.** A lapsed Flow period is reconciled to Free when the account next
-  starts a checkout or cancels, or when another event for that account arrives. The stored plan read by
-  `accountPlanFor` (used for entitlements) is not re-checked on every request. Enforcing it there needs a change to
-  `utils/auth/accounts.ts`, which is outside this change.
+- **Flow expiry is enforced at read time.** `users.pro_until` caches when the billing-derived Pro period ends
+  (migration 0006). It is written in the same batch as the plan. Any plan read (`accountPlanFor`, which
+  `me` and entitlements use) compares it with the clock and persists Free once it has passed, so no query is
+  needed per request. A manually granted Pro (no `pro_until`) and a renewing PayPal subscription are never expired.
 - **Rate limit** on webhooks is per isolate, a best-effort brake, not a global quota.
 - **KV** (dev and tests only) is not atomic across isolates, and its event dedupe is per isolate.
 

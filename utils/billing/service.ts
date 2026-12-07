@@ -71,7 +71,7 @@ export function ownerLookup(store: BillingStore, provider: string) {
  * Accounts with no paid history are left alone, so a plan granted some other way is not undone.
  */
 async function reconcilePlan(deps: BillingDeps, store: BillingStore, user: AccountUser, now: number): Promise<void> {
-  if (await accountPlanFor(deps.db, user) !== 'pro') return
+  if (await accountPlanFor(deps.db, user, now) !== 'pro') return
   if (await store.planState(user.id, now) === 'lapsed') await setUserPlan(deps.db, user.id, 'free')
 }
 
@@ -89,7 +89,7 @@ export async function startCheckout(
   const store = resolveStore(deps)
   const now = deps.now?.() ?? Date.now()
   await reconcilePlan(deps, store, user, now)
-  if (await accountPlanFor(deps.db, user) === 'pro') return { status: 'alreadyPro' }
+  if (await accountPlanFor(deps.db, user, now) === 'pro') return { status: 'alreadyPro' }
 
   for (let step = 0; step <= WAIT_STEPS; step++) {
     if (await store.claimCheckout(user.id, provider.id, now, PENDING_TTL_MS)) {

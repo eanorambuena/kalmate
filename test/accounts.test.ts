@@ -89,9 +89,12 @@ function fakeD1() {
             return {}
           }
           if (sql.startsWith('UPDATE users SET plan')) {
-            const [plan, id] = args
+            const [plan, proUntil, id] = sql.includes('pro_until') ? args : [args[0], null, args[1]]
             const row = rows.get(String(id))
-            if (row) row.plan = plan
+            if (row) {
+              row.plan = plan
+              row.pro_until = proUntil
+            }
             return {}
           }
           throw new Error(`fakeD1: unhandled ${sql}`)
