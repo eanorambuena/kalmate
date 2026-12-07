@@ -149,7 +149,9 @@ export async function cancelSubscription(
   if (!provider || live.some(r => r.provider !== provider.id)) throw new ProviderUnsupported('subscription belongs to another provider')
   let canceled = false
   for (const ref of live) {
-    if (!(await store.beginCancel(user.id, ref.provider, ref.providerRef, now, CANCEL_LEASE_MS))) continue
+    // Read per reference: a slow provider call must not leave the next lease already partly spent.
+    const at = deps.now?.() ?? Date.now()
+    if (!(await store.beginCancel(user.id, ref.provider, ref.providerRef, at, CANCEL_LEASE_MS))) continue
     try {
       await provider.cancel(ref.providerRef)
     } catch (err) {
@@ -162,7 +164,7 @@ export async function cancelSubscription(
       providerRef: ref.providerRef,
       to: 'canceled',
       paidUntil: null,
-      now,
+      now: deps.now?.() ?? Date.now(),
     })
     canceled = true
   }

@@ -35,7 +35,19 @@ const EVENT_STATUS: Record<string, BillingStatus> = {
   'BILLING.SUBSCRIPTION.SUSPENDED': 'canceled',
 }
 
-const REQUIRED_HEADERS = ['paypal-auth-algo', 'paypal-cert-url', 'paypal-transmission-id', 'paypal-transmission-time', 'paypal-transmission-sig'] as const
+/** PayPal's error envelope. `name` is the generic HTTP name; the specific cause is in `details[].issue`. */
+interface PayPalErrorBody {
+  name?: string
+  details?: { issue?: string }[]
+}
+
+/** The subscription is in a state that does not allow the action, e.g. it is already canceled. */
+function isStatusConflict(err: PayPalErrorBody | null): boolean {
+  if (err?.name === 'SUBSCRIPTION_STATUS_INVALID') return true
+  return Array.isArray(err?.details) && err.details.some(d => d?.issue === 'SUBSCRIPTION_STATUS_INVALID')
+}
+
+const REQUIRED_HEADERS =['paypal-auth-algo', 'paypal-cert-url', 'paypal-transmission-id', 'paypal-transmission-time', 'paypal-transmission-sig'] as const
 
 /** Process-wide token cache: one token per (API base, client id), refreshed a minute before expiry. */
 const tokenCache = new Map<string, { token: string; expiresAt: number }>()
@@ -140,15 +152,24 @@ export function createPayPalProvider(cfg: PayPalConfig, fetchImpl: FetchLike = f
     },
 
     /**
-     * Idempotent: PayPal answers 422 when the subscription is already canceled (or cannot be canceled in its
-     * current state). The subscription is then not live at the provider, which is the outcome asked for.
+     * Idempotent. A 422 is only success when PayPal names the status conflict (SUBSCRIPTION_STATUS_INVALID);
+     * any other 422 is checked against the subscription itself, and counts as success only when it is
+     * CANCELLED or EXPIRED. Every other failure is an UpstreamError so the caller can retry.
      */
     async cancel(subscriptionRef: string) {
-      const res = await api(`/v1/billing/subscriptions/${encodeURIComponent(subscriptionRef)}/cancel`, {
+      const path = `/v1/billing/subscriptions/${encodeURIComponent(subscriptionRef)}`
+      const res = await api(`${path}/cancel`, {
         method: 'POST',
         body: { reason: 'Canceled by the account holder' },
       })
-      if (!res.ok && res.status !== 422) throw new UpstreamError(`paypal: cancel failed (${res.status})`)
+      if (res.ok) return
+      if (res.status !== 422) throw new UpstreamError(`paypal: cancel failed (${res.status})`)
+      const err = await res.json().catch(() => null) as PayPalErrorBody | null
+      if (isStatusConflict(err)) return
+      const sub = await api(path, { method: 'GET' })
+      const current = sub.ok ? await sub.json().catch(() => null) as { status?: string } | null : null
+      if (current?.status === 'CANCELLED' || current?.status === 'EXPIRED') return
+      throw new UpstreamError(`paypal: cancel failed (${res.status})`)
     },
   }
 }
