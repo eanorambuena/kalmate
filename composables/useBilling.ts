@@ -2,7 +2,16 @@
 // cancellations, then refreshes the account so the page shows what the server now says.
 export type BillingProviderName = 'flow' | 'paypal'
 
-export type BillingFailure = 'unavailable' | 'invalid' | 'alreadyPro' | 'cancelUnsupported' | 'network' | 'unknown'
+export type BillingFailure =
+  | 'unavailable'
+  | 'invalid'
+  | 'emailInvalid'
+  | 'alreadyPro'
+  | 'checkoutInProgress'
+  | 'cancelUnsupported'
+  | 'providerUnavailable'
+  | 'network'
+  | 'unknown'
 
 /** A failed billing call, with a stable reason the page turns into friendly text. */
 export class BillingError extends Error {
@@ -28,8 +37,14 @@ export function billingFailure(err: unknown): BillingFailure {
   const status = billingStatus(err)
   if (status == null) return 'network'
   if (status === 503) return 'unavailable'
-  if (status === 400) return 'invalid'
-  if (status === 409) return billingCode(err) === 'cancelUnsupported' ? 'cancelUnsupported' : 'alreadyPro'
+  if (status === 502) return 'providerUnavailable'
+  if (status === 400) return billingCode(err) === 'billingEmailInvalid' ? 'emailInvalid' : 'invalid'
+  if (status === 409) {
+    const code = billingCode(err)
+    if (code === 'cancelUnsupported') return 'cancelUnsupported'
+    if (code === 'checkoutInProgress') return 'checkoutInProgress'
+    return 'alreadyPro'
+  }
   return 'unknown'
 }
 
