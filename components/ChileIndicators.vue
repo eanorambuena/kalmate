@@ -87,7 +87,7 @@ onUnmounted(() => {
       <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" :aria-label="$t('common.updating')" />
       <span class="text-[#666] text-[10px] ml-auto font-normal">{{ 'mindicador.cl' }}</span>
     </div>
-    <div v-if="error" role="alert" class="text-[#ff1744] text-xs py-4 text-center">{{ $t('common.noData') }}</div>
+    <div v-if="error" role="alert" class="text-[#888] text-xs py-4 text-center">{{ $t('common.noData') }}</div>
     <div v-else-if="pending && indicators.length === 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3" :aria-label="$t('common.loading')">
       <div v-for="i in 8" :key="i" class="rounded-lg p-3 bg-[#1a1a1a]">
         <div class="skeleton h-3 w-12 mb-2" />
