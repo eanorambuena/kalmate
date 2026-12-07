@@ -160,6 +160,8 @@ export async function mockApi(page: Page): Promise<MockApi> {
     if (path === '/api/news') return json(route, NEWS)
     if (path === '/api/indicadores-chile') return json(route, CHILE)
 
+    if (path === '/api/metrics/event') return route.fulfill({ status: 204 })
+
     if (path === '/api/auth/me') return json(route, { user: api.user })
     if (path === '/api/auth/logout') {
       api.user = null

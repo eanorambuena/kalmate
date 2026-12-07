@@ -54,6 +54,7 @@
 const { t } = useI18n()
 import { ref, watch } from 'vue'
 import Modal from '../Modal.vue'
+import { trackStep } from '../../composables/useFunnel'
 import { TrendingUp, BarChart3, Sparkles, Activity, Zap } from '@lucide/vue'
 
 const props = defineProps<{ modelValue?: boolean }>()
@@ -61,7 +62,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 const open = ref(props.modelValue ?? false)
 
 watch(() => props.modelValue, (v) => { open.value = v ?? false })
-watch(open, (v) => { emit('update:modelValue', v) })
+watch(open, (v) => {
+  emit('update:modelValue', v)
+  if (v) trackStep('pro_modal_view')
+})
 
 const proFeatures = computed(() => [
   { icon: TrendingUp, label: t('pro.f.rsi') },

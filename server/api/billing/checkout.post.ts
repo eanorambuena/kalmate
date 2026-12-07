@@ -7,6 +7,7 @@ import { requireUser } from '../../utils/auth'
 import { billingRuntime, providerFor } from '../../utils/billingRuntime'
 import { CheckoutInProgress, ProviderFailed, startCheckout } from '../../../utils/billing/service.ts'
 import { parseCheckoutInput } from '../../../utils/billing/checkoutInput.ts'
+import { recordStep } from '../../../utils/metrics/funnel.ts'
 
 // Codes outside the engine error table (no translations yet) carry a stable `data.code` in English.
 const coded = (statusCode: number, code: string, statusMessage: string) =>
@@ -28,6 +29,7 @@ export default defineEventHandler(async (event) => {
   try {
     const outcome = await startCheckout({ db: rt.db, kv: rt.kv, store: rt.store, provider }, user, 'pro', input.email)
     if (outcome.status === 'alreadyPro') throw apiError(409, 'alreadyPro')
+    if (outcome.status === 'created') await recordStep(rt.kv, 'checkout_started')
     return { url: outcome.url, status: outcome.status }
   } catch (err) {
     if (err instanceof CheckoutInProgress) throw coded(409, 'checkoutInProgress', 'A checkout is already being created; retry shortly')

@@ -14,6 +14,7 @@ import { isBillingProviderName } from '../../../../utils/billing/registry.ts'
 import { readLimitedBody, BodyTooLarge } from '../../../../utils/billing/bodyLimit.ts'
 import { createRateLimiter } from '../../../../utils/auth/rateLimit.ts'
 import { clientIp } from '../../../utils/auth'
+import { recordStep } from '../../../../utils/metrics/funnel.ts'
 
 const MAX_BODY = 64 * 1024
 /** Per address: 120 deliveries a minute. Providers send far fewer; this only stops floods. */
@@ -59,5 +60,10 @@ export default defineEventHandler(async (event) => {
   }
   if (!verified) return { received: true, applied: false }
   const { applied } = await applyBillingEvent({ db: rt.db, kv: rt.kv, store: rt.store, provider }, verified)
+  // Only events that changed something count, so provider retries are not counted twice.
+  if (applied) {
+    const step = verified.status === 'paid' ? 'payment_paid' : verified.status === 'failed' ? 'payment_failed' : 'subscription_canceled'
+    await recordStep(rt.kv, step)
+  }
   return { received: true, applied }
 })
