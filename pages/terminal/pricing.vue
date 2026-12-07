@@ -9,8 +9,15 @@ const PRO = 'PRO'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const { t, locale } = useI18n()
-// One-time price, formatted per language (en "USD 9.99", es "USD 9,99").
-const price = computed(() => fmtCurrencyCode(9.99, locale.value, 'USD'))
+// One-time price: CLP 9,990 through Flow (Chile), USD 9.99 through PayPal. Visitors in Chile
+// (Cloudflare's CF-IPCountry header, read during SSR) see the CLP price first; everyone else sees USD.
+const PRICE_CLP = 9990
+const PRICE_USD = 9.99
+const country = useState<string | null>('visitorCountry', () => import.meta.server ? (useRequestHeaders(['cf-ipcountry'])['cf-ipcountry'] ?? null) : null)
+const inChile = computed(() => country.value?.toUpperCase() === 'CL')
+const priceClp = computed(() => fmtCurrencyCode(PRICE_CLP, locale.value, 'CLP'))
+const priceUsd = computed(() => fmtCurrencyCode(PRICE_USD, locale.value, 'USD'))
+const price = computed(() => inChile.value ? priceClp.value : priceUsd.value)
 
 const canonical = canonicalUrl(PRICING_PATH)
 usePageSeo('pricing', { canonical })
@@ -197,7 +204,7 @@ const features = computed(() => [
                 class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#ff69b4] text-black hover:bg-[#ff85c8] disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="pay-flow"
               >
-                {{ pending === 'flow' ? $t('pricing.redirecting') : $t('pricing.payFlow') }}
+                {{ pending === 'flow' ? $t('pricing.redirecting') : `${$t('pricing.payFlow')} · ${priceClp}` }}
               </button>
             </form>
             <button
@@ -208,7 +215,7 @@ const features = computed(() => [
               data-testid="pay-paypal"
               @click="payWith('paypal')"
             >
-              {{ pending === 'paypal' ? $t('pricing.redirecting') : $t('pricing.payPaypal') }}
+              {{ pending === 'paypal' ? $t('pricing.redirecting') : `${$t('pricing.payPaypal')} · ${priceUsd}` }}
             </button>
           </div>
 
