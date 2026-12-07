@@ -76,7 +76,7 @@ export function createFlowProvider(cfg: FlowConfig, fetchImpl: FetchLike = fetch
         amount: String(amount),
         email: user.email,
         urlConfirmation: `${cfg.siteUrl}/api/billing/webhook/flow`,
-        urlReturn: `${cfg.siteUrl}/terminal/pricing`,
+        urlReturn: `${cfg.siteUrl}/billing/return`,
       })
       const res = await fetchImpl(`${base}/payment/create`, {
         method: 'POST',

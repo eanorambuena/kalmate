@@ -107,8 +107,8 @@ export function createPayPalProvider(cfg: PayPalConfig, fetchImpl: FetchLike = f
           application_context: {
             brand_name: 'Kalmate',
             user_action: 'SUBSCRIBE_NOW',
-            return_url: `${cfg.siteUrl}/terminal/pricing`,
-            cancel_url: `${cfg.siteUrl}/terminal/pricing`,
+            return_url: `${cfg.siteUrl}/billing/return`,
+            cancel_url: `${cfg.siteUrl}/billing/cancel`,
           },
         },
       })

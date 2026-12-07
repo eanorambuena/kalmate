@@ -659,6 +659,13 @@ describe('Flow adapter', () => {
     assert.ok(signal, 'every provider call has a timeout signal')
   })
 
+  it('sends the return URL to the billing return page, not the pricing page', async () => {
+    let body = ''
+    const p = createFlowProvider(cfg, (async (_url: string, init?: RequestInit) => { body = String(init?.body); return json({ token: 'tok-2', url: 'https://sandbox.flow.cl/pay' }) }) as any)
+    await p.createCheckout({ id: 'u1', username: 'a', email: 'payer@example.com' }, 'pro')
+    assert.equal(Object.fromEntries(new URLSearchParams(body)).urlReturn, 'https://kalmate.test/billing/return')
+  })
+
   it('refuses to create a checkout without a payer email, and sends nothing to Flow', async () => {
     let called = false
     const p = createFlowProvider(cfg, (async () => { called = true; return json({}) }) as any)
@@ -738,6 +745,21 @@ describe('PayPal adapter', () => {
   it('creates a subscription carrying the account id and returns the approve link', async () => {
     const p = paypalProvider(() => 'SUCCESS')
     assert.deepEqual(await p.createCheckout({ id: 'u1', username: 'a' }, 'pro'), { url: 'https://paypal.test/approve', providerRef: 'I-1' })
+  })
+
+  it('sends the return and cancel URLs to the billing return and cancel pages', async () => {
+    let sent: any = null
+    const p = createPayPalProvider(
+      { clientId: 'cid', clientSecret: 'sec', webhookId: 'WH-1', planId: 'P-1', siteUrl: 'https://kalmate.test', environment: 'sandbox' },
+      (async (url: string, init?: RequestInit) => {
+        if (url.endsWith('/v1/oauth2/token')) return json({ access_token: 'tok', expires_in: 3600 })
+        sent = JSON.parse(String(init?.body))
+        return json({ id: 'I-2', links: [{ rel: 'approve', href: 'https://paypal.test/approve' }] })
+      }) as any,
+    )
+    await p.createCheckout({ id: 'u1', username: 'a' }, 'pro')
+    assert.equal(sent.application_context.return_url, 'https://kalmate.test/billing/return')
+    assert.equal(sent.application_context.cancel_url, 'https://kalmate.test/billing/cancel')
   })
 
   it('accepts a webhook only when PayPal verifies the signature, and keys it by the PayPal event id', async () => {
@@ -972,6 +994,12 @@ describe('test-only fake provider: gated on an explicit test environment', () =>
     assert.equal(providerFromEnv('fake', { BILLING_ENV: 'test', BILLING_FAKE_PROVIDER: '1' }, 'https://x'), null)
     assert.equal(providerFromEnv('fake', { BILLING_ENV: 'test', BILLING_FAKE_PROVIDER: '1', BILLING_FAKE_SECRET: 's', NODE_ENV: 'production' }, 'https://x'), null)
     assert.equal(providerFromEnv('fake', { BILLING_ENV: 'test', BILLING_FAKE_PROVIDER: '1', BILLING_FAKE_SECRET: 's', CF_PAGES_BRANCH: 'main' }, 'https://x'), null)
+  })
+
+  it('the fake checkout URL is built on the origin it is given', async () => {
+    const p = providerFromEnv('fake', { BILLING_ENV: 'test', BILLING_FAKE_PROVIDER: '1', BILLING_FAKE_SECRET: 's', CF_PAGES_BRANCH: 'feat/x' }, 'http://localhost:3000')
+    const out = await p!.createCheckout({ id: 'u1', username: 'a' }, 'pro')
+    assert.match(out.url, /^http:\/\/localhost:3000\/terminal\/pricing\?ref=/)
   })
 
   it('is built only with BILLING_ENV=test, the flag and the secret', () => {
