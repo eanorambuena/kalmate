@@ -22,10 +22,16 @@ export interface BillingRuntime {
   origin: string
 }
 
-/** The request's origin, or SITE_URL when the event carries no usable URL. */
+/**
+ * The request's origin when its host is trusted (loopback, or a kalmate.pages.dev preview), else SITE_URL.
+ * The Host header is caller-controlled, so an arbitrary host never ends up in a stored checkout URL.
+ */
 export function requestOrigin(event: any): string {
   try {
-    return getRequestURL(event).origin
+    const url = getRequestURL(event)
+    const h = url.hostname
+    const trusted = h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h.endsWith('.kalmate.pages.dev')
+    return trusted ? url.origin : SITE_URL
   } catch {
     return SITE_URL
   }
@@ -38,8 +44,10 @@ export function billingRuntime(event: any): BillingRuntime {
   for (const [k, v] of Object.entries(cf ?? {})) if (typeof v === 'string') env[k] = v
   const kv = kvFor(cf)
   const db = accountDbFor(cf)
-  // The store reads BILLING_ENV and TICKERS_DB, so it gets the merged env: process.env alone (dev, tests) counts.
-  return { env, db, kv, store: billingStoreFor(env, kv, db.users), origin: requestOrigin(event) }
+  // On Cloudflare the store reads only the Cloudflare env, so a stray BILLING_ENV in process.env cannot turn on
+  // the non-atomic KV store in production. Without a Cloudflare env (local dev, tests) process.env counts.
+  const store = billingStoreFor(cf ?? env, kv, db.users)
+  return { env, db, kv, store, origin: requestOrigin(event) }
 }
 
 /**
