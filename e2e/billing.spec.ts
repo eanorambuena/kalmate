@@ -5,7 +5,6 @@
 import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test'
 
 const FAKE_SECRET = 'e2e-billing-secret' // must match playwright.config.ts
-const SITE_URL = 'https://kalmate.pages.dev' // utils/seo.ts; the fake checkout URL is built from it
 const PRICING = '/terminal/pricing'
 
 // Fails the test on uncaught page errors. Unlike the default fixtures, this does not mock the API.
@@ -46,10 +45,7 @@ async function register(page: Page, redirect: string, user = newUser()) {
   return user
 }
 
-/**
- * The fake provider's checkout URL is built from SITE_URL (production). Rewrite it to the test server and
- * send the checkout as provider "fake". Counts every checkout request the page makes.
- */
+/** Sends the page's checkout as provider "fake" and counts every checkout request the page makes. */
 async function routeFakeCheckout(page: Page, baseURL: string) {
   const counts = { checkouts: 0, ref: '' }
   page.on('request', (r) => {
@@ -60,10 +56,7 @@ async function routeFakeCheckout(page: Page, baseURL: string) {
     const original = JSON.parse(route.request().postData() ?? '{}') as Record<string, unknown>
     const res = await route.fetch({ postData: JSON.stringify({ ...original, provider: 'fake' }) })
     const body = await res.json() as { url?: string }
-    if (body.url) {
-      counts.ref = new URL(body.url).searchParams.get('ref') ?? ''
-      body.url = body.url.replace(SITE_URL, baseURL)
-    }
+    if (body.url) counts.ref = new URL(body.url, baseURL).searchParams.get('ref') ?? ''
     const headers = { ...res.headers() }
     delete headers['content-length']
     await route.fulfill({ status: res.status(), headers, body: JSON.stringify(body), contentType: 'application/json' })
