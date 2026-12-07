@@ -71,6 +71,11 @@ describe('billingRuntime: the fake checkout page is on the request origin', () =
     assert.ok(out.url.startsWith('https://feat-billing.kalmate.pages.dev/') || out.url.startsWith('http://feat-billing.kalmate.pages.dev/'), out.url)
   })
 
+  it('on Cloudflare, process.env alone cannot enable the fake provider', () => {
+    enableFake()
+    assert.equal(providerFor(billingRuntime(event('x.kalmate.pages.dev', { SOME_VAR: 'x' })), 'fake'), null)
+  })
+
   it('an untrusted Host header falls back to SITE_URL', async () => {
     enableFake()
     const provider = providerFor(billingRuntime(event('evil.com')), 'fake')

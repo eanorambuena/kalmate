@@ -20,6 +20,8 @@ export interface BillingRuntime {
   store: BillingStore | null
   /** The origin the request arrived on. Only the test-only fake provider uses it; real providers use SITE_URL. */
   origin: string
+  /** The env the test-only fake provider gate reads: the Cloudflare env when present, so process.env cannot enable it there. */
+  fakeEnv: Env
 }
 
 /**
@@ -47,7 +49,8 @@ export function billingRuntime(event: any): BillingRuntime {
   // On Cloudflare the store reads only the Cloudflare env, so a stray BILLING_ENV in process.env cannot turn on
   // the non-atomic KV store in production. Without a Cloudflare env (local dev, tests) process.env counts.
   const store = billingStoreFor(cf ?? env, kv, db.users)
-  return { env, db, kv, store, origin: requestOrigin(event) }
+  const fakeEnv: Env = cf ? Object.fromEntries(Object.entries(cf).filter(([, v]) => typeof v === 'string')) as Env : env
+  return { env, db, kv, store, origin: requestOrigin(event), fakeEnv }
 }
 
 /**
@@ -56,5 +59,6 @@ export function billingRuntime(event: any): BillingRuntime {
  * the buyer off the site. Real providers keep SITE_URL, because their return and webhook URLs must be public.
  */
 export function providerFor(rt: BillingRuntime, name: BillingProviderName): BillingProvider | null {
-  return providerFromEnv(name, rt.env, name === 'fake' ? rt.origin : SITE_URL)
+  if (name === 'fake') return providerFromEnv(name, rt.fakeEnv, rt.origin)
+  return providerFromEnv(name, rt.env, SITE_URL)
 }
