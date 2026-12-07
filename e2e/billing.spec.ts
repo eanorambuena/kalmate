@@ -56,7 +56,9 @@ async function routeFakeCheckout(page: Page, baseURL: string) {
     if (r.method() === 'POST' && r.url().endsWith('/api/billing/checkout')) counts.checkouts++
   })
   await page.route('**/api/billing/checkout', async (route) => {
-    const res = await route.fetch({ postData: JSON.stringify({ provider: 'fake' }) })
+    // Keep the UI's body (email included) and only name the test provider.
+    const original = JSON.parse(route.request().postData() ?? '{}') as Record<string, unknown>
+    const res = await route.fetch({ postData: JSON.stringify({ ...original, provider: 'fake' }) })
     const body = await res.json() as { url?: string }
     if (body.url) {
       counts.ref = new URL(body.url).searchParams.get('ref') ?? ''
@@ -99,9 +101,6 @@ test('billing.signed-out-login: signed out, Get Pro goes to login and back to pr
   await expect(page.getByTestId('pricing-title')).toBeVisible()
   await page.getByTestId('get-pro-signin').click()
   await expect(page).toHaveURL(/\/login\?redirect=\/terminal\/pricing$/)
-  // Known issue: a client-side visit from pricing mounts the login form twice (see the report), so the
-  // register step loads the login page directly, as the other billing flows do.
-  await open(page, '/login?redirect=/terminal/pricing')
   await page.getByTestId('account-mode').click()
   const user = newUser()
   await page.locator('#account-username').fill(user.username)

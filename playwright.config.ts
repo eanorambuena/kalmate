@@ -53,6 +53,6 @@ export default defineConfig({
     stdout: 'ignore',
     stderr: 'pipe',
     // Test-only payment provider (utils/billing/fake.ts). Never set in production.
-    env: { BILLING_FAKE_PROVIDER: '1', BILLING_FAKE_SECRET: 'e2e-billing-secret' },
+    env: { BILLING_ENV: 'test', BILLING_FAKE_PROVIDER: '1', BILLING_FAKE_SECRET: 'e2e-billing-secret' },
   },
 })
