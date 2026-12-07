@@ -86,8 +86,8 @@ describe('quotePoller', () => {
       { symbol: '^GSPC', longName: 'S&P 500 Index', regularMarketPrice: 1 },
     ]
     const [eq, idx] = distributeQuotes(quotes, markets)
-    assert.equal(eq.items[0].name, 'Apple Inc.')
-    assert.equal(idx.items[0].name, 'S&P 500')
-    assert.equal(distributeQuotes([], markets)[0].items[0].name, 'AAPL')
+    assert.equal(eq?.items[0]?.name, 'Apple Inc.')
+    assert.equal(idx?.items[0]?.name, 'S&P 500')
+    assert.equal(distributeQuotes([], markets)[0]?.items[0]?.name, 'AAPL')
   })
 })
