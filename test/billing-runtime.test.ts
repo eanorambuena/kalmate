@@ -39,6 +39,12 @@ describe('billingRuntime: the store sees process.env in dev and tests', () => {
     assert.ok(billingRuntime(event('localhost:3000', { BILLING_ENV: 'test' })).store)
   })
 
+  it('a bound D1 binding (an object, not a string) still yields a store', () => {
+    delete process.env.BILLING_ENV
+    const d1 = { prepare() { return {} }, batch: async () => [] }
+    assert.ok(billingRuntime(event('kalmate.pages.dev', { TICKERS_DB: d1 })).store)
+  })
+
   it('on Cloudflare, BILLING_ENV=test in process.env alone does not enable the KV store', () => {
     process.env.BILLING_ENV = 'test'
     assert.equal(billingRuntime(event('kalmate.pages.dev', { SOME_VAR: 'x' })).store, null)
