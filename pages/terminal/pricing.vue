@@ -174,7 +174,7 @@ const features = computed(() => [
           <p class="text-[#aaa] text-sm mb-1">{{ $t('pricing.once') }}</p>
           <p class="text-[#aaa] text-sm mb-2">{{ $t('pricing.unlock') }}</p>
           <p v-if="trialDaysLeft" class="text-sm text-[#ffd700] mb-6" data-testid="trial-active">{{ $t('pricing.trialActive', { days: trialDaysLeft }) }}</p>
-          <p v-else-if="status !== 'pro'" class="text-sm text-[#00c853] mb-6" data-testid="trial-note">{{ $t('pricing.trialNote') }}</p>
+          <p v-else-if="status === 'signedOut'" class="text-sm text-[#00c853] mb-6" data-testid="trial-note">{{ $t('pricing.trialNote') }}</p>
           <div v-else class="mb-4" />
 
           <!-- Signed out: sign in first, then come back here. -->
