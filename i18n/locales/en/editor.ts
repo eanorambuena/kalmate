@@ -48,6 +48,8 @@ export default {
   "auto": "Auto",
   "pro": "Pro",
   "proNotice": "This pipeline uses Pro nodes: {nodes}.",
+  "autorunRetrying": "Server busy. Retrying in {seconds} s",
+  "autorunPaused": "Auto-run paused after too many runs. Press Run to try again.",
   "seo": {
     "title": "Data Pipeline & Visual Node Editor | Kalmate",
     "description": "Build visual financial data pipelines with Kalmate's node editor. Connect indicators like SMA, EMA, Kalman filters and Z-Score, rebase assets to compare them, and add fair value or forecasts in a drag-and-drop interface. No coding required.",
