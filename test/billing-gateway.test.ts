@@ -1064,6 +1064,31 @@ describe('B1: cancel ends every live subscription of the account', () => {
     assert.equal(f.calls.cancel, 2, 'the reference already canceled is not canceled again (the injected failure never reached the provider)')
   })
 
+  it('each reference takes its lease at the clock of its own iteration, not the time the cancel began', async () => {
+    const { db, kv, alice, f } = await setup()
+    let t = 1_000_000
+    const base = kvBillingStore(kv, db.users)
+    const leases: number[] = []
+    // Records the `now` each lease is taken with, through the store the service actually calls.
+    const store = Object.assign(Object.create(base), {
+      beginCancel: (...args: Parameters<typeof base.beginCancel>) => { leases.push(args[3]); return base.beginCancel(...args) },
+    })
+    const deps: BillingDeps = { db, kv, store, provider: f.provider, now: () => t }
+    await twoLiveRefs({ db, deps }, alice, v => { t = v }, t)
+    leases.length = 0
+    // The first provider cancel is slow: the clock moves past the lease window before the second reference.
+    const realCancel = f.provider.cancel
+    let n = 0
+    f.provider.cancel = async ref => {
+      if (++n === 1) t += CANCEL_LEASE_MS + 1
+      return realCancel(ref)
+    }
+    assert.equal((await cancelSubscription(deps, alice)).status, 'canceled')
+    assert.equal(leases.length, 2)
+    const [first, second] = leases as [number, number]
+    assert.ok(second > first, `second lease ${second} must be read after the first call, not reuse ${first}`)
+  })
+
   it('a mixed set (another provider live) is refused before any provider call', async () => {
     const { db, kv, alice, f } = await setup()
     const store = kvBillingStore(kv, db.users)
@@ -1112,11 +1137,50 @@ describe('N1: PayPal cancel is idempotent', () => {
     }) as any,
   )
 
-  it('a 422 (already canceled) is success, not an upstream failure', async () => {
-    await paypalWith(422).cancel('I-1')
+  /** Cancel answers `cancel`; the subscription read answers `sub`. Records every outbound GET. */
+  const paypalCancel = (cancel: { status: number; body?: Json }, sub: { status: number; body?: Json } = { status: 500 }) => {
+    const reads: string[] = []
+    const p = createPayPalProvider(
+      { clientId: 'cid', clientSecret: 'sec', webhookId: 'WH-1', planId: 'P-1', siteUrl: 'x', environment: 'sandbox' },
+      (async (url: string, init?: RequestInit) => {
+        if (url.endsWith('/v1/oauth2/token')) return json({ access_token: 'tok', expires_in: 3600 })
+        if (url.endsWith('/cancel')) return json(cancel.body ?? {}, cancel.status)
+        reads.push(`${init?.method ?? 'GET'} ${url}`)
+        return json(sub.body ?? {}, sub.status)
+      }) as any,
+    )
+    return { p, reads }
+  }
+  const STATUS_CONFLICT = { name: 'UNPROCESSABLE_ENTITY', details: [{ issue: 'SUBSCRIPTION_STATUS_INVALID', description: 'Subscription status is invalid.' }] }
+  const OTHER_422 = { name: 'UNPROCESSABLE_ENTITY', details: [{ issue: 'PAYER_ACTION_REQUIRED' }] }
+
+  it('a 422 naming SUBSCRIPTION_STATUS_INVALID (already canceled) is success, with no status read', async () => {
+    const { p, reads } = paypalCancel({ status: 422, body: STATUS_CONFLICT })
+    await p.cancel('I-1')
+    assert.deepEqual(reads, [])
   })
 
-  it('a 500 from cancel is still an UpstreamError', async () => {
-    await assert.rejects(paypalWith(500).cancel('I-1'), UpstreamError)
+  it('a 422 without that issue is success only when the subscription is CANCELLED or EXPIRED', async () => {
+    for (const status of ['CANCELLED', 'EXPIRED']) {
+      const { p, reads } = paypalCancel({ status: 422, body: OTHER_422 }, { status: 200, body: { status } })
+      await p.cancel('I-1')
+      assert.deepEqual(reads, ['GET https://api-m.sandbox.paypal.com/v1/billing/subscriptions/I-1'], status)
+    }
+  })
+
+  it('a 422 without that issue on a subscription still ACTIVE is an UpstreamError, not silent success', async () => {
+    const { p } = paypalCancel({ status: 422, body: OTHER_422 }, { status: 200, body: { status: 'ACTIVE' } })
+    await assert.rejects(p.cancel('I-1'), UpstreamError)
+  })
+
+  it('a 422 whose status read fails is an UpstreamError', async () => {
+    const { p } = paypalCancel({ status: 422, body: OTHER_422 }, { status: 503 })
+    await assert.rejects(p.cancel('I-1'), UpstreamError)
+  })
+
+  it('a 500 from cancel is still an UpstreamError, with no status read', async () => {
+    const { p, reads } = paypalCancel({ status: 500 })
+    await assert.rejects(p.cancel('I-1'), UpstreamError)
+    assert.deepEqual(reads, [])
   })
 })
