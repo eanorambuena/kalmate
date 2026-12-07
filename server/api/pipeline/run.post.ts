@@ -11,8 +11,10 @@ import { accountDbFor } from '../../../utils/auth/users.ts'
  */
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
-  const declared = Number(getRequestHeader(event, 'content-length') ?? 0)
-  if (declared > PIPELINE_RUN_LIMITS.bodyBytes) throw apiError(400, 'bodyTooLarge', { max: PIPELINE_RUN_LIMITS.bodyBytes })
+  // Refuse on the declared length before reading a byte. A missing or malformed length is refused too, so the body is always bounded.
+  const header = getRequestHeader(event, 'content-length')
+  if (!header || !/^\d+$/.test(header)) throw createError({ statusCode: 411, statusMessage: 'Content-Length required' })
+  if (Number(header) > PIPELINE_RUN_LIMITS.bodyBytes) throw apiError(400, 'bodyTooLarge', { max: PIPELINE_RUN_LIMITS.bodyBytes })
 
   const body = await readBody(event)
   if (JSON.stringify(body ?? null).length > PIPELINE_RUN_LIMITS.bodyBytes) {

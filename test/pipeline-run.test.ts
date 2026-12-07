@@ -10,7 +10,7 @@ import { createRateLimiter } from '../utils/auth/rateLimit.ts'
 import { memoryKv } from '../utils/auth/kv.ts'
 import { memoryAccountDb } from '../utils/auth/users.ts'
 import { createSession, registerUser, setUserPlan, SESSION_COOKIE } from '../utils/auth/accounts.ts'
-import { executePipeline } from '../utils/pipeline/runner.ts'
+import { executePipeline, executors } from '../utils/pipeline/runner.ts'
 import { loadEntitlements, runOnServer } from '../utils/pipeline/remote.ts'
 import { nodeDefinitions } from '../utils/pipeline/nodeDefinitions.ts'
 import type { PipelineSpec } from '../utils/pipeline/types.ts'
@@ -285,5 +285,158 @@ describe('the editor does not compute pro nodes in the browser', () => {
     assert.ok(!/pipeline\/runner/.test(editor), 'PipelineEditor must not import the runner')
     assert.ok(!/executePipeline\(/.test(editor))
     assert.ok(/runOnServer\(spec\)/.test(editor))
+  })
+})
+
+describe('per-run market-data budget (memoized fetches)', () => {
+  /** Counts what reaches the upstream data service. */
+  function counting() {
+    const calls: string[] = []
+    const services = market(async symbol => { calls.push(symbol); return closes([1, 2, 3]) })
+    return { services, calls }
+  }
+
+  it('N nodes on the same symbol make one upstream call', async () => {
+    const { services, calls } = counting()
+    const graph = {
+      nodes: [
+        { id: 'a', type: 'priceFeed', data: { symbol: 'MEMOA' } },
+        { id: 'b', type: 'priceFeed', data: { symbol: 'MEMOA' } },
+        { id: 'c', type: 'priceFeed', data: { symbol: 'memoa' } },
+      ],
+      edges: [],
+    }
+    const out = await runPipelineRequest(graph, deps('free', services).run as any)
+    assert.equal(out.status, 200)
+    assert.deepEqual(calls, ['MEMOA'])
+  })
+
+  it('a run is refused 422 tooManyUpstreamCalls once it would exceed the call budget', async () => {
+    const { services, calls } = counting()
+    const symbols = ['BUDGA', 'BUDGB', 'BUDGC', 'BUDGD', 'BUDGE']
+    const ranges = ['1d', '5d', '1mo', '3mo', '6mo']
+    const d = deps('free', services, {
+      execute: async (_spec: PipelineSpec, opts: any) => {
+        for (const s of symbols) for (const r of ranges) await opts.services.history(s, r, '1d').catch(() => undefined)
+        return {}
+      },
+    })
+    const out = await runPipelineRequest({ nodes: [{ id: 'x', type: 'scalarInput' }], edges: [] }, d.run as any)
+    assert.equal(out.status, 422)
+    assert.equal((out as any).data.code, 'tooManyUpstreamCalls')
+    assert.equal(calls.length, PIPELINE_RUN_LIMITS.upstreamCalls)
+  })
+
+  it('a run is refused 400 tooManySymbols when a caller resolves an eleventh symbol, even without an input node', async () => {
+    const { services, calls } = counting()
+    const letters = 'ABCDEFGHIJK'.split('')
+    const d = deps('free', services, {
+      execute: async (_spec: PipelineSpec, opts: any) => {
+        for (const c of letters) await opts.services.history(`${c}${c}X=X`, '5y', '1d').catch(() => undefined)
+        return {}
+      },
+    })
+    const out = await runPipelineRequest({ nodes: [{ id: 'x', type: 'scalarInput' }], edges: [] }, d.run as any)
+    assert.equal(out.status, 400)
+    assert.equal((out as any).data.code, 'tooManySymbols')
+    assert.equal(calls.length, PIPELINE_RUN_LIMITS.symbols)
+  })
+
+  it('currency pairs built by currencyInput count toward the symbol cap through the real executor', async () => {
+    const { services, calls } = counting()
+    const codes = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG', 'HHH', 'III', 'JJJ', 'KKK']
+    const nodes = codes.flatMap((c, i) => [
+      { id: `cur${i}`, type: 'currencyInput', data: { from: c, to: 'USD' } },
+      { id: `feed${i}`, type: 'priceFeed' },
+    ])
+    const edges = codes.map((_, i) => ({ id: `e${i}`, source: `cur${i}`, target: `feed${i}`, sourceHandle: 'symbol', targetHandle: 'symbol' }))
+    const out = await runPipelineRequest({ nodes, edges }, deps('free', services).run as any)
+    assert.equal(out.status, 400)
+    assert.equal((out as any).data.code, 'tooManySymbols')
+    assert.equal(calls.length, PIPELINE_RUN_LIMITS.symbols)
+  })
+
+  it('a currency code that is not three letters is refused before any upstream call', async () => {
+    const { services, calls } = counting()
+    const graph = {
+      nodes: [
+        { id: 'cur', type: 'currencyInput', data: { from: 'us-d', to: 'USD' } },
+        { id: 'feed', type: 'priceFeed' },
+      ],
+      edges: [{ id: 'e', source: 'cur', target: 'feed', sourceHandle: 'symbol', targetHandle: 'symbol' }],
+    }
+    const out = await runPipelineRequest(graph, deps('free', services).run as any)
+    assert.equal(out.status, 200)
+    if (out.status !== 200) return
+    assert.equal(out.body.results.cur.errorCode, 'currencyInvalid')
+    assert.equal(out.body.results.feed.errorCode, 'needSymbol')
+    assert.deepEqual(calls, [])
+  })
+
+  it('the currency executor accepts only three-letter codes', async () => {
+    const ctx = (data: Record<string, unknown>) => ({ nodeId: 'c', inputs: {}, data, meta: {} }) as any
+    assert.equal((await executors.currencyInput!(ctx({ from: 'USD', to: 'CLP' }))).symbol, 'USDCLP=X')
+    assert.equal((await executors.currencyInput!(ctx({ from: 'USD;', to: 'CLP' }))).errorCode, 'currencyInvalid')
+  })
+})
+
+describe('request hardening', () => {
+  it('an over-limit caller gets 429 before the body is parsed or gated', async () => {
+    const limiter = { hit: () => ({ allowed: false, retryAfterSeconds: 5 }) }
+    const out = await runPipelineRequest(null, { ...deps('free', market(async () => closes([1]))).run, limiter } as any)
+    assert.equal(out.status, 429)
+  })
+
+  it('the Pro refusal message comes from the engine text table, not a hard-coded English string', async () => {
+    const out = await runPipelineRequest(indicatorGraph('MSGA'), deps('free', market(async () => closes([1]))).run as any)
+    assert.equal(out.status, 403)
+    assert.equal(out.message, 'This node needs the Pro plan: smaIndicator, emaIndicator, rsiIndicator')
+  })
+
+  it('a depth error reports the depth limit, not the list limit', async () => {
+    let nested: Record<string, unknown> = { leaf: 1 }
+    for (let i = 0; i < PIPELINE_RUN_LIMITS.nodeDepth + 2; i++) nested = { next: nested }
+    const out = await runPipelineRequest({ nodes: [{ id: 'n', type: 'scalarInput', data: nested }], edges: [] }, deps('free', market(async () => closes([1]))).run as any)
+    assert.equal(out.status, 400)
+    assert.equal((out as any).data.code, 'dataTooLarge')
+    assert.equal((out as any).data.params.max, PIPELINE_RUN_LIMITS.nodeDepth)
+  })
+
+  it('caller text reflected into a message is sanitized and truncated (ASCII only, no markup)', async () => {
+    const hostile = `x<script>é\r\n${'z'.repeat(200)}`
+    const out = await runPipelineRequest({ nodes: [{ id: 'a', type: hostile }], edges: [] }, deps('free', market(async () => closes([1]))).run as any)
+    assert.equal(out.status, 400)
+    assert.match(out.message, /^[\x20-\x7e]*$/)
+    assert.ok(!out.message.includes('<'))
+    assert.ok(out.message.length < 120)
+    const reflected = String((out as any).data.params.type)
+    assert.ok(reflected.length <= 40)
+  })
+
+  it('the run route checks Content-Length before it reads the body, and refuses a missing one with 411', () => {
+    const route = readFileSync(new URL('../server/api/pipeline/run.post.ts', import.meta.url), 'utf8')
+    const check = route.indexOf('content-length')
+    assert.ok(check > 0 && check < route.indexOf('readBody('), 'the length must be checked before the body is read')
+    assert.ok(route.includes('411'))
+  })
+})
+
+describe('client side of the run: Retry-After and the autorun policy', () => {
+  const jsonResponse = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } })
+
+  it('a 429 carries the Retry-After seconds to the caller', async () => {
+    const out = await runOnServer({ nodes: [], edges: [] }, (async () => jsonResponse(429, { data: { code: 'pipelineRateLimited', params: { seconds: 9 } } }, { 'retry-after': '7' })) as any)
+    assert.equal((out as any).retryAfter, 7)
+  })
+
+  it('the editor debounces auto-runs at about 1.5 s, skips unchanged graphs, and handles autorun 429s quietly', () => {
+    const editor = readFileSync(new URL('../components/pipeline/PipelineEditor.vue', import.meta.url), 'utf8')
+    const delay = Number(/AUTO_RUN_DELAY_MS = (\d+)/.exec(editor)?.[1])
+    assert.ok(delay >= 1000 && delay <= 2000, `debounce ${delay} ms`)
+    assert.match(editor, /signature\.value === lastRunSignature\.value\) return/)
+    assert.match(editor, /!opts\.manual && outcome\.code === 'pipelineRateLimited'/)
+    assert.match(editor, /@click="runPipeline\(\{ manual: true \}\)"/)
+    assert.match(editor, /autoRetried/)
   })
 })

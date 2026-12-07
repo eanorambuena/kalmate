@@ -6,7 +6,7 @@ import { executePipeline } from '../../utils/pipeline/runner.ts'
 import { validatePlan } from '../../utils/pipeline/plan.ts'
 import { nodeDefinitions } from '../../utils/pipeline/nodeDefinitions.ts'
 import { templates } from '../../utils/pipeline/templates.ts'
-import { formatEngineError, type EngineErrorCode, type ErrorParams } from '../../utils/pipeline/errors.ts'
+import { formatEngineError, PipelineError, type EngineErrorCode, type ErrorParams } from '../../utils/pipeline/errors.ts'
 import type { PipelineData, PipelineNode, PipelineEdge, PipelineSpec } from '../../utils/pipeline/types.ts'
 import { createRateLimiter } from '../../utils/auth/rateLimit.ts'
 import { lookupSession, accountPlanFor, readSessionCookie, type AccountUser } from '../../utils/auth/accounts.ts'
@@ -20,8 +20,10 @@ export const PIPELINE_RUN_LIMITS = {
   bodyBytes: 64 * 1024,
   nodes: 60,
   edges: 200,
-  /** Distinct symbols that symbolInput / priceFeed nodes may name. */
+  /** Distinct symbols a run may fetch (every node that resolves one counts, not only the input nodes). */
   symbols: 10,
+  /** Distinct market-data requests a run may make upstream. Same request from many nodes is one call. */
+  upstreamCalls: 20,
   /** Items in any array inside a node's data (e.g. portfolio weights). */
   listItems: 100,
   nodeDepth: 6,
@@ -31,11 +33,16 @@ export const PIPELINE_RUN_LIMITS = {
 /** Runs per caller per minute. Per isolate, like the auth limiter: a brake, not a global quota. */
 export const pipelineRunLimiter = createRateLimiter({ max: 20, windowMs: 60_000 })
 
+/** The symbol a request is counted under: `X.SN` (the Santiago listing of X) counts as `X`. */
+export function symbolBase(symbol: string): string {
+  return symbol.length > 3 && symbol.endsWith('.SN') ? symbol.slice(0, -3) : symbol
+}
+
 const isObject = (x: unknown): x is Record<string, any> => typeof x === 'object' && x !== null && !Array.isArray(x)
 
 /** Rejects node data that holds oversized lists or nests too deeply. */
 function checkNodeData(value: unknown, index: number, depth = 0): void {
-  if (depth > PIPELINE_RUN_LIMITS.nodeDepth) throw new InputError('dataTooLarge', { index, max: PIPELINE_RUN_LIMITS.listItems })
+  if (depth > PIPELINE_RUN_LIMITS.nodeDepth) throw new InputError('dataTooLarge', { index, max: PIPELINE_RUN_LIMITS.nodeDepth })
   if (Array.isArray(value)) {
     if (value.length > PIPELINE_RUN_LIMITS.listItems) throw new InputError('dataTooLarge', { index, max: PIPELINE_RUN_LIMITS.listItems })
     for (const x of value) checkNodeData(x, index, depth + 1)
@@ -85,7 +92,7 @@ export function parseRunGraph(body: unknown): PipelineSpec {
   const symbols = new Set<string>()
   for (const n of nodes) {
     if ((n.type === 'symbolInput' || n.type === 'priceFeed') && typeof n.data?.symbol === 'string' && n.data.symbol.trim()) {
-      symbols.add(normalizeSymbol(n.data.symbol))
+      symbols.add(symbolBase(normalizeSymbol(n.data.symbol)))
     }
   }
   if (symbols.size > PIPELINE_RUN_LIMITS.symbols) throw new InputError('tooManySymbols', { max: PIPELINE_RUN_LIMITS.symbols })
@@ -139,10 +146,35 @@ export interface RunDeps {
 }
 
 /** A failed run: `data` is the JSON body (with `code`), `message` the English text, `status` the HTTP status. */
-export type RunFailure = { status: 400 | 403 | 429 | 502; message: string; data: Record<string, any>; retryAfter?: number }
+export type RunFailure = { status: 400 | 403 | 422 | 429 | 502; message: string; data: Record<string, any>; retryAfter?: number }
 export type RunOutcome = { status: 200; body: { results: Record<string, any> } } | RunFailure
 
-function engineFailure(status: RunFailure['status'], code: EngineErrorCode, params?: ErrorParams, retryAfter?: number): RunFailure {
+/**
+ * Params that end up in the response (and its status text) must not carry caller text verbatim: a
+ * node type or symbol is cut to 40 ASCII-safe characters. Header values are ASCII, so this also keeps
+ * the status line valid.
+ */
+function safeParams(params?: ErrorParams): ErrorParams | undefined {
+  if (!params) return undefined
+  const out: ErrorParams = {}
+  for (const [k, v] of Object.entries(params)) {
+    out[k] = typeof v === 'string' ? v.replace(/[^A-Za-z0-9 .,_=^:/-]/g, '?').slice(0, 40) : v
+  }
+  return out
+}
+
+/** Upper-cases and checks a symbol before any upstream call. Refusals are node errors, not HTTP failures. */
+function checkSymbol(raw: unknown): string {
+  const text = String(raw ?? '')
+  try {
+    return normalizeSymbol(text)
+  } catch {
+    throw new PipelineError('symbolInvalid', { symbol: text.trim().slice(0, 20) })
+  }
+}
+
+function engineFailure(status: RunFailure['status'], code: EngineErrorCode, rawParams?: ErrorParams, retryAfter?: number): RunFailure {
+  const params = safeParams(rawParams)
   return {
     status,
     message: formatEngineError(code, params),
@@ -152,11 +184,15 @@ function engineFailure(status: RunFailure['status'], code: EngineErrorCode, para
 }
 
 /**
- * Validates, gates and runs a pipeline. Order: validate (400), Pro gate (403, nothing runs),
- * rate limit (429), execute. If every market-data call failed upstream, the run is 502 instead of
- * a page of identical node errors.
+ * Validates, rate-limits, gates and runs a pipeline. Order: rate limit (429, before any parsing), validate
+ * (400), Pro gate (403, nothing runs), execute. Every market-data call goes through one per-run memo that
+ * enforces the symbol cap and the upstream call budget, so no node can reach the data service around them.
+ * If every market-data call failed upstream, the run is 502 instead of a page of identical node errors.
  */
 export async function runPipelineRequest(body: unknown, deps: RunDeps): Promise<RunOutcome> {
+  const limit = (deps.limiter ?? pipelineRunLimiter).hit(deps.rateKey)
+  if (!limit.allowed) return engineFailure(429, 'pipelineRateLimited', { seconds: limit.retryAfterSeconds }, limit.retryAfterSeconds)
+
   let spec: PipelineSpec
   try {
     spec = parseRunGraph(body)
@@ -169,36 +205,55 @@ export async function runPipelineRequest(body: unknown, deps: RunDeps): Promise<
   if (locked.length) {
     return {
       status: 403,
-      message: `This node needs the Pro plan: ${locked.join(', ')}`,
+      message: formatEngineError('proNodesRequired', { nodes: locked.join(', ') }),
       data: { code: 'PRO_REQUIRED', nodes: locked },
     }
   }
 
-  const limit = (deps.limiter ?? pipelineRunLimiter).hit(deps.rateKey)
-  if (!limit.allowed) return engineFailure(429, 'pipelineRateLimited', { seconds: limit.retryAfterSeconds }, limit.retryAfterSeconds)
-
   const data = deps.data()
-  let calls = 0
+  const memo = new Map<string, Promise<unknown>>()
+  const bases = new Set<string>()
   let upstreamFailures = 0
-  const tally = async <T>(call: () => Promise<T>): Promise<T> => {
-    calls++
-    try {
-      return await call()
-    } catch (err) {
+  type BudgetError = { status: 400 | 422; code: EngineErrorCode; params?: ErrorParams }
+  const budget: { error: BudgetError | null } = { error: null }
+
+  /** One upstream request per distinct (kind, symbol, args); later asks share its promise, failures included. */
+  const once = <T>(kind: string, raw: unknown, args: unknown[], call: (symbol: string) => Promise<T>): Promise<T> => {
+    const symbol = checkSymbol(raw)
+    const key = JSON.stringify([kind, symbol, ...args])
+    const known = memo.get(key)
+    if (known) return known as Promise<T>
+    const base = symbolBase(symbol)
+    const refuse = (e: BudgetError): never => {
+      budget.error ??= e
+      throw new PipelineError(e.code, e.params)
+    }
+    if (!bases.has(base) && bases.size >= PIPELINE_RUN_LIMITS.symbols) {
+      return refuse({ status: 400, code: 'tooManySymbols', params: { max: PIPELINE_RUN_LIMITS.symbols } })
+    }
+    if (memo.size >= PIPELINE_RUN_LIMITS.upstreamCalls) {
+      return refuse({ status: 422, code: 'tooManyUpstreamCalls', params: { max: PIPELINE_RUN_LIMITS.upstreamCalls } })
+    }
+    bases.add(base)
+    const pending = call(symbol).catch((err: unknown) => {
       // A 404 is an answer about the symbol; anything else means the data service did not answer.
       if (!(err instanceof DataError) || err.status >= 500) upstreamFailures++
       throw err
-    }
+    })
+    memo.set(key, pending)
+    return pending
   }
+
   const services: PipelineData = {
-    history: (symbol, range, interval) => tally(() => data.history(symbol, range, interval)),
-    fundamentals: (symbol, asOf) => tally(() => data.fundamentals(symbol, asOf)),
-    fundamentalsHistory: symbol => tally(() => data.fundamentalsHistory(symbol)),
-    news: symbol => tally(() => data.news(symbol)),
+    history: async (symbol, range, interval) => once('history', symbol, [range, interval], s => data.history(s, range, interval)),
+    fundamentals: async (symbol, asOf) => once('fundamentals', symbol, [asOf], s => data.fundamentals(s, asOf)),
+    fundamentalsHistory: async symbol => once('fundamentalsHistory', symbol, [], s => data.fundamentalsHistory(s)),
+    news: async symbol => once('news', symbol ?? '', [], s => data.news(s)),
   }
 
   const execute = deps.execute ?? executePipeline
   const results = await execute(spec, { plan: deps.plan, services })
-  if (calls > 0 && upstreamFailures === calls) return engineFailure(502, 'pipelineUpstream')
+  if (budget.error) return engineFailure(budget.error.status, budget.error.code, budget.error.params)
+  if (memo.size > 0 && upstreamFailures === memo.size) return engineFailure(502, 'pipelineUpstream')
   return { status: 200, body: { results } }
 }

@@ -10,7 +10,7 @@ export interface RemoteEntitlements {
 
 export type RemoteRun =
   | { ok: true; results: Record<string, any> }
-  | { ok: false; status: number; code: string; params?: Record<string, any>; nodes?: string[] }
+  | { ok: false; status: number; code: string; params?: Record<string, any>; nodes?: string[]; retryAfter?: number }
 
 /** Runs the graph on the server. Network failures come back as `pipelineUnreachable` (status 0). */
 export async function runOnServer(spec: PipelineSpec, fetchImpl: typeof fetch = fetch): Promise<RemoteRun> {
@@ -27,12 +27,14 @@ export async function runOnServer(spec: PipelineSpec, fetchImpl: typeof fetch = 
   const body: any = await res.json().catch(() => null)
   if (res.ok) return { ok: true, results: body?.results ?? {} }
   const data = body?.data ?? {}
+  const retry = Number(res.headers?.get?.('retry-after'))
   return {
     ok: false,
     status: res.status,
     code: typeof data.code === 'string' ? data.code : 'unknownError',
     ...(data.params ? { params: data.params } : {}),
     ...(Array.isArray(data.nodes) ? { nodes: data.nodes.filter((n: unknown): n is string => typeof n === 'string') } : {}),
+    ...(Number.isFinite(retry) && retry > 0 ? { retryAfter: retry } : {}),
   }
 }
 

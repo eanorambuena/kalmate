@@ -111,12 +111,15 @@
           <component :is="autorun ? Pause : Play" class="w-3 h-3 inline -mt-px" />
           {{ $t('editor.auto') }}
         </button>
+        <span v-if="autorunStatus" class="text-[10px] text-[#bbb]" role="status" data-testid="autorun-status">
+          {{ autorunStatus === 'retrying' ? $t('editor.autorunRetrying', { seconds: autorunSeconds }) : $t('editor.autorunPaused') }}
+        </span>
         <button
           class="px-3 py-1 rounded text-[10px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           :class="autorun ? 'bg-[#222] text-[#bbb]' : 'bg-[#00c853] text-black hover:bg-[#00e863]'"
           :disabled="nodes.length === 0 || running || autorun"
           data-testid="run"
-          @click="runPipeline"
+          @click="runPipeline({ manual: true })"
         >
           <Play class="w-3 h-3 inline -mt-px" /> {{ $t('editor.run') }}
         </button>
@@ -326,7 +329,8 @@ import PipelineSaver from './PipelineSaver.vue'
 import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search } from '@lucide/vue'
 
 const STORAGE_KEY = 'kalmate-pipeline'
-const AUTO_RUN_DELAY_MS = 400
+const AUTO_RUN_DELAY_MS = 1500
+const AUTO_RETRY_MAX_S = 60
 const SAVE_DELAY_MS = 300
 
 // Vue Flow types node components as NodeProps-typed; these SFCs take the same props at runtime.
@@ -341,6 +345,9 @@ const nodes = ref<any[]>([])
 const edges = ref<any[]>([])
 const running = ref(false)
 const autorun = ref(true)
+/** Auto-run's rate-limit state, shown quietly next to the Auto button. '' when there is nothing to say. */
+const autorunStatus = ref<'' | 'retrying' | 'paused'>('')
+const autorunSeconds = ref(0)
 const { plan, isPro, canUseNode, canUseTemplate } = usePlan()
 // What the server allows this session to run. The client plan only stands in until that answers
 // (or if it cannot be reached); the server enforces the same rule on every run either way.
@@ -539,6 +546,10 @@ const signature = computed(() => graphSignature(nodes.value, edges.value))
 
 let runTimer: ReturnType<typeof setTimeout> | null = null
 let queued = false
+/** Signature of the graph the last successful run answered. Auto-run skips when nothing changed since. */
+const lastRunSignature = ref<string | null>(null)
+/** One automatic retry per rate-limit episode; reset when the graph changes. */
+let autoRetried = false
 
 function scheduleRun(delay = AUTO_RUN_DELAY_MS) {
   if (runTimer) clearTimeout(runTimer)
@@ -573,13 +584,36 @@ function reportRunFailure(failure: Extract<RemoteRun, { ok: false }>) {
   toast.add(message || t('engine.unknownError'), 'error')
 }
 
-async function runPipeline() {
+/**
+ * Auto-run answered 429: retry once after the server's Retry-After, then stop and say so quietly.
+ * Manual runs never get here; they keep the toast.
+ */
+function onAutorunRateLimited(failure: Extract<RemoteRun, { ok: false }>) {
+  const hinted = failure.retryAfter ?? (Number(failure.params?.seconds) || 1)
+  const seconds = Math.min(AUTO_RETRY_MAX_S, Math.max(1, Math.ceil(hinted) || 1))
+  if (autoRetried) {
+    autorunStatus.value = 'paused'
+    return
+  }
+  autoRetried = true
+  autorunStatus.value = 'retrying'
+  autorunSeconds.value = seconds
+  scheduleRun(seconds * 1000)
+}
+
+/**
+ * Runs the graph on the server. Auto runs (the default) are coalesced: one request in flight, the
+ * latest graph queued behind it, and nothing sent when the graph matches the last successful run.
+ */
+async function runPipeline(opts: { manual?: boolean } = {}) {
   if (nodes.value.length === 0) return
   if (running.value) {
     queued = true
     return
   }
+  if (!opts.manual && signature.value === lastRunSignature.value) return
   running.value = true
+  const sent = signature.value
   try {
     const spec = {
       nodes: nodes.value.map((n: any) => ({
@@ -597,7 +631,10 @@ async function runPipeline() {
       })),
     }
     const outcome = await runOnServer(spec)
-    if (!outcome.ok) return reportRunFailure(outcome)
+    if (!outcome.ok) {
+      if (!opts.manual && outcome.code === 'pipelineRateLimited') return onAutorunRateLimited(outcome)
+      return reportRunFailure(outcome)
+    }
     const res = outcome.results
     // Results go into each node's data. The signature ignores them, so this does not trigger another run.
     nodes.value = nodes.value.map((n: any) =>
@@ -606,6 +643,9 @@ async function runPipeline() {
         : { ...n, data: { ...n.data, result: markRaw(res[n.id]) } },
     )
     lastRunAt.value = new Date()
+    lastRunSignature.value = sent
+    autoRetried = false
+    autorunStatus.value = ''
   } catch (e) {
     console.error(e)
   } finally {
@@ -618,18 +658,21 @@ async function runPipeline() {
 }
 
 watch(signature, () => {
+  autoRetried = false
   if (autorun.value) scheduleRun()
 })
 
 // Upgrading (here or in another tab) re-runs so `proRequired` errors clear; downgrading shows them.
 watch(plan, () => {
   void refreshEntitlements()
+  lastRunSignature.value = null
   if (autorun.value && nodes.value.length > 0) scheduleRun(0)
 })
 
 watch(autorun, (on) => {
   scheduleSave()
   if (on) scheduleRun(0)
+  else autorunStatus.value = ''
 })
 
 onMounted(refreshEntitlements)

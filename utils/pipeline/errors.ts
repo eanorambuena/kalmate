@@ -98,6 +98,9 @@ export const ENGINE_ERRORS = {
   pipelineRateLimited: 'Too many runs. Try again in about {seconds} seconds.',
   pipelineUpstream: 'Market data is unavailable right now. Try again shortly.',
   pipelineUnreachable: 'Could not reach the server. Check your connection and try again.',
+  proNodesRequired: 'This node needs the Pro plan: {nodes}',
+  tooManyUpstreamCalls: 'At most {max} market-data requests per run',
+  currencyInvalid: 'Currency codes must be three letters, A-Z',
 } as const
 
 export type EngineErrorCode = keyof typeof ENGINE_ERRORS

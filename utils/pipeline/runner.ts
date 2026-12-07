@@ -26,6 +26,8 @@ const CHART_HANDLES = ['mainSeries', 'overlayA', 'overlayB', 'overlayC'] as cons
 const OVERLAY_HANDLES = ['overlayA', 'overlayB', 'overlayC'] as const
 const NORMALIZE_DAYS: Record<string, number> = { '1M': 30, '3M': 90, '6M': 180, '1Y': 365, '2Y': 730 }
 
+const CURRENCY_CODE = /^[A-Z]{3}$/
+
 const isFiniteNumber = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
 
 /** A numeric param: clamped to [min, max]; the default when missing or not a finite number. */
@@ -111,6 +113,8 @@ export const executors: Record<string, NodeExecutor> = {
   currencyInput: async (ctx) => {
     const from = String(ctx.data.from || 'USD')
     const to = String(ctx.data.to || 'CLP')
+    // Only three-letter codes: the pair becomes an upstream symbol, so nothing else may reach it.
+    if (!CURRENCY_CODE.test(from) || !CURRENCY_CODE.test(to)) return { symbol: '', ...codedError('currencyInvalid') }
     return { symbol: `${from}${to}=X` }
   },
 
@@ -123,6 +127,11 @@ export const executors: Record<string, NodeExecutor> = {
   },
 
   priceFeed: async (ctx) => {
+    // A connected symbol input that came back empty (e.g. an invalid currency pair) is an error, not a cue
+    // to fall back to the node's own symbol or to AAPL.
+    if ('symbol' in ctx.inputs && !ctx.inputs.symbol) {
+      return { price: null, priceSeries: [], candleSeries: [], ...codedError('needSymbol'), symbol: '' }
+    }
     const symbol = String(ctx.inputs.symbol || ctx.data.symbol || 'AAPL')
     const qualified = symbol.includes('.') || symbol.includes('=') || symbol.startsWith('^')
     const targets = qualified ? [symbol] : [symbol, `${symbol}.SN`]
