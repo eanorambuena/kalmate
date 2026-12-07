@@ -1,4 +1,4 @@
-import type { PipelineEdge, PipelineNode, PipelineSpec, ExecutionContext, NodeExecutor, InputMeta, Unit } from './types.ts'
+import type { PipelineEdge, PipelineNode, PipelineSpec, PipelineData, ExecutionContext, NodeExecutor, InputMeta, Unit } from './types.ts'
 import type { ForecastModel } from '../forecasting.ts'
 import { normalizeSeries, toMs, combine, lastValue, formatValue } from './values.ts'
 import { nodeDefinitions } from './nodeDefinitions.ts'
@@ -26,6 +26,8 @@ const CHART_HANDLES = ['mainSeries', 'overlayA', 'overlayB', 'overlayC'] as cons
 const OVERLAY_HANDLES = ['overlayA', 'overlayB', 'overlayC'] as const
 const NORMALIZE_DAYS: Record<string, number> = { '1M': 30, '3M': 90, '6M': 180, '1Y': 365, '2Y': 730 }
 
+const CURRENCY_CODE = /^[A-Z]{3}$/
+
 const isFiniteNumber = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
 
 /** A numeric param: clamped to [min, max]; the default when missing or not a finite number. */
@@ -38,6 +40,33 @@ function numParam(x: unknown, min: number, max: number, fallback: number, intege
 /** A select param: the value when it is one of the options, the default otherwise. */
 function choice<T extends string>(x: unknown, options: readonly T[], fallback: T): T {
   return (options as readonly string[]).includes(x as string) ? (x as T) : fallback
+}
+
+/** Reads the app's own `/api` routes. Used only when a run gets no services (tests and legacy callers). */
+const apiData: PipelineData = {
+  async history(symbol, range, interval) {
+    const res = await fetch(`/api/history?symbol=${encodeURIComponent(symbol)}&range=${range}&interval=${interval}`)
+    const data = await res.json()
+    if (!res.ok) throw apiFailure(data, res.status)
+    return data
+  },
+  async fundamentals(symbol, asOf) {
+    const res = await fetch(`/api/fundamentals?symbol=${encodeURIComponent(symbol)}&asOf=${asOf}`)
+    const data = await res.json()
+    if (!res.ok) throw apiFailure(data, res.status)
+    return data
+  },
+  async fundamentalsHistory(symbol) {
+    const res = await fetch(`/api/fundamentals/history?symbol=${encodeURIComponent(symbol)}`)
+    const data = await res.json()
+    if (!res.ok) throw apiFailure(data, res.status)
+    return data
+  },
+  async news(symbol) {
+    const res = await fetch(`/api/news?symbol=${encodeURIComponent(String(symbol ?? ''))}`)
+    if (!res.ok) throw apiFailure(null, res.status)
+    return res.json()
+  },
 }
 
 const lastOf = (s: Point[]): number | null => (s.length ? s[s.length - 1]!.value : null)
@@ -84,6 +113,8 @@ export const executors: Record<string, NodeExecutor> = {
   currencyInput: async (ctx) => {
     const from = String(ctx.data.from || 'USD')
     const to = String(ctx.data.to || 'CLP')
+    // Only three-letter codes: the pair becomes an upstream symbol, so nothing else may reach it.
+    if (!CURRENCY_CODE.test(from) || !CURRENCY_CODE.test(to)) return { symbol: '', ...codedError('currencyInvalid') }
     return { symbol: `${from}${to}=X` }
   },
 
@@ -96,15 +127,18 @@ export const executors: Record<string, NodeExecutor> = {
   },
 
   priceFeed: async (ctx) => {
+    // A connected symbol input that came back empty (e.g. an invalid currency pair) is an error, not a cue
+    // to fall back to the node's own symbol or to AAPL.
+    if ('symbol' in ctx.inputs && !ctx.inputs.symbol) {
+      return { price: null, priceSeries: [], candleSeries: [], ...codedError('needSymbol'), symbol: '' }
+    }
     const symbol = String(ctx.inputs.symbol || ctx.data.symbol || 'AAPL')
     const qualified = symbol.includes('.') || symbol.includes('=') || symbol.startsWith('^')
     const targets = qualified ? [symbol] : [symbol, `${symbol}.SN`]
     let error: Record<string, any> = codedError('fetchFailed')
     for (const target of targets) {
       try {
-        const res = await fetch(`/api/history?symbol=${encodeURIComponent(target)}&range=5y&interval=1d`)
-        const data = await res.json()
-        if (!res.ok) throw apiFailure(data, res.status)
+        const data = await (ctx.services ?? apiData).history(target, '5y', '1d')
         if (!Array.isArray(data)) throw new PipelineError('unexpectedResponse')
         const candles = toCandles(data).filter(c => c.close > 0)
         if (!candles.length) throw new PipelineError('noPriceHistory')
@@ -236,9 +270,7 @@ export const executors: Record<string, NodeExecutor> = {
     if (!symbol) return { ...nulls, ...codedError('needSymbol') }
     const asOf = /^\d{4}-\d{2}-\d{2}$/.test(String(ctx.data.asOf ?? '')) ? String(ctx.data.asOf) : todayIso()
     try {
-      const res = await fetch(`/api/fundamentals?symbol=${encodeURIComponent(String(symbol))}&asOf=${asOf}`)
-      const data = await res.json()
-      if (!res.ok) throw apiFailure(data, res.status)
+      const data = await (ctx.services ?? apiData).fundamentals(String(symbol), asOf)
       const num = (x: unknown) => (isFiniteNumber(x) ? x : null)
       return {
         eps: num(data.eps),
@@ -261,9 +293,7 @@ export const executors: Record<string, NodeExecutor> = {
     if (!symbol) return { ...empty, ...codedError('connectSymbol') }
     if (!s.length) return { ...empty, ...codedError('connectPriceSeries') }
     try {
-      const res = await fetch(`/api/fundamentals/history?symbol=${encodeURIComponent(String(symbol))}`)
-      const data = await res.json()
-      if (!res.ok) throw apiFailure(data, res.status)
+      const data = await (ctx.services ?? apiData).fundamentalsHistory(String(symbol))
       const fv = fairValueFromMultiples(
         s,
         Array.isArray(data?.points) ? data.points : [],
@@ -348,9 +378,7 @@ export const executors: Record<string, NodeExecutor> = {
     const symbol = ctx.inputs.symbol
     if (!symbol) return { headlines: [], count: 0, sentiment: 0, ...codedError('connectSymbol') }
     try {
-      const res = await fetch(`/api/news?symbol=${encodeURIComponent(String(symbol))}`)
-      if (!res.ok) throw apiFailure(null, res.status)
-      const articles = await res.json()
+      const articles = await (ctx.services ?? apiData).news(String(symbol))
       if (!Array.isArray(articles)) throw new PipelineError('unexpectedNewsFormat')
       const headlines = articles
         .map((a: any) => (typeof a?.title === 'string' ? a.title.trim() : ''))
@@ -446,6 +474,8 @@ export interface ExecuteOptions {
    * them. The gate fails closed: without a plan the caller is treated as Free.
    */
   plan?: PlanId
+  /** Market data for the executors. The server passes its own; omitted, the `/api` routes are used. */
+  services?: PipelineData
   /**
    * Set to false to skip the plan gate entirely. Only for callers with no user plan (server-side
    * tools, engine tests); never pass it from UI code.
@@ -516,7 +546,7 @@ export async function executePipeline(spec: PipelineSpec, options: ExecuteOption
         Object.assign(inputs, src)
       }
     }
-    const ctx: ExecutionContext = { nodeId: id, inputs, data: node.data ?? {}, meta }
+    const ctx: ExecutionContext = { nodeId: id, inputs, data: node.data ?? {}, meta, services: options.services }
     try {
       return (await executors[node.type]!(ctx)) ?? {}
     } catch (e: any) {

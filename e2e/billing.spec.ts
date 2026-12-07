@@ -1,11 +1,12 @@
 // Billing: the plan pages and everything the Pro gate touches. Selectors use roles and data-testid only,
 // never translated text, so the same steps run unchanged in every language (see billing.locales).
 import { test, expect, open, settle } from './support/fixtures'
-import { DEFAULT_PLAN } from './support/mock'
 import type { Page } from '@playwright/test'
 
-// These flows test the anonymous plan (cookie and localStorage). A signed-in account's plan is stored on
-// the server and cannot be changed locally; that rule is covered by auth.plan-locked in auth.spec.ts.
+// The anonymous plan (cookie and localStorage) drives the plan pages and the sidebar. Pipeline runs and
+// their locks follow the server: a signed-out visitor is Free there, so only a signed-in Pro account
+// unlocks Pro nodes. A signed-in account's plan is stored on the server and cannot be changed locally;
+// that rule is covered by auth.plan-locked in auth.spec.ts.
 test.beforeEach(({ api }) => {
   api.user = null
 })
@@ -98,14 +99,14 @@ test('billing.back-buttons: Back steps from activation to methods and from metho
   await expect(page.getByTestId('pricing-plans')).toBeVisible()
 })
 
-test('billing.plan-persists: the Pro plan is stored and survives a reload, unlocking the editor', async ({ page }) => {
+test('billing.plan-persists: the anonymous Pro plan is stored and survives a reload; the server still treats a signed-out visitor as Free', async ({ page }) => {
   await open(page, '/terminal/pricing')
   await upgradeThroughPricing(page)
   await page.reload()
   await settle(page)
   expect(await plan(page)).toBe('pro')
   await open(page, '/terminal/pipeline')
-  await expect(page.getByTestId('node-smaIndicator')).not.toHaveAttribute('data-locked', 'true')
+  await expect(page.getByTestId('node-smaIndicator')).toHaveAttribute('data-locked', 'true')
 })
 
 test('billing.plan-badge-reload: the pricing page still marks Pro as the current plan after a reload', async ({ page }) => {
@@ -201,15 +202,8 @@ test('billing.modal-to-pricing: the Pro modal upgrade button leads to the pricin
   await expect(page.getByTestId('pricing-plans')).toBeVisible()
 })
 
-test('billing.unlock-after-upgrade: upgrading unlocks Pro nodes, Pro templates and AI plans, also after a reload', async ({ page, api }) => {
-  api.generatePlan = () => DEFAULT_PLAN
-  await open(page, '/terminal/pipeline')
-  await page.getByTestId('node-smaIndicator').dispatchEvent('click')
-  await page.getByTestId('pro-modal-upgrade').click()
-  await expect(page.getByTestId('pricing-plans')).toBeVisible()
-  await settle(page)
-  await upgradeThroughPricing(page)
-
+test('billing.unlock-after-upgrade: a signed-in Pro account unlocks Pro nodes and templates, also after a reload', async ({ page, api }) => {
+  api.user = { username: 'e2e-user', plan: 'pro' }
   await open(page, '/terminal/pipeline')
   await expect(page.getByTestId('node-smaIndicator')).not.toHaveAttribute('data-locked', 'true')
   expect(await proNodeAdds(page)).toBe(true)
@@ -248,9 +242,9 @@ test('billing.locales: the whole upgrade flow behaves the same in Spanish', asyn
     await expect(page.getByTestId('plan-free')).toHaveAttribute('data-current', 'true')
     await upgradeThroughPricing(page)
 
-    // Pro: the same node now lands on the canvas.
+    // Signed out, the server still treats this visitor as Free: the Pro node stays locked.
     await open(page, '/terminal/pipeline')
-    expect(await proNodeAdds(page)).toBe(true)
+    expect(await proNodeAdds(page)).toBe(false)
 
     // Downgrade relocks it.
     await open(page, '/terminal/pricing')
@@ -307,16 +301,15 @@ test('billing.import-size-cap: a file over 1 MB is refused with an error', async
   await expect(page.getByTestId('saver-load')).toHaveCount(0)
 })
 
-test('billing.runner-gated: after a downgrade the Pro nodes on the canvas fail with proRequired instead of running', async ({ page }) => {
-  await activateWith(page, 'github')
+test('billing.runner-gated: a signed-in account downgraded on the server sees its Pro nodes fail with proRequired instead of running', async ({ page, api }) => {
+  api.user = { username: 'e2e-user', plan: 'pro' }
   await open(page, '/terminal/pipeline')
   expect(await proNodeAdds(page)).toBe(true)
   await expect.poll(() => page.evaluate(() => localStorage.getItem('kalmate-pipeline')?.includes('smaIndicator'))).toBe(true)
-  await open(page, '/terminal/pricing')
-  await page.getByTestId('plan-free').click()
-  await expect(page.getByTestId('plan-free')).toHaveAttribute('data-current', 'true')
+  api.user = { username: 'e2e-user', plan: 'free' }
   await open(page, '/terminal/pipeline')
   await expect(nodes(page)).toHaveCount(1)
+  await expect(page.getByTestId('node-smaIndicator')).toHaveAttribute('data-locked', 'true')
   await expect(page.getByTestId('error-count')).toHaveAttribute('data-count', '1')
 })
 
@@ -354,13 +347,14 @@ test('billing.cookie-precedence: the plan cookie wins over a stale localStorage 
   expect(warnings).toEqual([])
 })
 
-test('billing.cross-tab: activating Pro in one tab unlocks the editor open in another', async ({ page, context }) => {
+test('billing.cross-tab: activating Pro in another tab does not unlock pipeline nodes for a signed-out visitor', async ({ page, context, api }) => {
   await open(page, '/terminal/pipeline')
   await expect(page.getByTestId('node-smaIndicator')).toHaveAttribute('data-locked', 'true')
+  const entitlementReads = api.callsTo('/api/pipeline/entitlements').length
   const other = await context.newPage()
   await activateWith(other, 'buda')
-  await expect(page.getByTestId('node-smaIndicator')).not.toHaveAttribute('data-locked', 'true')
-  await other.getByTestId('plan-free').click()
+  // The storage event reaches this tab, which re-reads what the server allows.
+  await expect.poll(() => api.callsTo('/api/pipeline/entitlements').length).toBeGreaterThan(entitlementReads)
   await expect(page.getByTestId('node-smaIndicator')).toHaveAttribute('data-locked', 'true')
   await other.close()
 })

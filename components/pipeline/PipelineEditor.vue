@@ -20,7 +20,7 @@
 
         <div v-for="g in groups" :key="g.key">
           <div class="flex items-center gap-1 px-1 mb-1 text-[10px] font-mono uppercase tracking-wider text-[#888]">
-            <Lock v-if="g.pro && !isPro" class="w-2.5 h-2.5" />
+            <Lock v-if="g.pro && !isProView" class="w-2.5 h-2.5" />
             <span>{{ g.title }}</span>
           </div>
           <div class="space-y-0.5">
@@ -111,12 +111,15 @@
           <component :is="autorun ? Pause : Play" class="w-3 h-3 inline -mt-px" />
           {{ $t('editor.auto') }}
         </button>
+        <span v-if="autorunStatus" class="text-[10px] text-[#bbb]" role="status" data-testid="autorun-status">
+          {{ autorunStatus === 'retrying' ? $t('editor.autorunRetrying', { seconds: autorunSeconds }) : $t('editor.autorunPaused') }}
+        </span>
         <button
           class="px-3 py-1 rounded text-[10px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           :class="autorun ? 'bg-[#222] text-[#bbb]' : 'bg-[#00c853] text-black hover:bg-[#00e863]'"
           :disabled="nodes.length === 0 || running || autorun"
           data-testid="run"
-          @click="runPipeline"
+          @click="runPipeline({ manual: true })"
         >
           <Play class="w-3 h-3 inline -mt-px" /> {{ $t('editor.run') }}
         </button>
@@ -206,12 +209,12 @@
               type="button"
               class="text-left bg-[#161616] hover:bg-[#1c1c1c] border border-[#2a2a2a] hover:border-[#00c853]/50 rounded-lg p-3 transition-colors"
               :data-testid="`template-${tpl.id}`"
-              :data-locked="!canUseTemplate(tpl.id) ? 'true' : undefined"
+              :data-locked="!templateAllowed(tpl.id) ? 'true' : undefined"
               @click="applyTemplate(tpl)"
             >
               <span class="flex items-center gap-1.5 text-[11px] font-bold text-white">
                 {{ tplText(tpl, 'name') }}
-                <Lock v-if="!canUseTemplate(tpl.id)" class="w-2.5 h-2.5 text-[#ff69b4]" :aria-label="$t('editor.pro')" />
+                <Lock v-if="!templateAllowed(tpl.id)" class="w-2.5 h-2.5 text-[#ff69b4]" :aria-label="$t('editor.pro')" />
                 <span v-if="tpl.pro" class="ml-auto text-[8px] font-bold text-[#ff69b4] bg-[#ff69b4]/10 px-1 rounded">{{ $t('pro.badge') }}</span>
               </span>
               <span class="block text-[10px] text-[#999] leading-snug mt-1">{{ tplText(tpl, 'description') }}</span>
@@ -254,7 +257,7 @@
       <button type="button" class="text-[#888] hover:text-white" :aria-label="$t('editor.dismiss')" @click="undoGraph = null">×</button>
     </div>
     <PipelineAI v-model="showAI" @apply="requestPlan" />
-    <PipelineSaver v-if="showSaver" :can-use-node="canUseNode" @load="onPipelineLoad" @locked="showLocked" @close="showSaver = false" />
+    <PipelineSaver v-if="showSaver" :can-use-node="nodeAllowed" @load="onPipelineLoad" @locked="showLocked" @close="showSaver = false" />
 
     <Teleport to="body">
       <div
@@ -304,7 +307,8 @@ import { pipelineNodeTypes } from '../../utils/billing/plans'
 import { Background } from '@vue-flow/background'
 import { nodeDefinitions } from '../../utils/pipeline/nodeDefinitions'
 import type { NodeDefinition } from '../../utils/pipeline/types'
-import { executePipeline } from '../../utils/pipeline/runner'
+import { loadEntitlements, runOnServer, type RemoteRun } from '../../utils/pipeline/remote'
+import { codedError, localizedError } from '../../utils/pipeline/errors'
 import { migratePipeline } from '../../utils/pipeline/migrate'
 import {
   connectionAllowed,
@@ -325,7 +329,8 @@ import PipelineSaver from './PipelineSaver.vue'
 import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search } from '@lucide/vue'
 
 const STORAGE_KEY = 'kalmate-pipeline'
-const AUTO_RUN_DELAY_MS = 400
+const AUTO_RUN_DELAY_MS = 1500
+const AUTO_RETRY_MAX_S = 60
 const SAVE_DELAY_MS = 300
 
 // Vue Flow types node components as NodeProps-typed; these SFCs take the same props at runtime.
@@ -340,7 +345,26 @@ const nodes = ref<any[]>([])
 const edges = ref<any[]>([])
 const running = ref(false)
 const autorun = ref(true)
-const { plan, isPro, canUseNode, canUseTemplate, lockedNodeTypes } = usePlan()
+/** Auto-run's rate-limit state, shown quietly next to the Auto button. '' when there is nothing to say. */
+const autorunStatus = ref<'' | 'retrying' | 'paused'>('')
+const autorunSeconds = ref(0)
+const { plan, isPro, canUseNode, canUseTemplate } = usePlan()
+// What the server allows this session to run. The client plan only stands in until that answers
+// (or if it cannot be reached); the server enforces the same rule on every run either way.
+const serverPlan = ref<string | null>(null)
+const serverAllowed = ref<{ nodes: Set<string>; templates: Set<string> } | null>(null)
+const isProView = computed(() => (serverPlan.value ? serverPlan.value === 'pro' : isPro.value))
+const nodeAllowed = (type: string) => (serverAllowed.value ? serverAllowed.value.nodes.has(type) : canUseNode(type))
+const templateAllowed = (id: string) => (serverAllowed.value ? serverAllowed.value.templates.has(id) : canUseTemplate(id))
+const lockedFor = (types: Iterable<string>) => [...new Set(types)].filter(type => !nodeAllowed(type))
+const toast = useToast()
+
+async function refreshEntitlements() {
+  const entitlements = await loadEntitlements()
+  if (!entitlements) return
+  serverPlan.value = entitlements.plan
+  serverAllowed.value = { nodes: new Set(entitlements.allowedNodes), templates: new Set(entitlements.allowedTemplates) }
+}
 const eraserMode = ref(false)
 const showProModal = ref(false)
 const showNodes = ref(false)
@@ -375,7 +399,7 @@ const groups = computed(() => {
   ].filter(g => g.items.length > 0)
 })
 
-const isLocked = (def: NodeDefinition) => !canUseNode(def.type)
+const isLocked = (def: NodeDefinition) => !nodeAllowed(def.type)
 
 function buttonStyle(def: NodeDefinition) {
   if (isLocked(def)) return { background: '#111', color: '#555', border: '1px solid #222' }
@@ -522,6 +546,10 @@ const signature = computed(() => graphSignature(nodes.value, edges.value))
 
 let runTimer: ReturnType<typeof setTimeout> | null = null
 let queued = false
+/** Signature of the graph the last successful run answered. Auto-run skips when nothing changed since. */
+const lastRunSignature = ref<string | null>(null)
+/** One automatic retry per rate-limit episode; reset when the graph changes. */
+let autoRetried = false
 
 function scheduleRun(delay = AUTO_RUN_DELAY_MS) {
   if (runTimer) clearTimeout(runTimer)
@@ -531,20 +559,68 @@ function scheduleRun(delay = AUTO_RUN_DELAY_MS) {
   }, delay)
 }
 
-async function runPipeline() {
+/** Node data without the last run's result, so results never travel to the server. */
+function withoutResult(data: Record<string, any> | undefined): Record<string, any> {
+  const rest = { ...(data ?? {}) }
+  delete rest.result
+  return rest
+}
+
+/**
+ * A run the server refused or could not finish. A Pro refusal marks those nodes locked and, for a
+ * manual run, opens the Pro modal. Other failures show a short message (rate limit, upstream, network).
+ */
+function reportRunFailure(failure: Extract<RemoteRun, { ok: false }>) {
+  if (failure.code === 'PRO_REQUIRED') {
+    const locked = failure.nodes ?? []
+    nodes.value = nodes.value.map((n: any) =>
+      locked.includes(n.data?.type) ? { ...n, data: { ...n.data, result: markRaw(codedError('proRequired')) } } : n,
+    )
+    void refreshEntitlements()
+    if (!autorun.value) showLocked(locked)
+    return
+  }
+  const message = localizedError({ errorCode: failure.code, errorParams: failure.params, error: '' }, t, te)
+  toast.add(message || t('engine.unknownError'), 'error')
+}
+
+/**
+ * Auto-run answered 429: retry once after the server's Retry-After, then stop and say so quietly.
+ * Manual runs never get here; they keep the toast.
+ */
+function onAutorunRateLimited(failure: Extract<RemoteRun, { ok: false }>) {
+  const hinted = failure.retryAfter ?? (Number(failure.params?.seconds) || 1)
+  const seconds = Math.min(AUTO_RETRY_MAX_S, Math.max(1, Math.ceil(hinted) || 1))
+  if (autoRetried) {
+    autorunStatus.value = 'paused'
+    return
+  }
+  autoRetried = true
+  autorunStatus.value = 'retrying'
+  autorunSeconds.value = seconds
+  scheduleRun(seconds * 1000)
+}
+
+/**
+ * Runs the graph on the server. Auto runs (the default) are coalesced: one request in flight, the
+ * latest graph queued behind it, and nothing sent when the graph matches the last successful run.
+ */
+async function runPipeline(opts: { manual?: boolean } = {}) {
   if (nodes.value.length === 0) return
   if (running.value) {
     queued = true
     return
   }
+  if (!opts.manual && signature.value === lastRunSignature.value) return
   running.value = true
+  const sent = signature.value
   try {
     const spec = {
       nodes: nodes.value.map((n: any) => ({
         id: n.id,
         type: n.data?.type || n.type,
         position: n.position,
-        data: n.data || {},
+        data: withoutResult(n.data),
       })),
       edges: edges.value.map((e: any) => ({
         id: e.id,
@@ -554,7 +630,12 @@ async function runPipeline() {
         targetHandle: e.targetHandle,
       })),
     }
-    const res = await executePipeline(spec, { plan: plan.value })
+    const outcome = await runOnServer(spec)
+    if (!outcome.ok) {
+      if (!opts.manual && outcome.code === 'pipelineRateLimited') return onAutorunRateLimited(outcome)
+      return reportRunFailure(outcome)
+    }
+    const res = outcome.results
     // Results go into each node's data. The signature ignores them, so this does not trigger another run.
     nodes.value = nodes.value.map((n: any) =>
       res[n.id] === undefined
@@ -562,6 +643,9 @@ async function runPipeline() {
         : { ...n, data: { ...n.data, result: markRaw(res[n.id]) } },
     )
     lastRunAt.value = new Date()
+    lastRunSignature.value = sent
+    autoRetried = false
+    autorunStatus.value = ''
   } catch (e) {
     console.error(e)
   } finally {
@@ -574,18 +658,24 @@ async function runPipeline() {
 }
 
 watch(signature, () => {
+  autoRetried = false
   if (autorun.value) scheduleRun()
 })
 
 // Upgrading (here or in another tab) re-runs so `proRequired` errors clear; downgrading shows them.
 watch(plan, () => {
+  void refreshEntitlements()
+  lastRunSignature.value = null
   if (autorun.value && nodes.value.length > 0) scheduleRun(0)
 })
 
 watch(autorun, (on) => {
   scheduleSave()
   if (on) scheduleRun(0)
+  else autorunStatus.value = ''
 })
+
+onMounted(refreshEntitlements)
 
 // ---- Saving and loading ----
 
@@ -633,7 +723,7 @@ function showLocked(types: string[]) {
 }
 
 function onPipelineLoad(data: any) {
-  const locked = lockedNodeTypes(pipelineNodeTypes(data))
+  const locked = lockedFor(pipelineNodeTypes(data))
   if (locked.length) return showLocked(locked)
   loadGraph(data)
   scheduleRun(300)
@@ -725,7 +815,7 @@ const { fitView } = useVueFlow()
 
 /** Entry point for AI plans and templates: gates Pro nodes, then asks Replace or Add. */
 function requestPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }) {
-  const locked = lockedNodeTypes(plan.nodes.map(n => n.type))
+  const locked = lockedFor(plan.nodes.map(n => n.type))
   if (locked.length) return showLocked(locked)
   if (nodes.value.length === 0) return applyPlan(plan, 'add')
   pendingPlan.value = plan
@@ -793,7 +883,7 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
 }
 
 function applyTemplate(t: PipelineTemplate) {
-  if (!canUseTemplate(t.id)) {
+  if (!templateAllowed(t.id)) {
     showProModal.value = true
     return
   }
