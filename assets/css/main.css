@@ -103,12 +103,13 @@ body {
 }
 
 /* Default (not out-in) mode: the leaving page is taken out of the flow for the 0.2s, so the entering
-   page does not jump. The page's <main> is the positioned parent (see layouts/default.vue). */
+   page does not jump. The positioned parent is <main> (layouts/default.vue, class px-4 py-4), so the
+   insets match its padding (1rem) and the leaving page keeps the content width. */
 .page-leave-active {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
   pointer-events: none;
 }
 
