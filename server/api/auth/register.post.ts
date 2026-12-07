@@ -16,7 +16,8 @@ export default defineEventHandler(async (event) => {
   try {
     const user = await registerUser(db, body?.username, body?.password)
     const kv = kvFor(env)
-    await startTrial(kv, user.id)
+    // e2e runs the Free gates on fresh accounts, so its server turns the trial off.
+    if (process.env.TRIAL_DISABLED !== '1') await startTrial(kv, user.id)
     setSessionCookie(event, await createSession(kv, user))
     return user
   } catch (err) {
