@@ -59,8 +59,8 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">9. Filtro de Kalman <span class="text-[#00c853] font-normal">(Gratis)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Suaviza el precio con un filtro de Kalman de tendencia local para estimar su nivel subyacente. La desviación indica qué tan lejos está el precio de ese nivel; la señal es +1 cuando el precio está bajo el nivel y -1 cuando está sobre él.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> Suavizado (serie), Desviación % (serie), Señal. <span class="text-white">Parámetros:</span> Suavizado (Reactivo, Equilibrado por defecto, Suave).</p>
+          <p class="text-[#ccc] text-xs mt-1">Suaviza el precio con un filtro de Kalman de tendencia local para estimar su nivel subyacente. La desviación indica qué tan lejos está el precio de ese nivel; la posición es +1 cuando el precio está bajo el nivel y -1 cuando está sobre él (una descripción, no una señal de trading).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> Suavizado (serie), Desviación % (serie), Posición vs tendencia. <span class="text-white">Parámetros:</span> Suavizado (Reactivo, Equilibrado por defecto, Suave).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">10. Z-Score <span class="text-[#00c853] font-normal">(Gratis)</span></p>
@@ -94,7 +94,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">16. Promedio ponderado <span class="text-[#00c853] font-normal">(Gratis)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Promedio ponderado de varias entradas, por ejemplo señales de distintos indicadores. Empieza con dos entradas y agrega más según lo necesites.</p>
+          <p class="text-[#ccc] text-xs mt-1">Promedio ponderado de varias entradas, por ejemplo lecturas de distintos indicadores. Empieza con dos entradas y agrega más según lo necesites.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Entrada 1, Entrada 2, ... (cualquiera). <span class="text-white">Salidas:</span> Promedio ponderado. <span class="text-white">Parámetros:</span> Peso por entrada (por defecto 1).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
@@ -141,7 +141,7 @@
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Comparar dos activos:</strong><span class="text-[#ccc]">Símbolo → Fuente de precios → Rebasar a 100, para cada activo, hacia un mismo Gráfico</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Revisar la valoración:</strong><span class="text-[#ccc]">Símbolo y Fuente de precios → Valor razonable → Visor (Potencial %)</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Proyectar el precio:</strong><span class="text-[#ccc]">Fuente de precios → Pronóstico → superposición del Gráfico, y Retorno esperado → Visor</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combinar señales:</strong><span class="text-[#ccc]">RSI y Z-Score → Promedio ponderado → Visor</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combinar indicadores:</strong><span class="text-[#ccc]">RSI y Z-Score → Promedio ponderado → Visor</span></p>
       </div>
     </div>
 

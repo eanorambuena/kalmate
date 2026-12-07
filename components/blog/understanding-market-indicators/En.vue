@@ -1,7 +1,7 @@
 <template>
   <div class="prose prose-invert max-w-none text-[#ccc] leading-relaxed space-y-4">
     <p class="text-lg">
-      Technical indicators help you extract signal from market noise. In this guide, we'll walk through three indicators available in Kalmate's <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">Pipeline</NuxtLink> — and show you the actual math with real numbers.
+      Technical indicators help you describe the trend beneath market noise. In this guide, we'll walk through three indicators available in Kalmate's <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">Pipeline</NuxtLink> — and show you the actual math with real numbers.
     </p>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Simple Moving Average (SMA)</h2>
@@ -135,7 +135,7 @@
     </div>
 
     <p>
-      In Kalmate's Pipeline, the Kalman Filter node outputs: <strong class="text-white">smoothed price</strong> (its estimate of the underlying level), <strong class="text-white">deviation %</strong> (how far the price sits from that level), and a <strong class="text-white">signal</strong> (+1 when the price is below the level, -1 when above). It's particularly useful for noisy markets where SMA/EMA give inconsistent signals.
+      In Kalmate's Pipeline, the Kalman Filter node outputs: <strong class="text-white">smoothed price</strong> (its estimate of the underlying level), <strong class="text-white">deviation %</strong> (how far the price sits from that level), and a <strong class="text-white">position vs trend</strong> (+1 when the price is below the level, -1 when above). It's particularly useful for noisy markets where SMA/EMA give inconsistent readings.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">

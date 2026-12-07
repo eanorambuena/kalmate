@@ -59,8 +59,8 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">9. Kalman Filter <span class="text-[#00c853] font-normal">(Free)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Smooths the price with a local-trend Kalman filter to estimate its underlying level. Deviation is how far the price sits from that level; the signal is +1 when the price is below the level and -1 when above.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> Smoothed (series), Deviation % (series), Signal. <span class="text-white">Parameters:</span> Smoothing (Responsive, Balanced default, Smooth).</p>
+          <p class="text-[#ccc] text-xs mt-1">Smooths the price with a local-trend Kalman filter to estimate its underlying level. Deviation is how far the price sits from that level; position is +1 when the price is below the level and -1 when above (a description, not a trading signal).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> Smoothed (series), Deviation % (series), Position vs trend. <span class="text-white">Parameters:</span> Smoothing (Responsive, Balanced default, Smooth).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">10. Z-Score <span class="text-[#00c853] font-normal">(Free)</span></p>
@@ -94,7 +94,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">16. Weighted Average <span class="text-[#00c853] font-normal">(Free)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Weighted average of several inputs, such as signals from different indicators. Start with two inputs and add more as needed.</p>
+          <p class="text-[#ccc] text-xs mt-1">Weighted average of several inputs, such as readings from different indicators. Start with two inputs and add more as needed.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Input 1, Input 2, ... (any). <span class="text-white">Outputs:</span> Weighted Average. <span class="text-white">Parameters:</span> Weight per input (default 1).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
@@ -141,7 +141,7 @@
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Compare two assets:</strong><span class="text-[#ccc]">Symbol → Price Feed → Rebase to 100, for each asset, into one Chart</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Check valuation:</strong><span class="text-[#ccc]">Symbol and Price Feed → Fair Value → Display (Upside %)</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Project the price:</strong><span class="text-[#ccc]">Price Feed → Forecast → Chart overlay, and Expected Return → Display</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combine signals:</strong><span class="text-[#ccc]">RSI and Z-Score → Weighted Average → Display</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combine indicators:</strong><span class="text-[#ccc]">RSI and Z-Score → Weighted Average → Display</span></p>
       </div>
     </div>
 

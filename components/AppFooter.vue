@@ -7,6 +7,7 @@
           <p class="text-[#888] text-sm mt-3 leading-relaxed">
             {{ $t('footer.tagline') }}
           </p>
+          <p class="text-[#888] text-xs leading-relaxed mt-3">{{ $t('footer.notAdvice') }}</p>
           <a href="mailto:a25.eanorambuena@gmail.com" class="inline-block text-[#888] text-xs mt-3 hover:text-white transition-colors">
             {{ email }}
           </a>
