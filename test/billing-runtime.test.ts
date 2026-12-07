@@ -39,6 +39,12 @@ describe('billingRuntime: the store sees process.env in dev and tests', () => {
     assert.ok(billingRuntime(event('localhost:3000', { BILLING_ENV: 'test' })).store)
   })
 
+  it('a bound D1 binding (an object, not a string) still yields a store', () => {
+    delete process.env.BILLING_ENV
+    const d1 = { prepare() { return {} }, batch: async () => [] }
+    assert.ok(billingRuntime(event('kalmate.pages.dev', { TICKERS_DB: d1 })).store)
+  })
+
   it('on Cloudflare, BILLING_ENV=test in process.env alone does not enable the KV store', () => {
     process.env.BILLING_ENV = 'test'
     assert.equal(billingRuntime(event('kalmate.pages.dev', { SOME_VAR: 'x' })).store, null)
@@ -69,6 +75,11 @@ describe('billingRuntime: the fake checkout page is on the request origin', () =
     const provider = providerFor(billingRuntime(event('feat-billing.kalmate.pages.dev')), 'fake')
     const out = await provider!.createCheckout({ id: 'u1', username: 'a' }, 'pro')
     assert.ok(out.url.startsWith('https://feat-billing.kalmate.pages.dev/') || out.url.startsWith('http://feat-billing.kalmate.pages.dev/'), out.url)
+  })
+
+  it('on Cloudflare, process.env alone cannot enable the fake provider', () => {
+    enableFake()
+    assert.equal(providerFor(billingRuntime(event('x.kalmate.pages.dev', { SOME_VAR: 'x' })), 'fake'), null)
   })
 
   it('an untrusted Host header falls back to SITE_URL', async () => {
