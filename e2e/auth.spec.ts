@@ -47,15 +47,10 @@ test('auth.sign-out: the header button ends the session and the portfolio asks t
   expect(api.user).toBeNull()
 })
 
-test('auth.plan-locked: on a signed-in free account, activating Pro on pricing does not upgrade it', async ({ page }) => {
+test('auth.plan-locked: on a signed-in free account, pricing offers payment and does not grant Pro', async ({ page }) => {
   await open(page, '/terminal/pricing')
-  await page.getByTestId('upgrade').click()
-  await expect(page.getByTestId('pricing-methods')).toBeVisible()
-  await page.getByTestId('method-github').click()
-  await expect(page.getByTestId('pricing-activate')).toBeVisible()
-  await page.getByTestId('activate-pro').click()
+  await expect(page.getByTestId('pay-flow')).toBeVisible()
   await expect(page.getByTestId('account-plan')).toHaveText('FREE')
-  await open(page, '/terminal/pricing')
   await expect(page.getByTestId('plan-free')).toHaveAttribute('data-current', 'true')
   await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'false')
 })

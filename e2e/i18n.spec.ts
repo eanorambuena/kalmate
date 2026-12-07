@@ -65,7 +65,7 @@ test('i18n.page-sweep: landing, market, pricing and pipeline render translated t
       }],
       ['/terminal/pricing', async (p) => {
         await expect(p.getByTestId('pricing-title')).toHaveText(messages.pricing.title)
-        await expect(p.getByTestId('upgrade')).toBeVisible()
+        await expect(p.getByTestId('plan-free')).toBeVisible()
       }],
       ['/terminal/pipeline', async (p) => {
         await expect(p.getByTestId('page-main')).toHaveAttribute('aria-label', messages.layout.label.pipeline)

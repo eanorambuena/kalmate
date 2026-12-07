@@ -28,6 +28,9 @@ export default {
   "errors": {
     "unavailable": "Payments are not available yet",
     "invalid": "We could not start the payment. Check the details and try again.",
+    "emailInvalid": "Enter a valid email address to continue.",
+    "checkoutInProgress": "A payment is already starting. Try again in a moment.",
+    "providerUnavailable": "The payment provider is temporarily unavailable. Try again later.",
     "network": "Could not reach the server. Check your connection and try again.",
     "alreadyPro": "Your account already has Pro.",
     "cancelUnsupported": "This subscription cannot be cancelled here. Contact us for help.",
