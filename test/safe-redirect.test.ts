@@ -26,6 +26,24 @@ describe('safeRedirect', () => {
     assert.equal(safeRedirect('/a\tb'), FALLBACK)
   })
 
+  it('falls back for dot-segment and percent-encoded protocol-relative tricks', () => {
+    assert.equal(safeRedirect('/.//evil.com'), FALLBACK)
+    assert.equal(safeRedirect('/..//evil.com'), FALLBACK)
+    assert.equal(safeRedirect('/%2e%2e//evil.com'), FALLBACK)
+    assert.equal(safeRedirect('/%2e//evil.com'), FALLBACK)
+    assert.equal(safeRedirect('/%2F%2Fevil.com'), FALLBACK)
+    assert.equal(safeRedirect('/terminal/../..//evil.com'), FALLBACK)
+    assert.equal(safeRedirect('/%5Cevil.com'), FALLBACK)
+    assert.equal(safeRedirect('/%0Aevil.com'), FALLBACK)
+    assert.equal(safeRedirect('/%E0%A4%A'), FALLBACK)
+  })
+
+  it('keeps ordinary paths that only contain dots or encoded text', () => {
+    assert.equal(safeRedirect('/terminal/./pricing'), '/terminal/pricing')
+    assert.equal(safeRedirect('/terminal/../terminal/pricing'), '/terminal/pricing')
+    assert.equal(safeRedirect('/terminal/stock/BRK%2EB'), '/terminal/stock/BRK%2EB')
+  })
+
   it('falls back for non-strings, empty and oversized values', () => {
     assert.equal(safeRedirect(undefined), FALLBACK)
     assert.equal(safeRedirect(null), FALLBACK)
