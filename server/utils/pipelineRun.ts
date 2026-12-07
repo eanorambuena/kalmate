@@ -9,6 +9,7 @@ import { templates } from '../../utils/pipeline/templates.ts'
 import { formatEngineError, PipelineError, type EngineErrorCode, type ErrorParams } from '../../utils/pipeline/errors.ts'
 import type { PipelineData, PipelineNode, PipelineEdge, PipelineSpec } from '../../utils/pipeline/types.ts'
 import { createRateLimiter } from '../../utils/auth/rateLimit.ts'
+import { effectivePlan } from '../../utils/billing/trial.ts'
 import { lookupSession, accountPlanFor, readSessionCookie, type AccountUser } from '../../utils/auth/accounts.ts'
 import type { KvLike } from '../../utils/auth/kv.ts'
 import type { AccountDb } from '../../utils/auth/users.ts'
@@ -122,7 +123,7 @@ export interface SessionView {
 export async function sessionPlan(cookieHeader: string | null | undefined, kv: KvLike, db: AccountDb): Promise<SessionView> {
   const account = await lookupSession(kv, readSessionCookie(cookieHeader))
   if (!account) return { plan: DEFAULT_PLAN, account: null }
-  return { plan: await accountPlanFor(db, account), account }
+  return { plan: (await effectivePlan(await accountPlanFor(db, account), kv, account.id)).plan, account }
 }
 
 /** What a plan may use, for the editor's locks. Computed from the node and template pro flags. */

@@ -1,7 +1,7 @@
 export default {
   "feature": "FUNCIÓN PRO",
   "tagline": "Lleva tu análisis al siguiente nivel",
-  "once": "Un solo pago, para siempre. Sin suscripción.",
+  "once": "Al mes. Cancela cuando quieras.",
   "activate": "Activar Pro ahora",
   "unlock": "Desbloquea",
   "f": {

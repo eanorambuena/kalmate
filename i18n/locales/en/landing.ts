@@ -18,7 +18,7 @@ export default {
   "viewAll": "VIEW ALL POSTS →",
   "pricingKicker": "PLANS",
   "pricingTitle": "Free to start. Pro when you need more.",
-  "pricingSub": "The full terminal is free. Pro unlocks advanced pipeline nodes with a one-time payment.",
+  "pricingSub": "The full terminal is free. Pro unlocks advanced pipeline nodes with a monthly plan. New accounts get 14 days of Pro free.",
   "seePricing": "See pricing",
   "getPro": "Get Pro",
   "features": {

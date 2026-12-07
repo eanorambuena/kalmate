@@ -10,6 +10,7 @@
  */
 import { canUse, type Feature, type PlanId } from '../../utils/billing/plans.ts'
 import { kvFor } from '../../utils/auth/kv.ts'
+import { effectivePlan } from '../../utils/billing/trial.ts'
 import { accountPlanFor, lookupSession, readSessionCookie, type AccountUser } from '../../utils/auth/accounts.ts'
 import { accountDbFor } from '../../utils/auth/users.ts'
 
@@ -70,8 +71,11 @@ export async function getRequestEntitlements(event: any): Promise<Entitlements> 
  * plan cookie is never consulted here: a valid session decides the plan, whatever the cookie says.
  * Used by `getRequestEntitlements` and by the SSR plugin that seeds the client state.
  */
-export async function resolveRequestAccount(event: any): Promise<{ user: AccountUser; plan: PlanId } | null> {
+export async function resolveRequestAccount(event: any): Promise<{ user: AccountUser; plan: PlanId; trialEndsAt: number | null } | null> {
   const account = await sessionAccount(event)
   if (!account) return null
-  return { user: account, plan: await accountPlanFor(accountDbFor(event.context?.cloudflare?.env), account) }
+  const env = event.context?.cloudflare?.env
+  const paid = await accountPlanFor(accountDbFor(env), account)
+  const { plan, trialEndsAt } = await effectivePlan(paid, kvFor(env), account.id)
+  return { user: account, plan, trialEndsAt }
 }
