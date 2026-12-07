@@ -45,7 +45,7 @@ export async function getQuote(symbol: string): Promise<QuoteData> {
   const quote = result.indicators?.quote?.[0]
   return {
     symbol: meta.symbol,
-    shortName: meta.symbol,
+    shortName: meta.shortName ?? meta.longName ?? meta.symbol,
     longName: meta.longName ?? meta.symbol,
     regularMarketPrice: meta.regularMarketPrice ?? meta.previousClose ?? 0,
     regularMarketChange: meta.chartPreviousClose ? (meta.regularMarketPrice ?? 0) - meta.chartPreviousClose : 0,

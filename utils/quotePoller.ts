@@ -42,7 +42,8 @@ export function distributeQuotes(
       const q = quoteMap.get(symbol)
       return {
         symbol,
-        name,
+        // Watchlist entries carry only the ticker; show the company name the quote returns.
+        name: name === symbol && q?.longName ? q.longName : name,
         price: q?.regularMarketPrice ?? null,
         change: q?.regularMarketChange ?? null,
         changePercent: q?.regularMarketChangePercent ?? null,
