@@ -16,8 +16,11 @@ export type BillingFailure =
 
 /** A failed billing call, with a stable reason the page turns into friendly text. */
 export class BillingError extends Error {
-  constructor(readonly failure: BillingFailure) {
+  readonly failure: BillingFailure
+
+  constructor(failure: BillingFailure) {
     super(failure)
+    this.failure = failure
   }
 }
 
@@ -51,6 +54,15 @@ export function billingFailure(err: unknown): BillingFailure {
   return 'unknown'
 }
 
+/**
+ * The error a billing call rejects with. A BillingError already carries its reason and is kept as it is;
+ * anything else is mapped by billingFailure. (Re-mapping a BillingError would turn its reason into `network`.)
+ */
+export function toBillingError(err: unknown): BillingError {
+  if (err instanceof BillingError) return err
+  return new BillingError(billingFailure(err))
+}
+
 export function useBilling() {
   const account = useAccount()
   const busy = ref(false)
@@ -79,12 +91,12 @@ export function useBilling() {
       window.location.assign(res.url)
       return 'redirect'
     } catch (err) {
-      const failure = billingFailure(err)
-      if (failure === 'alreadyPro') {
+      if (err instanceof BillingError) throw err
+      if (billingFailure(err) === 'alreadyPro') {
         await account.refresh()
         return 'alreadyPro'
       }
-      throw new BillingError(failure)
+      throw toBillingError(err)
     } finally {
       if (!redirecting) {
         busy.value = false

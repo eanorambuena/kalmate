@@ -25,8 +25,10 @@ export default {
   "cancelling": "Cancelling…",
   "cancelKeep": "Keep subscription",
   "cancelDone": "Your subscription is cancelled. Your plan is now Free.",
-  "included": "Included",
-  "notIncluded": "Not included",
+  "includedIn": "Included in {plan}",
+  "notIncludedIn": "Not included in {plan}",
+  "planFree": "Free",
+  "planPro": "Pro",
   "errors": {
     "unavailable": "Payments are not available yet",
     "invalid": "We could not start the payment. Check the details and try again.",

@@ -79,6 +79,7 @@ test('billing.cancel-to-free: cancel with confirm returns the account to Free; d
   await page.getByTestId('cancel-confirm').dblclick()
   // The cancel downgrades at once, so the confirmation shows on the Free page.
   await expect(page.getByTestId('cancel-done')).toBeVisible()
+  await expect(page.getByTestId('cancel-done')).toBeFocused()
   await expect(page.getByTestId('plan-free')).toHaveAttribute('data-current', 'true')
   await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'false')
   await expect(page.getByTestId('manage-subscription')).toHaveCount(0)

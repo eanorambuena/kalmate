@@ -25,8 +25,10 @@ export default {
   "cancelling": "Cancelando…",
   "cancelKeep": "Mantener suscripción",
   "cancelDone": "Tu suscripción fue cancelada. Tu plan ahora es Gratis.",
-  "included": "Incluido",
-  "notIncluded": "No incluido",
+  "includedIn": "Incluido en {plan}",
+  "notIncludedIn": "No incluido en {plan}",
+  "planFree": "Gratis",
+  "planPro": "Pro",
   "errors": {
     "unavailable": "Los pagos aún no están disponibles",
     "signIn": "Tu sesión terminó. Vuelve a iniciar sesión para continuar.",

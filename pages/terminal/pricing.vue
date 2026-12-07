@@ -66,6 +66,7 @@ async function payWith(provider: BillingProviderName) {
 
 const cancelOpenBtn = ref<HTMLButtonElement | null>(null)
 const cancelConfirmTitle = ref<HTMLElement | null>(null)
+const cancelDoneEl = ref<HTMLElement | null>(null)
 
 // Focus moves with the group: into it when it opens, back to the trigger when the user keeps the subscription.
 function askCancel() {
@@ -88,6 +89,8 @@ async function confirmCancel() {
     await cancel()
     cancelOpen.value = false
     cancelDone.value = true
+    // Move focus to the confirmation, so keyboard and screen reader users hear it.
+    void nextTick(() => cancelDoneEl.value?.focus())
   } catch (err) {
     failure.value = err instanceof BillingError ? err.failure : 'unknown'
   }
@@ -235,6 +238,8 @@ const features = computed(() => [
         v-if="cancelDone"
         role="status"
         class="max-w-2xl mx-auto mt-8 text-xs text-[#00c853]"
+        ref="cancelDoneEl"
+        tabindex="-1"
         data-testid="cancel-done"
       >
         {{ $t('pricing.cancelDone') }}
@@ -295,8 +300,8 @@ const features = computed(() => [
           <div v-for="f in features" :key="f.label" class="flex items-center justify-between text-sm">
             <span class="text-[#ccc]">{{ f.label }}</span>
             <div class="flex items-center gap-4 text-xs">
-              <span :class="f.free ? 'text-[#00c853]' : 'text-[#444]'" role="img" :aria-label="f.free ? $t('pricing.included') : $t('pricing.notIncluded')">{{ f.free ? '✓' : '—' }}</span>
-              <span :class="f.pro ? 'text-[#ff69b4]' : 'text-[#444]'" role="img" :aria-label="f.pro ? $t('pricing.included') : $t('pricing.notIncluded')">{{ f.pro ? '✓' : '—' }}</span>
+              <span :class="f.free ? 'text-[#00c853]' : 'text-[#444]'" role="img" :aria-label="f.free ? $t('pricing.includedIn', { plan: $t('pricing.planFree') }) : $t('pricing.notIncludedIn', { plan: $t('pricing.planFree') })">{{ f.free ? '✓' : '—' }}</span>
+              <span :class="f.pro ? 'text-[#ff69b4]' : 'text-[#444]'" role="img" :aria-label="f.pro ? $t('pricing.includedIn', { plan: $t('pricing.planPro') }) : $t('pricing.notIncludedIn', { plan: $t('pricing.planPro') })">{{ f.pro ? '✓' : '—' }}</span>
             </div>
           </div>
         </div>
