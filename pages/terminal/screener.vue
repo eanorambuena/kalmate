@@ -2,6 +2,7 @@
 import { canonicalUrl } from '../../utils/seo'
 import { useCurrency } from '~/composables/useCurrency'
 import { fmtNumber, fmtBillions, fmtCurrencyCode, intlLocale } from '~/utils/format'
+import { toMajorCurrency } from '~/utils/currencyMinorUnits'
 const { formatChange, formatChangePercent } = useCurrency()
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -287,19 +288,20 @@ onBeforeUnmount(() => {
 function priceText(item: QuoteItem): string {
   const v = item.regularMarketPrice
   if (v == null || !Number.isFinite(v)) return '—'
-  if (item.currency === 'USD' || item.currency === 'CLP') {
-    return fmtCurrencyCode(v, locale.value, item.currency)
+  const major = toMajorCurrency(item.currency, v)
+  if (major.currency === 'USD' || major.currency === 'CLP') {
+    return fmtCurrencyCode(major.value, locale.value, major.currency)
   }
-  const code = item.currency?.toUpperCase()
+  const code = major.currency?.toUpperCase()
   if (code && /^[A-Z]{3}$/.test(code)) {
     try {
       return new Intl.NumberFormat(intlLocale(locale.value), { style: 'currency', currency: code, currencyDisplay: 'code' })
-        .format(v)
+        .format(major.value)
     } catch {
       // Unknown to Intl: fall through to the plain number.
     }
   }
-  return fmtNumber(v, locale.value, 2)
+  return fmtNumber(major.value, locale.value, 2)
 }
 
 function signClass(v: number | null | undefined): string {
