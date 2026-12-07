@@ -81,6 +81,10 @@ export const ENGINE_ERRORS = {
   textTooLong: '{name} must be at most {max} characters',
   // Accounts and per-account data
   authRequired: 'Sign in to continue',
+  billingUnavailable: 'Payments are not available right now',
+  billingProviderInvalid: 'Choose a payment provider',
+  alreadyPro: 'This account already has Pro',
+  cancelUnsupported: 'This payment cannot be canceled here',
   invalidCredentials: 'Wrong username or password',
   usernameInvalid: 'Username must be 3-32 characters: a-z, 0-9, _, . or -',
   passwordInvalid: 'Password must be 8-128 characters',
