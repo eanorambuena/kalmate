@@ -9,16 +9,16 @@ export function useAccount() {
 
   // null until the first check finishes, so pages can wait instead of flashing the signed-out prompt.
   const ready = useState<boolean>('account-ready', () => false)
-  // The shared plan store. While signed in, the account's stored plan wins over the cookie claim.
-  const planStore = usePlan()
 
   async function refresh() {
     try {
       const data = await $fetch<{ user: AccountUser | null }>('/api/auth/me')
+      // The plan is read from this account by usePlan; no local value can change it.
       user.value = data.user
-      if (data.user?.plan) planStore.plan.value = data.user.plan
-    } catch {
-      user.value = null
+    } catch (err) {
+      // Only an expired or invalid session signs the user out. A network error keeps the last known state.
+      const e = err as { statusCode?: number; status?: number; response?: { status?: number } } | null
+      if ((e?.statusCode ?? e?.status ?? e?.response?.status) === 401) user.value = null
     } finally {
       ready.value = true
     }
@@ -28,9 +28,8 @@ export function useAccount() {
     try {
       await $fetch('/api/auth/logout', { method: 'POST' })
     } finally {
+      // Signed out means Free: usePlan derives the plan from the account, so clearing it is enough.
       user.value = null
-      // Back to the signed-out plan (cookie or localStorage claim).
-      planStore.syncFromStorage()
     }
   }
 

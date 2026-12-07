@@ -167,9 +167,9 @@ test('i18n.no-english: no known English wording shows on any page in es', async 
 })
 
 test('i18n.forecast-verdict: a run forecast node shows its verdict translated and numbers in the language\'s format', async ({ page, api, baseURL }) => {
-  // Pro is set locally, so this runs signed out: a signed-in account's stored (free) plan would win.
-  api.user = null
-  await page.addInitScript(() => { try { localStorage.setItem('kalmate-plan', 'pro'); localStorage.removeItem('kalmate-pipeline') } catch { /* ignore */ } })
+  // Pro comes only from the signed-in account on the server, so the mocked account is a Pro one.
+  api.user = { username: 'e2e-user', plan: 'pro' }
+  await page.addInitScript(() => { try { localStorage.removeItem('kalmate-pipeline') } catch { /* ignore */ } })
   for (const code of ['es'] as const) {
     await page.context().addCookies([{ name: 'kalmate-locale', value: code, url: baseURL! }])
     await open(page, '/terminal/pipeline')
