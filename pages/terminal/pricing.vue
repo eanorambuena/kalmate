@@ -2,6 +2,7 @@
 import { canonicalUrl } from '../../utils/seo'
 import { fmtCurrencyCode } from '../../utils/format'
 import { honorProvider } from '../../utils/billing/checkout'
+import { trackStep } from '../../composables/useFunnel'
 import { BillingError, useBilling, type BillingFailure, type BillingProviderName } from '../../composables/useBilling'
 
 const PRICING_PATH = '/terminal/pricing'
@@ -21,6 +22,7 @@ const { busy, checkout, cancel } = useBilling()
 
 onMounted(() => {
   if (!account.ready.value) void account.refresh()
+  trackStep('pricing_view')
 })
 
 /** loading until the first /api/auth/me answers, then signedOut, free or pro. */
@@ -54,6 +56,7 @@ async function payWith(provider: BillingProviderName) {
     }
   }
   emailError.value = ''
+  trackStep('get_pro_click')
   pending.value = provider
   try {
     await checkout(provider, mail)
@@ -166,6 +169,7 @@ const features = computed(() => [
               :to="{ path: '/login', query: { redirect: PRICING_PATH } }"
               class="block w-full py-2.5 rounded-lg text-sm font-bold text-center bg-[#ff69b4] text-black hover:bg-[#ff85c8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff69b4]"
               data-testid="get-pro-signin"
+              @click="trackStep('get_pro_click')"
             >
               {{ $t('pricing.getPro') }}
             </NuxtLink>
