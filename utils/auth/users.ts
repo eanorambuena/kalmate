@@ -14,6 +14,8 @@ export interface StoredUser extends PasswordRecord {
   username: string
   createdAt: string
   plan: PlanId
+  /** Earliest end of the billing-derived Pro entitlement (ms). Null: no expiry. */
+  proUntil?: number | null
 }
 
 export interface UserStore {
@@ -22,7 +24,7 @@ export interface UserStore {
   byUsername(username: string): Promise<StoredUser | null>
   byId(id: string): Promise<StoredUser | null>
   /** False when no account has that id. */
-  setPlan(id: string, plan: PlanId): Promise<boolean>
+  setPlan(id: string, plan: PlanId, proUntil?: number | null): Promise<boolean>
 }
 
 /** Everything the account logic needs: sessions live in KV, account records in `users`. */
@@ -49,7 +51,7 @@ export interface D1Users {
   prepare(sql: string): D1Statement
 }
 
-type Row = { id: string; username: string; salt: string; hash: string; iterations: number; plan: string; created_at: string }
+type Row = { id: string; username: string; salt: string; hash: string; iterations: number; plan: string; created_at: string; pro_until: number | null }
 
 function fromRow(row: Row | null): StoredUser | null {
   if (!row) return null
@@ -61,11 +63,12 @@ function fromRow(row: Row | null): StoredUser | null {
     iterations: Number(row.iterations),
     plan: parsePlan(row.plan),
     createdAt: row.created_at,
+    proUntil: row.pro_until === null || row.pro_until === undefined ? null : Number(row.pro_until),
   }
 }
 
 export function d1UserStore(db: D1Users): UserStore {
-  const SELECT = 'SELECT id, username, salt, hash, iterations, plan, created_at FROM users WHERE '
+  const SELECT = 'SELECT id, username, salt, hash, iterations, plan, created_at, pro_until FROM users WHERE '
   return {
     async insert(user) {
       try {
@@ -83,10 +86,10 @@ export function d1UserStore(db: D1Users): UserStore {
     async byId(id) {
       return fromRow(await db.prepare(`${SELECT}id = ?`).bind(id).first<Row>())
     },
-    async setPlan(id, plan) {
+    async setPlan(id, plan, proUntil = null) {
       const existing = await db.prepare(`${SELECT}id = ?`).bind(id).first<Row>()
       if (!existing) return false
-      await db.prepare('UPDATE users SET plan = ? WHERE id = ?').bind(plan, id).run()
+      await db.prepare('UPDATE users SET plan = ?, pro_until = ? WHERE id = ?').bind(plan, proUntil, id).run()
       return true
     },
   }
@@ -113,10 +116,11 @@ export function kvUserStore(kv: KvLike): UserStore {
     },
     byUsername: load,
     byId,
-    async setPlan(id, plan) {
+    async setPlan(id, plan, proUntil = null) {
       const user = await byId(id)
       if (!user) return false
       user.plan = plan
+      user.proUntil = proUntil
       await kv.put(userKey(user.username), JSON.stringify(user))
       return true
     },

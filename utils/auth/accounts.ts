@@ -115,19 +115,30 @@ export async function destroySession(kv: KvLike, token: string | null | undefine
   await kv.delete(sessionKey(await sha256Hex(token)))
 }
 
-/** The stored plan for a signed-in account. Missing or unknown rows are free. */
-export async function accountPlanFor(db: AccountDb, account: AccountUser): Promise<PlanId> {
+/**
+ * The plan for a signed-in account, as of `now`. Missing or unknown rows are free.
+ * A Pro plan whose billing-derived period has ended (proUntil in the past) reads as Free, and that downgrade
+ * is persisted here, so the next read needs no query. Manual Pro (proUntil null) is never touched.
+ */
+export async function accountPlanFor(db: AccountDb, account: AccountUser, now = Date.now()): Promise<PlanId> {
   const user = await db.users.byId(account.id)
-  return user && user.username === account.username ? parsePlan(user.plan ?? 'free') : 'free'
+  if (!user || user.username !== account.username) return 'free'
+  const plan = parsePlan(user.plan ?? 'free')
+  if (plan === 'pro' && user.proUntil != null && user.proUntil <= now) {
+    // Idempotent: a repeat read finds the same expired period and writes the same Free plan.
+    await db.users.setPlan(user.id, 'free', null)
+    return 'free'
+  }
+  return plan
 }
 
 /**
  * Server-side only: sets an account's plan. Not reachable from any route. Call it from a verified
  * payment webhook (signature checked) once a provider exists. Throws when the user does not exist.
  */
-export async function setUserPlan(db: AccountDb, userId: string, plan: PlanId): Promise<void> {
+export async function setUserPlan(db: AccountDb, userId: string, plan: PlanId, proUntil: number | null = null): Promise<void> {
   if (parsePlan(plan) !== plan) throw new Error('setUserPlan: unknown plan')
-  if (!await db.users.setPlan(userId, plan)) throw new Error('setUserPlan: unknown user')
+  if (!await db.users.setPlan(userId, plan, proUntil)) throw new Error('setUserPlan: unknown user')
 }
 
 /** Reads one cookie value out of a Cookie header. */
