@@ -60,7 +60,18 @@ export function entitlementsForAccount(plan: PlanId): Entitlements {
  * otherwise Free. Routes that gate paid features should use this one.
  */
 export async function getRequestEntitlements(event: any): Promise<Entitlements> {
-  const account = await sessionAccount(event)
-  if (account) return entitlementsForAccount(await accountPlanFor(accountDbFor(event.context?.cloudflare?.env), account))
+  const resolved = await resolveRequestAccount(event)
+  if (resolved) return entitlementsForAccount(resolved.plan)
   return getEntitlements(event)
+}
+
+/**
+ * The signed-in account for a request and its stored plan, or null for a signed-out caller. The
+ * plan cookie is never consulted here: a valid session decides the plan, whatever the cookie says.
+ * Used by `getRequestEntitlements` and by the SSR plugin that seeds the client state.
+ */
+export async function resolveRequestAccount(event: any): Promise<{ user: AccountUser; plan: PlanId } | null> {
+  const account = await sessionAccount(event)
+  if (!account) return null
+  return { user: account, plan: await accountPlanFor(accountDbFor(event.context?.cloudflare?.env), account) }
 }

@@ -2,6 +2,7 @@
 // The userId this returns is the only identity a route may use to scope data.
 import { apiError } from './apiError'
 import { kvFor } from '../../utils/auth/kv.ts'
+import { planCookieClearHeader } from '../../utils/billing/planStorage.ts'
 import {
   lookupSession, readSessionCookie, SESSION_COOKIE, SESSION_TTL_SECONDS, type AccountUser,
 } from '../../utils/auth/accounts.ts'
@@ -36,6 +37,11 @@ export function setSessionCookie(event: any, token: string) {
 
 export function clearSessionCookie(event: any) {
   setCookie(event, SESSION_COOKIE, '', { ...cookieOptions(event), maxAge: 0 })
+}
+
+/** Expires the client-set plan mirror too, so a signed-out browser never keeps the account's Pro claim. */
+export function clearPlanCookie(event: any) {
+  appendResponseHeader(event, 'set-cookie', planCookieClearHeader(isHttpsRequest(event)))
 }
 
 /**

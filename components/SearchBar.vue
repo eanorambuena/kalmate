@@ -24,13 +24,17 @@ const activeId = computed(() =>
 )
 let debounceTimer: ReturnType<typeof setTimeout>
 let blurTimer: ReturnType<typeof setTimeout> | undefined
+// Results that arrive after the box lost focus must not reopen the list.
+let focused = false
 
 function onFocus() {
   clearTimeout(blurTimer)
+  focused = true
   isOpen.value = true
 }
 
 function onBlur() {
+  focused = false
   clearTimeout(blurTimer)
   blurTimer = setTimeout(() => {
     isOpen.value = false
@@ -84,12 +88,12 @@ watch(query, (newVal) => {
       const data = await $fetch(`/api/search?q=${encodeURIComponent(newVal)}`)
       results.value = (data as SearchResult[]).slice(0, 8)
       noResults.value = results.value.length === 0
-      isOpen.value = true
+      isOpen.value = focused
     } catch (e) {
       console.error(e)
       results.value = []
       noResults.value = true
-      isOpen.value = true
+      isOpen.value = focused
     } finally {
       searching.value = false
     }
