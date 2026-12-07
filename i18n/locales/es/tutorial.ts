@@ -3,7 +3,7 @@ export default {
   "done": "Listo",
   "welcome": {
     "title": "Bienvenido al editor de pipelines",
-    "text": "Editor visual de pipelines para análisis financiero. Conecta nodos para crear estrategias sin programar."
+    "text": "Editor visual de pipelines para análisis financiero. Conecta nodos para armar tus propios análisis sin programar."
   },
   "add": {
     "title": "Agregar nodos",

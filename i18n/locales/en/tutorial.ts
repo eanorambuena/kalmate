@@ -3,7 +3,7 @@ export default {
   "done": "Done",
   "welcome": {
     "title": "Welcome to Pipeline Builder",
-    "text": "Visual pipeline builder for financial analysis. Connect nodes to create strategies without code."
+    "text": "Visual pipeline builder for financial analysis. Connect nodes to build your own analyses without code."
   },
   "add": {
     "title": "Add Nodes",
