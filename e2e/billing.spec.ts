@@ -2,10 +2,8 @@
 // playwright.config.ts). Nothing here is mocked: accounts, plans and webhooks go through the real routes.
 // The UI only offers Flow and PayPal, so the test sends its checkout as provider "fake" (routeFakeCheckout).
 // Production code is untouched.
-import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test'
-
-const FAKE_SECRET = 'e2e-billing-secret' // must match playwright.config.ts
-const PRICING = '/terminal/pricing'
+import { test as base, expect, type Page } from '@playwright/test'
+import { PRICING, newUser, open, register, routeFakeCheckout, providerWebhook, payWithFake } from './support/billing-helpers'
 
 // Fails the test on uncaught page errors. Unlike the default fixtures, this does not mock the API.
 const test = base.extend<{ pageErrors: string[] }>({
@@ -22,72 +20,6 @@ const test = base.extend<{ pageErrors: string[] }>({
     await use(page)
   },
 })
-
-let seq = 0
-/** A fresh account per test so runs never collide on usernames. */
-function newUser() {
-  seq++
-  return { username: `e2e${Date.now().toString(36)}${seq}`, password: 'correct-horse-42' }
-}
-
-async function open(page: Page, path: string) {
-  await page.goto(path)
-  await page.waitForFunction(() => !!(document.querySelector('#__nuxt') as any)?.__vue_app__)
-}
-
-/** Registers through the real login page and waits for the redirect target. */
-async function register(page: Page, redirect: string, user = newUser()) {
-  await open(page, `/login?redirect=${encodeURIComponent(redirect)}`)
-  await page.getByTestId('account-mode').click()
-  await page.locator('#account-username').fill(user.username)
-  await page.locator('#account-password').fill(user.password)
-  await page.locator('form button[type="submit"]').click()
-  return user
-}
-
-/** Sends the page's checkout as provider "fake" and counts every checkout request the page makes. */
-async function routeFakeCheckout(page: Page, baseURL: string) {
-  const counts = { checkouts: 0, ref: '' }
-  page.on('request', (r) => {
-    if (r.method() === 'POST' && r.url().endsWith('/api/billing/checkout')) counts.checkouts++
-  })
-  await page.route('**/api/billing/checkout', async (route) => {
-    // Keep the UI's body (email included) and only name the test provider.
-    const original = JSON.parse(route.request().postData() ?? '{}') as Record<string, unknown>
-    const res = await route.fetch({ postData: JSON.stringify({ ...original, provider: 'fake' }) })
-    const body = await res.json() as { url?: string }
-    if (body.url) counts.ref = new URL(body.url, baseURL).searchParams.get('ref') ?? ''
-    const headers = { ...res.headers() }
-    delete headers['content-length']
-    await route.fulfill({ status: res.status(), headers, body: JSON.stringify(body), contentType: 'application/json' })
-  })
-  return counts
-}
-
-/** The provider's server-to-server notification, signed with the shared fake secret. */
-async function providerWebhook(request: APIRequestContext, ref: string, status: 'paid' | 'canceled') {
-  const res = await request.post('/api/billing/webhook/fake', {
-    headers: { 'x-fake-secret': FAKE_SECRET, 'content-type': 'application/json' },
-    data: JSON.stringify({ ref, status }),
-  })
-  expect(res.status()).toBe(200)
-  return res.json() as Promise<{ received: boolean; applied: boolean }>
-}
-
-/** Free account: pricing -> fake checkout -> provider confirms payment -> /billing/return shows success. */
-async function payWithFake(page: Page, request: APIRequestContext, baseURL: string, email: string) {
-  const counts = await routeFakeCheckout(page, baseURL)
-  await open(page, PRICING)
-  await expect(page.getByTestId('pay-flow')).toBeVisible()
-  await page.getByTestId('flow-email').fill(email)
-  await page.getByTestId('pay-flow').click()
-  await page.waitForURL(/\/terminal\/pricing\?.*ref=fake-/)
-  expect(counts.ref).toMatch(/^fake-/)
-  expect(await providerWebhook(request, counts.ref, 'paid')).toEqual({ received: true, applied: true })
-  await open(page, '/billing/return')
-  await expect(page.getByTestId('return-success')).toBeVisible()
-  return counts.ref
-}
 
 test('billing.signed-out-login: signed out, Get Pro goes to login and back to pricing after registering', async ({ page }) => {
   await open(page, PRICING)
@@ -168,7 +100,7 @@ test('billing.logout: after logout pricing shows the signed-out state', async ({
 
 test('billing.safe-redirect: open-redirect attempts stay on this site', async ({ page, baseURL }) => {
   const host = new URL(baseURL!).host
-  for (const target of ['//evil.com', '/\\evil.com', 'https://evil.com']) {
+  for (const target of ['//evil.com', '/\\evil.com', 'https://evil.com', '/.//evil.com', '/..//evil.com', '/%2e%2e//evil.com']) {
     await register(page, target)
     await expect(page).toHaveURL(/\/terminal\/portfolio$/)
     expect(new URL(page.url()).host).toBe(host)

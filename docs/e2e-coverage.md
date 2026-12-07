@@ -132,6 +132,10 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `pipeline.plan-replace-undo` | `e2e/pipeline.spec.ts` | Replace swaps the canvas for the new plan and Undo restores the old one |
 | `pipeline.plan-add` | `e2e/pipeline.spec.ts` | "Add next to it" keeps the current nodes and appends the new plan |
 | `pipeline.plan-cancel` | `e2e/pipeline.spec.ts` | cancelling the Replace/Add choice leaves the canvas unchanged |
+| `pipeline-pro.template` | `e2e/pipeline-pro.spec.ts` | a Pro template is locked on Free, opens the Pro modal, and applies after paying |
+| `pipeline-pro.ai` | `e2e/pipeline-pro.spec.ts` | an AI plan with a Pro node opens the Pro modal on Free and adds nothing |
+| `pipeline-pro.load` | `e2e/pipeline-pro.spec.ts` | a saved pipeline with a Pro node opens the Pro modal on Free and does not load |
+| `pipeline-pro.runner` | `e2e/pipeline-pro.spec.ts` | a Pro node is locked and refused after a real cancel downgrades the account |
 | `pipeline.save-load` | `e2e/pipeline.spec.ts` | a named pipeline can be saved, cleared away and loaded back |
 | `pipeline.saver-rename` | `e2e/pipeline.spec.ts` | a saved pipeline can be renamed |
 | `pipeline.saver-delete` | `e2e/pipeline.spec.ts` | a saved pipeline can be deleted from the list |
@@ -251,8 +255,7 @@ blur handler calling `setTimeout` from the template) are fixed, so their `test.f
 
 ## Pro activation today
 
-Pro is set only by a verified provider webhook (see `docs/billing.md`). The e2e suite uses the test-only fake provider. The plan lives in the `kalmate-plan` cookie (the SSR source of truth) and is mirrored to `localStorage`;
-users with only the old `localStorage` value are migrated when no cookie exists. See `server/utils/entitlements.ts`
+Pro is set only by a verified provider webhook (see `docs/billing.md`). The e2e suite uses the test-only fake provider. The plan comes only from the signed-in account on the server (`usePlan` reads the account state; `server/utils/entitlements.ts` never trusts a cookie or header). The old `kalmate-plan` localStorage value and cookie are no longer read; `plugins/plan.client.ts` removes them once. The pipeline Pro gates are covered by `e2e/pipeline-pro.spec.ts` (`pipeline-pro.template`, `pipeline-pro.ai`, `pipeline-pro.load`, `pipeline-pro.runner`) and `billing.pipeline-lock`. See `server/utils/entitlements.ts`
 for what a real provider needs.
 
 ## Determinism rules

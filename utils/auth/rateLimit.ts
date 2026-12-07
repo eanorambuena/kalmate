@@ -35,5 +35,15 @@ export function createRateLimiter(options: { max: number; windowMs: number; now?
   }
 }
 
-/** Shared by the auth routes: 10 attempts per IP every 15 minutes. */
-export const authAttempts = createRateLimiter({ max: 10, windowMs: 15 * 60 * 1000 })
+/**
+ * Attempts per IP per window. Production uses 10. The e2e server sets AUTH_RATE_LIMIT_MAX, because the
+ * suite signs in many accounts from one address; nothing in production sets it.
+ */
+function configuredMax(): number {
+  const raw = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.AUTH_RATE_LIMIT_MAX
+  const n = Number(raw)
+  return Number.isInteger(n) && n > 0 ? n : 10
+}
+
+/** Shared by the auth routes: 10 attempts per IP every 15 minutes (see configuredMax). */
+export const authAttempts = createRateLimiter({ max: configuredMax(), windowMs: 15 * 60 * 1000 })
