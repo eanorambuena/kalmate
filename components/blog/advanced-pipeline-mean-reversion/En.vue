@@ -64,7 +64,7 @@
     </ol>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">TIP: Check the Forecast Before You Trust a Signal</h3>
+      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">TIP: Check the Forecast Before Reading Too Much Into a Deviation</h3>
       <p class="text-[#ccc] text-sm">Add a <strong class="text-white">Forecast</strong> node to the Price Series and connect its Forecast output to the chart. The Skill vs No Change output shows how the chosen model did against the "no change" forecast on this asset's own past. If skill is near zero, the model has no edge here.</p>
     </div>
 

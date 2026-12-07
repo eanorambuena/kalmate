@@ -1,5 +1,6 @@
 export default {
   "tagline": "Datos financieros en tiempo real al alcance de tu mano. Terminal financiera libre y de código abierto.",
+  "notAdvice": "Datos y análisis de mercado descriptivos. No es asesoría de inversión ni recomendación de compra o venta.",
   "links": "Enlaces",
   "terminal": "Terminal",
   "about": "Acerca de",

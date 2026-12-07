@@ -80,7 +80,7 @@ export default {
   },
   "forecastNode": {
     "label": "Pronóstico",
-    "description": "Proyecta el precio con el modelo elegido y una banda del 95%. El veredicto indica si ese modelo superó al pronóstico de «sin cambio» en el pasado de esta serie; es una estimación, no una señal de trading.",
+    "description": "Proyecta el precio con el modelo elegido y una banda del 95%. El resultado indica si ese modelo superó al pronóstico de «sin cambio» en el pasado de esta serie; es una estimación, no una señal de trading.",
     "inputs": {
       "priceSeries": "Serie de precios"
     },
@@ -102,14 +102,14 @@ export default {
   },
   "kalmanFilter": {
     "label": "Filtro de Kalman",
-    "description": "Suaviza el precio con un filtro de Kalman de tendencia local para estimar su nivel subyacente. La desviación es cuánto se aleja el precio de ese nivel; la señal es +1 cuando el precio está por debajo y -1 cuando está por encima.",
+    "description": "Suaviza el precio con un filtro de Kalman de tendencia local para estimar su nivel subyacente. La desviación es cuánto se aleja el precio de ese nivel; la posición es +1 cuando el precio está por debajo y -1 cuando está por encima. Describe los datos, no es una señal de trading.",
     "inputs": {
       "priceSeries": "Serie de precios"
     },
     "outputs": {
       "smoothed": "Suavizado",
       "deviation": "Desviación %",
-      "signal": "Señal"
+      "signal": "Posición vs tendencia"
     },
     "fields": {
       "smoothing": "Suavizado"

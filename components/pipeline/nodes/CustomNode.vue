@@ -249,8 +249,8 @@ const extras = computed<Line[]>(() => {
       return parts.length ? [{ text: parts.join(' · '), cls: 'text-[#bbb] line-clamp-2' }] : []
     }
     case 'kalmanFilter':
-      if (r.signal === 1) return [{ text: t('kalman.below'), cls: GREEN }]
-      if (r.signal === -1) return [{ text: t('kalman.above'), cls: RED }]
+      if (r.signal === 1) return [{ text: t('kalman.below'), cls: 'text-[#bbb]' }]
+      if (r.signal === -1) return [{ text: t('kalman.above'), cls: 'text-[#bbb]' }]
       return []
     default:
       return []

@@ -37,7 +37,7 @@ export default {
     "symbol": "symbol",
     "price": "price",
     "series": "series",
-    "signal": "signal",
+    "signal": "position",
     "scalar": "number"
   },
   "noMatch": "No nodes match \"{query}\".",

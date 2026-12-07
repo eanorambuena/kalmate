@@ -1,7 +1,7 @@
 <template>
   <div class="prose prose-invert max-w-none text-[#ccc] leading-relaxed space-y-4">
     <p class="text-lg">
-      Los indicadores técnicos te ayudan a extraer la señal del ruido del mercado. En esta guía repasaremos tres indicadores disponibles en el <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">Pipeline</NuxtLink> de Kalmate — y te mostraremos la matemática real con números reales.
+      Los indicadores técnicos te ayudan a describir la tendencia bajo el ruido del mercado. En esta guía repasaremos tres indicadores disponibles en el <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">Pipeline</NuxtLink> de Kalmate — y te mostraremos la matemática real con números reales.
     </p>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Media móvil simple (SMA)</h2>
@@ -135,7 +135,7 @@
     </div>
 
     <p>
-      En el Pipeline de Kalmate, el nodo Filtro de Kalman entrega: el <strong class="text-white">precio suavizado</strong> (su estimación del nivel subyacente), la <strong class="text-white">desviación %</strong> (qué tan lejos está el precio de ese nivel) y una <strong class="text-white">señal</strong> (+1 cuando el precio está bajo el nivel, -1 cuando está sobre él). Es especialmente útil en mercados ruidosos donde la SMA y la EMA dan señales inconsistentes.
+      En el Pipeline de Kalmate, el nodo Filtro de Kalman entrega: el <strong class="text-white">precio suavizado</strong> (su estimación del nivel subyacente), la <strong class="text-white">desviación %</strong> (qué tan lejos está el precio de ese nivel) y una <strong class="text-white">posición vs tendencia</strong> (+1 cuando el precio está bajo el nivel, -1 cuando está sobre él). Es especialmente útil en mercados ruidosos donde la SMA y la EMA dan lecturas inconsistentes.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">

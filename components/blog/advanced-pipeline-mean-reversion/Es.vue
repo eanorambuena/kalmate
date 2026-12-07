@@ -64,14 +64,14 @@
     </ol>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">CONSEJO: revisa el pronóstico antes de confiar en una señal</h3>
+      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">CONSEJO: revisa el pronóstico antes de sacar conclusiones de una desviación</h3>
       <p class="text-[#ccc] text-sm">Agrega un nodo <strong class="text-white">Pronóstico</strong> a la Serie de precios y conecta su salida Pronóstico al gráfico. La salida Habilidad vs. sin cambio muestra cómo le fue al modelo elegido frente al pronóstico de "sin cambio" en el propio pasado de este activo. Si la habilidad es cercana a cero, el modelo no aporta ventaja aquí.</p>
     </div>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Ajusta tu estrategia</h2>
     <ul class="list-disc pl-6 space-y-2">
       <li><strong class="text-white">Acorta la ventana del Z-Score</strong> (por ejemplo, 60) para reaccionar a oscilaciones más cortas, a costa de más ruido.</li>
-      <li><strong class="text-white">Combina señales</strong> con un nodo Promedio ponderado: conecta el RSI y el Z-Score a sus entradas y muestra el resultado.</li>
+      <li><strong class="text-white">Combina indicadores</strong> con un nodo Promedio ponderado: conecta el RSI y el Z-Score a sus entradas y muestra el resultado.</li>
       <li><strong class="text-white">Compara con una referencia</strong> usando Comparar con referencia, por ejemplo contra un valor razonable o un precio objetivo, para etiquetar el precio como Subvaluado o Sobrevaluado dentro de una banda de tolerancia.</li>
     </ul>
 

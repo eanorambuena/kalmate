@@ -80,7 +80,7 @@ export default {
   },
   "forecastNode": {
     "label": "Forecast",
-    "description": "Projects the price forward with the chosen model and a 95% band. The verdict says whether that model beat the \"no change\" forecast on this series's past; an estimate, not a trading signal.",
+    "description": "Projects the price forward with the chosen model and a 95% band. The result says whether that model beat the \"no change\" forecast on this series's past; an estimate, not a trading signal.",
     "inputs": {
       "priceSeries": "Price Series"
     },
@@ -102,14 +102,14 @@ export default {
   },
   "kalmanFilter": {
     "label": "Kalman Filter",
-    "description": "Smooths the price with a local-trend Kalman filter to estimate its underlying level. Deviation is how far the price sits from that level; the signal is +1 when the price is below it and -1 when above.",
+    "description": "Smooths the price with a local-trend Kalman filter to estimate its underlying level. Deviation is how far the price sits from that level; Position is +1 when the price is below it and -1 when above. A description of the data, not a trading signal.",
     "inputs": {
       "priceSeries": "Price Series"
     },
     "outputs": {
       "smoothed": "Smoothed",
       "deviation": "Deviation %",
-      "signal": "Signal"
+      "signal": "Position vs trend"
     },
     "fields": {
       "smoothing": "Smoothing"
