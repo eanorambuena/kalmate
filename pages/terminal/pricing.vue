@@ -64,11 +64,21 @@ async function payWith(provider: BillingProviderName) {
   }
 }
 
+const cancelOpenBtn = ref<HTMLButtonElement | null>(null)
+const cancelConfirmTitle = ref<HTMLElement | null>(null)
+
+// Focus moves with the group: into it when it opens, back to the trigger when the user keeps the subscription.
 function askCancel() {
   if (busy.value) return
   failure.value = ''
   cancelDone.value = false
   cancelOpen.value = true
+  void nextTick(() => cancelConfirmTitle.value?.focus())
+}
+
+function keepCancel() {
+  cancelOpen.value = false
+  void nextTick(() => cancelOpenBtn.value?.focus())
 }
 
 async function confirmCancel() {
@@ -245,6 +255,7 @@ const features = computed(() => [
             type="button"
             class="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#ccc] hover:text-white hover:border-[#555] disabled:opacity-50"
             :disabled="busy"
+            ref="cancelOpenBtn"
             data-testid="cancel-open"
             @click="askCancel"
           >
@@ -253,7 +264,7 @@ const features = computed(() => [
         </div>
 
         <div v-else class="rounded-lg border border-[#ff1744]/40 p-4" role="group" aria-labelledby="cancel-confirm-title">
-          <p id="cancel-confirm-title" class="text-sm font-bold text-white mb-1">{{ $t('pricing.cancelConfirmTitle') }}</p>
+          <p id="cancel-confirm-title" ref="cancelConfirmTitle" tabindex="-1" class="text-sm font-bold text-white mb-1 focus:outline-none">{{ $t('pricing.cancelConfirmTitle') }}</p>
           <p class="text-xs text-[#aaa] mb-4">{{ $t('pricing.cancelConfirmBody') }}</p>
           <div class="flex flex-wrap gap-2">
             <button
@@ -270,7 +281,7 @@ const features = computed(() => [
               type="button"
               class="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#ccc] hover:text-white disabled:opacity-50"
               :disabled="busy"
-              @click="cancelOpen = false"
+              @click="keepCancel"
             >
               {{ $t('pricing.cancelKeep') }}
             </button>
@@ -284,8 +295,8 @@ const features = computed(() => [
           <div v-for="f in features" :key="f.label" class="flex items-center justify-between text-sm">
             <span class="text-[#ccc]">{{ f.label }}</span>
             <div class="flex items-center gap-4 text-xs">
-              <span :class="f.free ? 'text-[#00c853]' : 'text-[#444]'">{{ f.free ? '✓' : '—' }}</span>
-              <span :class="f.pro ? 'text-[#ff69b4]' : 'text-[#444]'">{{ f.pro ? '✓' : '—' }}</span>
+              <span :class="f.free ? 'text-[#00c853]' : 'text-[#444]'" role="img" :aria-label="f.free ? $t('pricing.included') : $t('pricing.notIncluded')">{{ f.free ? '✓' : '—' }}</span>
+              <span :class="f.pro ? 'text-[#ff69b4]' : 'text-[#444]'" role="img" :aria-label="f.pro ? $t('pricing.included') : $t('pricing.notIncluded')">{{ f.pro ? '✓' : '—' }}</span>
             </div>
           </div>
         </div>

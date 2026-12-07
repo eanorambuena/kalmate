@@ -25,6 +25,8 @@ export default {
   "cancelling": "Cancelling…",
   "cancelKeep": "Keep subscription",
   "cancelDone": "Your subscription is cancelled. Your plan is now Free.",
+  "included": "Included",
+  "notIncluded": "Not included",
   "errors": {
     "unavailable": "Payments are not available yet",
     "invalid": "We could not start the payment. Check the details and try again.",
@@ -33,6 +35,7 @@ export default {
     "providerUnavailable": "The payment provider is temporarily unavailable. Try again later.",
     "network": "Could not reach the server. Check your connection and try again.",
     "alreadyPro": "Your account already has Pro.",
+    "signIn": "Your session has ended. Sign in again to continue.",
     "cancelUnsupported": "This subscription cannot be cancelled here. Contact us for help.",
     "unknown": "Something went wrong. Try again."
   },

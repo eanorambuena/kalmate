@@ -4,7 +4,7 @@ export default {
   "successTitle": "Pago recibido. ¡Bienvenido a Pro!",
   "successBody": "Las funciones Pro ya están activas en tu cuenta.",
   "timeoutTitle": "Pago en proceso",
-  "timeoutBody": "Aún se está procesando, actualizaremos tu cuenta en breve",
+  "timeoutBody": "Aún se está procesando, actualizaremos tu cuenta en breve.",
   "signedOutTitle": "Inicia sesión para ver el estado de tu pago",
   "signedOutBody": "El estado de tu pago se guarda en tu cuenta.",
   "signIn": "Iniciar sesión",

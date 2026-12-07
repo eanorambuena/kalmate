@@ -11,6 +11,7 @@ export type BillingFailure =
   | 'cancelUnsupported'
   | 'providerUnavailable'
   | 'network'
+  | 'signIn'
   | 'unknown'
 
 /** A failed billing call, with a stable reason the page turns into friendly text. */
@@ -39,11 +40,13 @@ export function billingFailure(err: unknown): BillingFailure {
   if (status === 503) return 'unavailable'
   if (status === 502) return 'providerUnavailable'
   if (status === 400) return billingCode(err) === 'billingEmailInvalid' ? 'emailInvalid' : 'invalid'
+  if (status === 401) return 'signIn'
   if (status === 409) {
     const code = billingCode(err)
     if (code === 'cancelUnsupported') return 'cancelUnsupported'
     if (code === 'checkoutInProgress') return 'checkoutInProgress'
-    return 'alreadyPro'
+    if (code === 'alreadyPro') return 'alreadyPro'
+    return 'unknown'
   }
   return 'unknown'
 }
@@ -65,14 +68,16 @@ export function useBilling() {
     try {
       const body = provider === 'flow' ? { provider, email } : { provider }
       const res = await $fetch<{ url?: string; alreadyPro?: boolean }>('/api/billing/checkout', { method: 'POST', body })
-      if (res.url) {
-        // Stay busy while the browser leaves the page, so the buttons stay disabled.
-        redirecting = true
-        window.location.assign(res.url)
-        return 'redirect'
+      if (res.alreadyPro) {
+        await account.refresh()
+        return 'alreadyPro'
       }
-      await account.refresh()
-      return 'alreadyPro'
+      // No URL and no alreadyPro flag: the server answered something this client cannot act on.
+      if (!res.url) throw new BillingError('unknown')
+      // Stay busy while the browser leaves the page, so the buttons stay disabled.
+      redirecting = true
+      window.location.assign(res.url)
+      return 'redirect'
     } catch (err) {
       const failure = billingFailure(err)
       if (failure === 'alreadyPro') {

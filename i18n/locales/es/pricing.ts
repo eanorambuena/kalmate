@@ -25,8 +25,11 @@ export default {
   "cancelling": "Cancelando…",
   "cancelKeep": "Mantener suscripción",
   "cancelDone": "Tu suscripción fue cancelada. Tu plan ahora es Gratis.",
+  "included": "Incluido",
+  "notIncluded": "No incluido",
   "errors": {
     "unavailable": "Los pagos aún no están disponibles",
+    "signIn": "Tu sesión terminó. Vuelve a iniciar sesión para continuar.",
     "invalid": "No pudimos iniciar el pago. Revisa los datos e intenta de nuevo.",
     "emailInvalid": "Ingresa un correo electrónico válido para continuar.",
     "checkoutInProgress": "Ya se está iniciando un pago. Intenta de nuevo en un momento.",

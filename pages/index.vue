@@ -103,14 +103,14 @@ const titleWords = computed(() => t('landing.title').split(' '))
         <div class="flex flex-wrap justify-center gap-4">
           <NuxtLink
             to="/terminal/pricing"
-            class="inline-flex items-center gap-2 border border-[#333] text-[#ccc] px-6 py-3 rounded-lg hover:border-[#555] transition-colors text-sm"
+            class="inline-flex items-center gap-2 border border-[#333] text-[#ccc] px-6 py-3 rounded-lg hover:border-[#555] transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ccc] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             data-testid="landing-see-pricing"
           >
             {{ $t('landing.seePricing') }}
           </NuxtLink>
           <NuxtLink
             to="/terminal/pricing"
-            class="inline-flex items-center gap-2 bg-[#ff69b4] text-black px-6 py-3 rounded-lg hover:bg-[#ff85c8] transition-colors text-sm font-bold"
+            class="inline-flex items-center gap-2 bg-[#ff69b4] text-black px-6 py-3 rounded-lg hover:bg-[#ff85c8] transition-colors text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff69b4] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             data-testid="landing-get-pro"
           >
             {{ $t('landing.getPro') }}

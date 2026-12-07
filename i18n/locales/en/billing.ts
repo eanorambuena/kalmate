@@ -4,7 +4,7 @@ export default {
   "successTitle": "Payment received. Welcome to Pro!",
   "successBody": "Pro features are now active on your account.",
   "timeoutTitle": "Payment processing",
-  "timeoutBody": "Still processing, we'll update your account shortly",
+  "timeoutBody": "Still processing, we'll update your account shortly.",
   "signedOutTitle": "Sign in to see your payment status",
   "signedOutBody": "Your payment status is kept on your account.",
   "signIn": "Sign in",
