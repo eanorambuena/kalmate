@@ -106,6 +106,10 @@ export default defineNuxtConfig({
         },
       ],
     },
+    // Default (in-place) mode, not 'out-in'. With out-in, navigating between login and pricing left the
+    // leaving page mounted next to the entering one (the leave never finished, so both rendered in <main>
+    // with duplicate testids). Root cause not found yet. The leaving page is positioned absolutely during
+    // the transition instead (assets/css/main.css), so the layout does not jump.
     pageTransition: {
       name: 'page',
     },

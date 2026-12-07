@@ -102,6 +102,16 @@ body {
   transition: all 0.2s ease-out;
 }
 
+/* Default (not out-in) mode: the leaving page is taken out of the flow for the 0.2s, so the entering
+   page does not jump. The page's <main> is the positioned parent (see layouts/default.vue). */
+.page-leave-active {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}
+
 .page-enter-from {
   opacity: 0;
   transform: translateY(8px);
