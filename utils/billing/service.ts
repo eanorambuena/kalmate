@@ -67,10 +67,13 @@ export function ownerLookup(store: BillingStore, provider: string) {
 }
 
 /**
- * If the plan says Pro but no paid reference still entitles the account (a Flow period ended), set it to Free.
- * Accounts with no paid history are left alone, so a plan granted some other way is not undone.
+ * If billing set a Pro with an end date (proUntil, Flow) and no paid reference still entitles the account, set
+ * it to Free. Only that case: a manual grant (no proUntil) is never downgraded, even when the account has past
+ * canceled references, because those are history and do not describe the plan.
  */
 async function reconcilePlan(deps: BillingDeps, store: BillingStore, user: AccountUser, now: number): Promise<void> {
+  const row = await deps.db.users.byId(user.id)
+  if (!row || row.proUntil == null) return
   if (await accountPlanFor(deps.db, user, now) !== 'pro') return
   if (await store.planState(user.id, now) === 'lapsed') await setUserPlan(deps.db, user.id, 'free')
 }
@@ -125,8 +128,11 @@ async function createAndRecord(
 }
 
 /**
- * Cancels the account's current subscription. The provider is called at most once per lease; a repeat
- * while the cancel is in flight is a no-op, and a cancel that was left behind (its lease expired) is taken over.
+ * Cancels every live subscription of the account (an account can hold more than one after a checkout was
+ * approved late, see PENDING_TTL_MS), then reconciles the plan to Free through the state change each cancel
+ * makes. Each reference is canceled at the provider at most once per lease, and is committed as canceled as
+ * soon as the provider confirms it, so a failure partway leaves the rest live and a retry finishes them.
+ * A repeat while a cancel is in flight is a no-op for the references it holds.
  */
 export async function cancelSubscription(
   deps: Omit<BillingDeps, 'provider'> & { provider: BillingProvider | null },
@@ -135,27 +141,32 @@ export async function cancelSubscription(
   const { db, provider } = deps
   const store = resolveStore(deps)
   const now = deps.now?.() ?? Date.now()
-  const live = await store.findCancelable(user.id, now)
-  if (!live) {
+  const live = await store.listCancelable(user.id, now)
+  if (live.length === 0) {
     return (await store.cancelPending(user.id, now)) ? { status: 'canceled' } : { status: 'noop' }
   }
-  if (!provider || live.provider !== provider.id) throw new ProviderUnsupported('subscription belongs to another provider')
-  if (!(await store.beginCancel(user.id, live.provider, live.providerRef, now, CANCEL_LEASE_MS))) return { status: 'noop' }
-  try {
-    await provider.cancel(live.providerRef)
-  } catch (err) {
-    await store.revertCancel(user.id, live.provider, live.providerRef)
-    throw err
+  // Checked before any provider call, so a mixed set is refused whole rather than half canceled.
+  if (!provider || live.some(r => r.provider !== provider.id)) throw new ProviderUnsupported('subscription belongs to another provider')
+  let canceled = false
+  for (const ref of live) {
+    if (!(await store.beginCancel(user.id, ref.provider, ref.providerRef, now, CANCEL_LEASE_MS))) continue
+    try {
+      await provider.cancel(ref.providerRef)
+    } catch (err) {
+      await store.revertCancel(user.id, ref.provider, ref.providerRef)
+      throw err
+    }
+    await store.commit(db.users, {
+      userId: user.id,
+      provider: ref.provider,
+      providerRef: ref.providerRef,
+      to: 'canceled',
+      paidUntil: null,
+      now,
+    })
+    canceled = true
   }
-  await store.commit(db.users, {
-    userId: user.id,
-    provider: live.provider,
-    providerRef: live.providerRef,
-    to: 'canceled',
-    paidUntil: null,
-    now,
-  })
-  return { status: 'canceled' }
+  return { status: canceled ? 'canceled' : 'noop' }
 }
 
 /** Maps a verified event to the state its reference moves to. */

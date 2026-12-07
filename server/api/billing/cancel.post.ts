@@ -13,10 +13,11 @@ export default defineEventHandler(async (event) => {
   const rt = billingRuntime(event)
   if (!rt.store) throw apiError(503, 'billingUnavailable')
 
-  const live = await rt.store.findCancelable(user.id, Date.now())
+  const live = await rt.store.listCancelable(user.id, Date.now())
   // Nothing active to cancel: the service still clears a pending checkout, and calls no provider.
-  const provider = live ? (isBillingProviderName(live.provider) ? providerFor(rt, live.provider) : null) : null
-  if (live && !provider) throw apiError(503, 'billingUnavailable')
+  const first = live[0]
+  const provider = first ? (isBillingProviderName(first.provider) ? providerFor(rt, first.provider) : null) : null
+  if (first && !provider) throw apiError(503, 'billingUnavailable')
   try {
     return await cancelSubscription({ db: rt.db, kv: rt.kv, store: rt.store, provider }, user)
   } catch (err) {

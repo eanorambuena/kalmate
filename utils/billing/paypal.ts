@@ -139,12 +139,16 @@ export function createPayPalProvider(cfg: PayPalConfig, fetchImpl: FetchLike = f
       return { userId: owner, status, providerRef, eventId: event.id, paidUntil: null }
     },
 
+    /**
+     * Idempotent: PayPal answers 422 when the subscription is already canceled (or cannot be canceled in its
+     * current state). The subscription is then not live at the provider, which is the outcome asked for.
+     */
     async cancel(subscriptionRef: string) {
       const res = await api(`/v1/billing/subscriptions/${encodeURIComponent(subscriptionRef)}/cancel`, {
         method: 'POST',
         body: { reason: 'Canceled by the account holder' },
       })
-      if (!res.ok && res.status !== 204) throw new UpstreamError(`paypal: cancel failed (${res.status})`)
+      if (!res.ok && res.status !== 422) throw new UpstreamError(`paypal: cancel failed (${res.status})`)
     },
   }
 }

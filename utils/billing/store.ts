@@ -81,8 +81,12 @@ export interface BillingStore {
   /** Records a provider reference as pending for the account. Idempotent; the first owner is kept. */
   recordRef(provider: string, providerRef: string, userId: string, now: number): Promise<void>
   ownerOf(provider: string, providerRef: string): Promise<string | null>
-  /** The reference a cancel should target: an active one, or a canceling one whose lease has expired. */
-  findCancelable(userId: string, now: number): Promise<RefRow | null>
+  /**
+   * Every reference a cancel must end: each active one, and each canceling one whose lease has expired.
+   * An account can hold more than one live reference (a checkout approved after its pending TTL, while a
+   * newer checkout was created), so a cancel ends all of them, oldest first.
+   */
+  listCancelable(userId: string, now: number): Promise<RefRow[]>
   /** Moves the account's pending checkouts to canceled. True when there was one. */
   cancelPending(userId: string, now: number): Promise<boolean>
   /** active -> canceling with a lease, or takes over a canceling row whose lease expired. True for the single winner. */
@@ -130,6 +134,7 @@ export interface D1Like {
   prepare(sql: string): {
     bind(...args: unknown[]): {
       first<T = unknown>(): Promise<T | null>
+      all<T = unknown>(): Promise<{ results?: T[] }>
       run(): Promise<unknown>
     }
   }
@@ -227,13 +232,13 @@ export function d1BillingStore(db: D1Like): BillingStore {
         .bind(provider, providerRef).first<{ user_id: string }>()
       return row?.user_id ?? null
     },
-    async findCancelable(userId, now) {
-      const row = await db.prepare(
+    async listCancelable(userId, now) {
+      const { results } = await db.prepare(
         `SELECT * FROM billing_refs WHERE user_id = ?
            AND (status = 'active' OR (status = 'canceling' AND lease_until < ?))
-         ORDER BY updated_at DESC LIMIT 1`,
-      ).bind(userId, now).first<RefDbRow>()
-      return row ? toRef(row) : null
+         ORDER BY updated_at ASC`,
+      ).bind(userId, now).all<RefDbRow>()
+      return (results ?? []).map(toRef)
     },
     async cancelPending(userId, now) {
       const [refs] = await db.batch([
@@ -436,13 +441,11 @@ export function kvBillingStore(kv: KvLike, users?: UserStore): BillingStore {
     async ownerOf(provider, providerRef) {
       return (await readRef(kv, provider, providerRef))?.userId ?? null
     },
-    findCancelable(userId, now) {
-      return withUserLock(userId, async () => {
-        const rows = (await userRefs(kv, userId))
-          .filter(r => r.status === 'active' || (r.status === 'canceling' && (r.leaseUntil ?? 0) < now))
-          .sort((a, b) => b.updatedAt - a.updatedAt)
-        return rows[0] ? { ...rows[0] } : null
-      })
+    listCancelable(userId, now) {
+      return withUserLock(userId, async () => (await userRefs(kv, userId))
+        .filter(r => r.status === 'active' || (r.status === 'canceling' && (r.leaseUntil ?? 0) < now))
+        .sort((a, b) => a.updatedAt - b.updatedAt)
+        .map(r => ({ ...r })))
     },
     cancelPending(userId, now) {
       return withUserLock(userId, async () => {

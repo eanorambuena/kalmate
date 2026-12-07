@@ -6,10 +6,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import { d1UserStore, memoryAccountDb, type UserStore } from '../utils/auth/users.ts'
+import { d1UserStore, memoryAccountDb, type AccountDb, type UserStore } from '../utils/auth/users.ts'
 import { memoryKv } from '../utils/auth/kv.ts'
 import {
   authenticate, createSession, destroySession, lookupSession, registerUser, accountPlanFor, setUserPlan,
+  type AccountUser,
 } from '../utils/auth/accounts.ts'
 import { getEntitlements, entitlementsForAccount } from '../server/utils/entitlements.ts'
 import { createFlowProvider, signFlowParams } from '../utils/billing/flow.ts'
@@ -95,6 +96,7 @@ function sqliteD1(sqlite: DatabaseSync) {
           return {
             __runSync: runSync,
             async first<T = unknown>() { return ((stmt.get(...a) as T | undefined) ?? null) },
+            async all<T = unknown>() { return { results: stmt.all(...a) as T[] } },
             async run() { return runSync() },
           }
         },
@@ -1002,5 +1004,119 @@ describe('checkout in progress', () => {
   it('the claim lease is longer than the provider timeout, so a live winner always finishes first', () => {
     assert.ok(CLAIM_LEASE_MS > PROVIDER_TIMEOUT_MS)
     assert.ok(CANCEL_LEASE_MS > PROVIDER_TIMEOUT_MS)
+  })
+})
+
+// ---------- PR #33 blockers ----------
+
+describe('B1: cancel ends every live subscription of the account', () => {
+  /** A checkout approved after its pending TTL leaves two live references: ref-1 (late approval) and ref-2. */
+  async function twoLiveRefs(a: { db: AccountDb; deps: BillingDeps }, alice: AccountUser, setT: (t: number) => void, t0: number) {
+    setT(t0)
+    await startCheckout(a.deps, alice) // fake-ref-1
+    setT(t0 + PENDING_TTL_MS + 1)
+    await startCheckout(a.deps, alice) // fake-ref-2, after the TTL
+    await applyBillingEvent(a.deps, { userId: alice.id, status: 'paid', providerRef: 'fake-ref-1', eventId: 'e1', paidUntil: null })
+    await applyBillingEvent(a.deps, { userId: alice.id, status: 'paid', providerRef: 'fake-ref-2', eventId: 'e2', paidUntil: null })
+    assert.equal(await accountPlanFor(a.db, alice, t0 + PENDING_TTL_MS + 2), 'pro')
+  }
+
+  it('KV: both live references are canceled at the provider and the account ends Free', async () => {
+    const { db, kv, alice, f } = await setup()
+    let t = 1_000_000
+    const deps: BillingDeps = { db, kv, provider: f.provider, now: () => t }
+    await twoLiveRefs({ db, deps }, alice, v => { t = v }, t)
+    assert.equal((await cancelSubscription(deps, alice)).status, 'canceled')
+    assert.equal(f.calls.cancel, 2, 'one provider cancel per live reference')
+    assert.equal(await accountPlanFor(db, alice, t), 'free')
+    assert.deepEqual(await kvBillingStore(kv, db.users).listCancelable(alice.id, t), [])
+  })
+
+  it('D1: the same holds on the shared store', async () => {
+    const { d1 } = sharedD1()
+    const f = fakeProvider()
+    let t = 1_000_000
+    const a = isolate(d1, f.provider, () => t)
+    const alice = await registerUser(a.db, 'alice', 'correct horse battery')
+    await twoLiveRefs({ db: a.db, deps: a.deps }, alice, v => { t = v }, t)
+    assert.equal((await cancelSubscription(a.deps, alice)).status, 'canceled')
+    assert.equal(f.calls.cancel, 2)
+    assert.equal(await accountPlanFor(a.db, alice, t), 'free')
+    assert.equal((await a.db.users.byId(alice.id))?.plan, 'free')
+  })
+
+  it('a provider failure on the second reference leaves it live; a retry ends it and the account ends Free', async () => {
+    const { db, kv, alice, f } = await setup()
+    let t = 1_000_000
+    const deps: BillingDeps = { db, kv, provider: f.provider, now: () => t }
+    await twoLiveRefs({ db, deps }, alice, v => { t = v }, t)
+    const realCancel = f.provider.cancel
+    let n = 0
+    f.provider.cancel = async ref => {
+      if (++n === 2) throw new UpstreamError('provider down')
+      return realCancel(ref)
+    }
+    await assert.rejects(cancelSubscription(deps, alice), UpstreamError)
+    assert.equal(await accountPlanFor(db, alice, t), 'pro', 'the reference that failed is still entitled')
+    assert.equal((await kvBillingStore(kv, db.users).listCancelable(alice.id, t)).length, 1)
+    assert.equal((await cancelSubscription(deps, alice)).status, 'canceled')
+    assert.equal(await accountPlanFor(db, alice, t), 'free')
+    assert.equal(f.calls.cancel, 2, 'the reference already canceled is not canceled again (the injected failure never reached the provider)')
+  })
+
+  it('a mixed set (another provider live) is refused before any provider call', async () => {
+    const { db, kv, alice, f } = await setup()
+    const store = kvBillingStore(kv, db.users)
+    await store.recordRef('fake', 'r1', alice.id, 0)
+    await store.commit(db.users, { userId: alice.id, provider: 'fake', providerRef: 'r1', to: 'active', paidUntil: null, now: 1, event: { id: 'fake:m1', status: 'paid' } })
+    await store.recordRef('paypal', 'I-1', alice.id, 0)
+    await store.commit(db.users, { userId: alice.id, provider: 'paypal', providerRef: 'I-1', to: 'active', paidUntil: null, now: 2, event: { id: 'paypal:m1', status: 'paid' } })
+    await assert.rejects(cancelSubscription({ db, kv, store, provider: f.provider }, alice), ProviderUnsupported)
+    assert.equal(f.calls.cancel, 0)
+    assert.equal(await accountPlanFor(db, alice), 'pro')
+  })
+})
+
+describe('B2: a checkout attempt never downgrades a manual Pro', () => {
+  it('manual Pro with a past canceled reference keeps Pro and gets alreadyPro, with no provider call', async () => {
+    const { db, kv, alice, f } = await setup()
+    const store = kvBillingStore(kv, db.users)
+    await store.recordRef('fake', 'r0', alice.id, 0)
+    await store.commit(db.users, { userId: alice.id, provider: 'fake', providerRef: 'r0', to: 'active', paidUntil: null, now: 1, event: { id: 'fake:old', status: 'paid' } })
+    await store.commit(db.users, { userId: alice.id, provider: 'fake', providerRef: 'r0', to: 'canceled', paidUntil: null, now: 2, event: { id: 'fake:old-c', status: 'canceled' } })
+    await setUserPlan(db, alice.id, 'pro')
+    assert.deepEqual(await startCheckout({ db, kv, provider: f.provider }, alice), { status: 'alreadyPro' })
+    assert.equal(f.calls.create, 0)
+    assert.equal((await db.users.byId(alice.id))?.plan, 'pro')
+  })
+
+  it('a billing-set Pro with an end date and no live reference is still reconciled to Free', async () => {
+    const { db, kv, alice, f } = await setup()
+    const t = 5_000_000
+    const store = kvBillingStore(kv, db.users)
+    await store.recordRef('fake', 'r0', alice.id, 0)
+    await store.commit(db.users, { userId: alice.id, provider: 'fake', providerRef: 'r0', to: 'canceled', paidUntil: null, now: 1, event: { id: 'fake:old-c', status: 'canceled' } })
+    await setUserPlan(db, alice.id, 'pro', t + DAY)
+    const out = await startCheckout({ db, kv, provider: f.provider, now: () => t }, alice)
+    assert.equal(out.status, 'created')
+    assert.equal((await db.users.byId(alice.id))?.plan, 'free')
+  })
+})
+
+describe('N1: PayPal cancel is idempotent', () => {
+  const paypalWith = (status: number) => createPayPalProvider(
+    { clientId: 'cid', clientSecret: 'sec', webhookId: 'WH-1', planId: 'P-1', siteUrl: 'x', environment: 'sandbox' },
+    (async (url: string) => {
+      if (url.endsWith('/v1/oauth2/token')) return json({ access_token: 'tok', expires_in: 3600 })
+      return json({ name: 'UNPROCESSABLE_ENTITY' }, status)
+    }) as any,
+  )
+
+  it('a 422 (already canceled) is success, not an upstream failure', async () => {
+    await paypalWith(422).cancel('I-1')
+  })
+
+  it('a 500 from cancel is still an UpstreamError', async () => {
+    await assert.rejects(paypalWith(500).cancel('I-1'), UpstreamError)
   })
 })
