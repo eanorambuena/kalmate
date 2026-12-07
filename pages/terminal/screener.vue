@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { canonicalUrl } from '../../utils/seo'
 import { useCurrency } from '~/composables/useCurrency'
-import { fmtNumber, fmtBillions, fmtCurrencyCode } from '~/utils/format'
-const { formatPrice, formatChange, formatChangePercent } = useCurrency()
+import { fmtNumber, fmtBillions, fmtCurrencyCode, intlLocale } from '~/utils/format'
+const { formatChange, formatChangePercent } = useCurrency()
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -64,17 +64,28 @@ function pick(v: unknown): string {
   return typeof v === 'string' || typeof v === 'number' ? String(v) : ''
 }
 
-/** Reads the URL, dropping anything that is not a valid value so a hand-edited link cannot break the page. */
+/** Trims and bounds the search text for the URL and the request. The live input is never rewritten. */
+function normalizeQ(raw: string): string {
+  return raw.slice(0, 100).trim()
+}
+
+/** A price bound is kept only when it is a plain non-negative number. */
+function cleanBound(v: unknown): string {
+  const s = pick(v)
+  return NUMBER_RE.test(s) ? s : ''
+}
+
+/**
+ * Reads the URL, dropping anything that is not a valid value so a hand-edited link cannot break the page.
+ * An absent q means the default search; an empty q (`?q=`) means the user cleared it on purpose.
+ */
 function stateFromQuery(query: Record<string, unknown>): ScreenState {
-  const q = pick(query.q).slice(0, 100).trim()
-  const min = pick(query.min)
-  const max = pick(query.max)
   const sortBy = pick(query.sort)
   const dir = pick(query.dir)
   return {
-    q: q || DEFAULTS.q,
-    min: NUMBER_RE.test(min) ? min : '',
-    max: NUMBER_RE.test(max) ? max : '',
+    q: query.q === undefined ? DEFAULTS.q : normalizeQ(pick(query.q)),
+    min: cleanBound(query.min),
+    max: cleanBound(query.max),
     sortBy: (SORT_KEYS as string[]).includes(sortBy) ? sortBy : DEFAULTS.sortBy,
     dir: dir === 'asc' || dir === 'desc' ? dir : DEFAULTS.dir,
   }
@@ -84,8 +95,8 @@ function stateFromQuery(query: Record<string, unknown>): ScreenState {
 function queryFromState(s: ScreenState): Record<string, string> {
   const out: Record<string, string> = {}
   if (s.q !== DEFAULTS.q) out.q = s.q
-  if (String(s.min)) out.min = String(s.min)
-  if (String(s.max)) out.max = String(s.max)
+  if (s.min) out.min = s.min
+  if (s.max) out.max = s.max
   if (s.sortBy !== DEFAULTS.sortBy) out.sort = s.sortBy
   if (s.dir !== DEFAULTS.dir) out.dir = s.dir
   return out
@@ -95,21 +106,31 @@ function keyOf(s: ScreenState): string {
   return JSON.stringify([s.q, s.min, s.max, s.sortBy, s.dir])
 }
 
-const initial = stateFromQuery(route.query as Record<string, unknown>)
-const form = reactive<ScreenState>({ ...initial })
+function isReversed(s: Pick<ScreenState, 'min' | 'max'>): boolean {
+  return !!s.min && !!s.max && Number(s.min) > Number(s.max)
+}
+
+/**
+ * The state that may reach the results. A reversed price range never does: the last valid bounds
+ * (`prev`) stay in force, while sort and search still apply, until the range is fixed.
+ */
+function effectiveState(f: ScreenState, prev: ScreenState): ScreenState {
+  if (!isReversed(f)) return { ...f }
+  return { ...f, min: prev.min, max: prev.max }
+}
+
+const initialForm = stateFromQuery(route.query as Record<string, unknown>)
+const form = reactive<ScreenState>({ ...initialForm })
 /** The state the current results belong to. */
-const applied = reactive<ScreenState>({ ...initial })
-let lastKey = keyOf(initial)
+const applied = reactive<ScreenState>(effectiveState(initialForm, { ...initialForm, min: '', max: '' }))
+let lastKey = keyOf(applied)
 
 const results = ref<QuoteItem[]>([])
 const loading = ref(false)
 const failed = ref(false)
 let controller: AbortController | null = null
 
-const rangeError = computed(() => {
-  if (form.min && form.max && Number(form.min) > Number(form.max)) return t('screener.rangeError')
-  return ''
-})
+const rangeError = computed(() => (isReversed(form) ? t('screener.rangeError') : ''))
 
 const partialCount = computed(() =>
   results.value.filter(r => r.regularMarketPrice == null || r.regularMarketChangePercent == null).length,
@@ -117,7 +138,7 @@ const partialCount = computed(() =>
 
 const activeChips = computed(() => {
   const chips: { id: 'q' | 'min' | 'max' | 'sort'; label: string }[] = []
-  if (applied.q !== DEFAULTS.q) chips.push({ id: 'q', label: t('screener.chip.query', { value: applied.q }) })
+  if (applied.q && applied.q !== DEFAULTS.q) chips.push({ id: 'q', label: t('screener.chip.query', { value: applied.q }) })
   if (applied.min) chips.push({ id: 'min', label: t('screener.chip.min', { value: applied.min }) })
   if (applied.max) chips.push({ id: 'max', label: t('screener.chip.max', { value: applied.max }) })
   if (applied.sortBy !== DEFAULTS.sortBy || applied.dir !== DEFAULTS.dir) {
@@ -149,7 +170,9 @@ async function load(s: ScreenState) {
   controller = c
   loading.value = true
   failed.value = false
-  const params = new URLSearchParams({ q: s.q, sortBy: s.sortBy, sortDir: s.dir })
+  // An empty search omits q, so the API applies its own default universe.
+  const params = new URLSearchParams({ sortBy: s.sortBy, sortDir: s.dir })
+  if (s.q) params.set('q', s.q)
   if (s.min) params.set('minPrice', s.min)
   if (s.max) params.set('maxPrice', s.max)
   try {
@@ -170,16 +193,23 @@ async function load(s: ScreenState) {
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 
-/** Applies the form: updates the URL and fetches, unless nothing changed or the range is invalid. */
+/**
+ * Applies the form: updates the URL and fetches, unless the effective screen did not change.
+ * The live form is never rewritten here, so whitespace and an empty search stay as typed.
+ */
 function commit() {
   clearTimeout(debounceTimer)
-  if (rangeError.value) return
-  const next = stateFromQuery(queryFromState(form))
+  const next = effectiveState({
+    q: normalizeQ(form.q),
+    min: cleanBound(form.min),
+    max: cleanBound(form.max),
+    sortBy: form.sortBy,
+    dir: form.dir,
+  }, applied)
   const key = keyOf(next)
   if (key === lastKey) return
   lastKey = key
   Object.assign(applied, next)
-  Object.assign(form, next)
   router.replace({ query: queryFromState(next) })
   load(next)
 }
@@ -232,14 +262,20 @@ watch(() => [form.q, form.min, form.max, form.sortBy, form.dir], scheduleCommit)
 watch(() => route.fullPath, () => {
   if (route.path !== '/terminal/screener') return
   const s = stateFromQuery(route.query as Record<string, unknown>)
+  // The URL written by commit() matches lastKey: leave the live form alone so typed spaces survive.
   if (keyOf(s) === lastKey) return
-  lastKey = keyOf(s)
-  Object.assign(applied, s)
   Object.assign(form, s)
-  load(s)
+  const next = effectiveState(s, applied)
+  if (keyOf(next) === lastKey) return
+  lastKey = keyOf(next)
+  Object.assign(applied, next)
+  load(next)
 })
 
-onMounted(() => load(applied))
+// A URL with a reversed price range is not fetched until the range is fixed.
+onMounted(() => {
+  if (!isReversed(form)) load(applied)
+})
 onBeforeUnmount(() => {
   clearTimeout(debounceTimer)
   controller?.abort()
@@ -247,15 +283,28 @@ onBeforeUnmount(() => {
 
 // ---- formatting ----------------------------------------------------------
 
+/** Each row is shown in its own currency code, with no conversion. Missing or invalid codes show the plain number. */
 function priceText(item: QuoteItem): string {
+  const v = item.regularMarketPrice
+  if (v == null || !Number.isFinite(v)) return '—'
   if (item.currency === 'USD' || item.currency === 'CLP') {
-    return fmtCurrencyCode(item.regularMarketPrice ?? null, locale.value, item.currency)
+    return fmtCurrencyCode(v, locale.value, item.currency)
   }
-  return formatPrice(item.regularMarketPrice)
+  const code = item.currency?.toUpperCase()
+  if (code && /^[A-Z]{3}$/.test(code)) {
+    try {
+      return new Intl.NumberFormat(intlLocale(locale.value), { style: 'currency', currency: code, currencyDisplay: 'code' })
+        .format(v)
+    } catch {
+      // Unknown to Intl: fall through to the plain number.
+    }
+  }
+  return fmtNumber(v, locale.value, 2)
 }
 
 function signClass(v: number | null | undefined): string {
-  return (v ?? 0) >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'
+  if (v == null || !Number.isFinite(v)) return 'text-[#ccc]'
+  return v >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'
 }
 
 function openStock(symbol: string) {
@@ -410,8 +459,13 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
       </div>
 
       <!-- Loading skeleton (first load only) -->
-      <div v-else-if="loading && !results.length" class="p-3 space-y-2" aria-busy="true" :aria-label="$t('screener.loading')">
+      <div v-else-if="loading && !results.length" class="p-3 space-y-2" role="status" aria-busy="true" :aria-label="$t('screener.loading')">
         <div v-for="i in 6" :key="i" class="h-6 rounded bg-[#1a1a1a] animate-pulse" />
+      </div>
+
+      <!-- Waiting for a valid price range (nothing is fetched until then) -->
+      <div v-else-if="rangeError && !results.length" class="text-center py-8 px-4 text-xs text-[#ccc]">
+        <p>{{ $t('screener.rangeHint') }}</p>
       </div>
 
       <!-- Empty -->

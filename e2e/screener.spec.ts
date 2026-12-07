@@ -99,3 +99,25 @@ test('screener.mobile: the table scrolls inside its box and the page does not ov
   const scrollable = await page.locator('table').evaluate(t => t.parentElement!.scrollWidth > t.parentElement!.clientWidth)
   expect(scrollable).toBe(true)
 })
+
+test('screener.clear: clearing the search box stays empty and the URL keeps the empty query', async ({ page, api }) => {
+  await open(page, '/terminal/screener')
+  await expect(page.getByRole('link', { name: 'NVDA' })).toBeVisible()
+  // A real keystroke: fill('') does not dispatch the input event that the form listens to.
+  await page.locator('#scr-query').press('ControlOrMeta+A')
+  await page.keyboard.press('Backspace')
+  await expect.poll(() => api.callsTo('/api/screener').length).toBe(2)
+  await expect(page.locator('#scr-query')).toHaveValue('')
+  await expect(page).toHaveURL(/[?&]q=(&|$)/)
+  expect(api.callsTo('/api/screener').at(-1)!.query.q).toBeUndefined()
+})
+
+test('screener.whitespace: a trailing space is kept in the input and does not trigger a new request', async ({ page, api }) => {
+  await open(page, '/terminal/screener')
+  await page.locator('#scr-query').fill('banks')
+  await expect.poll(() => api.callsTo('/api/screener').length).toBe(2)
+  await page.locator('#scr-query').fill('banks ')
+  await page.waitForTimeout(600)
+  await expect(page.locator('#scr-query')).toHaveValue('banks ')
+  expect(api.callsTo('/api/screener')).toHaveLength(2)
+})

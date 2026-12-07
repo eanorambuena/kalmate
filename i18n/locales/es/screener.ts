@@ -11,6 +11,7 @@ export default {
   "count": "{count} resultados",
   "tableCaption": "Resultados del buscador",
   "rangeError": "El precio mínimo debe ser menor que el precio máximo.",
+  "rangeHint": "Corrige el rango de precio para ver resultados.",
   "activeFilters": "Filtros activos",
   "presetsAria": "Preajustes",
   "presets": {

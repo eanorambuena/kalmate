@@ -11,6 +11,7 @@ export default {
   "count": "{count} results",
   "tableCaption": "Screener results",
   "rangeError": "Min price must be lower than max price.",
+  "rangeHint": "Fix the price range to see results.",
   "activeFilters": "Active filters",
   "presetsAria": "Presets",
   "presets": {
