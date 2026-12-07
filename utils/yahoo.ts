@@ -31,6 +31,11 @@ async function apiFetch(url: string) {
   }
 }
 
+/** Currency for a quote Yahoo returns without one: Chilean (.SN) listings trade in CLP, anything else stays unknown. */
+export function inferCurrency(symbol: string): string | null {
+  return /\.SN$/i.test(symbol) ? 'CLP' : null
+}
+
 export async function getQuote(symbol: string): Promise<QuoteData> {
   const data = await apiFetch(`${BASE}/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`)
   const result = data.chart?.result?.[0]
@@ -53,7 +58,7 @@ export async function getQuote(symbol: string): Promise<QuoteData> {
     marketCap: meta.marketCap ?? 0,
     fiftyTwoWeekHigh: meta.fiftyTwoWeekHigh ?? 0,
     fiftyTwoWeekLow: meta.fiftyTwoWeekLow ?? 0,
-    currency: meta.currency ?? 'USD',
+    currency: meta.currency ?? inferCurrency(meta.symbol ?? symbol),
     exchangeName: meta.exchangeName ?? '',
     quoteType: meta.instrumentType ?? 'EQUITY',
   }
