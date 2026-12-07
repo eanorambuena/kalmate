@@ -13,7 +13,8 @@ export interface QuoteData {
   marketCap?: number
   fiftyTwoWeekHigh?: number
   fiftyTwoWeekLow?: number
-  currency?: string
+  /** ISO currency code. null when Yahoo omits it and it cannot be inferred from the symbol. */
+  currency?: string | null
   exchangeName?: string
   quoteType?: string
 }

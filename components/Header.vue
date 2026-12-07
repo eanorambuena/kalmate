@@ -137,13 +137,20 @@
 
 <script setup lang="ts">
 import { monetization } from '../utils/monetization'
+import { watchSessionRecheck } from '../utils/auth/sessionRecheck.ts'
 
 const route = useRoute()
 const mobileOpen = ref(false)
 
 // The header is on every page, so it is the one place that asks the server who is signed in.
 const account = useAccount()
-onMounted(() => { account.refresh() })
+let stopSessionRecheck: (() => void) | undefined
+onMounted(() => {
+  account.refresh()
+  // An expired session drops the Pro UI when the tab is looked at again (throttled to once a minute).
+  stopSessionRecheck = watchSessionRecheck({ win: window, doc: document, recheck: () => account.refresh() })
+})
+onBeforeUnmount(() => { stopSessionRecheck?.() })
 
 const navLinks: Array<{ to: string, label: string, key: string, icon: string, primary?: boolean }> = [
   { to: '/terminal', label: 'nav.market', key: '1', icon: '📊', primary: true },
