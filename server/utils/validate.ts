@@ -20,8 +20,7 @@ export const PRICE_MAX = 1_000_000_000
 export const HISTORY_RANGES = ['1d', '5d', '1mo', '3mo', '6mo', '1y', '5y'] as const
 export const HISTORY_INTERVALS = ['1m', '5m', '15m', '1h', '1d'] as const
 export const KALMAN_RANGES = ['3mo', '6mo', '1y', '5y'] as const
-export const SCREENER_SORT_KEYS = ['regularMarketChangePercent', 'regularMarketChange', 'regularMarketPrice', 'marketCap', 'regularMarketVolume'] as const
-export const SCREENER_SORT_DIRS = ['asc', 'desc'] as const
+export { SCREENER_SORT_KEYS, SCREENER_SORT_DIRS } from '../../utils/screenerUniverse.ts'
 export const TEXT_MAX = 100
 export const PIPELINE_QUERY_MAX = 2000
 

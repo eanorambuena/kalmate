@@ -71,11 +71,11 @@ describe('services for quotes, search, news and screener', () => {
     const svc = createServices({ upstream: {
       search: (async () => [{ symbol: 'A', quoteType: 'EQUITY' }, { symbol: 'B', quoteType: 'EQUITY' }]) as any,
       quotes: (async () => [
-        { symbol: 'A', regularMarketPrice: 10, change: 1 },
-        { symbol: 'B', regularMarketPrice: 50, change: 5 },
+        { symbol: 'A', regularMarketPrice: 10, regularMarketChange: 1 },
+        { symbol: 'B', regularMarketPrice: 50, regularMarketChange: 5 },
       ]) as any,
     } })
-    const out = await svc.screener({ minPrice: 20, sortBy: 'change' })
+    const out = await svc.screener({ minPrice: 20, sortBy: 'regularMarketChange' })
     assert.deepEqual(out.map((r: any) => r.symbol), ['B'])
   })
 
