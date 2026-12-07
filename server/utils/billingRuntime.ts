@@ -4,6 +4,7 @@
 //
 // The billing store is null in production when D1 (TICKERS_DB) is not bound. Billing then answers 503, because
 // the KV fallback is not atomic and must not decide who pays or who is Pro outside dev and tests.
+import { getRequestURL } from 'h3'
 import { kvFor, type KvLike } from '../../utils/auth/kv.ts'
 import { accountDbFor, type AccountDb } from '../../utils/auth/users.ts'
 import { providerFromEnv, type Env, type BillingProviderName } from '../../utils/billing/registry.ts'
@@ -17,6 +18,17 @@ export interface BillingRuntime {
   kv: KvLike
   /** Null when no atomic store is available for this environment. Routes answer 503. */
   store: BillingStore | null
+  /** The origin the request arrived on. Only the test-only fake provider uses it; real providers use SITE_URL. */
+  origin: string
+}
+
+/** The request's origin, or SITE_URL when the event carries no usable URL. */
+export function requestOrigin(event: any): string {
+  try {
+    return getRequestURL(event).origin
+  } catch {
+    return SITE_URL
+  }
 }
 
 export function billingRuntime(event: any): BillingRuntime {
@@ -26,10 +38,15 @@ export function billingRuntime(event: any): BillingRuntime {
   for (const [k, v] of Object.entries(cf ?? {})) if (typeof v === 'string') env[k] = v
   const kv = kvFor(cf)
   const db = accountDbFor(cf)
-  return { env, db, kv, store: billingStoreFor(cf, kv, db.users) }
+  // The store reads BILLING_ENV and TICKERS_DB, so it gets the merged env: process.env alone (dev, tests) counts.
+  return { env, db, kv, store: billingStoreFor(env, kv, db.users), origin: requestOrigin(event) }
 }
 
-/** The configured provider, or null when it is not configured (routes answer 503). */
+/**
+ * The configured provider, or null when it is not configured (routes answer 503).
+ * The fake checkout page lives on the origin that served the request, so a non-production host does not send
+ * the buyer off the site. Real providers keep SITE_URL, because their return and webhook URLs must be public.
+ */
 export function providerFor(rt: BillingRuntime, name: BillingProviderName): BillingProvider | null {
-  return providerFromEnv(name, rt.env, SITE_URL)
+  return providerFromEnv(name, rt.env, name === 'fake' ? rt.origin : SITE_URL)
 }
