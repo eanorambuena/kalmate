@@ -3,7 +3,7 @@ import {
   CHILE, NEWS, SEARCH_CATALOG, historyFor, kalmanFor, quoteFor, screenerRows,
   type AlertRow, type Holding,
 } from './data'
-import { createServices } from '../../utils/providers/services.ts'
+import { createServices, type Upstream } from '../../utils/providers/services.ts'
 import { entitlementsFor, runPipelineRequest } from '../../server/utils/pipelineRun.ts'
 
 export interface ApiCall { method: string; path: string; query: Record<string, string>; body: any }
@@ -135,7 +135,8 @@ export async function mockApi(page: Page): Promise<MockApi> {
     // The plan is the signed-in account's stored plan; signed out is Free.
     if (path === '/api/pipeline/entitlements') return json(route, entitlementsFor(mockPlan(api)))
     if (path === '/api/pipeline/run') {
-      const market = createServices({ upstream: { history: async (symbol: string, range: string, interval: string) => historyFor(symbol, range, interval) as any } })
+      const history: Upstream['history'] = async (symbol, range, interval) => historyFor(symbol, range ?? '1mo', interval)
+      const market = createServices({ upstream: { history } })
       const out = await runPipelineRequest(body, {
         plan: mockPlan(api),
         rateKey: 'e2e',
