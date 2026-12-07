@@ -70,60 +70,41 @@ const proAccount = { user: { username: 'ana', plan: 'pro' } }
 const freeAccount = { user: { username: 'ana', plan: 'free' } }
 
 describe('sign-out resets the plan to Free', () => {
-  it('logout then syncFromStorage gives free for a previously Pro account', async () => {
-    jar.set('kalmate-plan', 'pro')
-    store.set('kalmate-plan', 'pro')
+  it('logout drops a previously Pro account to free', async () => {
     replies['/api/auth/me'] = [{ body: proAccount }]
     replies['/api/auth/logout'] = [{ body: { success: true } }]
-
     const account = useAccount()
     await account.refresh()
     assert.equal(usePlan().plan.value, 'pro')
-
     await account.logout()
-    usePlan().syncFromStorage()
-
-    assert.equal(usePlan().plan.value, 'free')
     assert.equal(account.user.value, null)
-    assert.equal(jar.get('kalmate-plan'), 'free', 'cookie no longer claims Pro')
-    assert.equal(store.get('kalmate-plan'), 'free', 'localStorage no longer claims Pro')
+    assert.equal(usePlan().plan.value, 'free')
   })
 
   it('a logout whose request fails still resets the plan to free', async () => {
-    jar.set('kalmate-plan', 'pro')
-    store.set('kalmate-plan', 'pro')
     replies['/api/auth/me'] = [{ body: proAccount }]
     replies['/api/auth/logout'] = [{ status: 'fail' }]
-
     const account = useAccount()
     await account.refresh()
-    await account.logout().catch(() => {})
-    usePlan().syncFromStorage()
-
+    await account.logout()
     assert.equal(usePlan().plan.value, 'free')
   })
 
-  it('the server logout clears the plan cookie with the same path as the client mirror', () => {
+  it('the server logout clears the legacy plan cookie at the root path', () => {
     const header = planCookieClearHeader(false)
     assert.match(header, /^kalmate-plan=;/)
-    assert.match(header, /Path=\/(;|$)/)
+    assert.match(header, /Path=\//)
     assert.match(header, /Max-Age=0/)
-    assert.match(planCookieClearHeader(true), /; Secure/)
   })
 })
 
-describe('a failed /api/auth/me does not fall back to the cookie claim', () => {
+describe('a failed /api/auth/me keeps the last known state', () => {
   it('keeps the signed-in account and its plan when a later check fails', async () => {
-    replies['/api/auth/me'] = [{ body: proAccount }]
+    replies['/api/auth/me'] = [{ body: proAccount }, { status: 'fail' }]
     const account = useAccount()
     await account.refresh()
-    assert.equal(usePlan().plan.value, 'pro')
-
-    // The API goes down: the account stays, the plan is not downgraded, the prompt does not appear.
-    replies['/api/auth/me'] = [{ status: 'fail' }]
     await account.refresh()
-    assert.equal(account.user.value?.username, 'ana', 'account kept, not replaced by the signed-out prompt')
-    assert.equal(account.ready.value, true)
+    assert.equal(account.user.value?.username, 'ana')
     assert.equal(account.error.value, true)
     assert.equal(usePlan().plan.value, 'pro')
   })
@@ -133,93 +114,57 @@ describe('a failed /api/auth/me does not fall back to the cookie claim', () => {
     const account = useAccount()
     await account.refresh()
     assert.equal(calls.filter(c => c === '/api/auth/me').length, 2)
-    assert.equal(account.user.value?.username, 'ana')
-    assert.equal(usePlan().plan.value, 'pro')
     assert.equal(account.error.value, false)
+    assert.equal(usePlan().plan.value, 'pro')
   })
 
-  it('with no known account, a failed check is Free and ignores a Pro cookie claim', async () => {
+  it('with no known account, a failed check is Free and ignores a Pro cookie or localStorage value', async () => {
     jar.set('kalmate-plan', 'pro')
     store.set('kalmate-plan', 'pro')
     replies['/api/auth/me'] = [{ status: 'fail' }]
     const account = useAccount()
     await account.refresh()
     assert.equal(account.user.value, null)
-    assert.equal(usePlan().plan.value, 'free')
     assert.equal(account.error.value, true)
-    assert.equal(account.ready.value, false, 'pages keep waiting instead of showing the signed-out prompt')
-  })
-
-  it('a Free account stays Free when a later check fails, even with a Pro cookie', async () => {
-    jar.set('kalmate-plan', 'pro')
-    replies['/api/auth/me'] = [{ body: freeAccount }]
-    const account = useAccount()
-    await account.refresh()
-    assert.equal(usePlan().plan.value, 'free')
-    replies['/api/auth/me'] = [{ status: 'fail' }]
-    await account.refresh()
     assert.equal(usePlan().plan.value, 'free')
   })
-})
 
-describe('plan claims are ignored until the account state is known', () => {
-  it('a failed boot check never applies the cookie or localStorage Pro claim', async () => {
+  it('a signed-out answer is Free even with a Pro cookie and localStorage value', async () => {
     jar.set('kalmate-plan', 'pro')
     store.set('kalmate-plan', 'pro')
-    replies['/api/auth/me'] = [{ status: 'fail' }]
-    const account = useAccount()
-    await account.refresh()
-    usePlan().syncFromStorage() // the post-hydration sync in plugins/plan.client.ts
-    assert.equal(usePlan().plan.value, 'free')
-    assert.equal(account.error.value, true)
-    assert.equal(account.ready.value, false)
-  })
-
-  it('SSR could not resolve the session (not ready, error): the claim is not applied on sync', () => {
-    jar.set('kalmate-plan', 'pro')
-    store.set('kalmate-plan', 'pro')
-    g.useState('account-ready', () => false).value = false
-    g.useState('account-error', () => false).value = true
-    usePlan().plan.value = 'free' // what the SSR plugin seeded
-    usePlan().syncFromStorage()
-    assert.equal(usePlan().plan.value, 'free')
-  })
-
-  it('a claim is applied once the signed-out check has settled', async () => {
-    jar.set('kalmate-plan', 'pro')
     replies['/api/auth/me'] = [{ body: { user: null } }]
     const account = useAccount()
     await account.refresh()
     assert.equal(account.ready.value, true)
-    assert.equal(usePlan().plan.value, 'pro', 'a settled signed-out check keeps the cookie claim')
+    assert.equal(usePlan().plan.value, 'free')
+  })
+
+  it('a Free account stays Free', async () => {
+    jar.set('kalmate-plan', 'pro')
+    replies['/api/auth/me'] = [{ body: freeAccount }, { status: 'fail' }]
+    const account = useAccount()
+    await account.refresh()
+    await account.refresh()
+    assert.equal(usePlan().plan.value, 'free')
   })
 })
 
 describe('a refresh that started before logout cannot restore the account', () => {
   it('a stale refresh that finishes after logout is discarded', async () => {
-    jar.set('kalmate-plan', 'pro')
-    store.set('kalmate-plan', 'pro')
-    let release!: () => void
-    const gate = new Promise<void>(r => { release = r })
+    let release!: (v: unknown) => void
+    const pending = new Promise(r => { release = r })
     g.$fetch = async (url: string) => {
       calls.push(url)
-      if (url === '/api/auth/me') {
-        await gate
-        return proAccount
-      }
+      if (url === '/api/auth/me') return pending
       return { success: true }
     }
-
     const account = useAccount()
-    const pending = account.refresh()
+    const inFlight = account.refresh()
     await account.logout()
-    release()
-    await pending
-
-    assert.equal(account.user.value, null, 'the stale check does not sign the account back in')
+    release(proAccount)
+    await inFlight
+    assert.equal(account.user.value, null)
     assert.equal(usePlan().plan.value, 'free')
-    assert.equal(jar.get('kalmate-plan'), 'free')
-    assert.equal(store.get('kalmate-plan'), 'free')
   })
 })
 

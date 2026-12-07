@@ -1,7 +1,7 @@
 // Signed-in account for the current browser. The server cookie is the real session; this only
 // mirrors `/api/auth/me` so the header and the guarded pages can show the right state.
-import { DEFAULT_PLAN, parsePlan, type PlanId } from '../utils/billing/plans.ts'
-import { usePlan } from './usePlan.ts'
+// The plan is derived from this account by usePlan; no local value can change it.
+import type { PlanId } from '../utils/billing/plans.ts'
 
 export interface AccountUser { username: string; plan?: PlanId }
 
@@ -11,6 +11,11 @@ const CHECK_ATTEMPTS = 2
 // Bumped by logout. Module-level: one browser has one session, so every caller shares the counter.
 let generation = 0
 
+function httpStatus(err: unknown): number | undefined {
+  const e = err as { statusCode?: number; status?: number; response?: { status?: number } } | null
+  return e?.statusCode ?? e?.status ?? e?.response?.status
+}
+
 export function useAccount() {
   const user = useState<AccountUser | null>('account-user', () => null)
 
@@ -18,56 +23,47 @@ export function useAccount() {
   const ready = useState<boolean>('account-ready', () => false)
   // True when the last check failed (after its retry). The last known account is kept while it lasts.
   const error = useState<boolean>('account-error', () => false)
-  // The shared plan store. While signed in, the account's stored plan wins over the cookie claim.
-  const planStore = usePlan()
 
   /**
-   * Re-reads the session from the server and applies its plan. Signed in: the account's stored plan
-   * replaces whatever the cookie or localStorage claimed. Signed out: the account plan is cleared and
-   * the plan falls back to the signed-out claim, so a Pro state from an ended session never stays on
-   * screen.
-   *
-   * A failed check (after one retry) never falls back to the cookie or localStorage claim. With a
-   * known account it keeps that account and its plan; with none it stays Free and the pages keep
-   * waiting (`ready` stays false) until a later check succeeds.
+   * Re-reads the session from the server. An expired or invalid session (401) signs the user out.
+   * A network error is retried once; if it still fails, the last known account is kept and `error`
+   * is set. A check that started before a logout is dropped, so it cannot sign the account back in.
    */
   async function refresh() {
     const started = generation
     let data: { user: AccountUser | null } | null = null
-    for (let attempt = 0; attempt < CHECK_ATTEMPTS && data === null && started === generation; attempt++) {
+    let failed = false
+    for (let attempt = 0; attempt < CHECK_ATTEMPTS && started === generation; attempt++) {
       try {
         data = await $fetch<{ user: AccountUser | null }>('/api/auth/me')
-      } catch {
-        data = null
+        failed = false
+        break
+      } catch (err) {
+        if (httpStatus(err) === 401) {
+          data = { user: null }
+          failed = false
+          break
+        }
+        failed = true
       }
     }
     // A logout ran while this check was in flight: its answer describes the old session, so drop it.
     if (started !== generation) return
 
-    if (data === null) {
+    if (failed || data === null) {
       error.value = true
-      if (!ready.value) planStore.plan.value = DEFAULT_PLAN
+      ready.value = true
       return
     }
-
     error.value = false
-    const account = data.user ?? null
-    // Set the account and ready before the plan: a signed-out result then lets syncFromStorage apply the claim.
-    user.value = account
+    user.value = data.user ?? null
     ready.value = true
-    if (account) {
-      const accountPlan = parsePlan(account.plan)
-      planStore.plan.value = accountPlan
-      planStore.mirrorAccountPlan(accountPlan)
-    } else {
-      planStore.syncFromStorage()
-    }
   }
 
   /**
-   * Signs out: the server ends the session, and the plan goes back to Free even if the request fails.
-   * A failed request is not rethrown: the local state is reset either way, and the next check
-   * settles the server side. Bumps the generation so an in-flight refresh cannot restore the account.
+   * Signs out: the server ends the session, and the account (so the plan) is cleared even if the
+   * request fails. A failed request is not rethrown. Bumps the generation so an in-flight refresh
+   * cannot restore the account.
    */
   async function logout() {
     generation++
@@ -78,7 +74,6 @@ export function useAccount() {
     } finally {
       user.value = null
       error.value = false
-      planStore.resetToSignedOut()
     }
   }
 

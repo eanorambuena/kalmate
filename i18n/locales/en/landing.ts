@@ -16,6 +16,11 @@ export default {
   "blogTitle": "Market Insights & Tutorials",
   "blogSub": "Deep dives into financial terminals, technical indicators, and portfolio strategies.",
   "viewAll": "VIEW ALL POSTS →",
+  "pricingKicker": "PLANS",
+  "pricingTitle": "Free to start. Pro when you need more.",
+  "pricingSub": "The full terminal is free. Pro unlocks advanced pipeline nodes with a one-time payment.",
+  "seePricing": "See pricing",
+  "getPro": "Get Pro",
   "features": {
     "market": {
       "title": "Market Dashboard",

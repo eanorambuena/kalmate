@@ -16,6 +16,11 @@ export default {
   "blogTitle": "Análisis de mercado y tutoriales",
   "blogSub": "Artículos a fondo sobre terminales financieras, indicadores técnicos y estrategias de portafolio.",
   "viewAll": "VER TODOS LOS ARTÍCULOS →",
+  "pricingKicker": "PLANES",
+  "pricingTitle": "Gratis para empezar. Pro cuando necesites más.",
+  "pricingSub": "La terminal completa es gratis. Pro desbloquea nodos avanzados del pipeline con un pago único.",
+  "seePricing": "Ver precios",
+  "getPro": "Obtener Pro",
   "features": {
     "market": {
       "title": "Panel de mercado",

@@ -1,27 +1,14 @@
 /**
  * What the caller of an API route is entitled to.
  *
- * NOT TRUSTED YET: the plan comes from the `kalmate-plan` cookie (or the `x-kalmate-plan` header),
- * which the client store mirrors from localStorage. Anyone can set it. Until a real payment
- * provider exists, use this only for convenience (e.g. tailoring responses), never to protect
- * something that costs money. When a provider is added, this is the one place to verify the
- * subscription (signed session, provider lookup) instead of reading the claim.
+ * The plan comes only from the signed-in account: a valid session cookie resolves to an account whose
+ * stored plan is read from the server. A signed-out caller is always Free. No cookie or header a client
+ * sends can make a plan Pro (`kalmate-plan` and `x-kalmate-plan` were trusted before and are not any more).
  *
- * What a real payment provider needs (none of this exists yet):
- * - A server route that starts checkout (creates the provider session for the user and method) so
- *   the client never decides the price or the result. `PaymentProvider.activate` then returns
- *   `pending` until the server confirms.
- * - A webhook route that verifies the provider's signature and records the subscription, or a
- *   signed session cookie (HMAC with a server secret, httpOnly) issued after verification. Only
- *   then may `verified` be true; the plain `kalmate-plan` cookie stays a display hint.
- * - Re-checking entitlements on every protected route (e.g. AI generation) from that record.
- *
- * Caching: pages are rendered from the plan cookie, so any SSR or edge cache (Cloudflare) must vary
- * on `kalmate-plan` (or bypass the cache when the cookie is set). Otherwise a Pro page can be served
- * to a Free visitor and the other way round.
+ * Routes that gate paid features use `getRequestEntitlements`. Pro is set only by a verified provider
+ * webhook (see docs/billing.md).
  */
-import { canUse, parsePlan, type Feature, type PlanId } from '../../utils/billing/plans.ts'
-import { PLAN_COOKIE, readCookie } from '../../utils/billing/planStorage.ts'
+import { canUse, type Feature, type PlanId } from '../../utils/billing/plans.ts'
 import { kvFor } from '../../utils/auth/kv.ts'
 import { accountPlanFor, lookupSession, readSessionCookie, type AccountUser } from '../../utils/auth/accounts.ts'
 import { accountDbFor } from '../../utils/auth/users.ts'
@@ -31,16 +18,11 @@ async function sessionAccount(event: any): Promise<AccountUser | null> {
   return lookupSession(kvFor(event.context?.cloudflare?.env), token)
 }
 
-export const PLAN_HEADER = 'x-kalmate-plan'
-
 export interface Entitlements {
   plan: PlanId
-  /**
-   * Where the plan came from. `account` is the plan stored on a signed-in account (server-side
-   * record, verified by the session). The cookie, header and default sources are signed-out
-   * visitors only and are never trusted.
-   */
-  source: 'account' | 'cookie' | 'header' | 'default'
+  /** `account`: the plan stored on a signed-in account, read from the server. `default`: signed out, Free. */
+  source: 'account' | 'default'
+  /** True only when the plan came from a verified session and the server's account record. */
   verified: boolean
   can: (feature: Feature) => boolean
 }
@@ -59,13 +41,13 @@ function header(event: EntitlementsEvent, name: string): string | undefined {
   return Array.isArray(raw) ? raw.join('; ') : raw
 }
 
-/** Entitlements for a signed-out visitor, from the plan claim (cookie or header). Not trusted. */
-export function getEntitlements(event: EntitlementsEvent): Entitlements {
-  const claimedHeader = header(event, PLAN_HEADER)
-  const claimedCookie = readCookie(header(event, 'cookie'), PLAN_COOKIE)
-  const source = claimedHeader ? 'header' : claimedCookie ? 'cookie' : 'default'
-  const plan = parsePlan(claimedHeader ?? claimedCookie)
-  return { plan, source, verified: false, can: feature => canUse(plan, feature) }
+/**
+ * Entitlements for a signed-out caller. Always Free: cookies and headers are set by the client and
+ * are never a plan claim. The request's own event is read only so the signature matches the callers.
+ */
+export function getEntitlements(_event: EntitlementsEvent): Entitlements {
+  const plan: PlanId = 'free'
+  return { plan, source: 'default', verified: false, can: feature => canUse(plan, feature) }
 }
 
 /** Entitlements from a signed-in account's stored plan. The session is the verification. */
@@ -75,7 +57,7 @@ export function entitlementsForAccount(plan: PlanId): Entitlements {
 
 /**
  * Entitlements for a request: the account's stored plan when a valid session cookie exists,
- * otherwise the signed-out claim above. Routes that gate paid features should use this one.
+ * otherwise Free. Routes that gate paid features should use this one.
  */
 export async function getRequestEntitlements(event: any): Promise<Entitlements> {
   const resolved = await resolveRequestAccount(event)

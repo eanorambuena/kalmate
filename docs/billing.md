@@ -33,7 +33,8 @@ internals, and plans are never taken from the request.
 - **References** (`billing_refs`, one row per Flow token or PayPal subscription): `pending` -> `active` (paid)
   -> `canceling` -> `canceled`, or `pending` -> `failed` (Flow rejection). `paid_until` ends a one-time payment.
 - **Plan**: an account is Pro while ANY of its references is entitled: `active` or `canceling`, and `paid_until`
-  is null or later than now. A canceling subscription stays Pro until the provider confirms.
+  is null or later than now. A cancel downgrades at once once the provider accepts it (the reference moves to
+  `canceled`); the provider's cancel webhook is then a no-op confirmation.
 - An event changes only its own reference. The plan is then recomputed from all of the account's references,
   in the same atomic batch. So a stale or superseded reference cannot downgrade an account that is paid through
   another reference.

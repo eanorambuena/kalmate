@@ -35,5 +35,24 @@ export function createRateLimiter(options: { max: number; windowMs: number; now?
   }
 }
 
-/** Shared by the auth routes: 10 attempts per IP every 15 minutes. */
-export const authAttempts = createRateLimiter({ max: 10, windowMs: 15 * 60 * 1000 })
+/** The default: attempts per IP per window. */
+export const AUTH_RATE_LIMIT_DEFAULT = 10
+
+/**
+ * The attempt limit for the auth routes. A raised AUTH_RATE_LIMIT_MAX applies only outside production
+ * and only when BILLING_ENV is `test` or `dev` (the e2e server sets both). Every other case keeps the default.
+ */
+export function authRateLimitMax(env: Record<string, string | undefined> | undefined): number {
+  if (!env) return AUTH_RATE_LIMIT_DEFAULT
+  if (env.NODE_ENV === 'production') return AUTH_RATE_LIMIT_DEFAULT
+  if (env.BILLING_ENV !== 'test' && env.BILLING_ENV !== 'dev') return AUTH_RATE_LIMIT_DEFAULT
+  const n = Number(env.AUTH_RATE_LIMIT_MAX)
+  return Number.isInteger(n) && n > 0 ? n : AUTH_RATE_LIMIT_DEFAULT
+}
+
+function processEnv(): Record<string, string | undefined> | undefined {
+  return (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
+}
+
+/** Shared by the auth routes: 10 attempts per IP every 15 minutes, raised only as authRateLimitMax allows. */
+export const authAttempts = createRateLimiter({ max: authRateLimitMax(processEnv()), windowMs: 15 * 60 * 1000 })

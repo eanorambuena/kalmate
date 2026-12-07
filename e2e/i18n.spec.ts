@@ -65,7 +65,7 @@ test('i18n.page-sweep: landing, market, pricing and pipeline render translated t
       }],
       ['/terminal/pricing', async (p) => {
         await expect(p.getByTestId('pricing-title')).toHaveText(messages.pricing.title)
-        await expect(p.getByTestId('upgrade')).toBeVisible()
+        await expect(p.getByTestId('plan-free')).toBeVisible()
       }],
       ['/terminal/pipeline', async (p) => {
         await expect(p.getByTestId('page-main')).toHaveAttribute('aria-label', messages.layout.label.pipeline)
@@ -167,7 +167,7 @@ test('i18n.no-english: no known English wording shows on any page in es', async 
 })
 
 test('i18n.forecast-verdict: a run forecast node shows its verdict translated and numbers in the language\'s format', async ({ page, api, baseURL }) => {
-  // Forecast runs on the server: only a signed-in account whose stored plan is Pro may run it.
+  // Pro comes only from the signed-in account on the server, so the mocked account is a Pro one.
   api.user = { username: 'e2e-user', plan: 'pro' }
   await page.addInitScript(() => { try { localStorage.removeItem('kalmate-pipeline') } catch { /* ignore */ } })
   for (const code of ['es'] as const) {

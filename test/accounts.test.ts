@@ -277,11 +277,11 @@ describe('account plan', () => {
     assert.equal(free.verified, true)
   })
 
-  it('signed-out visitors keep the untrusted cookie claim', async () => {
-    const event = { context: { cloudflare: { env: { KALMATE_KV: memoryKv() } } }, node: { req: { headers: { cookie: 'kalmate-plan=pro' } } } }
+  it('signed-out visitors are Free even with a forged plan cookie or header', async () => {
+    const event = { context: { cloudflare: { env: { KALMATE_KV: memoryKv() } } }, node: { req: { headers: { cookie: 'kalmate-plan=pro', 'x-kalmate-plan': 'pro' } } } }
     const e = await getRequestEntitlements(event)
-    assert.equal(e.plan, 'pro')
-    assert.equal(e.source, 'cookie')
+    assert.equal(e.plan, 'free')
+    assert.equal(e.source, 'default')
     assert.equal(e.verified, false)
   })
 })

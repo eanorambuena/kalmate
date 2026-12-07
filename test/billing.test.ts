@@ -4,19 +4,11 @@ import {
   PLAN_IDS, FEATURES, canUse, canUseNode, canUseTemplate, isProNode, isProTemplate,
   lockedNodeTypes, parsePlan, pipelineNodeTypes,
 } from '../utils/billing/plans.ts'
-import {
-  PLAN_STORAGE_KEY, planCookie, planFromStorageEvent, readCookie, readStoredPlan, resolvePlan, writeStoredPlan,
-} from '../utils/billing/planStorage.ts'
 import { checkoutReducer, createCheckout, honorProvider, INITIAL_CHECKOUT, type PaymentProvider } from '../utils/billing/checkout.ts'
 import { getEntitlements } from '../server/utils/entitlements.ts'
 import { nodeDefinitions } from '../utils/pipeline/nodeDefinitions.ts'
 import { templates } from '../utils/pipeline/templates.ts'
 import { executePipeline } from '../utils/pipeline/runner.ts'
-
-const memStorage = (init: Record<string, string> = {}) => {
-  const m = new Map(Object.entries(init))
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m }
-}
 
 describe('plans', () => {
   it('has free and pro, pro can use every feature, free cannot use pro nodes/templates', () => {
@@ -58,48 +50,6 @@ describe('plans', () => {
     assert.deepEqual(pipelineNodeTypes({ nodes: [{ type: 'custom', data: { type: 'smaIndicator' } }, { type: 'display' }, null] }), ['smaIndicator', 'display'])
     assert.deepEqual(pipelineNodeTypes('nope'), [])
     assert.deepEqual(pipelineNodeTypes({ nodes: 3 }), [])
-  })
-})
-
-describe('plan storage (usePlan logic)', () => {
-  it('uses the legacy kalmate-plan key', () => {
-    assert.equal(PLAN_STORAGE_KEY, 'kalmate-plan')
-    const s = memStorage({ 'kalmate-plan': 'pro' })
-    assert.equal(readStoredPlan(s), 'pro')
-    writeStoredPlan(s, 'free')
-    assert.equal(s.m.get('kalmate-plan'), 'free')
-  })
-
-  it('survives missing or throwing storage', () => {
-    assert.equal(readStoredPlan(null), null)
-    const bad = { getItem() { throw new Error('blocked') }, setItem() { throw new Error('quota') } }
-    assert.equal(readStoredPlan(bad), null)
-    assert.equal(readStoredPlan(memStorage({})), null)
-    assert.doesNotThrow(() => writeStoredPlan(bad, 'pro'))
-  })
-
-  it('blocked or empty storage never downgrades a pro cookie', () => {
-    assert.equal(resolvePlan('pro', null), 'pro')
-    assert.equal(resolvePlan(null, 'pro'), 'pro') // legacy localStorage-only Pro migrates
-    assert.equal(resolvePlan('pro', 'free'), 'pro') // the cookie is the source of truth
-    assert.equal(resolvePlan('free', 'pro'), 'free')
-    assert.equal(resolvePlan(null, null), 'free')
-  })
-
-  it('cookie mirror round-trips', () => {
-    const c = planCookie('pro')
-    assert.match(c, /^kalmate-plan=pro; Path=\/; Max-Age=31536000; SameSite=Lax$/)
-    assert.match(planCookie('pro', true), /; Secure$/)
-    assert.equal(readCookie('a=1; kalmate-plan=pro; b=2', 'kalmate-plan'), 'pro')
-    assert.equal(readCookie('a=1', 'kalmate-plan'), undefined)
-    assert.equal(readCookie(undefined, 'kalmate-plan'), undefined)
-  })
-
-  it('storage events from other tabs', () => {
-    assert.equal(planFromStorageEvent({ key: 'kalmate-plan', newValue: 'pro' }), 'pro')
-    assert.equal(planFromStorageEvent({ key: 'kalmate-plan', newValue: null }), 'free')
-    assert.equal(planFromStorageEvent({ key: null, newValue: null }), 'free')
-    assert.equal(planFromStorageEvent({ key: 'other', newValue: 'pro' }), null)
   })
 })
 
@@ -163,18 +113,12 @@ describe('entitlements', () => {
     assert.equal(e.can('proNodes'), false)
   })
 
-  it('reads the cookie, then the header', () => {
-    assert.equal(getEntitlements(ev({ cookie: 'x=1; kalmate-plan=pro' })).plan, 'pro')
-    const h = getEntitlements(ev({ cookie: 'kalmate-plan=pro', 'x-kalmate-plan': 'free' }))
-    assert.equal(h.plan, 'free')
-    assert.equal(h.source, 'header')
-    assert.equal(getEntitlements(ev({ cookie: 'kalmate-plan=gold' })).plan, 'free')
-  })
-
-  it('works with node-style request headers', () => {
-    const e = getEntitlements({ node: { req: { headers: { cookie: 'kalmate-plan=pro' } } } })
-    assert.equal(e.plan, 'pro')
-    assert.equal(e.can('proNodes'), true)
+  it('a forged plan cookie or header never grants Pro', () => {
+    assert.equal(getEntitlements(ev({ cookie: 'x=1; kalmate-plan=pro' })).plan, 'free')
+    assert.equal(getEntitlements(ev({ cookie: 'kalmate-plan=pro', 'x-kalmate-plan': 'pro' })).plan, 'free')
+    assert.equal(getEntitlements(ev({ 'x-kalmate-plan': 'pro' })).plan, 'free')
+    assert.equal(getEntitlements({ node: { req: { headers: { cookie: 'kalmate-plan=pro' } } } }).plan, 'free')
+    assert.equal(getEntitlements({ node: { req: { headers: { cookie: 'kalmate-plan=pro' } } } }).can('proNodes'), false)
   })
 })
 

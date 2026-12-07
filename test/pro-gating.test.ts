@@ -42,10 +42,10 @@ describe('server gate: signed-out visitors', () => {
     for (const f of PRO_FEATURES) assert.equal(serverAllows(e, f), false)
   })
 
-  it('a pro cookie claim is shown but not trusted: a Pro-only route still refuses it', async () => {
+  it('a pro cookie claim is ignored: the visitor is Free and a Pro-only route refuses it', async () => {
     const e = await getRequestEntitlements(await eventFor({ claim: 'pro' }))
-    assert.equal(e.plan, 'pro')
-    assert.equal(e.source, 'cookie')
+    assert.equal(e.plan, 'free')
+    assert.equal(e.source, 'default')
     assert.equal(e.verified, false)
     for (const f of PRO_FEATURES) assert.equal(serverAllows(e, f), false, `${f} must not be granted from a claim`)
   })
@@ -88,10 +88,10 @@ describe('SSR plan resolver: the session decides, the cookie is ignored when a s
     assert.equal(e.source, 'account')
   })
 
-  it('no session gives the cookie claim, untrusted', async () => {
+  it('no session ignores the cookie claim: Free, untrusted', async () => {
     const e = await getRequestEntitlements(await eventFor({ claim: 'pro' }))
-    assert.equal(e.plan, 'pro')
-    assert.equal(e.source, 'cookie')
+    assert.equal(e.plan, 'free')
+    assert.equal(e.source, 'default')
     assert.equal(e.verified, false)
   })
 

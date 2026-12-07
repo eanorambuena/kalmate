@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useEngineError } from '../composables/useEngineError'
+import { safeRedirect } from '../composables/safeRedirect'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -15,10 +16,10 @@ const error = ref('')
 const busy = ref(false)
 const notice = ref('')
 
-/** Only same-site paths: `?next=//evil.example` or absolute URLs fall back to the portfolio. */
+/** `?redirect=` (or the older `?next=`), validated as a same-site path; anything else falls back to the portfolio. */
 function safeNext(): string {
-  const next = route.query.next
-  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/terminal/portfolio'
+  const raw = typeof route.query.redirect === 'string' ? route.query.redirect : route.query.next
+  return safeRedirect(raw, '/terminal/portfolio')
 }
 
 function messageFrom(err: unknown): string {
@@ -68,7 +69,7 @@ function toggleMode() {
         <NuxtLink to="/terminal/portfolio" class="rounded-md bg-[#00c853] px-3 py-2 text-sm font-bold text-black hover:brightness-110">
           {{ $t('nav.portfolio') }}
         </NuxtLink>
-        <button type="button" class="rounded-md border border-[#2a2a2a] px-3 py-2 text-sm text-[#ccc] hover:text-white" @click="signOut">
+        <button type="button" class="rounded-md border border-[#2a2a2a] px-3 py-2 text-sm text-[#ccc] hover:text-white" data-testid="account-signout" @click="signOut">
           {{ $t('account.signOut') }}
         </button>
       </div>
@@ -118,7 +119,7 @@ function toggleMode() {
         {{ mode === 'login' ? $t('account.submitLogin') : $t('account.submitRegister') }}
       </button>
 
-      <button type="button" class="w-full text-center text-xs text-[#2979ff] hover:underline" @click="toggleMode">
+      <button type="button" class="w-full text-center text-xs text-[#2979ff] hover:underline" data-testid="account-mode" @click="toggleMode">
         {{ mode === 'login' ? $t('account.toRegister') : $t('account.toLogin') }}
       </button>
     </form>
