@@ -20,11 +20,11 @@ export default {
   "manageNote": "Your Pro access stays on your account. You can cancel at any time.",
   "cancel": "Cancel subscription",
   "cancelConfirmTitle": "Cancel your subscription?",
-  "cancelConfirmBody": "Your plan changes to Free once the payment provider confirms the cancellation.",
+  "cancelConfirmBody": "Your plan changes to Free as soon as the payment provider accepts the cancellation.",
   "cancelConfirm": "Yes, cancel subscription",
   "cancelling": "Cancelling…",
   "cancelKeep": "Keep subscription",
-  "cancelDone": "Cancellation requested. Your plan will update shortly.",
+  "cancelDone": "Your subscription is cancelled. Your plan is now Free.",
   "errors": {
     "unavailable": "Payments are not available yet",
     "invalid": "We could not start the payment. Check the details and try again.",

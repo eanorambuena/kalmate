@@ -220,6 +220,16 @@ const features = computed(() => [
         {{ failureText }}
       </p>
 
+      <!-- Shown after a cancel succeeds; the plan is already Free by then, so this sits outside the Pro section. -->
+      <p
+        v-if="cancelDone"
+        role="status"
+        class="max-w-2xl mx-auto mt-8 text-xs text-[#00c853]"
+        data-testid="cancel-done"
+      >
+        {{ $t('pricing.cancelDone') }}
+      </p>
+
       <!-- Manage (Pro only) -->
       <section
         v-if="status === 'pro'"
@@ -229,10 +239,6 @@ const features = computed(() => [
       >
         <h2 id="manage-heading" class="text-white font-bold text-sm mb-2">{{ $t('pricing.manage') }}</h2>
         <p class="text-[#aaa] text-xs mb-4">{{ $t('pricing.manageNote') }}</p>
-
-        <p v-if="cancelDone" role="status" class="text-xs text-[#00c853] mb-3" data-testid="cancel-done">
-          {{ $t('pricing.cancelDone') }}
-        </p>
 
         <div v-if="!cancelOpen">
           <button

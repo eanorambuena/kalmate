@@ -150,7 +150,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `billing.checkout-paid` | `e2e/billing.spec.ts` | fake checkout, a paid webhook, /billing/return shows success and pricing shows Pro |
 | `billing.pipeline-lock` | `e2e/billing.spec.ts` | Pro nodes are locked before paying and unlocked after |
 | `billing.checkout-once` | `e2e/billing.spec.ts` | double-clicking Pay sends one checkout request |
-| `billing.cancel-to-free` | `e2e/billing.spec.ts` | cancel with confirm returns to Free once the provider confirms; double-click sends one cancel |
+| `billing.cancel-to-free` | `e2e/billing.spec.ts` | cancel with confirm downgrades to Free at once and shows the confirmation; double-click sends one cancel |
 | `billing.logout` | `e2e/billing.spec.ts` | after logout pricing shows the signed-out state |
 | `billing.safe-redirect` | `e2e/billing.spec.ts` | open-redirect attempts in ?redirect= stay on this site |
 

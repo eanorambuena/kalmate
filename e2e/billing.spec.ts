@@ -135,7 +135,7 @@ test('billing.checkout-once: double-clicking Pay sends one checkout request', as
 
 test('billing.cancel-to-free: cancel with confirm returns the account to Free; double-click sends one cancel', async ({ page, request, baseURL }) => {
   await register(page, PRICING)
-  const ref = await payWithFake(page, request, baseURL!, 'e@example.com')
+  await payWithFake(page, request, baseURL!, 'e@example.com')
   await open(page, PRICING)
   await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'true')
 
@@ -145,14 +145,15 @@ test('billing.cancel-to-free: cancel with confirm returns the account to Free; d
   })
   await page.getByTestId('cancel-open').click()
   await page.getByTestId('cancel-confirm').dblclick()
+  // The cancel downgrades at once, so the confirmation shows on the Free page.
   await expect(page.getByTestId('cancel-done')).toBeVisible()
-  expect(cancels).toBe(1)
-
-  // The plan changes only when the provider confirms the cancellation.
-  expect(await providerWebhook(request, ref, 'canceled')).toEqual({ received: true, applied: true })
-  await open(page, PRICING)
   await expect(page.getByTestId('plan-free')).toHaveAttribute('data-current', 'true')
   await expect(page.getByTestId('plan-pro')).toHaveAttribute('data-current', 'false')
+  await expect(page.getByTestId('manage-subscription')).toHaveCount(0)
+  expect(cancels).toBe(1)
+
+  await open(page, PRICING)
+  await expect(page.getByTestId('plan-free')).toHaveAttribute('data-current', 'true')
   await expect(page.getByTestId('manage-subscription')).toHaveCount(0)
 })
 

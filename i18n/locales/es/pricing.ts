@@ -20,11 +20,11 @@ export default {
   "manageNote": "Tu acceso Pro se mantiene en tu cuenta. Puedes cancelar en cualquier momento.",
   "cancel": "Cancelar suscripción",
   "cancelConfirmTitle": "¿Cancelar tu suscripción?",
-  "cancelConfirmBody": "Tu plan cambia a Gratis cuando el proveedor de pagos confirme la cancelación.",
+  "cancelConfirmBody": "Tu plan cambia a Gratis en cuanto el proveedor de pagos acepte la cancelación.",
   "cancelConfirm": "Sí, cancelar suscripción",
   "cancelling": "Cancelando…",
   "cancelKeep": "Mantener suscripción",
-  "cancelDone": "Cancelación solicitada. Tu plan se actualizará en breve.",
+  "cancelDone": "Tu suscripción fue cancelada. Tu plan ahora es Gratis.",
   "errors": {
     "unavailable": "Los pagos aún no están disponibles",
     "invalid": "No pudimos iniciar el pago. Revisa los datos e intenta de nuevo.",
