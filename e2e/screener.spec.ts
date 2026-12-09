@@ -9,12 +9,12 @@ test('screener.initial: opening the screener runs the default query and lists re
 
 test('screener.presets: a preset button re-runs the screen with its query and sort', async ({ page, api }) => {
   await open(page, '/terminal/screener')
-  await page.getByRole('button', { name: 'Top Losers' }).click()
+  await page.getByRole('button', { name: 'Top losers' }).click()
   await expect.poll(() => api.callsTo('/api/screener').length).toBe(2)
   expect(api.callsTo('/api/screener')[1]!.query).toMatchObject({ q: 'stock market', sortBy: 'regularMarketChangePercent', sortDir: 'asc' })
   await expect(page.locator('#scr-query')).toHaveValue('stock market')
-  await expect(page.getByRole('button', { name: 'Top Losers' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: 'Top Gainers' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', { name: 'Top losers' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Top gainers' })).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('screener.filters: custom price range, sort and order are sent when pressing SCREEN', async ({ page, api }) => {
