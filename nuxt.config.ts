@@ -18,7 +18,12 @@ export default defineNuxtConfig({
   ],
   compatibilityDate: '2024-11-01',
   devtools: { enabled: process.env.NODE_ENV !== 'production' },
-  experimental: { emitRouteChunkError: 'automatic-immediate' },
+  experimental: {
+    emitRouteChunkError: 'automatic-immediate',
+    // Visible-link prefetch imports (and runs) every linked page chunk on load, e.g. the landing pulled the
+    // pipeline editor and chart libraries (~450 kB). Prefetch on hover/focus/touch instead.
+    defaults: { nuxtLink: { prefetchOn: { interaction: true, visibility: false } } },
+  },
   nitro: {
     preset: 'cloudflare-pages',
   },
