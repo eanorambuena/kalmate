@@ -1,6 +1,6 @@
 // Pipeline Pro gates against the server plan, on the real server. Every account becomes Pro (or Free again)
 // through the real checkout, webhook and cancel routes. Nothing in the browser sets the plan.
-// The node lock on the canvas (`node-smaIndicator`) is covered by billing.spec.ts (billing.pipeline-lock).
+// The node lock on the canvas (`node-forecastNode`) is covered by billing.spec.ts (billing.pipeline-lock).
 import { test as base, expect } from '@playwright/test'
 import { PRICING, open, register, payWithFake } from './support/billing-helpers'
 
@@ -14,9 +14,9 @@ const test = base.extend({
 const PRO_TEMPLATE = 'forecast'
 const PRO_NODE_TEXT = 'This node needs the Pro plan'
 
-/** A saved graph that uses one Pro node (smaIndicator). */
+/** A saved graph that uses the Pro node (forecastNode). */
 const PRO_GRAPH = {
-  nodes: [{ id: 'sma-1', type: 'custom', position: { x: 80, y: 80 }, data: { type: 'smaIndicator' } }],
+  nodes: [{ id: 'fc-1', type: 'custom', position: { x: 80, y: 80 }, data: { type: 'forecastNode' } }],
   edges: [],
   counter: 1,
   autorun: true,
@@ -42,11 +42,11 @@ test('pipeline-pro.ai: an AI plan with a Pro node opens the Pro modal on Free an
   await page.route('**/api/generate-pipeline', route => route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({ nodes: [{ type: 'smaIndicator', data: {} }], edges: [] }),
+    body: JSON.stringify({ nodes: [{ type: 'forecastNode', data: {} }], edges: [] }),
   }))
   await open(page, '/terminal/pipeline')
   await page.getByTestId('ai-toggle').click()
-  await page.getByTestId('ai-input').fill('moving average of AAPL')
+  await page.getByTestId('ai-input').fill('forecast AAPL')
   await page.getByTestId('ai-send').click()
   await expect(page.getByTestId('pro-modal')).toBeVisible()
   await expect(page.locator('.vue-flow__node')).toHaveCount(0)
@@ -73,7 +73,7 @@ test('pipeline-pro.runner: a Pro node runs on Pro and is refused after a downgra
   await open(page, '/terminal/pipeline')
   await page.evaluate((graph) => localStorage.setItem('kalmate-pipeline', JSON.stringify(graph)), PRO_GRAPH)
   await page.reload()
-  await expect(page.getByTestId('node-smaIndicator')).not.toHaveAttribute('data-locked', 'true')
+  await expect(page.getByTestId('node-forecastNode')).not.toHaveAttribute('data-locked', 'true')
   await expect(page.getByText(PRO_NODE_TEXT)).toHaveCount(0)
 
   // Downgrade through the real cancel route. The plan is server-side, so the graph stays and the runner refuses it.
@@ -83,6 +83,6 @@ test('pipeline-pro.runner: a Pro node runs on Pro and is refused after a downgra
   await expect(page.getByTestId('cancel-done')).toBeVisible()
 
   await open(page, '/terminal/pipeline')
-  await expect(page.getByTestId('node-smaIndicator')).toHaveAttribute('data-locked', 'true')
+  await expect(page.getByTestId('node-forecastNode')).toHaveAttribute('data-locked', 'true')
   await expect(page.getByText(PRO_NODE_TEXT).first()).toBeVisible()
 })
