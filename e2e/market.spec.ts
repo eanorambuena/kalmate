@@ -9,6 +9,11 @@ test('market.overview: indices, category tables, Chile indicators and news rende
     await expect(page.getByText(title, { exact: true }).first()).toBeVisible()
   }
   await expect(page.getByRole('table', { name: /EQUITIES quotes/ })).toBeVisible()
+  // Yields, index levels and FX rates are not amounts in the user's currency.
+  const bondPrice = page.getByRole('table', { name: /BONDS quotes/ }).getByRole('cell', { name: 'Price' }).first()
+  await expect(bondPrice).toHaveText(/^\d[\d.,]*%$/)
+  const fxPrice = page.getByRole('table', { name: /FOREX quotes/ }).getByRole('cell', { name: 'Price' }).first()
+  await expect(fxPrice).toHaveText(/^\d[\d.,]*$/)
   await expect(page.getByText('Markets close higher on test earnings')).toBeVisible()
   await expect(page.getByText('Unit of account (UF)')).toBeVisible()
   // One batched quote request feeds the whole page.

@@ -12,6 +12,16 @@ const props = defineProps<{
   items: CategoryItem[]
   loading: boolean
 }>()
+
+// Index levels are points, bond quotes are yields and FX quotes are rates:
+// none of them is an amount in the user's currency.
+function priceText(price: number | null | undefined): string {
+  if (typeof price !== 'number') return '...'
+  if (props.title === 'INDICES') return fmtFixed(price, locale.value, 2)
+  if (props.title === 'BONDS') return fmtFixed(price, locale.value, 2) + '%'
+  if (props.title === 'FOREX') return fmtFixed(price, locale.value, 4)
+  return formatPrice(price)
+}
 </script>
 
 <template>
@@ -60,7 +70,7 @@ const props = defineProps<{
             </td>
             <td class="px-3 py-2.5 text-[#bbb] text-xs hidden sm:table-cell font-sans truncate max-w-[160px]">{{ instrumentName(item.symbol, item.name) }}</td>
             <td class="px-3 py-2.5 text-right font-mono font-medium" :aria-label="$t('screener.opt.price')">
-              {{ typeof item.price !== 'number' ? '...' : title === 'INDICES' ? fmtFixed(item.price, locale, 2) : formatPrice(item.price) }}
+              {{ priceText(item.price) }}
             </td>
             <td
               class="px-3 py-2.5 text-right font-mono font-medium"
