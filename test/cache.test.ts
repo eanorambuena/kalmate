@@ -22,3 +22,24 @@ describe('cache', () => {
     assert.strictEqual(oldest, null, 'key-0 deberia haber sido evictada')
   })
 })
+
+describe('createCache', () => {
+  it('keeps instances independent and honours max', async () => {
+    const { createCache } = await import('../utils/cache.ts')
+    const a = createCache(2)
+    const b = createCache(2)
+    a.set('x', 1, 60_000)
+    a.set('y', 2, 60_000)
+    a.set('z', 3, 60_000)
+    assert.equal(a.get('x'), null)
+    assert.equal(a.get('z'), 3)
+    assert.equal(b.get('z'), null)
+  })
+
+  it('expires entries after their ttl', async () => {
+    const { createCache } = await import('../utils/cache.ts')
+    const c = createCache(2)
+    c.set('k', 1, -1)
+    assert.equal(c.get('k'), null)
+  })
+})
