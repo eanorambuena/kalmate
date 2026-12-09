@@ -61,6 +61,7 @@ English UI text, because the suite runs in English.
 | `stock.invalid-symbol` | `e2e/stock.spec.ts` | a malformed symbol shows the unavailable message without calling the API |
 | `stock.fundamentals` | `e2e/stock.spec.ts` | the SEC fundamentals panel and the symbol news feed render for the stock |
 | `stock.fundamentals-missing` | `e2e/stock.spec.ts` | a 404 from fundamentals hides the panel without an error |
+| `stock.currency` | `e2e/stock.spec.ts` | a Santiago listing shows its price in CLP |
 
 ### Search
 
@@ -201,7 +202,6 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `nav.mobile-tabs` | `e2e/navigation.spec.ts` | at 390px the bottom tab bar navigates and the desktop nav is hidden |
 | `nav.mobile-menu` | `e2e/navigation.spec.ts` | the hamburger opens a slide-out with every link and the language switcher |
 | `footer.links` | `e2e/navigation.spec.ts` | the footer links reach the info and legal pages |
-| `footer.currency` | `e2e/navigation.spec.ts` | the CLP/USD toggle changes how prices are formatted and is remembered |
 | `footer.fintual-modal` | `e2e/navigation.spec.ts` | the Fintual referral button opens and closes its modal |
 
 ### Language switching

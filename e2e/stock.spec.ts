@@ -5,15 +5,15 @@ test('stock.quote-chart: quote details and the candlestick chart render', async 
   await expect(page.getByRole('heading', { name: 'AAPL' })).toBeVisible()
   await expect(page.getByText('AAPL Test Corp')).toBeVisible()
   await expect(page.getByText('Prev Close:')).toBeVisible()
-  await expect(page.getByText('$2,500.00B')).toBeVisible()
+  await expect(page.getByText('$2.50T')).toBeVisible()
   await expect(page.locator('canvas').first()).toBeVisible()
 })
 
 test('stock.range: switching the range refetches history with the matching interval', async ({ page, api }) => {
   await open(page, '/terminal/stock/AAPL')
-  await expect(page.getByRole('button', { name: '1mo range' })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: '1d range' }).click()
-  await expect(page.getByRole('button', { name: '1d range' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: '1M (1 month)' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: '1D (1 day)' }).click()
+  await expect(page.getByRole('button', { name: '1D (1 day)' })).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(() => api.callsTo('/api/history').map(c => `${c.query.range}:${c.query.interval}`)).toContain('1d:5m')
 })
 
@@ -62,4 +62,11 @@ test('stock.fundamentals-missing: a 404 from fundamentals hides the panel withou
   await expect(page.getByText('Prev Close:')).toBeVisible()
   await expect.poll(() => api.callsTo('/api/fundamentals').length).toBeGreaterThan(0)
   await expect(page.getByRole('region', { name: 'Fundamental metrics from SEC filings' })).toHaveCount(0)
+})
+
+test('stock.currency: a Santiago listing shows its price in CLP', async ({ page }) => {
+  await open(page, '/terminal/stock/SQM-B.SN')
+  await expect(page.getByRole('heading', { level: 1, name: 'SQM-B.SN' })).toBeVisible()
+  await expect(page.getByText(/Prices in CLP/)).toBeVisible()
+  await expect(page.getByText(/CLP [\d,]+/).first()).toBeVisible()
 })

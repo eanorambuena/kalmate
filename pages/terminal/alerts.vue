@@ -16,9 +16,9 @@ watch(user, (current) => {
 
 <template>
   <div class="text-xs text-[#ccc] mb-3 flex items-center gap-2">
-    <span class="font-sans">{{ $t('nav.alerts') }}</span>
-    <span class="text-[#888] text-[10px] flex items-center gap-1">
-      <span :class="isPolling ? 'text-[#00c853]' : 'text-[#888]'" class="text-xs">●</span>
+    <h1 class="font-sans font-normal text-xs">{{ $t('nav.alerts') }}</h1>
+    <span class="text-[#888] text-[10px] flex items-center gap-1" role="status">
+      <span :class="isPolling ? 'text-[#00c853]' : 'text-[#888]'" class="text-xs" aria-hidden="true">●</span>
       {{ isPolling ? $t('header.live') : $t('alerts.off') }}
     </span>
   </div>

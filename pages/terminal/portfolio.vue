@@ -9,7 +9,7 @@ const { user, ready } = useAccount()
 </script>
 
 <template>
-  <div class="text-xs text-[#ccc] mb-3 tracking-wider font-sans">{{ $t('nav.portfolio') }}</div>
+  <h1 class="text-xs text-[#ccc] mb-3 tracking-wider font-sans font-normal">{{ $t('nav.portfolio') }}</h1>
   <PortfolioTable v-if="user" />
   <SignInPrompt v-else-if="ready" :title="$t('account.promptTitle')" />
 </template>
