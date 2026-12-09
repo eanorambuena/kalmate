@@ -22,13 +22,16 @@ const PRO_GRAPH = {
   autorun: true,
 }
 
-test('pipeline-pro.template: a Pro template is locked on Free, opens the Pro modal, and applies after paying', async ({ page, request, baseURL }) => {
+test('pipeline-pro.template: a Pro template is locked on Free, opens the Pro modal (which can be dismissed to keep using Free), and applies after paying', async ({ page, request, baseURL }) => {
   await register(page, PRICING)
   await open(page, '/terminal/pipeline')
   await expect(page.getByTestId(`template-${PRO_TEMPLATE}`)).toHaveAttribute('data-locked', 'true')
   await page.getByTestId(`template-${PRO_TEMPLATE}`).click()
   await expect(page.getByTestId('pro-modal')).toBeVisible()
   await expect(page.locator('.vue-flow__node')).toHaveCount(0)
+  await page.getByTestId('pro-modal-free').click()
+  await expect(page.getByTestId('pro-modal')).toHaveCount(0)
+  await expect(page.getByTestId('template-price-and-trend')).toBeVisible()
 
   await payWithFake(page, request, baseURL!, 'pro-template@example.com')
   await open(page, '/terminal/pipeline')

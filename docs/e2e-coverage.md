@@ -130,6 +130,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `pipeline.add-node-sidebar` | `e2e/pipeline.spec.ts` | clicking a node in the desktop sidebar adds it to the canvas |
 | `pipeline.add-node-drawer` | `e2e/pipeline.spec.ts` | on a phone the Nodes button opens a drawer that closes after adding |
 | `pipeline.connect` | `e2e/pipeline.spec.ts` | dragging from an output handle to an input handle creates an edge |
+| `pipeline.keyboard-connect` | `e2e/pipeline.spec.ts` | nodes are named for screen readers and the Connect panel links ports without a mouse |
 | `pipeline.template-load` | `e2e/pipeline.spec.ts` | a template builds its nodes and connections |
 | `pipeline.run-chart` | `e2e/pipeline.spec.ts` | running a pipeline fetches prices and draws the chart |
 | `pipeline.delete-node` | `e2e/pipeline.spec.ts` | selecting a node and pressing Backspace removes it |
@@ -143,7 +144,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `pipeline.plan-replace-undo` | `e2e/pipeline.spec.ts` | Replace swaps the canvas for the new plan and Undo restores the old one |
 | `pipeline.plan-add` | `e2e/pipeline.spec.ts` | "Add next to it" keeps the current nodes and appends the new plan |
 | `pipeline.plan-cancel` | `e2e/pipeline.spec.ts` | cancelling the Replace/Add choice leaves the canvas unchanged |
-| `pipeline-pro.template` | `e2e/pipeline-pro.spec.ts` | a Pro template is locked on Free, opens the Pro modal, and applies after paying |
+| `pipeline-pro.template` | `e2e/pipeline-pro.spec.ts` | a Pro template is locked on Free, opens the Pro modal (which can be dismissed to keep using Free), and applies after paying |
 | `pipeline-pro.ai` | `e2e/pipeline-pro.spec.ts` | an AI plan with a Pro node opens the Pro modal on Free and adds nothing |
 | `pipeline-pro.load` | `e2e/pipeline-pro.spec.ts` | a saved pipeline with a Pro node opens the Pro modal on Free and does not load |
 | `pipeline-pro.runner` | `e2e/pipeline-pro.spec.ts` | a Pro node is locked and refused after a real cancel downgrades the account |
@@ -181,7 +182,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | Flow | Owning spec | What the test proves |
 | --- | --- | --- |
 | `blog.index` | `e2e/blog.spec.ts` | the blog lists every post with a link to it |
-| `blog.post` | `e2e/blog.spec.ts` | opening a post from the index shows the article |
+| `blog.post` | `e2e/blog.spec.ts` | opening a post from the index shows the article and a link to the Pipeline editor |
 
 ### Static and legal pages
 
@@ -201,7 +202,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `nav.home-link` | `e2e/navigation.spec.ts` | the KALMATE logo returns to the landing page |
 | `nav.keyboard` | `e2e/navigation.spec.ts` | number keys jump between sections and ? opens the shortcuts help |
 | `nav.mobile-tabs` | `e2e/navigation.spec.ts` | at 390px the bottom tab bar navigates and the desktop nav is hidden |
-| `nav.mobile-menu` | `e2e/navigation.spec.ts` | the hamburger opens a slide-out with every link and the language switcher |
+| `nav.mobile-menu` | `e2e/navigation.spec.ts` | the hamburger opens a slide-out dialog with every link (current page marked) and the language switcher; Escape closes it |
 | `footer.links` | `e2e/navigation.spec.ts` | the footer links reach the info and legal pages |
 | `footer.currency` | `e2e/navigation.spec.ts` | the CLP/USD toggle changes how prices are formatted and is remembered |
 | `footer.fintual-modal` | `e2e/navigation.spec.ts` | the Fintual referral button opens and closes its modal |

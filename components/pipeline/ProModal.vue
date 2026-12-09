@@ -1,14 +1,14 @@
 <template>
   <Modal v-model="open">
-    <div data-testid="pro-modal" class="bg-[#0d0d0d] border border-[#ff69b4]/30 rounded-3xl px-5 pb-6 pt-12 sm:p-10 max-w-lg w-[calc(100vw-2rem)] max-h-[calc(100dvh-7rem)] overflow-y-auto shadow-[0_0_80px_rgba(255,105,180,0.15)] modal-enter">
-      <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full bg-gradient-to-br from-[#ff69b4] via-[#ffd700] to-[#00c853] flex items-center justify-center text-3xl shadow-[0_0_40px_rgba(255,105,180,0.4)] animate-pulse-slow">
+    <div data-testid="pro-modal" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title" class="bg-[#0d0d0d] border border-[#ff69b4]/30 rounded-3xl px-5 pb-6 pt-12 sm:p-10 max-w-lg w-[calc(100vw-2rem)] max-h-[calc(100dvh-7rem)] overflow-y-auto shadow-[0_0_80px_rgba(255,105,180,0.15)] modal-enter">
+      <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full bg-gradient-to-br from-[#ff69b4] via-[#ffd700] to-[#00c853] flex items-center justify-center text-3xl shadow-[0_0_40px_rgba(255,105,180,0.4)] animate-pulse-slow" aria-hidden="true">
         <span class="text-black font-bold text-2xl">✦</span>
       </div>
-      <button class="absolute top-4 right-4 text-[#aaa] hover:text-white text-xl transition-colors" data-testid="pro-modal-close" :aria-label="$t('common.close')" @click="open = false">✕</button>
+      <button type="button" class="absolute top-4 right-4 text-[#aaa] hover:text-white text-xl transition-colors" data-testid="pro-modal-close" :aria-label="$t('common.close')" @click="open = false"><span aria-hidden="true">✕</span></button>
 
         <div class="text-center mt-4">
           <p class="text-[#ff69b4] text-xs font-mono tracking-[0.2em] mb-2 animate-fade-in">{{ $t('pro.feature') }}</p>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2 animate-fade-in" style="animation-delay: 0.1s">
+          <h2 id="pro-modal-title" class="text-2xl sm:text-3xl font-bold text-white mb-2 animate-fade-in" style="animation-delay: 0.1s">
             {{ $t('pro.unlock') }} <span class="bg-gradient-to-r from-[#ff69b4] via-[#ffd700] to-[#00c853] bg-clip-text text-transparent">{{ $t('pro.name') }}</span>
           </h2>
           <p class="text-[#aaa] text-sm mb-6 animate-fade-in" style="animation-delay: 0.2s">{{ $t('pro.tagline') }}</p>
@@ -16,20 +16,20 @@
 
         <div class="space-y-2.5 mb-8 animate-fade-in" style="animation-delay: 0.3s">
           <div v-for="f in proFeatures" :key="f.label" class="flex items-center gap-3 bg-[#111] border border-[#222] rounded-xl px-4 py-2.5">
-            <component :is="f.icon" class="w-4 h-4 flex-shrink-0" :style="{ color: '#ff69b4' }" />
+            <component :is="f.icon" class="w-4 h-4 flex-shrink-0" :style="{ color: '#ff69b4' }" aria-hidden="true" />
             <span class="text-white text-sm">{{ f.label }}</span>
           </div>
         </div>
 
         <div class="text-center mb-6 animate-fade-in" style="animation-delay: 0.4s">
           <p class="text-3xl font-bold text-white">
-            <span class="text-[#aaa] line-through text-xl">$0</span>
-            <span class="bg-gradient-to-r from-[#ff69b4] to-[#ffd700] bg-clip-text text-transparent"> {{ $t('pro.price') }}</span>
+            <span class="bg-gradient-to-r from-[#ff69b4] to-[#ffd700] bg-clip-text text-transparent">{{ $t('pro.price') }}</span>
           </p>
           <p class="text-[#aaa] text-xs">{{ $t('pro.once') }}</p>
         </div>
 
         <button
+          type="button"
           class="relative w-full py-3.5 rounded-xl text-sm font-bold text-black overflow-hidden group animate-fade-in"
           style="animation-delay: 0.5s"
           data-testid="pro-modal-upgrade"
@@ -39,9 +39,19 @@
           <span class="absolute inset-0 bg-[rgba(255,255,255,0.1)] opacity-0 group-hover:opacity-100 transition-opacity" />
           <span class="relative z-10 flex items-center justify-center gap-2">
             <span>{{ $t('pro.activate') }}</span>
-            <span class="text-lg group-hover:translate-x-1 transition-transform">→</span>
+            <span class="text-lg group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
           </span>
         </button>
+
+        <button
+          type="button"
+          class="w-full mt-3 py-2.5 rounded-xl text-sm text-[#ccc] hover:text-white border border-[#333] hover:border-[#555] transition-colors"
+          data-testid="pro-modal-free"
+          @click="open = false"
+        >
+          {{ $t('pro.keepFree') }}
+        </button>
+        <p class="text-[#aaa] text-[11px] text-center mt-3">{{ $t('pro.freeNote') }}</p>
 
         <p class="text-[#aaa] text-[10px] text-center mt-4 animate-fade-in" style="animation-delay: 0.6s">
           {{ $t('pro.methods') }}

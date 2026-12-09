@@ -29,8 +29,10 @@ test('pipeline.tutorial: first visit shows the tutorial, which walks through its
   await open(page, '/terminal/pipeline')
   const dialogNext = page.getByRole('button', { name: 'Next' })
   await expect(dialogNext).toBeVisible()
-  for (let i = 0; i < 5; i++) await dialogNext.click()
-  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByRole('dialog', { name: 'Pipeline editor tutorial' })).toBeVisible()
+  await expect(page.getByTestId('tutorial-progress')).toHaveText('Step 1 of 4')
+  for (let i = 0; i < 3; i++) await dialogNext.click()
+  await page.getByRole('button', { name: 'Start building' }).click()
   await expect(dialogNext).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('kalmate-pipeline-tutorial'))).toBe('done')
   await page.reload()
@@ -87,6 +89,24 @@ test('pipeline.connect: dragging from an output handle to an input handle create
   await page.mouse.move(to.x, to.y, { steps: 5 })
   await page.mouse.up()
   await expect(edges(page)).toHaveCount(1)
+})
+
+test('pipeline.keyboard-connect: nodes are named for screen readers and the Connect panel links ports without a mouse', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('node-symbolInput').click()
+  await page.getByTestId('node-priceFeed').click()
+  await expect(nodes(page)).toHaveCount(2)
+  await expect(node(page, 'symbolInput')).toHaveAttribute('aria-label', /^Node Symbol/)
+  await page.getByTestId('connect-toggle').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('connect-from')).toBeFocused()
+  // Defaults pick the first output and an input on another node: Symbol -> Price Feed.
+  await page.getByTestId('connect-submit').click()
+  await expect(edges(page)).toHaveCount(1)
+  await expect(page.getByTestId('connect-message')).toHaveText('Connected.')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('connect-panel')).toHaveCount(0)
+  await expect(page.getByTestId('connect-toggle')).toBeFocused()
 })
 
 test('pipeline.template-load: a template builds its nodes and connections', async ({ page }) => {

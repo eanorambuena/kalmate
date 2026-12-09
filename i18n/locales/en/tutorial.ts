@@ -1,29 +1,23 @@
 export default {
   "next": "Next",
-  "done": "Done",
+  "done": "Start building",
+  "dialog": "Pipeline editor tutorial",
+  "stepOf": "Step {n} of {total}",
   "welcome": {
     "title": "Welcome to Pipeline Builder",
-    "text": "Visual pipeline builder for financial analysis. Connect nodes to build your own analyses without code."
+    "text": "Build charts of descriptive indicators by connecting nodes, without code. The quickest start: pick a template or describe a pipeline to the AI, and it runs on its own."
   },
   "add": {
     "title": "Add Nodes",
-    "text": "Click the FREE/Pro buttons on the toolbar to add nodes to the canvas. Each node has inputs (blue) and outputs (green)."
+    "text": "Pick a node in the sidebar (on phones, open it with the Nodes button) to add it to the canvas. Each node has inputs (blue) on the left and outputs (green) on the right."
   },
   "connect": {
     "title": "Connect Nodes",
-    "text": "Drag from an output port (green) to an input port (blue) to connect nodes. The flow goes from left to right."
-  },
-  "nodes": {
-    "title": "Available Nodes",
-    "text": "Input: Symbol, Currency, Number, Price Feed. Process: Kalman Filter, Z-Score, Rebase to 100, Fundamentals, Fair Value, Compare to Reference, Math, Weighted Average, News. Output: Chart, Candle Chart, Display, Alert."
-  },
-  "pro": {
-    "title": "Pro Nodes",
-    "text": "SMA, EMA, RSI and Forecast. Forecast projects the price with a 95% band and checks its past accuracy against a no-change forecast. Upgrade on Pricing to unlock."
+    "text": "Drag from an output (green) to an input (blue). With a keyboard, use the Connect button in the toolbar: choose an output and an input, then press Connect. Tab moves between nodes, Enter selects one and the arrow keys move it."
   },
   "run": {
-    "title": "Run Pipeline",
-    "text": "Press Run to execute the pipeline. Results appear on each node and in the side panel."
+    "title": "See the Results",
+    "text": "With Auto on, the pipeline runs whenever you change it; otherwise press Run. Results appear on each node. Kalmate shows descriptive data, not investment advice."
   },
   "skip": "Skip tutorial",
   "back": "Back"

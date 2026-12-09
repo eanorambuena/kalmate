@@ -2,7 +2,7 @@ export default {
   "feature": "PRO FEATURE",
   "tagline": "Take your analysis to the next level",
   "once": "Per month. Cancel anytime.",
-  "activate": "Activate Pro Now",
+  "activate": "See Pro",
   "unlock": "Unlock",
   "f": {
     "rsi": "RSI — Relative market strength",
@@ -11,6 +11,8 @@ export default {
     "forecast": "Forecast — Price projection with a 95% band and an accuracy check",
     "runs": "Unlimited pipeline runs"
   },
+  "keepFree": "Keep using Free",
+  "freeNote": "Everything else in the editor stays free: templates, AI generation, Kalman, charts and saving.",
   "name": "Pro",
   "badge": "PRO",
   "price": "USD 9.99",

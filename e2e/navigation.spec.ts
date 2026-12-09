@@ -56,12 +56,17 @@ test('nav.mobile-tabs: at 390px the bottom tab bar navigates and the desktop nav
   expect(overflow).toBeLessThanOrEqual(0)
 })
 
-test('nav.mobile-menu: the hamburger opens a slide-out with every link and the language switcher', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+test('nav.mobile-menu: the hamburger opens a slide-out dialog with every link (current page marked) and the language switcher; Escape closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
   await open(page, '/terminal')
-  await page.getByRole('button', { name: 'Open menu' }).click()
-  const panel = page.locator('div.fixed.inset-0 > div.absolute.right-0')
+  await page.getByTestId('menu-toggle').click()
+  const panel = page.getByRole('dialog', { name: 'Mobile navigation' })
   await expect(panel.getByRole('link')).toHaveCount(9)
+  await expect(panel.getByRole('link', { name: /MARKET/ })).toHaveAttribute('aria-current', 'page')
+  await expect(panel.getByRole('button', { name: 'Close menu' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await page.getByTestId('menu-toggle').click()
   await expect(panel.locator('select')).toBeVisible()
   await panel.getByRole('link', { name: /ABOUT/ }).click()
   await expect(page).toHaveURL(/\/about$/)
