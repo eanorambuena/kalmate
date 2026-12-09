@@ -1,7 +1,7 @@
 // Pure helpers that turn pipeline series into lightweight-charts data.
 // lightweight-charts wants UTC seconds, strictly ascending and unique.
 
-export interface SeriesPoint {
+export interface ChartPoint {
   timestamp: number
   value: number
   lower?: number
@@ -35,7 +35,7 @@ function ascendingUnique<T extends { time: number }>(rows: T[]): T[] {
   return [...byTime.values()].sort((a, b) => a.time - b.time)
 }
 
-export function toLineData(points: SeriesPoint[]): LinePoint[] {
+export function toLineData(points: ChartPoint[]): LinePoint[] {
   const rows: LinePoint[] = []
   for (const p of points ?? []) {
     if (!Number.isFinite(p?.timestamp) || !Number.isFinite(p?.value)) continue
@@ -46,7 +46,7 @@ export function toLineData(points: SeriesPoint[]): LinePoint[] {
   return ascendingUnique(rows)
 }
 
-export function toBandData(points: SeriesPoint[]): { upper: LinePoint[]; lower: LinePoint[] } {
+export function toBandData(points: ChartPoint[]): { upper: LinePoint[]; lower: LinePoint[] } {
   const banded = (points ?? []).filter(p => Number.isFinite(p?.lower) && Number.isFinite(p?.upper))
   return {
     upper: toLineData(banded.map(p => ({ timestamp: p.timestamp, value: p.upper! }))),
