@@ -102,3 +102,11 @@ export function pipelineQuery(body: unknown): string {
   if (query.length > PIPELINE_QUERY_MAX) throw new InputError('queryTooLong', { max: PIPELINE_QUERY_MAX })
   return query
 }
+
+/** A `YYYY-MM-DD` date, or undefined when absent or blank. Throws asOfFormat otherwise. */
+export function isoDate(value: unknown, name: string): string | undefined {
+  const raw = singleString(value, name)
+  if (raw === undefined || raw === '') return undefined
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw))) throw new InputError('asOfFormat')
+  return raw
+}
