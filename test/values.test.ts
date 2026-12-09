@@ -102,3 +102,24 @@ describe('RSI (Wilder)', () => {
     assert.ok(Math.abs(rsi[19]! - 57.92) < 0.15, `sixth RSI ${rsi[19]}`)
   })
 })
+
+describe('combine aligns daily series from different venues', () => {
+  const H = 3_600_000
+  const D = 24 * H
+  const day0 = Date.UTC(2026, 5, 1)
+  // AAPL bars open 13:30Z; Yahoo stamps USDCLP=X daily bars at 23:00Z the evening before.
+  const stock = [0, 1, 2, 4].map(i => ({ timestamp: day0 + i * D + 13.5 * H, value: 100 + i }))
+  const fx = [0, 1, 2, 3, 4].map(i => ({ timestamp: day0 + i * D - 1 * H, value: 900 + i }))
+
+  it('joins by trading day instead of exact timestamp', () => {
+    const out = combine(stock, fx, '*')
+    assert.deepEqual(out.map((p: any) => p.value), [100 * 900, 101 * 901, 102 * 902, 104 * 904])
+    assert.deepEqual(out.map((p: any) => p.timestamp), stock.map(p => p.timestamp))
+  })
+
+  it('skips days missing in either series (holidays) rather than shifting them', () => {
+    const out = combine(fx, stock, '/')
+    assert.equal(out.length, 4)
+    assert.ok(!out.some((p: any) => p.timestamp === fx[3]!.timestamp))
+  })
+})

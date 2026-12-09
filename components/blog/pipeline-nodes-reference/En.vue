@@ -64,7 +64,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">10. Z-Score <span class="text-[#00c853] font-normal">(Free)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">How many standard deviations the log price sits from its own rolling mean. Below -2 is cheap against its own history, above +2 is expensive.</p>
+          <p class="text-[#ccc] text-xs mt-1">How many standard deviations the log price sits from its own rolling mean. Below -2 is unusually low against its own history, above +2 unusually high. It describes the past window and does not say the price will revert.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> Z-Score Series, Z-Score (latest value). <span class="text-white">Parameters:</span> Window in days (20 to 1260, default 252).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
@@ -94,7 +94,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">16. Weighted Average <span class="text-[#00c853] font-normal">(Free)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Weighted average of several inputs, such as readings from different indicators. Start with two inputs and add more as needed.</p>
+          <p class="text-[#ccc] text-xs mt-1">Weighted average of several inputs, such as readings from different indicators. Put inputs on a common scale first: RSI (0 to 100) would swamp a Z-Score (about -3 to +3). Start with two inputs and add more as needed.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Input 1, Input 2, ... (any). <span class="text-white">Outputs:</span> Weighted Average. <span class="text-white">Parameters:</span> Weight per input (default 1).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">

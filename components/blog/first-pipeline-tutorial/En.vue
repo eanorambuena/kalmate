@@ -59,7 +59,7 @@
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
       <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">TIP: Try the Smoothing Options</h3>
-      <p class="text-[#ccc] text-sm">Switch <strong class="text-white">Smoothing</strong> between Responsive, Balanced and Smooth and watch how the overlay follows the price. The Kalman Filter adapts its estimate to the data, so no manual noise settings are needed.</p>
+      <p class="text-[#ccc] text-sm">Switch <strong class="text-white">Smoothing</strong> between Responsive, Balanced and Smooth and watch how the overlay follows the price. The Smoothing preset sets how much noise the Kalman Filter expects, so there are no other noise settings to tune.</p>
     </div>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">What's Next?</h2>

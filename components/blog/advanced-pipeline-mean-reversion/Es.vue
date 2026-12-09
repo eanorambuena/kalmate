@@ -71,7 +71,7 @@
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Ajusta tu estrategia</h2>
     <ul class="list-disc pl-6 space-y-2">
       <li><strong class="text-white">Acorta la ventana del Z-Score</strong> (por ejemplo, 60) para reaccionar a oscilaciones más cortas, a costa de más ruido.</li>
-      <li><strong class="text-white">Combina indicadores</strong> con un nodo Promedio ponderado: conecta el RSI y el Z-Score a sus entradas y muestra el resultado.</li>
+      <li><strong class="text-white">Combina indicadores</strong> con un nodo Promedio ponderado: conecta el RSI y el Z-Score a sus entradas y muestra el resultado. El RSI va de 0 a 100 y el Z-Score suele moverse entre -3 y +3, así que llévalos primero a una escala común (por ejemplo (RSI - 50) / 10 con nodos Math) o el RSI dominará el promedio.</li>
       <li><strong class="text-white">Compara con una referencia</strong> usando Comparar con referencia, por ejemplo contra un valor razonable o un precio objetivo, para etiquetar el precio como Subvaluado o Sobrevaluado dentro de una banda de tolerancia.</li>
     </ul>
 

@@ -11,7 +11,7 @@
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
       <h3 class="text-[#2979ff] text-sm font-mono tracking-widest mb-3">SMA(3) — STEP BY STEP</h3>
-      <p class="text-xs text-[#888] mb-3">Using real closing prices from a typical AAPL week</p>
+      <p class="text-xs text-[#888] mb-3">Using illustrative closing prices (round numbers, not real AAPL data)</p>
       <div class="overflow-x-auto">
         <table class="text-xs w-full">
           <thead>
@@ -117,21 +117,21 @@
     </div>
 
     <p>
-      Notice the difference on day 5: SMA = 103.00 vs EMA = 103.50. The EMA reacted faster because it weighted the latest price (105) at 50% instead of 33%. This makes EMA better for short-term trading.
+      Notice the difference on day 5: SMA = 103.00 vs EMA = 103.50. The EMA reacted faster because it weighted the latest price (105) at 50% instead of 33%. The trade-off: the EMA follows recent moves more closely, so it also reacts more to noise.
     </p>
 
-    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Kalman Filter — Adaptive Smoothing</h2>
+    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Kalman Filter — Uncertainty-Weighted Smoothing</h2>
     <p>
-      The Kalman filter is a recursive algorithm that estimates the "true" price by filtering out noise. Unlike SMA/EMA which use fixed windows, the Kalman filter <strong class="text-white">adapts to volatility automatically</strong>.
+      The Kalman filter is a recursive algorithm that estimates the "true" price by filtering out noise. Unlike SMA/EMA which use fixed windows, the Kalman filter <strong class="text-white">weights each new price by how uncertain its current estimate is</strong>. Kalmate's node models the log price as a level plus a slope; the Smoothing preset fixes how much noise it expects, so it does not re-estimate volatility as markets change.
     </p>
 
     <div class="bg-[#0a0a0a] border border-[#222] rounded-xl p-4 my-6 font-mono text-xs">
-      <div class="text-[#888] mb-2">// Kalman Filter — Schwartz-Smith 2-Factor Model</div>
-      <div class="text-[#ccc]">state = { trend, cycle }</div>
-      <div class="text-[#ccc]">predict: trend[t] = phi × trend[t-1] + noise</div>
-      <div class="text-[#ccc]">update: state[t] = predict + KalmanGain × (price - predict)</div>
-      <div class="text-[#888] mt-2">// Default parameters in Kalmate</div>
-      <div class="text-[#ccc]">{ phi: 0.9, mu: 0.0001, sigmaChi: 0.02, sigmaXi: 0.005 }</div>
+      <div class="text-[#888] mb-2">// Kalman Filter node — local linear trend on ln(price)</div>
+      <div class="text-[#ccc]">state = { level, slope }</div>
+      <div class="text-[#ccc]">predict: level[t|t-1] = level[t-1] + slope[t-1]</div>
+      <div class="text-[#ccc]">update: level[t] = level[t|t-1] + KalmanGain × (ln price[t] - level[t|t-1])</div>
+      <div class="text-[#888] mt-2">// The Smoothing preset sets the process-to-measurement noise ratio q</div>
+      <div class="text-[#ccc]">{ responsive: 0.05, balanced: 0.005, smooth: 0.0005 }</div>
     </div>
 
     <p>
@@ -143,15 +143,15 @@
       <div class="space-y-4 text-sm">
         <div class="flex gap-4 bg-[#0a0a0a] rounded-lg p-4">
           <div class="text-[#2979ff] font-bold shrink-0 w-12">SMA</div>
-          <div class="text-[#ccc]">Best for identifying long-term trend direction. Use SMA(50) and SMA(200) for the classic "golden cross" and "death cross" signals.</div>
+          <div class="text-[#ccc]">Best for identifying long-term trend direction. SMA(50) crossing above or below SMA(200) is the pattern traders call a "golden cross" or "death cross"; it describes a past trend change and does not predict the next one.</div>
         </div>
         <div class="flex gap-4 bg-[#0a0a0a] rounded-lg p-4">
           <div class="text-[#00c853] font-bold shrink-0 w-12">EMA</div>
-          <div class="text-[#ccc]">Best for short-term trading. Use EMA(12) and EMA(26) for the MACD crossover strategy. Reacts faster to price changes.</div>
+          <div class="text-[#ccc]">Useful for shorter-term trend reading. MACD is EMA(12) − EMA(26), usually shown with a 9-period EMA of the MACD as its signal line. Reacts faster to price changes.</div>
         </div>
         <div class="flex gap-4 bg-[#0a0a0a] rounded-lg p-4">
           <div class="text-[#ff69b4] font-bold shrink-0 w-12">Kalman</div>
-          <div class="text-[#ccc]">Best for volatile/choppy markets where you need adaptive smoothing. The Kalman filter adjusts its sensitivity based on market conditions automatically.</div>
+          <div class="text-[#ccc]">Useful for noisy series: it smooths without a fixed window and also tracks a slope. Its sensitivity is set by the Smoothing preset (Responsive, Balanced, Smooth), not re-tuned automatically.</div>
         </div>
       </div>
     </div>
@@ -166,7 +166,7 @@
       <li>Add an <strong class="text-white">SMA</strong> node (period 20), connect Price Feed's Price Series to it</li>
       <li>Add a <strong class="text-white">Kalman Filter</strong>, connect Price Feed's Price Series to it</li>
       <li>Add a <strong class="text-white">Chart</strong> node: Price Series to Main Series, SMA to Overlay A, and the Kalman Smoothed output to Overlay B</li>
-      <li>Compare the smoothed lines — see how Kalman adapts while SMA lags</li>
+      <li>Compare the smoothed lines — see how each line lags the price by a different amount</li>
     </ol>
     <p class="mt-4">
       The Pipeline runs automatically as you build. Change the symbol to <code class="text-[#00c853]">BTC-USD</code> or any other ticker and watch both indicators update instantly.
