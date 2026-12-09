@@ -29,7 +29,7 @@ export interface FittedModel {
 export interface ForecastPath {
   /** Median price path, steps 1..h. */
   values: number[]
-  /** 95% band. */
+  /** 95% band: exp(mean +/- 1.96 sd) of the log-price forecast, assuming Gaussian log-price errors. */
   lower: number[]
   upper: number[]
 }
@@ -436,15 +436,28 @@ function weightsAt(records: ReplayRecord[], h: number, t: number): PerCandidate<
   return perCandidate(c => raw[c] / total)
 }
 
-/** Weighted average of the candidates' means and of their sds, step by step. */
+/**
+ * Moments of a weighted mixture: mean = sum w_c m_c and
+ * variance = sum w_c (sd_c^2 + (m_c - mean)^2). The between-model term keeps
+ * the band honest when the candidates disagree; averaging the sds alone would
+ * understate the uncertainty.
+ */
+export function mixtureMoments(means: number[], sds: number[], weights: number[]): { mean: number; sd: number } {
+  let m = 0
+  for (let i = 0; i < means.length; i++) m += weights[i]! * means[i]!
+  let v = 0
+  for (let i = 0; i < means.length; i++) v += weights[i]! * (sds[i]! ** 2 + (means[i]! - m) ** 2)
+  return { mean: m, sd: Math.sqrt(Math.max(0, v)) }
+}
+
+/** Mixture of the candidates' forecasts, step by step. */
 function blendFits(fits: PerCandidate<FittedModel>, w: PerCandidate<number>, h: number): FittedModel {
   const out: FittedModel = { mean: [], sd: [] }
+  const ws = CANDIDATES.map(c => w[c])
   for (let k = 0; k < h; k++) {
-    let m = 0
-    let s = 0
-    for (const c of CANDIDATES) { m += w[c] * fits[c].mean[k]!; s += w[c] * fits[c].sd[k]! }
+    const { mean: m, sd } = mixtureMoments(CANDIDATES.map(c => fits[c].mean[k]!), CANDIDATES.map(c => fits[c].sd[k]!), ws)
     out.mean.push(m)
-    out.sd.push(s)
+    out.sd.push(sd)
   }
   return out
 }
@@ -492,9 +505,7 @@ function scoreFrom(n: number, h: number, model: ForecastModel, records: ReplayRe
   for (const r of records) {
     if (model === 'auto') {
       const w = weightsAt(records, h, r.o)
-      let pred = 0
-      let sd = 0
-      for (const c of CANDIDATES) { pred += w[c] * r.pred[c]; sd += w[c] * r.sd[c] }
+      const { mean: pred, sd } = mixtureMoments(CANDIDATES.map(c => r.pred[c]), CANDIDATES.map(c => r.sd[c]), CANDIDATES.map(c => w[c]))
       points.push({ start: r.start, actual: r.actual, pred, sd })
     } else {
       points.push({ start: r.start, actual: r.actual, pred: r.pred[model], sd: r.sd[model] })
