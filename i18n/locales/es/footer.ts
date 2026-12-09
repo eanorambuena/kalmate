@@ -15,7 +15,7 @@ export default {
   "currency": "Moneda:",
   "license": "Código abierto bajo licencia MIT.",
   "budaLabel": "Dona con Buda (cripto en Chile)",
-  "fintualLabel": "Invierte con Fintual (regulada por la CMF)",
+  "fintualLabel": "Apoya Kalmate con el referido de Fintual",
   "fintualMark": "F",
   "fintual": {
     "builtBy": "Este sitio fue creado por {name}.",
