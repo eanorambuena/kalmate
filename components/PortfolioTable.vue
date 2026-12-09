@@ -4,6 +4,7 @@ import type { PortfolioHolding, QuoteData } from '../utils/types'
 import { fmtNumber } from '~/utils/format'
 import { useToast } from '../composables/useToast'
 import { useCurrency } from '~/composables/useCurrency'
+import { portfolioTotals, fmtMoney } from '~/utils/portfolio'
 
 const { add: addToast } = useToast()
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
@@ -66,18 +67,13 @@ async function addHolding() {
   }
 }
 
-function calcTotalPnL() {
-  let totalValue = 0
-  let totalCost = 0
-  for (const h of holdings.value) {
-    const q = quotes.value[h.symbol]
-    if (q) {
-      totalValue += h.shares * q.regularMarketPrice
-      totalCost += h.shares * h.avgPrice
-    }
-  }
-  if (totalCost === 0) return null
-  return { totalValue, totalCost, pnl: totalValue - totalCost, pnlPercent: ((totalValue - totalCost) / totalCost) * 100 }
+/** Totals per quote currency: USD and CLP holdings are never summed without an FX rate. */
+const totals = computed(() => portfolioTotals(holdings.value, quotes.value))
+
+/** An amount in the holding's quote currency; falls back to the display currency when the quote has none. */
+function money(v: number, currency: string | null | undefined, signed = false): string {
+  if (currency) return fmtMoney(v, currency, locale.value, signed)
+  return signed ? formatChange(v) : formatPrice(v)
 }
 
 const deletingId = ref<string | null>(null)
@@ -223,29 +219,29 @@ function selectSearchResult(symbol: string) {
     <!-- Summary -->
     <div v-else-if="holdings.length > 0" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-4 mb-3 card-hover" aria-live="polite" :aria-label="$t('portfolio.summary')">
       <div class="text-xs text-[#ccc] mb-3 tracking-wider font-sans">{{ $t('portfolio.summary') }}</div>
-      <div class="grid grid-cols-3 gap-4 text-center">
+      <div v-if="!totals.length" class="grid grid-cols-3 gap-4 text-center">
+        <div v-for="k in ['total', 'pnl', 'return']" :key="k" class="bg-[#1a1a1a] rounded-lg p-3">
+          <div class="text-[10px] text-[#999] font-sans uppercase tracking-wider">{{ $t(`portfolio.${k}`) }}</div>
+          <div class="text-lg font-mono font-bold mt-1">...</div>
+        </div>
+      </div>
+      <div v-for="(g, gi) in totals" :key="g.currency ?? 'none'" class="grid grid-cols-3 gap-4 text-center" :class="gi > 0 ? 'mt-2' : ''">
         <div class="bg-[#1a1a1a] rounded-lg p-3">
-          <div class="text-[10px] text-[#999] font-sans uppercase tracking-wider">{{ $t('portfolio.total') }}</div>
+          <div class="text-[10px] text-[#999] font-sans uppercase tracking-wider">{{ $t('portfolio.total') }}<template v-if="totals.length > 1 && g.currency"> · {{ g.currency }}</template></div>
           <div class="text-lg font-mono font-bold mt-1 animate-count-up">
-            {{ calcTotalPnL() ? formatPrice(calcTotalPnL()!.totalValue) : '...' }}
+            {{ money(g.totalValue, g.currency) }}
           </div>
         </div>
         <div class="bg-[#1a1a1a] rounded-lg p-3">
           <div class="text-[10px] text-[#999] font-sans uppercase tracking-wider">{{ $t('portfolio.pnl') }}</div>
-          <div
-            class="text-lg font-mono font-bold mt-1"
-            :class="calcTotalPnL() ? (calcTotalPnL()!.pnl >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]') : ''"
-          >
-            {{ calcTotalPnL() ? formatPrice(calcTotalPnL()!.pnl) : '...' }}
+          <div class="text-lg font-mono font-bold mt-1" :class="g.pnl >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'">
+            {{ money(g.pnl, g.currency) }}
           </div>
         </div>
         <div class="bg-[#1a1a1a] rounded-lg p-3">
           <div class="text-[10px] text-[#999] font-sans uppercase tracking-wider">{{ $t('portfolio.return') }}</div>
-          <div
-            class="text-lg font-mono font-bold mt-1"
-            :class="calcTotalPnL() ? (calcTotalPnL()!.pnlPercent >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]') : ''"
-          >
-            {{ calcTotalPnL() ? formatChangePercent(calcTotalPnL()!.pnlPercent) : '...' }}
+          <div class="text-lg font-mono font-bold mt-1" :class="g.pnlPercent >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'">
+            {{ formatChangePercent(g.pnlPercent) }}
           </div>
         </div>
       </div>
@@ -277,10 +273,10 @@ function selectSearchResult(symbol: string) {
           >
             <td class="px-3 py-2.5 font-mono text-[#00c853] font-bold">{{ h.symbol }}</td>
             <td class="px-3 py-2.5 text-right font-mono">{{ fmtNumber(h.shares, locale, 0, 6) }}</td>
-            <td class="px-3 py-2.5 text-right font-mono">{{ formatPrice(h.avgPrice) }}</td>
+            <td class="px-3 py-2.5 text-right font-mono">{{ money(h.avgPrice, quotes[h.symbol]?.currency) }}</td>
             <td class="px-3 py-2.5 text-right font-mono font-medium">
               <span v-if="quotes[h.symbol]" class="animate-count-up" :style="{ animationDelay: `${i * 50}ms` }">
-                {{ formatPrice(quotes[h.symbol]!.regularMarketPrice ?? 0) }}
+                {{ money(quotes[h.symbol]!.regularMarketPrice ?? 0, quotes[h.symbol]!.currency) }}
               </span>
               <span v-else class="text-[#888]">...</span>
             </td>
@@ -289,13 +285,13 @@ function selectSearchResult(symbol: string) {
               :class="calcPnL(h) ? (calcPnL(h)!.pnl >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]') : ''"
             >
               <span v-if="calcPnL(h)" class="animate-count-up" :style="{ animationDelay: `${i * 50}ms` }">
-                {{ formatChange(calcPnL(h)!.pnl) }} ({{ formatChangePercent(calcPnL(h)!.pnlPercent) }})
+                {{ money(calcPnL(h)!.pnl, quotes[h.symbol]?.currency, true) }} ({{ formatChangePercent(calcPnL(h)!.pnlPercent) }})
               </span>
               <span v-else class="text-[#888]">...</span>
             </td>
             <td class="px-3 py-2.5 text-right font-mono font-medium">
               <span v-if="calcPnL(h)" class="animate-count-up" :style="{ animationDelay: `${i * 50}ms` }">
-                {{ formatPrice(calcPnL(h)!.currentValue) }}
+                {{ money(calcPnL(h)!.currentValue, quotes[h.symbol]?.currency) }}
               </span>
               <span v-else class="text-[#888]">...</span>
             </td>
