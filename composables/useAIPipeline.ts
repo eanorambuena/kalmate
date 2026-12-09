@@ -18,6 +18,18 @@ type EdgeSpec = {
 export type PipelinePlan = {
   nodes: NodeSpec[]
   edges: EdgeSpec[]
+  /** Set when the AI service answered 429 and the local generator built the plan instead. */
+  rateLimitedSec?: number
+}
+
+/** Seconds to wait from a 429: the Retry-After header first, then the error params. */
+function retryAfterOf(err: any): number | undefined {
+  const status = err?.statusCode ?? err?.response?.status
+  if (status !== 429) return undefined
+  const header = Number(err?.response?.headers?.get?.('retry-after'))
+  if (Number.isFinite(header) && header > 0) return Math.ceil(header)
+  const param = Number(err?.data?.data?.params?.seconds ?? err?.data?.params?.seconds)
+  return Number.isFinite(param) && param > 0 ? Math.ceil(param) : 60
 }
 
 /** Intent keywords, matched at the start of a word on the accent-free lowercase query. */
@@ -287,7 +299,10 @@ export function useAIPipeline() {
       })
       // Any server failure, or a plan that does not match the node definitions, falls back to the local generator.
       if (res && !res.error && validatePlan(res).ok) return res as PipelinePlan
-    } catch {}
+    } catch (err) {
+      const wait = retryAfterOf(err)
+      if (wait !== undefined) return { ...parseKeywords(query), rateLimitedSec: wait }
+    }
     return parseKeywords(query)
   }
 

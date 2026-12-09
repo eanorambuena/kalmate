@@ -9,5 +9,10 @@ export default {
   "intro": "Describe el pipeline que quieres construir.",
   "example1": "grafica AAPL con SMA20",
   "example2": "compara NVDA con un precio de referencia",
-  "counts": "{nodes} nodos, {edges} conexiones"
+  "counts": "{nodes} nodos, {edges} conexiones",
+  "tryOne": "Prueba uno:",
+  "disclaimer": "Construye gráficos de indicadores descriptivos. No es asesoría de inversión.",
+  "rateLimitedFallback": "La IA está ocupada, así que el generador básico creó este pipeline. La IA vuelve a estar disponible en unos {seconds} s.",
+  "nextStep": "se ejecuta automáticamente en el lienzo",
+  "inputLabel": "Describe el pipeline que quieres construir"
 }

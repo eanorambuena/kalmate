@@ -18,6 +18,8 @@ export interface MockApi {
   calls: ApiCall[]
   /** Reply of /api/generate-pipeline. Return null to answer 500 (the app then falls back to its local generator). */
   generatePlan: (() => unknown) | null
+  /** When set, /api/generate-pipeline answers 429 with this Retry-After (seconds). */
+  generateRetryAfter: number | null
   /** Symbols whose /api/quote answers 404. */
   failQuotes: Set<string>
   /** When true, /api/fundamentals answers 404 (the stock page then hides the panel). */
@@ -108,6 +110,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
     takenUsernames: new Set(['taken-user']),
     calls: [],
     generatePlan: () => DEFAULT_PLAN,
+    generateRetryAfter: null,
     failQuotes: new Set(),
     failFundamentals: false,
     failChile: false,
@@ -225,6 +228,15 @@ export async function mockApi(page: Page): Promise<MockApi> {
     }
 
     if (path === '/api/generate-pipeline') {
+      if (api.generateRetryAfter != null) {
+        const seconds = api.generateRetryAfter
+        return route.fulfill({
+          status: 429,
+          contentType: 'application/json',
+          headers: { 'Retry-After': String(seconds) },
+          body: JSON.stringify({ statusCode: 429, data: { code: 'aiRateLimitedWait', params: { seconds } } }),
+        })
+      }
       const plan = api.generatePlan?.()
       return plan == null ? json(route, { error: 'unavailable' }, 500) : json(route, plan)
     }
