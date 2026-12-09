@@ -158,6 +158,14 @@ watch(newSymbol, (val) => {
   }, 300)
 })
 
+/** Prefills the form with a sample position so a new user sees what each field means. Nothing is saved until Add. */
+function fillExample() {
+  newSymbol.value = 'AAPL'
+  newShares.value = '10'
+  newAvgPrice.value = '150'
+  if (import.meta.client) document.getElementById('pos-symbol')?.focus()
+}
+
 function selectSearchResult(symbol: string) {
   newSymbol.value = symbol
   searchResults.value = []
@@ -287,7 +295,16 @@ function selectSearchResult(symbol: string) {
         <tbody>
           <tr v-if="holdings.length === 0">
             <td colspan="7" class="text-center text-[#ccc] py-12 text-xs font-sans">
-              {{ $t('portfolio.empty') }}
+              <p>{{ $t('portfolio.empty') }}</p>
+              <p class="mt-2 text-[#999]" data-testid="portfolio-example">{{ $t('portfolio.exampleText') }}</p>
+              <button
+                type="button"
+                class="mt-3 rounded-md border border-[#333] px-3 py-1.5 text-[#ccc] hover:border-[#00c853] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00c853]"
+                data-testid="portfolio-fill-example"
+                @click="fillExample"
+              >
+                {{ $t('portfolio.exampleButton') }}
+              </button>
             </td>
           </tr>
           <tr

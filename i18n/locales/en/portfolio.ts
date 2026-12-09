@@ -22,5 +22,7 @@ export default {
   "addFail": "Couldn't add the position. Try again.",
   "deleted": "Position deleted",
   "addBtn": "ADD",
+  "exampleText": "Example: if you bought 10 shares of AAPL at USD 150 each, enter AAPL, 10 and 150. Kalmate then shows what they are worth today and your gain or loss.",
+  "exampleButton": "Fill in this example",
   "empty": "No positions yet. Add a holding above to track its value and P&L."
 }

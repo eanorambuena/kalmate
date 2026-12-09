@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { canonicalUrl } from '../../utils/seo'
 import { useCurrency } from '~/composables/useCurrency'
-import { fmtNumber, fmtBillions, fmtCurrencyCode, intlLocale } from '~/utils/format'
+import { fmtNumber, fmtCompactAmount, fmtCurrencyCode, intlLocale } from '~/utils/format'
 import { toMajorCurrency } from '~/utils/currencyMinorUnits'
 const { formatChange, formatChangePercent } = useCurrency()
 const { t, locale } = useI18n()
@@ -56,6 +56,14 @@ const COLUMNS: { key: SortKey | null; label: string; align: 'left' | 'right' }[]
   { key: 'regularMarketVolume', label: 'table.volume', align: 'right' },
   { key: 'marketCap', label: 'table.mktCap', align: 'right' },
 ]
+
+/** One-line plain-language hint under the less obvious column headers. */
+const HINTS: Record<string, string> = {
+  'table.change': 'screener.hint.change',
+  'table.changePct': 'screener.hint.changePct',
+  'table.volume': 'screener.hint.volume',
+  'table.mktCap': 'screener.hint.mktCap',
+}
 
 // ---- URL <-> state -------------------------------------------------------
 
@@ -283,6 +291,14 @@ onBeforeUnmount(() => {
 })
 
 // ---- formatting ----------------------------------------------------------
+
+/** The day's change in the row's own currency and its decimals (CLP: none). */
+function changeText(item: QuoteItem): string {
+  const v = item.regularMarketChange
+  if (v == null || !Number.isFinite(v)) return '—'
+  const major = toMajorCurrency(item.currency, v)
+  return formatChange(major.value, major.currency)
+}
 
 /** Each row is shown in its own currency code, with no conversion. Missing or invalid codes show the plain number. */
 function priceText(item: QuoteItem): string {
@@ -519,6 +535,7 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
                     <span aria-hidden="true" class="text-[10px] w-2">{{ sortIndicator(col.key) }}</span>
                   </button>
                   <template v-else>{{ $t(col.label) }}</template>
+                  <span v-if="HINTS[col.label]" class="block text-[10px] font-normal normal-case text-[#999]" :class="col.align === 'right' ? 'text-right' : ''">{{ $t(HINTS[col.label]!) }}</span>
                 </th>
               </tr>
             </thead>
@@ -545,7 +562,7 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
                   {{ priceText(item) }}
                 </td>
                 <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap" :class="signClass(item.regularMarketChange)">
-                  {{ formatChange(item.regularMarketChange) }}
+                  {{ changeText(item) }}
                 </td>
                 <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap" :class="signClass(item.regularMarketChangePercent)">
                   {{ formatChangePercent(item.regularMarketChangePercent) }}
@@ -554,7 +571,7 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
                   {{ item.regularMarketVolume != null ? fmtNumber(item.regularMarketVolume, locale) : '—' }}
                 </td>
                 <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-[#ccc]">
-                  {{ item.marketCap ? fmtBillions(item.marketCap, locale, 1) : '—' }}
+                  {{ item.marketCap ? fmtCompactAmount(item.marketCap, locale, item.currency, 1) : '—' }}
                 </td>
               </tr>
             </tbody>

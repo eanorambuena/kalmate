@@ -119,6 +119,7 @@
       data-testid="mobile-drawer"
       @click="mobileOpen = false"
       @keydown.esc="mobileOpen = false"
+      @keydown.tab="trapFocus"
     >
       <div class="absolute inset-0 bg-black/60" aria-hidden="true" />
       <div class="absolute right-0 top-0 bottom-0 w-72 max-w-[85vw] overflow-y-auto bg-[#111] border-l border-[#2a2a2a] p-6" @click.stop>
@@ -134,7 +135,7 @@
         </button>
         <nav class="flex flex-col gap-2 mt-8" :aria-label="$t('header.mainNav')">
           <NuxtLink
-            v-for="link in navLinks" :key="link.to"
+            v-for="link in drawerLinks" :key="link.to"
             :to="link.to"
             class="px-4 py-3 rounded-lg text-[#ccc] hover:bg-white/5 hover:text-white transition-colors flex items-center gap-3"
             :class="isActive(link.to) ? 'text-white bg-white/5 border-l-2 border-[#00c853]' : ''"
@@ -174,6 +175,24 @@ watch(mobileOpen, async (open) => {
 })
 watch(() => route.path, () => { mobileOpen.value = false })
 
+// Tab and Shift+Tab cycle inside the open drawer instead of reaching the page behind it.
+function trapFocus(e: KeyboardEvent) {
+  const root = e.currentTarget as HTMLElement | null
+  if (!root) return
+  const items = Array.from(root.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), select, input, [tabindex]:not([tabindex="-1"])'))
+  if (!items.length) return
+  const first = items[0]!
+  const last = items[items.length - 1]!
+  const active = document.activeElement
+  if (e.shiftKey && (active === first || !root.contains(active))) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+    e.preventDefault()
+    first.focus()
+  }
+}
+
 // The header is on every page, so it is the one place that asks the server who is signed in.
 const account = useAccount()
 let stopSessionRecheck: (() => void) | undefined
@@ -191,9 +210,13 @@ const navLinks: Array<{ to: string, label: string, key: string, icon: string, pr
   { to: '/terminal/alerts', label: 'nav.alerts', key: '3', icon: '🔔', primary: true },
   { to: '/terminal/pipeline', label: 'nav.pipeline', key: '5', icon: '🔀', primary: true },
   { to: '/terminal/pricing', label: 'nav.pricing', key: '6', icon: '💎' },
-  { to: '/about', label: 'nav.about', key: '7', icon: 'ℹ️' },
-  { to: '/contact', label: 'nav.contact', key: '8', icon: '✉️' },
-  { to: '/blog', label: 'nav.blog', key: '9', icon: '📝' },
+  { to: '/blog', label: 'nav.blog', key: '7', icon: '📝' },
+]
+// About and Contact sit in the footer on desktop (the header was crowded); the mobile drawer keeps them.
+const drawerLinks = [
+  ...navLinks,
+  { to: '/about', label: 'nav.about', key: '', icon: 'ℹ️' },
+  { to: '/contact', label: 'nav.contact', key: '', icon: '✉️' },
 ]
 
 const primaryLinks = computed(() => navLinks.filter(link => link.primary))

@@ -1,6 +1,7 @@
 // Plain-language "what is this / how to read it" hints (components/help/HelpHint.vue).
 // Descriptive only: never tell the reader to buy, sell or invest.
 export default {
+  "readPost": "Learn more in the guide →",
   "notAdvice": "Educational information only, not investment advice. Past behavior does not predict future results.",
   "kalman": {
     "summary": "How to read this panel",

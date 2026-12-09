@@ -18,6 +18,14 @@ export default {
     "twTitle": "Kalmate — Open-Source Financial Terminal",
     "twDescription": "Quotes, charts, portfolio tracking, alerts and visual pipelines for stocks, forex and crypto."
   },
+  "pipeline": {
+    "title": "Data Pipeline & Visual Node Editor {'|'} Kalmate",
+    "description": "Build visual stock analysis pipelines: connect SMA, EMA, RSI and Kalman filter nodes, compare assets and add forecasts. No coding required.",
+    "keywords": "kalmate pipeline, financial pipeline, visual node editor, data pipeline finance, drag and drop trading, technical indicators, SMA, EMA, Kalman filter, no-code finance",
+    "ogDescription": "Build visual financial data pipelines with Kalmate's node editor. Connect indicators like SMA, EMA, Kalman filters and Z-Score, and compare assets in a drag-and-drop interface.",
+    "twTitle": "Pipeline {'|'} Kalmate",
+    "twDescription": "Build and run visual trading pipelines in Kalmate."
+  },
   "terminal": {
     "title": "Markets — Stock, Forex & Crypto Quotes {'|'} Kalmate",
     "description": "Browse delayed quotes, charts and news for stocks, indices, forex, bonds, commodities and crypto in one free dashboard. Data from Yahoo Finance; may be delayed.",

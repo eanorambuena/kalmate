@@ -1,5 +1,6 @@
 export default {
   "kicker": "MARKET DATA AND ANALYSIS PIPELINES",
+  "gain": "See your investments, their trend and what moved them in one place, explained in plain language, without spreadsheets.",
   "subtitle": "A free market terminal for equities, forex, bonds, commodities and crypto. Build visual analysis pipelines with Kalman filters and indicators, and save your portfolio and alerts to your account.",
   "cta": {
     "pipelines": "Explore pipelines →",

@@ -14,6 +14,11 @@ async function retry() {
   try { await refresh() } finally { retrying.value = false }
 }
 
+/** Before the first answer, one empty (skeleton) table per market so the layout already has its final shape. */
+const shownCategories = computed(() => categories.value.length
+  ? categories.value
+  : Object.keys(ALL_MARKETS).map(title => ({ title, items: [] as never[] })))
+
 const indicesItems = computed(() => {
   const indices = categories.value.find(c => c.title === 'INDICES')
   return indices?.items ?? []
@@ -29,7 +34,15 @@ const indicesItems = computed(() => {
   <div class="mb-6">
     <MarketOverview :items="indicesItems" :loading="pending" />
   </div>
-  <div class="mb-4">
+  <!-- Until the first quotes arrive every table renders as a skeleton, and each slot keeps a minimum height,
+       so the blocks below do not jump when the data lands. -->
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-4" data-testid="market-tables">
+    <div v-for="cat in shownCategories" :key="cat.title" class="min-h-[14rem]">
+      <MarketCategoryTable :title="cat.title" :items="cat.items" :loading="pending" />
+    </div>
+  </div>
+  <!-- Chile-specific indicators (UF, dollar in CLP...) sit below the global markets: most visitors do not need them first. -->
+  <div class="mt-4">
     <!-- server:false data: render only on the client so SSR and hydration markup match. -->
     <ClientOnly>
       <ChileIndicators />
@@ -37,11 +50,6 @@ const indicesItems = computed(() => {
         <div class="h-24" aria-hidden="true" />
       </template>
     </ClientOnly>
-  </div>
-  <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-    <div v-for="cat in categories" :key="cat.title">
-      <MarketCategoryTable :title="cat.title" :items="cat.items" :loading="pending" />
-    </div>
   </div>
   <div class="mt-4">
     <ClientOnly>

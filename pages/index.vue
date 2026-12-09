@@ -82,7 +82,10 @@ const titleWords = computed(() => t('landing.title').split(' '))
               >{{ word }}</span>{{ i < titleWords.length - 1 ? ' ' : '' }}
             </template>
           </h1>
-          <p class="text-[#ccc] text-lg md:text-xl leading-relaxed mb-8 max-w-xl animate-fade-in-up" style="animation-delay: 0.5s">
+          <p data-testid="landing-gain" class="text-white text-lg md:text-xl font-semibold leading-relaxed mb-3 max-w-xl animate-fade-in-up" style="animation-delay: 0.4s">
+            {{ $t('landing.gain') }}
+          </p>
+          <p class="text-[#ccc] text-base md:text-lg leading-relaxed mb-8 max-w-xl animate-fade-in-up" style="animation-delay: 0.5s">
             {{ $t('landing.subtitle') }}
           </p>
           <div class="animate-fade-in-up flex flex-col items-start gap-4" style="animation-delay: 0.7s">

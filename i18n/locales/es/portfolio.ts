@@ -22,5 +22,7 @@ export default {
   "addFail": "No se pudo agregar la posición. Inténtalo de nuevo.",
   "deleted": "Posición eliminada",
   "addBtn": "AGREGAR",
+  "exampleText": "Ejemplo: si compraste 10 acciones de AAPL a USD 150 cada una, ingresa AAPL, 10 y 150. Kalmate muestra cuánto valen hoy y tu ganancia o pérdida.",
+  "exampleButton": "Completar con este ejemplo",
   "empty": "Aún no tienes posiciones. Agrega una arriba para seguir su valor y tus ganancias o pérdidas."
 }

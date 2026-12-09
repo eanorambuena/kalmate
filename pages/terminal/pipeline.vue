@@ -5,24 +5,9 @@ import PipelineTutorial from '../../components/pipeline/PipelineTutorial.vue'
 
 const canonical = canonicalUrl('/terminal/pipeline')
 
-const { t } = useI18n()
 const nt = useNodeText()
 
-useHead({
-  title: () => t('editor.seo.title'),
-  meta: [
-    { name: 'description', content: () => t('editor.seo.description') },
-    { name: 'keywords', content: () => t('editor.seo.keywords') },
-    { property: 'og:title', content: () => t('editor.seo.title') },
-    { property: 'og:description', content: () => t('editor.seo.ogDescription') },
-    { property: 'og:url', content: canonical },
-    { property: 'og:type', content: 'website' },
-    { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: () => t('editor.seo.twitterTitle') },
-    { name: 'twitter:description', content: () => t('editor.seo.twitterDescription') },
-  ],
-  link: [{ rel: 'canonical', href: canonical }],
-})
+usePageSeo('pipeline', { canonical })
 
 const tutorialKey = ref(0)
 
