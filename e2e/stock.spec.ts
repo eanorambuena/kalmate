@@ -2,7 +2,7 @@ import { test, expect, open } from './support/fixtures'
 
 test('stock.quote-chart: quote details and the candlestick chart render', async ({ page }) => {
   await open(page, '/terminal/stock/AAPL')
-  await expect(page.getByRole('heading', { name: 'AAPL' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'AAPL' })).toBeVisible()
   await expect(page.getByText('AAPL Test Corp')).toBeVisible()
   await expect(page.getByText('Prev Close:')).toBeVisible()
   await expect(page.getByText('$2.50T')).toBeVisible()
