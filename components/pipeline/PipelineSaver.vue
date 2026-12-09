@@ -20,6 +20,12 @@
         </button>
       </div>
 
+      <p v-if="maxSaved !== null" data-testid="saver-count" class="text-[9px] text-[#999] mb-1">{{ $t('saver.count', { used: savedPipelines.length, max: maxSaved }) }}</p>
+      <p v-if="limitReached" role="alert" data-testid="saver-limit" class="text-[10px] text-[#ffb3d9] bg-[#ff69b4]/10 border border-[#ff69b4]/20 rounded px-2 py-1 mb-2 leading-snug">
+        {{ $t('saver.limit', { max: maxSaved }) }}
+        <NuxtLink to="/terminal/pricing" data-testid="saver-limit-pricing" class="underline underline-offset-2 font-bold text-white hover:text-[#ff69b4]">{{ $t('saver.seePlans') }}</NuxtLink>
+      </p>
+
       <div v-if="savedPipelines.length === 0" class="text-[#666] text-[10px] text-center py-4">
         {{ $t('saver.none') }}
       </div>
@@ -57,13 +63,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { pipelineNodeTypes } from '../../utils/billing/plans'
 
 const props = defineProps<{
   /** Plan gate from the shared store (`usePlan().canUseNode`). */
   canUseNode: (type: string) => boolean
+  /**
+   * Most pipelines the saved list may hold on this plan (`null` = no limit), from PLAN_LIMITS.
+   * Saved pipelines live only in this browser's localStorage, so this cap is enforced here in the UI.
+   */
+  maxSaved?: number | null
 }>()
+
+const maxSaved = computed(() => props.maxSaved ?? null)
+/** Set when a save or import was refused because the list is full. */
+const limitReached = ref(false)
+function roomFor(name?: string): boolean {
+  const full = maxSaved.value !== null && savedPipelines.value.length >= maxSaved.value
+  // Overwriting a pipeline with the same name does not add one.
+  const ok = !full || (name !== undefined && savedPipelines.value.some(p => p.name === name))
+  limitReached.value = !ok
+  return ok
+}
 
 const emit = defineEmits<{
   load: [data: { nodes: any[]; edges: any[]; results: any; counter: number; autorun: boolean }]
@@ -113,6 +135,7 @@ function saveCurrent() {
   if (!name) return
   const current = localStorage.getItem(ACTIVE_KEY)
   if (!current) return
+  if (!roomFor(name)) return
   const existing = savedPipelines.value.findIndex(p => p.name === name)
   const entry: SavedPipeline = { name, data: current, savedAt: new Date().toISOString() }
   if (existing >= 0) {
@@ -139,6 +162,7 @@ function loadPipeline(name: string) {
 function deletePipeline(name: string) {
   savedPipelines.value = savedPipelines.value.filter(p => p.name !== name)
   saveList()
+  limitReached.value = false
 }
 
 function startRename(name: string) {
@@ -191,6 +215,7 @@ function onFileSelected(e: Event) {
     try {
       const locked = lockedIn(JSON.parse(content))
       if (locked.length) return emit('locked', locked)
+      if (!roomFor()) return
       const name = file.name.replace(/\.pipeline\.json$/, '').replace(/_/g, ' ')
       const entry: SavedPipeline = { name, data: content, savedAt: new Date().toISOString() }
       savedPipelines.value.push(entry)

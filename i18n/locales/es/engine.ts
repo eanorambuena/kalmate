@@ -34,6 +34,7 @@ export default {
   "aiUnreachable": "No se pudo conectar con el servicio de IA",
   "aiRateLimited": "Límite de solicitudes alcanzado. Inténtalo de nuevo en un momento.",
   "aiRateLimitedWait": "Límite de solicitudes alcanzado. Inténtalo de nuevo en unos {seconds} segundos.",
+  "aiQuotaReached": "Usaste las {limit} generaciones con IA de hoy. La cuota se reinicia a las 00:00 UTC. Puedes seguir creando pipelines a mano o desde una plantilla.",
   "aiServiceError": "Error del servicio de IA {status}",
   "aiNoJson": "La respuesta de la IA no contenía JSON",
   "aiInvalidPlan": "Pipeline no válido generado por la IA: {reason}",

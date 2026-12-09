@@ -25,6 +25,32 @@ export const PLAN_FEATURES: Record<PlanId, readonly Feature[]> = {
   pro: FEATURES,
 }
 
+/**
+ * Numeric limits per plan. `null` means no limit. These are the only numbers the pricing page,
+ * the AI quota and the pipeline saver use, so the copy and the enforcement cannot drift apart.
+ */
+export interface PlanLimits {
+  /** AI pipeline generations per UTC day (per account, or per IP address when signed out). */
+  aiPerDay: number
+  /** Pipelines kept in the saved list. */
+  savedPipelines: number | null
+}
+
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
+  free: { aiPerDay: 5, savedPipelines: 3 },
+  pro: { aiPerDay: 100, savedPipelines: null },
+}
+
+export function limitsFor(plan: PlanId): PlanLimits {
+  return PLAN_LIMITS[plan] ?? PLAN_LIMITS[DEFAULT_PLAN]
+}
+
+/** Whether a plan may add one more pipeline to a saved list that already holds `count`. */
+export function canSaveAnother(plan: PlanId, count: number): boolean {
+  const max = limitsFor(plan).savedPipelines
+  return max === null || count < max
+}
+
 export function isPlanId(x: unknown): x is PlanId {
   return typeof x === 'string' && (PLAN_IDS as readonly string[]).includes(x)
 }

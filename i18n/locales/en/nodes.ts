@@ -266,7 +266,7 @@ export default {
     }
   },
   "alertOutput": {
-    "label": "Alert",
+    "label": "Threshold check",
     "description": "Checks a value against a threshold and reports whether the alert is triggered (above or below the threshold you set).",
     "inputs": {
       "value": "Value"

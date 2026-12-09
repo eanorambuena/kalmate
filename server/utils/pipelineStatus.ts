@@ -9,6 +9,7 @@ export function pipelineErrorStatus(code: EngineErrorCode): number {
     case 'aiNotConfigured': return 503
     case 'aiRateLimited':
     case 'aiRateLimitedWait': return 429
+    case 'aiQuotaReached': return 429
     case 'describePipeline':
     case 'queryTooLong': return 400
     default: return 502
