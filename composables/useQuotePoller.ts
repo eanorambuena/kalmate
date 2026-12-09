@@ -11,12 +11,11 @@ export function useQuotePoller(
   const pending = ref(true)
   const error = ref<string | null>(null)
   let intervalId: ReturnType<typeof setInterval> | null = null
-  let visibilityHandler: (() => void) | null = null
 
   async function fetchQuotes() {
     try {
       const symbols = getAllMarketSymbols(markets)
-      const result = await $fetch(`/api/quote?symbols=${symbols.join(',')}`)
+      const result = await $fetch('/api/quote', { query: { symbols: symbols.join(',') } })
       categories.value = distributeQuotes(result, markets)
       error.value = null
     } catch (e: any) {
@@ -30,16 +29,13 @@ export function useQuotePoller(
     stopPolling()
     fetchQuotes()
     intervalId = setInterval(fetchQuotes, intervalMs)
-    if (typeof document !== 'undefined') {
-      visibilityHandler = () => {
-        if (document.hidden) {
-          stopPolling()
-        } else {
-          startPolling()
-        }
-      }
-      document.addEventListener('visibilitychange', visibilityHandler)
-    }
+  }
+
+  // Registered once per mount: re-registering inside startPolling() made
+  // listeners multiply on every tab switch.
+  function onVisibilityChange() {
+    if (document.hidden) stopPolling()
+    else startPolling()
   }
 
   function stopPolling() {
@@ -49,12 +45,13 @@ export function useQuotePoller(
     }
   }
 
-  onMounted(startPolling)
+  onMounted(() => {
+    startPolling()
+    document.addEventListener('visibilitychange', onVisibilityChange)
+  })
   onUnmounted(() => {
     stopPolling()
-    if (visibilityHandler && typeof document !== 'undefined') {
-      document.removeEventListener('visibilitychange', visibilityHandler)
-    }
+    document.removeEventListener('visibilitychange', onVisibilityChange)
   })
 
   return { categories, pending, error, refresh: fetchQuotes }
