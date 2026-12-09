@@ -60,10 +60,9 @@ describe('landing assets and markup', () => {
     }
   })
 
-  it('marks the currency toggle buttons with aria-pressed and derives the footer year', () => {
+  it('drops the misleading currency toggle and derives the footer year', () => {
     const footer = read('components/AppFooter.vue')
-    assert.match(footer, /:aria-pressed="currency === 'CLP'"/)
-    assert.match(footer, /:aria-pressed="currency === 'USD'"/)
+    assert.doesNotMatch(footer, /setCurrency|aria-pressed="currency/)
     assert.match(footer, /new Date\(\)\.getFullYear\(\)/)
   })
 

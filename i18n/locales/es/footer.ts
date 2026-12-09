@@ -12,7 +12,6 @@ export default {
   "disclaimer": "Descargo de responsabilidad",
   "data": "Datos: Yahoo Finance",
   "deploy": "Despliegue: Cloudflare Pages",
-  "currency": "Moneda:",
   "license": "Código abierto bajo licencia MIT.",
   "budaLabel": "Dona con Buda (cripto en Chile)",
   "fintualLabel": "Apoya Kalmate con el referido de Fintual",

@@ -16,10 +16,9 @@ export default {
     "FVX": "EE. UU. 5A",
     "IRX": "EE. UU. 3M"
   },
-  "dataAria": "Datos de mercado: {title}",
+  "pageTitle": "Resumen del mercado",
+  "staleQuotes": "No se pudieron actualizar las cotizaciones; las cifras de abajo pueden estar desactualizadas.",
   "quotesAria": "Cotizaciones: {title}",
-  "changeAria": "Variación: {v}",
-  "pctAria": "Variación porcentual: {v}",
   "indicesTitle": "ÍNDICES DE MERCADO",
   "indicesAria": "Índices de mercado",
   "up": "sube",

@@ -7,7 +7,7 @@ test('alerts.create: filling the form creates an alert', async ({ page, api }) =
   await expect(page.getByText('No alerts configured.')).toBeVisible()
   await page.locator('#alert-symbol').fill('AAPL')
   await page.getByRole('form').getByRole('combobox').selectOption('below')
-  await page.getByPlaceholder('TARGET $').fill('150')
+  await page.getByPlaceholder('TARGET PRICE').fill('150')
   await page.getByRole('button', { name: 'CREATE' }).click()
   await expect(page.getByText('Alert created')).toBeVisible()
   await expect(page.getByText('< $150.00')).toBeVisible()

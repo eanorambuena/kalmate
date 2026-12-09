@@ -85,15 +85,6 @@ test('footer.links: the footer links reach the info and legal pages', async ({ p
   }
 })
 
-test('footer.currency: the CLP/USD toggle changes how prices are formatted and is remembered', async ({ page }) => {
-  await open(page, '/terminal/stock/AAPL')
-  await expect(page.getByText('$', { exact: false }).first()).toBeVisible()
-  await page.getByRole('button', { name: 'CLP', exact: true }).click()
-  expect(await page.evaluate(() => localStorage.getItem('kalmate-currency'))).toBe('CLP')
-  await page.getByRole('button', { name: 'USD', exact: true }).click()
-  expect(await page.evaluate(() => localStorage.getItem('kalmate-currency'))).toBe('USD')
-})
-
 test('footer.fintual-modal: the Fintual referral button opens and closes its modal', async ({ page }) => {
   await open(page, '/terminal')
   await page.getByRole('button', { name: /Fintual/ }).click()

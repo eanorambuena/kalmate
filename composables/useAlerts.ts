@@ -1,5 +1,6 @@
 import type { AlertCondition } from '~/utils/types'
 import { useCurrency } from '~/composables/useCurrency'
+import { inferCurrency } from '~/utils/yahoo'
 
 export function useAlerts() {
   const { t } = useI18n()
@@ -36,8 +37,8 @@ export function useAlerts() {
                   body: t('alerts.notification.body', {
                     symbol: a.symbol,
                     op: a.type === 'above' ? '>' : '<',
-                    target: formatPrice(a.targetPrice),
-                    price: formatPrice(triggered.currentPrice),
+                    target: formatPrice(a.targetPrice, inferCurrency(a.symbol) ?? 'USD'),
+                    price: formatPrice(triggered.currentPrice, inferCurrency(a.symbol) ?? 'USD'),
                   }),
                 })
                 setTimeout(() => notification.close(), 5000)

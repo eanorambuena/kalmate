@@ -1,4 +1,5 @@
 export default {
+  "loadFailed": "The Kalman analysis could not be loaded.",
   "title": "Kalman Analysis",
   "vsTrend": "Vs. trend",
   "disclaimer": "Descriptive analysis, not investment advice.",

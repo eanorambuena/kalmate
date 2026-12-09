@@ -64,6 +64,7 @@ English UI text, because the suite runs in English.
 | `help.stock` | `e2e/help.spec.ts` | the quote, Kalman and fundamentals "how to read it" hints open and explain the terms |
 | `help.pages` | `e2e/help.spec.ts` | portfolio and alerts explain what the page is for |
 | `help.mobile` | `e2e/help.spec.ts` | an opened hint fits a 375px screen without horizontal scroll |
+| `stock.currency` | `e2e/stock.spec.ts` | a Santiago listing shows its price in CLP |
 
 ### Search
 
@@ -206,7 +207,6 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `nav.mobile-tabs` | `e2e/navigation.spec.ts` | at 390px the bottom tab bar navigates and the desktop nav is hidden |
 | `nav.mobile-menu` | `e2e/navigation.spec.ts` | the hamburger opens a slide-out with every link and the language switcher |
 | `footer.links` | `e2e/navigation.spec.ts` | the footer links reach the info and legal pages |
-| `footer.currency` | `e2e/navigation.spec.ts` | the CLP/USD toggle changes how prices are formatted and is remembered |
 | `footer.fintual-modal` | `e2e/navigation.spec.ts` | the Fintual referral button opens and closes its modal |
 
 ### Language switching

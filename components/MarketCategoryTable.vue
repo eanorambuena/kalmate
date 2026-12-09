@@ -24,17 +24,17 @@ const fixedDigits = computed<number | null>(() => {
 /** While loading a missing value is pending ("..."); after that it is simply unavailable. */
 const missing = computed(() => (props.loading ? '...' : '-'))
 
-function priceText(price: number | null | undefined): string {
+function priceText(price: number | null | undefined, currency?: string | null): string {
   if (typeof price !== 'number') return missing.value
   const digits = fixedDigits.value
-  if (digits === null) return formatPrice(price)
+  if (digits === null) return formatPrice(price, currency)
   return fmtFixed(price, locale.value, digits) + (props.title === 'BONDS' ? '%' : '')
 }
 
-function changeText(change: number | null | undefined): string {
+function changeText(change: number | null | undefined, currency?: string | null): string {
   if (typeof change !== 'number') return missing.value
   const digits = fixedDigits.value
-  return digits === null ? formatChange(change) : fmtSigned(change, locale.value, digits)
+  return digits === null ? formatChange(change, currency) : fmtSigned(change, locale.value, digits)
 }
 
 function percentText(pct: number | null | undefined): string {
@@ -44,11 +44,12 @@ function percentText(pct: number | null | undefined): string {
 
 <template>
   <div>
-    <div class="text-xs text-[#ccc] mb-2 tracking-wider font-sans flex items-center gap-2" :aria-label="$t('markets.dataAria', { title: $t(`markets.${title}`) })">
+    <h2 class="text-xs text-[#ccc] mb-2 tracking-wider font-sans font-normal flex items-center gap-2">
       <span>{{ $t(`markets.${title}`) }}</span>
-      <span v-if="loading" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" :aria-label="$t('common.updating')" />
-    </div>
-    <div v-if="loading && items.length === 0" class="bg-[#111] border border-[#2a2a2a] rounded-xl overflow-hidden" :aria-label="$t('common.loading')">
+      <span v-if="loading" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" aria-hidden="true" />
+      <span v-if="loading" class="sr-only">{{ $t('common.updating') }}</span>
+    </h2>
+    <div v-if="loading && items.length === 0" role="status" class="bg-[#111] border border-[#2a2a2a] rounded-xl overflow-hidden" :aria-label="$t('common.loading')">
       <div class="p-3 space-y-2">
         <div v-for="i in 4" :key="i" class="flex items-center gap-3">
           <div class="skeleton h-4 w-16" />
@@ -60,7 +61,7 @@ function percentText(pct: number | null | undefined): string {
       </div>
     </div>
     <div v-else class="bg-[#111] border border-[#2a2a2a] rounded-xl overflow-hidden card-hover">
-      <table class="w-full text-sm" :aria-label="$t('markets.quotesAria', { title: $t(`markets.${title}`) })" role="table">
+      <table class="w-full text-sm" :aria-label="$t('markets.quotesAria', { title: $t(`markets.${title}`) })">
         <thead>
           <tr class="border-b border-[#2a2a2a] text-[#ccc] text-xs">
             <th scope="col" class="text-left px-3 py-2.5 font-sans">{{ $t('table.symbol') }}</th>
@@ -87,20 +88,18 @@ function percentText(pct: number | null | undefined): string {
               </NuxtLink>
             </td>
             <td class="px-3 py-2.5 text-[#bbb] text-xs hidden sm:table-cell font-sans truncate max-w-[160px]">{{ instrumentName(item.symbol, item.name) }}</td>
-            <td class="px-3 py-2.5 text-right font-mono font-medium" :aria-label="$t('screener.opt.price')">
-              {{ priceText(item.price) }}
+            <td class="px-3 py-2.5 text-right font-mono font-medium">
+              {{ priceText(item.price, item.currency) }}
             </td>
             <td
               class="px-3 py-2.5 text-right font-mono font-medium"
               :class="typeof item.change !== 'number' ? 'text-[#888]' : item.change >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
-              :aria-label="$t('markets.changeAria', { v: changeText(item.change) })"
             >
-              <span :class="{ 'animate-count-up': typeof item.change === 'number' }">{{ changeText(item.change) }}</span>
+              <span :class="{ 'animate-count-up': typeof item.change === 'number' }">{{ changeText(item.change, item.currency) }}</span>
             </td>
             <td
               class="px-3 py-2.5 text-right font-mono font-medium hidden sm:table-cell"
               :class="typeof item.changePercent !== 'number' ? 'text-[#888]' : item.changePercent >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
-              :aria-label="$t('markets.pctAria', { v: percentText(item.changePercent) })"
             >
               {{ percentText(item.changePercent) }}
             </td>

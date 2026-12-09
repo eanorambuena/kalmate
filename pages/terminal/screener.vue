@@ -318,7 +318,7 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
 
 <template>
   <div class="font-sans">
-    <div class="text-xs text-[#ccc] mb-1 tracking-wider">{{ $t('nav.screener') }}</div>
+    <h1 class="text-xs text-[#ccc] mb-1 tracking-wider font-normal">{{ $t('nav.screener') }}</h1>
     <p class="text-xs text-[#999] mb-3 max-w-2xl">{{ $t('screener.intro') }}</p>
 
     <!-- Presets -->

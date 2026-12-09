@@ -3,20 +3,29 @@ import type { QuoteData, HistoryData } from '~/utils/types'
 import KalmanAnalysis from '../../../components/KalmanAnalysis.vue'
 import { useCurrency } from '~/composables/useCurrency'
 import { isValidSymbol } from '~/utils/symbolPattern'
-import { fmtNumber, fmtBillions, fmtFixed, fmtDate, currencySymbol } from '~/utils/format'
+import { fmtNumber, fmtFixed, fmtDate, fmtCompactAmount, currencySymbol } from '~/utils/format'
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
 const { locale, t } = useI18n()
+const { isPro } = usePlan()
 
 const route = useRoute()
-const symbol = route.params.symbol as string
-useHead({ title: `${symbol} | Kalmate` })
+/** Reactive: navigating from one stock to another (e.g. via search) reuses this page instance. */
+const symbol = computed(() => String(route.params.symbol ?? ''))
+const validSymbol = computed(() => isValidSymbol(symbol.value))
+useHead(() => ({ title: `${symbol.value} | Kalmate` }))
+
+type Range = '1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y'
+const RANGES: readonly Range[] = ['1d', '5d', '1mo', '3mo', '6mo', '1y']
 
 const quote = ref<QuoteData | null>(null)
+/** 'notFound' hides the page (unknown symbol); 'failed' only replaces the quote card with a retry. */
+const quoteState = ref<'loading' | 'ok' | 'notFound' | 'failed'>('loading')
 const history = ref<HistoryData[]>([])
-const range = ref<'1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y'>('1mo')
-const loading = ref(true)
-const error = ref(false)
-const historyCache = ref<Record<string, HistoryData[]>>({})
+const historyState = ref<'loading' | 'ok' | 'failed'>('loading')
+const range = ref<Range>('1mo')
+const historyCache = new Map<string, HistoryData[]>()
+/** Bumped on every history request and symbol change; older responses are ignored. */
+let historyToken = 0
 
 /** Subset of /api/fundamentals (FundamentalsSnapshot). Amounts are USD. */
 interface Fundamentals {
@@ -33,56 +42,36 @@ interface Fundamentals {
 }
 const fundamentals = ref<Fundamentals | null>(null)
 
+function statusOf(err: unknown): number | undefined {
+  const e = err as { statusCode?: number; status?: number; response?: { status?: number } } | null
+  return e?.statusCode ?? e?.status ?? e?.response?.status
+}
+
 /** Optional panel: on any error the panel is simply not rendered. */
-async function fetchFundamentals() {
+async function fetchFundamentals(sym: string) {
   try {
-    fundamentals.value = await $fetch<Fundamentals>('/api/fundamentals', { query: { symbol } })
+    const f = await $fetch<Fundamentals>('/api/fundamentals', { query: { symbol: sym } })
+    if (sym === symbol.value) fundamentals.value = f
   } catch {
-    fundamentals.value = null
+    if (sym === symbol.value) fundamentals.value = null
   }
 }
 
-function fmtUsd(v: number | null | undefined, digits = 2): string {
-  if (v == null || !Number.isFinite(v)) return '-'
-  const sign = v < 0 ? '-' : ''
-  return sign + currencySymbol('USD', locale.value) + fmtFixed(Math.abs(v), locale.value, digits)
-}
-
-/** Large USD amounts in billions ("$1.25B"), smaller ones in whole dollars. */
-function fmtUsdAmount(v: number | null | undefined): string {
-  if (v == null || !Number.isFinite(v)) return '-'
-  const sign = v < 0 ? '-' : ''
-  const abs = Math.abs(v)
-  return sign + (abs >= 1e9 ? fmtBillions(abs, locale.value, 2) : fmtUsd(abs, 0))
-}
-
-const fundamentalMetrics = computed(() => {
-  const f = fundamentals.value
-  if (!f) return []
-  return [
-    { key: 'eps', label: t('stock.eps'), value: fmtUsd(f.eps) },
-    { key: 'bvps', label: t('stock.bookValuePerShare'), value: fmtUsd(f.bookValuePerShare) },
-    { key: 'fcfps', label: t('stock.freeCashFlowPerShare'), value: fmtUsd(f.freeCashFlowPerShare) },
-    { key: 'netIncome', label: t('stock.netIncome'), value: fmtUsdAmount(f.netIncome) },
-    { key: 'fcf', label: t('stock.freeCashFlow'), value: fmtUsdAmount(f.freeCashFlow) },
-    { key: 'ocf', label: t('stock.operatingCashFlow'), value: fmtUsdAmount(f.operatingCashFlow) },
-    { key: 'equity', label: t('stock.equity'), value: fmtUsdAmount(f.equity) },
-    { key: 'shares', label: t('stock.shares'), value: f.shares != null ? fmtNumber(f.shares, locale.value) : '-' },
-    { key: 'coverage', label: t('stock.coverage'), value: fmtNumber(f.coverage * 100, locale.value, 0) + '%' },
-  ]
-})
-
-async function fetchQuote() {
+async function fetchQuote(sym = symbol.value) {
+  quoteState.value = 'loading'
   try {
-    const data = await $fetch('/api/quote', { query: { symbol } })
-    quote.value = data as QuoteData
-  } catch {
-    // The page renders the "unavailable" state; nothing else to report.
-    error.value = true
+    const data = await $fetch<QuoteData>('/api/quote', { query: { symbol: sym } })
+    if (sym !== symbol.value) return
+    quote.value = data
+    quoteState.value = 'ok'
+  } catch (err) {
+    if (sym !== symbol.value) return
+    // Only an unknown symbol hides the page; an outage keeps the chart, analysis and news usable.
+    quoteState.value = statusOf(err) === 404 ? 'notFound' : 'failed'
   }
 }
 
-function intervalForRange(r: string): string {
+function intervalForRange(r: Range): string {
   switch (r) {
     case '1d': return '5m'
     case '5d': return '1h'
@@ -91,153 +80,202 @@ function intervalForRange(r: string): string {
 }
 
 async function fetchHistory() {
-  const key = `${range.value}:${intervalForRange(range.value)}`
-  if (historyCache.value[key]) {
-    history.value = historyCache.value[key]
+  const sym = symbol.value
+  const r = range.value
+  const key = `${sym}:${r}:${intervalForRange(r)}`
+  const token = ++historyToken
+  const cached = historyCache.get(key)
+  if (cached) {
+    history.value = cached
+    historyState.value = 'ok'
     return
   }
+  historyState.value = 'loading'
   try {
-    const data = await $fetch('/api/history', { query: { symbol, range: range.value, interval: intervalForRange(range.value) } })
-    historyCache.value[key] = data as HistoryData[]
-    history.value = data as HistoryData[]
+    const data = await $fetch<HistoryData[]>('/api/history', { query: { symbol: sym, range: r, interval: intervalForRange(r) } })
+    historyCache.set(key, data)
+    if (token !== historyToken) return
+    history.value = data
+    historyState.value = 'ok'
   } catch {
-    // Keep the previous chart; the quote panel still renders.
+    if (token !== historyToken) return
+    historyState.value = 'failed'
   }
 }
 
-onMounted(async () => {
+async function load() {
+  historyToken++
+  quote.value = null
+  fundamentals.value = null
+  history.value = []
   // A malformed symbol (e.g. a typed URL) would only earn three 400s: show the unavailable state directly.
-  if (!isValidSymbol(symbol)) {
-    error.value = true
-    loading.value = false
-    return
-  }
-  loading.value = true
-  void fetchFundamentals()
+  if (!validSymbol.value) return
+  void fetchFundamentals(symbol.value)
   await Promise.all([fetchQuote(), fetchHistory()])
-  loading.value = false
+}
+
+onMounted(load)
+watch(symbol, load)
+watch(range, fetchHistory)
+
+const loading = computed(() => validSymbol.value && quoteState.value === 'loading' && !quote.value && historyState.value === 'loading')
+const unavailable = computed(() => !validSymbol.value || quoteState.value === 'notFound')
+
+const ccy = computed(() => quote.value?.currency ?? null)
+const changeClass = computed(() => {
+  const c = quote.value?.regularMarketChange
+  return c == null ? 'text-[#888]' : c >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'
 })
 
-watch(range, () => {
-  fetchHistory()
+const quoteStats = computed(() => {
+  const q = quote.value
+  if (!q) return []
+  return [
+    { key: 'open', label: t('stock.open'), value: formatPrice(q.regularMarketOpen, ccy.value) },
+    { key: 'high', label: t('stock.high'), value: formatPrice(q.regularMarketDayHigh, ccy.value) },
+    { key: 'low', label: t('stock.low'), value: formatPrice(q.regularMarketDayLow, ccy.value) },
+    { key: 'prev', label: t('stock.prevClose'), value: formatPrice(q.regularMarketPreviousClose, ccy.value) },
+    { key: 'volume', label: t('stock.volume'), value: q.regularMarketVolume != null ? fmtNumber(q.regularMarketVolume, locale.value) : '-' },
+    { key: 'cap', label: t('stock.mktCap'), value: q.marketCap ? fmtCompactAmount(q.marketCap, locale.value, ccy.value) : '-' },
+    { key: 'high52', label: t('stock.high52'), value: formatPrice(q.fiftyTwoWeekHigh, ccy.value) },
+    { key: 'low52', label: t('stock.low52'), value: formatPrice(q.fiftyTwoWeekLow, ccy.value) },
+  ]
+})
+
+function fmtUsd(v: number | null | undefined, digits = 2): string {
+  if (v == null || !Number.isFinite(v)) return '-'
+  const sign = v < 0 ? '-' : ''
+  return sign + currencySymbol('USD', locale.value) + fmtFixed(Math.abs(v), locale.value, digits)
+}
+
+const fundamentalMetrics = computed(() => {
+  const f = fundamentals.value
+  if (!f) return []
+  const amount = (v: number | null) => fmtCompactAmount(v, locale.value, 'USD')
+  return [
+    { key: 'eps', label: t('stock.eps'), value: fmtUsd(f.eps) },
+    { key: 'bvps', label: t('stock.bookValuePerShare'), value: fmtUsd(f.bookValuePerShare) },
+    { key: 'fcfps', label: t('stock.freeCashFlowPerShare'), value: fmtUsd(f.freeCashFlowPerShare) },
+    { key: 'netIncome', label: t('stock.netIncome'), value: amount(f.netIncome) },
+    { key: 'fcf', label: t('stock.freeCashFlow'), value: amount(f.freeCashFlow) },
+    { key: 'ocf', label: t('stock.operatingCashFlow'), value: amount(f.operatingCashFlow) },
+    { key: 'equity', label: t('stock.equity'), value: amount(f.equity) },
+    { key: 'shares', label: t('stock.shares'), value: f.shares != null ? fmtNumber(f.shares, locale.value) : '-' },
+    { key: 'coverage', label: t('stock.coverage'), value: fmtNumber(f.coverage * 100, locale.value, 0) + '%' },
+  ]
 })
 </script>
 
 <template>
-  <div v-if="loading" class="text-center text-[#ccc] py-20 text-sm animate-pulse-slow">
-        {{ $t('stock.loading') }}
+  <div v-if="unavailable" class="text-center py-20">
+    <h1 class="text-[#ff1744] font-bold mb-2 text-base">{{ $t('stock.unavailable') }}</h1>
+    <p class="text-[#ccc] text-xs mb-4">{{ $t('stock.unavailableBody', { symbol }) }}</p>
+    <p class="text-[#aaa] text-xs mb-4">{{ $t('stock.searchHint') }}</p>
+    <NuxtLink to="/terminal" class="text-[#00c853] hover:underline text-sm font-sans">{{ $t('common.backToTerminal') }}</NuxtLink>
+  </div>
+  <div v-else-if="loading" role="status" class="text-center text-[#ccc] py-20 text-sm animate-pulse-slow">
+    <h1 class="sr-only">{{ symbol }}</h1>
+    {{ $t('stock.loading') }}
+  </div>
+  <template v-else>
+    <section v-if="quote" class="bg-[#111] border border-[#333] rounded p-4 mb-4" :aria-labelledby="'stock-heading'">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h1 id="stock-heading" class="text-2xl font-bold font-mono text-[#00c853]">{{ symbol }}</h1>
+          <div v-if="quote.shortName" class="text-sm text-[#bbb] font-sans">{{ quote.shortName }}</div>
+          <div class="text-[10px] text-[#888] font-sans mt-0.5" data-testid="stock-quote-meta">
+            <span v-if="quote.exchangeName">{{ quote.exchangeName }} · </span>{{ ccy ? $t('stock.pricesIn', { currency: ccy }) : $t('stock.currencyUnknown') }}
+          </div>
+        </div>
+        <div class="text-right" aria-live="polite" aria-atomic="true">
+          <div class="text-3xl font-bold font-mono">
+            <span class="sr-only">{{ $t('stock.currentPrice') }}: </span>{{ formatPrice(quote.regularMarketPrice, ccy) }}
+          </div>
+          <div class="text-sm font-mono" :class="changeClass">
+            <span class="sr-only">{{ $t('stock.change') }}: </span>{{ formatChange(quote.regularMarketChange, ccy) }}
+            ({{ formatChangePercent(quote.regularMarketChangePercent) }})
+          </div>
+        </div>
       </div>
-      <div v-else-if="error" class="text-center py-20">
-        <div class="text-[#ff1744] font-bold mb-2">{{ $t('stock.unavailable') }}</div>
-        <div class="text-[#ccc] text-xs">{{ $t('stock.unavailableBody', { symbol }) }}</div>
+
+      <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 text-xs">
+        <div v-for="s in quoteStats" :key="s.key" class="flex gap-1">
+          <dt class="text-[#ccc] font-sans">{{ s.label }}:</dt>
+          <dd class="text-white font-mono">{{ s.value }}</dd>
+        </div>
+      </dl>
+      <HelpHint topic="quote" />
+    </section>
+    <section v-else class="bg-[#111] border border-[#333] rounded p-4 mb-4" aria-labelledby="stock-heading">
+      <h1 id="stock-heading" class="text-2xl font-bold font-mono text-[#00c853]">{{ symbol }}</h1>
+      <div v-if="quoteState === 'failed'" role="alert" class="text-[#aaa] text-xs mt-2" data-testid="stock-quote-error">
+        {{ $t('stock.quoteFailed') }}
+        <button type="button" class="ml-2 underline text-[#2979ff] hover:text-white" @click="fetchQuote()">{{ $t('common.retry') }}</button>
       </div>
-      <template v-else>
-        <div v-if="quote" class="bg-[#111] border border-[#333] rounded p-4 mb-4" aria-live="polite" :aria-label="$t('stock.quoteAria')">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h1 class="text-2xl font-bold font-mono text-[#00c853]">{{ symbol }}</h1>
-              <div v-if="quote.shortName" class="text-sm text-[#bbb] font-sans">{{ quote.shortName }}</div>
-            </div>
-            <div class="text-right" :aria-label="$t('stock.priceAria')">
-              <div class="text-3xl font-bold font-mono" :aria-label="$t('stock.currentAria', { v: formatPrice(quote.regularMarketPrice) })">{{ formatPrice(quote.regularMarketPrice) }}</div>
-              <div
-                class="text-sm font-mono"
-                :class="quote.regularMarketChange == null ? 'text-[#888]' : quote.regularMarketChange >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
-                :aria-label="$t('markets.changeAria', { v: `${formatChange(quote.regularMarketChange)} (${formatChangePercent(quote.regularMarketChangePercent)})` })"
-              >
-                {{ formatChange(quote.regularMarketChange) }}
-                ({{ formatChangePercent(quote.regularMarketChangePercent) }})
-              </div>
-            </div>
-          </div>
+      <div v-else role="status" class="text-[#aaa] text-xs mt-2">{{ $t('stock.loading') }}</div>
+    </section>
 
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 text-xs">
-            <div>
-              <span class="text-[#ccc] font-sans">{{ $t('stock.open') }}: </span>
-              <span class="text-white font-mono">{{ formatPrice(quote.regularMarketOpen) }}</span>
-            </div>
-            <div>
-              <span class="text-[#ccc] font-sans">{{ $t('stock.high') }}: </span>
-              <span class="text-white font-mono">{{ formatPrice(quote.regularMarketDayHigh) }}</span>
-            </div>
-            <div>
-              <span class="text-[#ccc] font-sans">{{ $t('stock.low') }}: </span>
-              <span class="text-white font-mono">{{ formatPrice(quote.regularMarketDayLow) }}</span>
-            </div>
-            <div>
-              <span class="text-[#ccc] font-sans">{{ $t('stock.prevClose') }}: </span>
-              <span class="text-white font-mono">{{ formatPrice(quote.regularMarketPreviousClose) }}</span>
-            </div>
-            <div>
-              <span class="text-[#ccc] font-sans">{{ $t('stock.volume') }}: </span>
-              <span class="text-white font-mono">{{ quote.regularMarketVolume != null ? fmtNumber(quote.regularMarketVolume, locale) : '-' }}</span>
-            </div>
-            <div>
-              <span class="text-[#ccc] font-sans">{{ $t('stock.mktCap') }}: </span>
-              <span class="text-white font-mono">{{ quote.marketCap ? fmtBillions(quote.marketCap, locale, 2) : '-' }}</span>
-            </div>
-            <div>
-              <span class="text-[#ccc] font-sans">{{ $t('stock.high52') }}: </span>
-              <span class="text-white font-mono">{{ formatPrice(quote.fiftyTwoWeekHigh) }}</span>
-            </div>
-            <div>
-              <span class="text-[#ccc] font-sans">{{ $t('stock.low52') }}: </span>
-              <span class="text-white font-mono">{{ formatPrice(quote.fiftyTwoWeekLow) }}</span>
-            </div>
-          </div>
-          <HelpHint topic="quote" />
-        </div>
+    <section class="bg-[#111] border border-[#333] rounded p-4" :aria-label="$t('stock.chartSection')">
+      <div class="flex flex-wrap items-center gap-2 mb-4" role="group" :aria-label="$t('stock.rangeAria')">
+        <button
+          v-for="r in RANGES"
+          :key="r"
+          type="button"
+          class="px-2 py-1 min-w-[2.25rem] min-h-[1.75rem] text-xs rounded transition-colors font-sans"
+          :class="range === r
+            ? 'bg-[#00c853] text-black font-bold'
+            : 'bg-[#1a1a1a] text-[#bbb] hover:text-white'"
+          :aria-pressed="range === r"
+          @click="range = r"
+        >
+          {{ $t(`stock.ranges.${r}.short`) }}<span class="sr-only"> ({{ $t(`stock.ranges.${r}.long`) }})</span>
+        </button>
+      </div>
+      <div v-if="historyState === 'failed'" role="alert" class="h-[400px] flex flex-col items-center justify-center gap-2 text-[#ccc] text-sm" data-testid="stock-history-error">
+        {{ $t('stock.historyFailed') }}
+        <button type="button" class="underline text-[#2979ff] hover:text-white text-xs" @click="fetchHistory()">{{ $t('common.retry') }}</button>
+      </div>
+      <div v-else-if="history.length > 0" :aria-busy="historyState === 'loading'">
+        <ClientOnly><StockChart :data="history" /></ClientOnly>
+      </div>
+      <div v-else-if="historyState === 'loading'" role="status" class="h-[400px] flex items-center justify-center text-[#ccc] text-sm animate-pulse-slow">
+        {{ $t('common.loading') }}
+      </div>
+      <div v-else class="h-[400px] flex items-center justify-center text-[#ccc] text-sm">
+        {{ $t('stock.noChart') }}
+      </div>
+    </section>
 
-        <div class="bg-[#111] border border-[#333] rounded p-4">
-          <div class="flex items-center gap-2 mb-4" role="group" :aria-label="$t('stock.rangeAria')">
-            <button
-              v-for="r in (['1d', '5d', '1mo', '3mo', '6mo', '1y'] as const)"
-              :key="r"
-              class="px-2 py-1 text-xs rounded transition-colors font-sans"
-              :class="range === r
-                ? 'bg-[#00c853] text-black font-bold'
-                : 'bg-[#1a1a1a] text-[#bbb] hover:text-white'"
-              @click="range = r"
-              :aria-pressed="range === r"
-              :aria-label="$t('stock.rangeOne', { r })"
-            >
-              {{ r.toUpperCase() }}
-            </button>
-          </div>
-          <div v-if="history.length > 0">
-            <ClientOnly><StockChart :data="history" /></ClientOnly>
-          </div>
-          <div v-else class="h-[400px] flex items-center justify-center text-[#ccc] text-sm" :aria-label="$t('stock.noChart')">
-            {{ $t('stock.noChart') }}
-          </div>
-        </div>
+    <div class="mt-4">
+      <KalmanAnalysis :symbol="symbol" />
+      <p v-if="!isPro" class="mt-2 text-[11px] text-[#888] font-sans" data-testid="stock-pro-hint">
+        {{ $t('stock.proHint') }}
+        <NuxtLink to="/terminal/pricing" class="text-[#2979ff] hover:underline">{{ $t('stock.proHintLink') }}</NuxtLink>
+      </p>
+    </div>
 
-        <div class="mt-4">
-          <KalmanAnalysis :symbol="symbol" />
-        </div>
+    <div class="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <section
+        v-if="fundamentals"
+        class="bg-[#111] border border-[#333] rounded p-4"
+        data-testid="stock-fundamentals"
+        :aria-label="$t('stock.fundamentalsAria')"
+      >
+        <h2 class="text-xs tracking-wider text-[#ccc] font-sans mb-1">{{ $t('stock.fundamentals') }}</h2>
+        <p class="text-[10px] text-[#888] font-sans mb-3">
+          {{ $t('stock.fundamentalsAsOf', { date: fmtDate(fundamentals.asOf + 'T12:00:00', locale) }) }}.
+          {{ $t('stock.fundamentalsNote') }}
+        </p>
+        <HelpHint topic="fundamentals" />
+        <dl class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
+          <div v-for="m in fundamentalMetrics" :key="m.key">
+            <dt class="text-[#ccc] font-sans">{{ m.label }}</dt>
+            <dd class="text-white font-mono">{{ m.value }}</dd>
+          </div>
+        </dl>
+      </section>
 
-        <div class="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <section
-            v-if="fundamentals"
-            class="bg-[#111] border border-[#333] rounded p-4"
-            data-testid="stock-fundamentals"
-            :aria-label="$t('stock.fundamentalsAria')"
-          >
-            <h2 class="text-xs tracking-wider text-[#ccc] font-sans mb-1">{{ $t('stock.fundamentals') }}</h2>
-            <p class="text-[10px] text-[#888] font-sans mb-3">
-              {{ $t('stock.fundamentalsAsOf', { date: fmtDate(fundamentals.asOf + 'T12:00:00', locale) }) }}.
-              {{ $t('stock.fundamentalsNote') }}
-            </p>
-            <HelpHint topic="fundamentals" />
-            <dl class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
-              <div v-for="m in fundamentalMetrics" :key="m.key">
-                <dt class="text-[#ccc] font-sans">{{ m.label }}</dt>
-                <dd class="text-white font-mono">{{ m.value }}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <NewsFeed :symbol="symbol" :title="$t('stock.news', { symbol })" />
-        </div>
-      </template>
+      <NewsFeed :key="symbol" :symbol="symbol" :title="$t('stock.news', { symbol })" />
+    </div>
+  </template>
 </template>
