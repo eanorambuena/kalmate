@@ -32,6 +32,17 @@ test('stock.unavailable: a failing quote shows the data-unavailable message', as
   await expect(page.getByText(/BAD is not a valid symbol/)).toBeVisible()
 })
 
+test('stock.invalid-symbol: a malformed symbol shows the unavailable message without calling the API', async ({ page, api }) => {
+  const failed: string[] = []
+  page.on('response', r => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`) })
+  await open(page, '/terminal/stock/%3Cx%3E')
+  await expect(page.getByText('Data Unavailable')).toBeVisible()
+  expect(api.callsTo('/api/quote')).toHaveLength(0)
+  expect(api.callsTo('/api/history')).toHaveLength(0)
+  expect(api.callsTo('/api/fundamentals')).toHaveLength(0)
+  expect(failed).toEqual([])
+})
+
 test('stock.fundamentals: the SEC metrics panel and the symbol news feed render for the stock', async ({ page, api }) => {
   await open(page, '/terminal/stock/AAPL')
   const panel = page.getByRole('region', { name: 'Fundamental metrics from SEC filings' })

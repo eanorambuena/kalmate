@@ -13,8 +13,8 @@ export class InputError extends Error {
   }
 }
 
-/** Symbols as Yahoo writes them: letters, digits, `.` (BRK.B, BSANTANDER.SN), `^` (^GSPC), `=` (EURUSD=X), `-` (BTC-USD). */
-export const SYMBOL_PATTERN = /^[A-Z0-9.^=-]{1,15}$/
+import { SYMBOL_PATTERN } from '../../utils/symbolPattern.ts'
+export { SYMBOL_PATTERN }
 export const PRICE_MAX = 1_000_000_000
 
 export const HISTORY_RANGES = ['1d', '5d', '1mo', '3mo', '6mo', '1y', '5y'] as const

@@ -2,6 +2,7 @@
 import type { QuoteData, HistoryData } from '~/utils/types'
 import KalmanAnalysis from '../../../components/KalmanAnalysis.vue'
 import { useCurrency } from '~/composables/useCurrency'
+import { isValidSymbol } from '~/utils/symbolPattern'
 import { fmtNumber, fmtBillions, fmtFixed, fmtDate, currencySymbol } from '~/utils/format'
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
 const { locale, t } = useI18n()
@@ -35,7 +36,7 @@ const fundamentals = ref<Fundamentals | null>(null)
 /** Optional panel: on any error the panel is simply not rendered. */
 async function fetchFundamentals() {
   try {
-    fundamentals.value = await $fetch<Fundamentals>(`/api/fundamentals?symbol=${encodeURIComponent(symbol)}`)
+    fundamentals.value = await $fetch<Fundamentals>('/api/fundamentals', { query: { symbol } })
   } catch {
     fundamentals.value = null
   }
@@ -73,10 +74,10 @@ const fundamentalMetrics = computed(() => {
 
 async function fetchQuote() {
   try {
-    const data = await $fetch(`/api/quote?symbol=${symbol}`)
+    const data = await $fetch('/api/quote', { query: { symbol } })
     quote.value = data as QuoteData
-  } catch (e) {
-    console.error(e)
+  } catch {
+    // The page renders the "unavailable" state; nothing else to report.
     error.value = true
   }
 }
@@ -96,13 +97,21 @@ async function fetchHistory() {
     return
   }
   try {
-    const data = await $fetch(`/api/history?symbol=${symbol}&range=${range.value}&interval=${intervalForRange(range.value)}`)
+    const data = await $fetch('/api/history', { query: { symbol, range: range.value, interval: intervalForRange(range.value) } })
     historyCache.value[key] = data as HistoryData[]
     history.value = data as HistoryData[]
-  } catch (e) { console.error(e) }
+  } catch {
+    // Keep the previous chart; the quote panel still renders.
+  }
 }
 
 onMounted(async () => {
+  // A malformed symbol (e.g. a typed URL) would only earn three 400s: show the unavailable state directly.
+  if (!isValidSymbol(symbol)) {
+    error.value = true
+    loading.value = false
+    return
+  }
   loading.value = true
   void fetchFundamentals()
   await Promise.all([fetchQuote(), fetchHistory()])

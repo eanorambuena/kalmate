@@ -31,7 +31,7 @@ async function fetchQuotes() {
   if (holdings.value.length === 0) return
   try {
     const symbols = holdings.value.map(h => h.symbol).join(',')
-    const data = await $fetch(`/api/quote?symbols=${symbols}`)
+    const data = await $fetch('/api/quote', { query: { symbols } })
     const map: Record<string, QuoteData> = {}
     const arr = Array.isArray(data) ? data : [data]
     arr.forEach((q: any) => { map[q.symbol] = q })

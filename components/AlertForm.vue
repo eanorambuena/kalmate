@@ -28,7 +28,7 @@ async function fetchCurrentPrice() {
   }
   loadingPrice.value = true
   try {
-    const data = await $fetch(`/api/quote?symbol=${symbol.value}`)
+    const data = await $fetch('/api/quote', { query: { symbol: symbol.value } })
     const q = data as { regularMarketPrice: number }
     currentPrice.value = q.regularMarketPrice
     if (!targetPrice.value) {

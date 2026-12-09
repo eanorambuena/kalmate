@@ -109,3 +109,16 @@ describe('pipeline request body', () => {
     assert.equal(codeOf(() => pipelineQuery({ query: 'x'.repeat(PIPELINE_QUERY_MAX + 1) })), 'queryTooLong')
   })
 })
+
+describe('isValidSymbol (client-side guard)', () => {
+  it('accepts what normalizeSymbol accepts and rejects the rest', async () => {
+    const { isValidSymbol } = await import('../utils/symbolPattern.ts')
+    for (const s of ['AAPL', ' brk.b ', '^GSPC', 'EURUSD=X', 'BTC-USD']) {
+      assert.equal(isValidSymbol(s), true, s)
+      assert.doesNotThrow(() => normalizeSymbol(s))
+    }
+    for (const s of ['', '<x>', 'A B', 'TOOLONGSYMBOL1234', 'a/b']) {
+      assert.equal(isValidSymbol(s), false, s)
+    }
+  })
+})
