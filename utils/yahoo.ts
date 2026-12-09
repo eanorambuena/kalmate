@@ -73,9 +73,13 @@ export async function getQuote(symbol: string): Promise<QuoteData> {
 
 const QUOTE_BATCH = 6
 export const MAX_QUOTE_SYMBOLS = 40
-const MAX_RETRIES = 10
+/** Total retries shared by one getQuotes call (not per symbol), so subrequests stay bounded. */
+const MAX_RETRIES = 5
 
-/** Quotes in batches of QUOTE_BATCH with one retry each, so Yahoo is not hit with dozens of parallel calls. */
+/**
+ * Quotes in batches of QUOTE_BATCH, so Yahoo is not hit with dozens of parallel calls.
+ * A symbol that fails transiently is retried once, while the shared MAX_RETRIES budget lasts.
+ */
 export async function getQuotes(symbols: string[]): Promise<QuoteData[]> {
   let retries = MAX_RETRIES
   const failures: unknown[] = []
