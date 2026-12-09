@@ -10,6 +10,9 @@ export default {
   "counts": "{nodes} nodes, {edges} connections",
   "tryOne": "Try one:",
   "disclaimer": "Builds charts of descriptive indicators. Not investment advice.",
+  "quotaFree": "Free accounts get {free} AI generations a day; Pro gets {pro}.",
+  "quotaPro": "You have reached today's Pro AI limit. It resets at 00:00 UTC.",
+  "seePlans": "See Pro plans",
   "rateLimitedFallback": "The AI is busy, so the basic builder made this pipeline. AI is available again in about {seconds} s.",
   "nextStep": "it runs automatically on the canvas",
   "inputLabel": "Describe the pipeline to build"

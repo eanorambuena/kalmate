@@ -69,14 +69,26 @@ describe('pro gate on POST /api/pipeline/run', () => {
   it('free caller + pro node: 403 PRO_REQUIRED listing the node, and the runner is never invoked', async () => {
     const services = market(async () => { throw new Error('market must not be called') })
     const d = deps('free', services)
-    const out = await runPipelineRequest(indicatorGraph('GATEA'), d.run as any)
+    const out = await runPipelineRequest(proGraph('GATEA'), d.run as any)
     assert.equal(out.status, 403)
-    assert.deepEqual(out.data, { code: 'PRO_REQUIRED', nodes: ['smaIndicator', 'emaIndicator', 'rsiIndicator'] })
+    assert.deepEqual(out.data, { code: 'PRO_REQUIRED', nodes: ['forecastNode'] })
     assert.equal(d.executed(), 0)
     assert.equal(d.touched(), 0)
   })
 
-  it('pro caller + pro node: 200 with SMA, EMA and RSI matching hand-computed fixtures', async () => {
+  it('SMA, EMA and RSI are Free: a free caller runs them', async () => {
+    const services = market(async () => closes([10, 11, 12, 13, 14]))
+    const out = await runPipelineRequest(indicatorGraph('FREESMA'), deps('free', services).run as any)
+    assert.equal(out.status, 200)
+    if (out.status !== 200) return
+    assert.deepEqual(out.body.results.sma.smaSeries.map((p: any) => p.value), [11, 12, 13])
+  })
+
+  it('the only Pro node is the Forecast node', () => {
+    assert.deepEqual(PRO_TYPES, ['forecastNode'])
+  })
+
+  it('pro caller: 200 with SMA, EMA and RSI matching hand-computed fixtures', async () => {
     const services = market(async () => closes([10, 11, 12, 13, 14]))
     const out = await runPipelineRequest(indicatorGraph('FIXA'), deps('pro', services).run as any)
     assert.equal(out.status, 200)
@@ -122,12 +134,12 @@ describe('pro gate on POST /api/pipeline/run', () => {
     const services = market(async () => closes([1, 2, 3, 4, 5]))
     const asFree = await sessionPlan(cookie, db.kv, db)
     assert.equal(asFree.plan, 'free')
-    assert.equal((await runPipelineRequest(indicatorGraph('ACCTA'), deps(asFree.plan, services).run as any)).status, 403)
+    assert.equal((await runPipelineRequest(proGraph('ACCTA'), deps(asFree.plan, services).run as any)).status, 403)
 
     await setUserPlan(db, user.id, 'pro')
     const asPro = await sessionPlan(cookie, db.kv, db)
     assert.equal(asPro.plan, 'pro')
-    assert.equal((await runPipelineRequest(indicatorGraph('ACCTB'), deps(asPro.plan, services).run as any)).status, 200)
+    assert.equal((await runPipelineRequest(proGraph('ACCTB'), deps(asPro.plan, services).run as any)).status, 200)
   })
 
   it('a free graph (no pro nodes) runs for a free caller', async () => {
@@ -388,9 +400,9 @@ describe('request hardening', () => {
   })
 
   it('the Pro refusal message comes from the engine text table, not a hard-coded English string', async () => {
-    const out = await runPipelineRequest(indicatorGraph('MSGA'), deps('free', market(async () => closes([1]))).run as any)
+    const out = await runPipelineRequest(proGraph('MSGA'), deps('free', market(async () => closes([1]))).run as any)
     assert.equal(out.status, 403)
-    assert.equal(out.message, 'This node needs the Pro plan: smaIndicator, emaIndicator, rsiIndicator')
+    assert.equal(out.message, 'This node needs the Pro plan: forecastNode')
   })
 
   it('a depth error reports the depth limit, not the list limit', async () => {

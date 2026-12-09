@@ -3,6 +3,7 @@ import { canonicalUrl } from '../../utils/seo'
 import { fmtCurrencyCode } from '../../utils/format'
 import { supportMethods } from '../../utils/billing/checkout'
 import { trackStep } from '../../composables/useFunnel'
+import { PLAN_LIMITS } from '../../utils/billing/plans'
 import { BillingError, useBilling, type BillingFailure, type BillingProviderName } from '../../composables/useBilling'
 
 const PRICING_PATH = '/terminal/pricing'
@@ -126,16 +127,22 @@ const otherMethods = computed(() => supportMethods.map(m => ({
   actionLabel: t(`pricing.methods.${m.id}.action`),
 })))
 
-const features = computed(() => [
-  { free: true, pro: true, label: t('pricing.features.f0') },
-  { free: true, pro: true, label: t('pricing.features.f1') },
-  { free: false, pro: true, label: t('pricing.features.f2') },
-  { free: false, pro: true, label: t('pricing.features.f3') },
-  { free: true, pro: true, label: t('pricing.features.f4') },
-  { free: true, pro: true, label: t('pricing.features.f5') },
-  { free: false, pro: true, label: t('pricing.features.f6') },
-  { free: true, pro: true, label: t('pricing.features.f7') },
-])
+// Every row must stay true: numbers come from PLAN_LIMITS, the same values the server and the saver enforce.
+const features = computed(() => {
+  const free = PLAN_LIMITS.free
+  const pro = PLAN_LIMITS.pro
+  return [
+    { free: true, pro: true, label: t('pricing.features.f0') },
+    { free: true, pro: true, label: t('pricing.features.f1') },
+    { free: false, pro: true, label: t('pricing.features.f2') },
+    { free: false, pro: true, label: t('pricing.features.f3') },
+    { free: t('pricing.perDay', { n: free.aiPerDay }), pro: t('pricing.perDay', { n: pro.aiPerDay }), label: t('pricing.features.f4') },
+    { free: String(free.savedPipelines), pro: pro.savedPipelines === null ? t('pricing.unlimited') : String(pro.savedPipelines), label: t('pricing.features.f5') },
+    { free: true, pro: true, label: t('pricing.features.f6') },
+    { free: true, pro: true, label: t('pricing.features.f7') },
+    { free: true, pro: true, label: t('pricing.features.f8') },
+  ] as Array<{ free: boolean | string; pro: boolean | string; label: string }>
+})
 </script>
 
 <template>
@@ -320,11 +327,13 @@ const features = computed(() => [
       <div class="max-w-2xl mx-auto mt-10 bg-[#111] border border-[#222] rounded-2xl p-6">
         <p class="text-white font-bold text-sm mb-4">{{ $t('pricing.comparison') }}</p>
         <div class="space-y-3">
-          <div v-for="f in features" :key="f.label" class="flex items-center justify-between text-sm">
+          <div v-for="f in features" :key="f.label" data-testid="pricing-row" class="flex items-center justify-between gap-3 text-sm">
             <span class="text-[#ccc]">{{ f.label }}</span>
-            <div class="flex items-center gap-4 text-xs">
-              <span :class="f.free ? 'text-[#00c853]' : 'text-[#444]'" role="img" :aria-label="f.free ? $t('pricing.includedIn', { plan: $t('pricing.planFree') }) : $t('pricing.notIncludedIn', { plan: $t('pricing.planFree') })">{{ f.free ? '✓' : '—' }}</span>
-              <span :class="f.pro ? 'text-[#ff69b4]' : 'text-[#444]'" role="img" :aria-label="f.pro ? $t('pricing.includedIn', { plan: $t('pricing.planPro') }) : $t('pricing.notIncludedIn', { plan: $t('pricing.planPro') })">{{ f.pro ? '✓' : '—' }}</span>
+            <div class="flex items-center gap-4 text-xs shrink-0">
+              <template v-for="col in ([['free', 'planFree', 'text-[#00c853]'], ['pro', 'planPro', 'text-[#ff69b4]']] as const)" :key="col[0]">
+                <span v-if="typeof f[col[0]] === 'string'" :class="col[2]" class="font-mono" :aria-label="`${$t(`pricing.${col[1]}`)}: ${f[col[0]]}`">{{ f[col[0]] }}</span>
+                <span v-else :class="f[col[0]] ? col[2] : 'text-[#444]'" role="img" :aria-label="f[col[0]] ? $t('pricing.includedIn', { plan: $t(`pricing.${col[1]}`) }) : $t('pricing.notIncludedIn', { plan: $t(`pricing.${col[1]}`) })">{{ f[col[0]] ? '✓' : '—' }}</span>
+              </template>
             </div>
           </div>
         </div>

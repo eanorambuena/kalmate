@@ -266,7 +266,7 @@ export default {
     }
   },
   "alertOutput": {
-    "label": "Alerta",
+    "label": "Chequeo de umbral",
     "description": "Compara un valor con un umbral e informa si la alerta se activó (por encima o por debajo del umbral que definas).",
     "inputs": {
       "value": "Valor"

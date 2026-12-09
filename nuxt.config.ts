@@ -35,6 +35,7 @@ export default defineNuxtConfig({
       link: [
         { rel: 'manifest', href: '/manifest.json' },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'alternate', type: 'application/rss+xml', title: 'Kalmate Blog', href: '/api/rss' },
       ],
       meta: [
         { charset: 'utf-8' },

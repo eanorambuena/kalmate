@@ -144,6 +144,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `pipeline.ai-fallback` | `e2e/pipeline.spec.ts` | when the AI endpoint fails the local generator still builds a pipeline |
 | `pipeline.ai-invalid` | `e2e/pipeline.spec.ts` | a query that describes nothing is rejected without touching the canvas |
 | `pipeline.ai-rate-limited` | `e2e/pipeline.spec.ts` | a 429 from the AI endpoint still builds a pipeline locally and says when AI is back |
+| `pipeline.ai-quota` | `e2e/pipeline.spec.ts` | a 429 aiQuotaReached shows the daily-quota message with a link to the plans and adds no nodes |
 | `pipeline.ai-example-keyboard` | `e2e/pipeline.spec.ts` | an example prompt builds a pipeline and Escape closes the panel back to its toggle |
 | `pipeline.plan-replace-undo` | `e2e/pipeline.spec.ts` | Replace swaps the canvas for the new plan and Undo restores the old one |
 | `pipeline.plan-add` | `e2e/pipeline.spec.ts` | "Add next to it" keeps the current nodes and appends the new plan |
@@ -153,6 +154,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `pipeline-pro.load` | `e2e/pipeline-pro.spec.ts` | a saved pipeline with a Pro node opens the Pro modal on Free and does not load |
 | `pipeline-pro.runner` | `e2e/pipeline-pro.spec.ts` | a Pro node is locked and refused after a real cancel downgrades the account |
 | `pipeline.save-load` | `e2e/pipeline.spec.ts` | a named pipeline can be saved, cleared away and loaded back |
+| `pipeline.saver-limit` | `e2e/pipeline.spec.ts` | Free keeps 3 saved pipelines; a 4th is refused with a link to the plans until one is deleted |
 | `pipeline.saver-rename` | `e2e/pipeline.spec.ts` | a saved pipeline can be renamed |
 | `pipeline.saver-delete` | `e2e/pipeline.spec.ts` | a saved pipeline can be deleted from the list |
 | `pipeline.saver-touch` | `e2e/pipeline.spec.ts` | on a 390px screen the saved-pipeline rename and delete buttons work without hovering |
@@ -168,7 +170,8 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | --- | --- | --- |
 | `billing.signed-out-login` | `e2e/billing.spec.ts` | signed out, Get Pro goes to login and back to pricing after registering |
 | `billing.checkout-paid` | `e2e/billing.spec.ts` | fake checkout, a paid webhook, /billing/return shows success and pricing shows Pro |
-| `billing.pipeline-lock` | `e2e/billing.spec.ts` | Pro nodes are locked before paying and unlocked after |
+| `billing.pipeline-lock` | `e2e/billing.spec.ts` | the Forecast node is locked before paying and unlocked after; SMA, EMA and RSI are never locked |
+| `billing.pricing-table` | `e2e/billing.spec.ts` | the comparison table lists the AI quota and saved-pipeline limits and makes no real-time or unlimited-runs claim |
 | `billing.checkout-once` | `e2e/billing.spec.ts` | double-clicking Pay sends one checkout request |
 | `billing.cancel-to-free` | `e2e/billing.spec.ts` | cancel with confirm downgrades to Free at once and shows the confirmation; double-click sends one cancel |
 | `billing.logout` | `e2e/billing.spec.ts` | after logout pricing shows the signed-out state |

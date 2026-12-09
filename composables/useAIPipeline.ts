@@ -22,6 +22,17 @@ export type PipelinePlan = {
   rateLimitedSec?: number
 }
 
+/** Set on the error when the daily AI quota is used up: the panel then links to the plans. */
+export type QuotaError = CodedError & { quotaReached: true }
+
+/** The daily-quota refusal from the server (429 `aiQuotaReached`), or undefined for any other failure. */
+function quotaErrorOf(err: any): QuotaError | undefined {
+  const data = err?.data?.data ?? err?.data
+  if (data?.code !== 'aiQuotaReached') return undefined
+  const limit = Number(data?.params?.limit)
+  return { ...codedError('aiQuotaReached', { limit: Number.isFinite(limit) ? limit : 0 }), quotaReached: true }
+}
+
 /** Seconds to wait from a 429: the Retry-After header first, then the error params. */
 function retryAfterOf(err: any): number | undefined {
   const status = err?.statusCode ?? err?.response?.status
@@ -288,7 +299,7 @@ function parseKeywords(query: string): PipelinePlan {
 }
 
 export function useAIPipeline() {
-  async function generate(query: string): Promise<PipelinePlan | CodedError> {
+  async function generate(query: string): Promise<PipelinePlan | CodedError | QuotaError> {
     if (!isValidQuery(query)) {
       return codedError('describePipeline')
     }
@@ -300,6 +311,9 @@ export function useAIPipeline() {
       // Any server failure, or a plan that does not match the node definitions, falls back to the local generator.
       if (res && !res.error && validatePlan(res).ok) return res as PipelinePlan
     } catch (err) {
+      // The daily quota is a plan limit, not a busy service: say so instead of quietly using the local builder.
+      const quota = quotaErrorOf(err)
+      if (quota) return quota
       const wait = retryAfterOf(err)
       if (wait !== undefined) return { ...parseKeywords(query), rateLimitedSec: wait }
     }

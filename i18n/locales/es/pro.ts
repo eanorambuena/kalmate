@@ -1,15 +1,14 @@
 export default {
   "feature": "FUNCIÓN PRO",
-  "tagline": "Agrega indicadores y pronósticos a tus pipelines",
+  "tagline": "Pronósticos, más cuota de IA y pipelines guardados ilimitados",
   "once": "Al mes. Cancela cuando quieras.",
   "activate": "Ver planes Pro",
   "unlock": "Desbloquea",
   "f": {
-    "rsi": "RSI — Fuerza relativa del mercado",
-    "sma": "SMA — Medias móviles configurables",
-    "ema": "EMA — Medias móviles exponenciales",
-    "forecast": "Pronóstico — Proyección del precio con banda del 95% y control de precisión",
-    "runs": "Plantillas de pipeline Pro"
+    "forecast": "Nodo Pronóstico — proyección del precio con banda de incertidumbre y control de precisión",
+    "templates": "Plantillas avanzadas basadas en el nodo Pronóstico",
+    "ai": "Generación de pipelines con IA: {pro} al día (Gratis: {free})",
+    "saved": "Pipelines guardados ilimitados (Gratis: {free})"
   },
   "keepFree": "Seguir con Free",
   "freeNote": "Todo lo demás del editor sigue gratis: plantillas, generación con IA, Kalman, gráficos y guardado.",

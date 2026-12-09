@@ -200,6 +200,18 @@ test('pipeline.ai-rate-limited: a 429 from the AI endpoint still builds a pipeli
   await expect(page.getByTestId('ai-rate-limited')).toContainText(/about (42|41|40) s/)
 })
 
+test('pipeline.ai-quota: when the daily AI quota is used up the panel says so, links to the plans and adds nothing', async ({ page, api }) => {
+  api.generateQuotaLimit = 5
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-input').fill('chart AAPL')
+  await page.getByTestId('ai-send').click()
+  await expect(page.getByTestId('ai-panel')).toContainText('You have used all 5 AI generations for today')
+  await expect(page.getByTestId('ai-quota-reached')).toContainText('Free accounts get 5 AI generations a day; Pro gets 100.')
+  await expect(page.getByTestId('ai-quota-pricing')).toHaveAttribute('href', '/terminal/pricing')
+  await expect(nodes(page)).toHaveCount(0)
+})
+
 test('pipeline.ai-example-keyboard: an example prompt builds a pipeline and Escape closes the panel back to its toggle', async ({ page }) => {
   await open(page, '/terminal/pipeline')
   await page.getByTestId('ai-toggle').click()
@@ -271,6 +283,28 @@ async function withSavedPipeline(page: Page) {
   await page.getByTestId('saver-save').click()
   await expect(page.getByTestId('saver-load')).toHaveText('My trend')
 }
+
+test('pipeline.saver-limit: the Free plan keeps 3 saved pipelines; a 4th is refused with a link to the plans until one is deleted', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.evaluate(() => {
+    const graph = JSON.stringify({ nodes: [], edges: [], counter: 0, autorun: false })
+    localStorage.setItem('kalmate-pipeline', graph)
+    localStorage.setItem('kalmate-pipelines', JSON.stringify(['A', 'B', 'C'].map(name => ({ name, data: graph, savedAt: new Date().toISOString() }))))
+  })
+  await page.reload()
+  await page.getByTestId('saver-toggle').click()
+  await expect(page.getByTestId('saver-count')).toHaveText('3 of 3 saved pipelines')
+  await page.getByTestId('saver-name').fill('Fourth')
+  await page.getByTestId('saver-save').click()
+  await expect(page.getByTestId('saver-limit')).toContainText('The Free plan keeps up to 3 saved pipelines')
+  await expect(page.getByTestId('saver-limit-pricing')).toHaveAttribute('href', '/terminal/pricing')
+  await expect(page.getByTestId('saver-load')).toHaveCount(3)
+  await page.getByTestId('saver-delete').first().click()
+  await page.getByTestId('saver-save').click()
+  await expect(page.getByTestId('saver-load')).toHaveCount(3)
+  await expect(page.getByTestId('saver-load').last()).toHaveText('Fourth')
+  await expect(page.getByTestId('saver-limit')).toHaveCount(0)
+})
 
 test('pipeline.saver-rename: a saved pipeline can be renamed', async ({ page }) => {
   await withSavedPipeline(page)

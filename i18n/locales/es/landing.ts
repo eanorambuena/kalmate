@@ -1,5 +1,5 @@
 export default {
-  "kicker": "DATOS DE MERCADO EN TIEMPO REAL",
+  "kicker": "DATOS DE MERCADO Y PIPELINES DE ANÁLISIS",
   "subtitle": "Una terminal de mercados gratuita para acciones, divisas, bonos, materias primas y cripto. Crea pipelines visuales de análisis con filtros de Kalman e indicadores, y guarda tu portafolio y alertas en tu cuenta.",
   "cta": {
     "pipelines": "Explorar pipelines →",
@@ -12,25 +12,27 @@ export default {
   "featuresKicker": "FUNCIONES",
   "featuresTitle": "Herramientas profesionales, costo cero",
   "featuresSub": "Todo lo que necesitas para seguir y analizar los mercados financieros, de uso gratuito.",
-  "techKicker": "TECNOLOGÍA",
-  "techTitle": "Hecha para rendir",
   "blogKicker": "LO ÚLTIMO DEL BLOG",
   "blogTitle": "Análisis de mercado y tutoriales",
   "blogSub": "Artículos a fondo sobre terminales financieras, indicadores técnicos y estrategias de portafolio.",
   "viewAll": "VER TODOS LOS ARTÍCULOS →",
   "pricingKicker": "PLANES",
   "pricingTitle": "Gratis para empezar. Pro cuando necesites más.",
-  "pricingSub": "La terminal es gratis y sin límite de tiempo. Pro desbloquea nodos de pipeline avanzados cuando los necesites.",
+  "pricingSub": "La terminal y los nodos básicos de pipeline son gratis y sin límite de tiempo. Pro agrega el nodo Pronóstico, más generaciones con IA y pipelines guardados ilimitados.",
   "seePricing": "Comparar planes en detalle",
   "getPro": "Empieza gratis y prueba Pro 14 días",
   "features": {
+    "pipeline": {
+      "title": "Pipelines visuales",
+      "desc": "Conecta nodos como el filtro de Kalman, SMA, RSI y z-score para crear tu propio análisis sin código, o descríbelo y deja que la IA lo arme."
+    },
     "market": {
       "title": "Panel de mercado",
-      "desc": "Cotizaciones en tiempo real de acciones, divisas, bonos, materias primas y cripto. Organizadas por categoría con búsqueda instantánea."
+      "desc": "Cotizaciones de acciones, divisas, bonos, materias primas y cripto desde Yahoo Finance (algunos mercados tienen retraso). Organizadas por categoría con búsqueda instantánea."
     },
     "portfolio": {
       "title": "Seguimiento de portafolio",
-      "desc": "Sigue tus posiciones con G/P en tiempo real. Agrega posiciones y sigue el rendimiento entre dispositivos."
+      "desc": "Sigue tus posiciones con ganancias y pérdidas actualizadas. Agrega posiciones y revisa su rendimiento en todos tus dispositivos."
     },
     "alerts": {
       "title": "Alertas inteligentes",
@@ -65,26 +67,26 @@ export default {
       "note": "Sin límite de tiempo",
       "f1": "Panel de mercados, screener y gráficos",
       "f2": "Portafolio y alertas de precio guardados en tu cuenta",
-      "f3": "Editor visual de pipelines con nodos básicos y filtro de Kalman"
+      "f3": "Editor de pipelines con nodos básicos (SMA, EMA, RSI, Kalman, z-score), 5 generaciones con IA al día y 3 pipelines guardados"
     },
     "pro": {
       "name": "Pro",
       "price": "USD 9,99 / mes",
       "note": "Prueba gratis de 14 días para cuentas nuevas",
-      "f1": "Nodos Pro: SMA, EMA, RSI y Pronóstico",
-      "f2": "Pronóstico con banda del 95% y control de precisión",
-      "f3": "Plantillas de pipeline Pro"
+      "f1": "Nodo Pronóstico con banda de incertidumbre y control de precisión, más la plantilla de Pronóstico",
+      "f2": "100 generaciones de pipelines con IA al día",
+      "f3": "Pipelines guardados ilimitados"
     }
   },
   "faqTitle": "Preguntas antes de empezar",
   "faq": {
     "free": {
       "q": "¿Kalmate es realmente gratis?",
-      "a": "Sí. La terminal, el screener, los gráficos, el portafolio, las alertas y los nodos básicos de pipeline son gratis y sin límite de tiempo. Solo pagas si eliges Pro."
+      "a": "Sí. La terminal, el screener, los gráficos, el portafolio, las alertas y los nodos básicos de pipeline (incluidos SMA, EMA, RSI y el filtro de Kalman) son gratis y sin límite de tiempo. Gratis incluye 5 generaciones de pipelines con IA al día y 3 pipelines guardados. Solo pagas si eliges Pro."
     },
     "pro": {
       "q": "¿Qué agrega Pro?",
-      "a": "Pro desbloquea los nodos SMA, EMA, RSI y Pronóstico, y las plantillas de pipeline Pro. Las cuentas nuevas reciben 14 días de Pro gratis, sin ingresar tarjeta."
+      "a": "Pro agrega el nodo y la plantilla de Pronóstico, 100 generaciones de pipelines con IA al día en vez de 5 y pipelines guardados ilimitados en vez de 3. Las cuentas nuevas reciben 14 días de Pro gratis, sin ingresar tarjeta."
     },
     "cancel": {
       "q": "¿Cómo funcionan los pagos y la cancelación?",

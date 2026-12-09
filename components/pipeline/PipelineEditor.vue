@@ -312,7 +312,7 @@
       <button type="button" class="text-[#888] hover:text-white" :aria-label="$t('editor.dismiss')" @click="undoGraph = null">×</button>
     </div>
     <PipelineAI v-model="showAI" @apply="requestPlan" />
-    <PipelineSaver v-if="showSaver" :can-use-node="nodeAllowed" @load="onPipelineLoad" @locked="showLocked" @close="showSaver = false" />
+    <PipelineSaver v-if="showSaver" :can-use-node="nodeAllowed" :max-saved="limitsFor(plan).savedPipelines" @load="onPipelineLoad" @locked="showLocked" @close="showSaver = false" />
 
     <Teleport to="body">
       <div
@@ -358,7 +358,7 @@ const nt = useNodeText()
 import { VueFlow, Panel, useVueFlow, type NodeTypesObject } from '@vue-flow/core'
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
 import { layoutPlan, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
-import { pipelineNodeTypes } from '../../utils/billing/plans'
+import { limitsFor, pipelineNodeTypes } from '../../utils/billing/plans'
 import { Background } from '@vue-flow/background'
 import { nodeDefinitions } from '../../utils/pipeline/nodeDefinitions'
 import type { NodeDefinition } from '../../utils/pipeline/types'

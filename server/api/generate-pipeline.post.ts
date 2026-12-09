@@ -6,6 +6,10 @@ import { createRateLimiter } from '../../utils/auth/rateLimit'
 import { pipelineErrorStatus } from '../utils/pipelineStatus'
 import { InputError } from '../utils/validate'
 import { PIPELINE_BODY_MAX_BYTES, pipelineQueryFromRaw } from '../utils/pipelineBody'
+import { sessionPlan } from '../utils/pipelineRun'
+import { consumeAiQuota } from '../../utils/billing/aiQuota'
+import { kvFor } from '../../utils/auth/kv'
+import { accountDbFor } from '../../utils/auth/users'
 
 // One budget per server instance, created on the first request because on
 // Cloudflare process.env is only backed by the env bindings during a request.
@@ -32,6 +36,22 @@ export default defineEventHandler(async (event) => {
   } catch (err) {
     if (err instanceof InputError) throw apiError(400, err.code, err.params)
     throw err
+  }
+
+  // Without an AI key nothing is generated here (the client builds the plan locally), so nothing is counted.
+  if (!process.env.GROQ_API_KEY) throw apiError(pipelineErrorStatus('aiNotConfigured'), 'aiNotConfigured')
+
+  // Daily quota by plan. The plan comes from the session on the server, never from the client.
+  // Counted only for well-formed requests that reach this point, before the AI call is made.
+  const env = event.context?.cloudflare?.env
+  const session = await sessionPlan(getRequestHeader(event, 'cookie'), kvFor(env), accountDbFor(env))
+  const caller = session.account ? `user:${session.account.id}` : `ip:${clientIp(event)}`
+  const quota = await consumeAiQuota(kvFor(env), caller, session.plan)
+  setResponseHeader(event, 'X-AI-Quota-Limit', quota.limit)
+  setResponseHeader(event, 'X-AI-Quota-Remaining', Math.max(0, quota.limit - quota.used))
+  if (!quota.allowed) {
+    setResponseHeader(event, 'Retry-After', quota.resetSeconds)
+    throw apiError(429, 'aiQuotaReached', { limit: quota.limit, plan: session.plan })
   }
 
   const model = process.env.GROQ_MODEL?.trim()

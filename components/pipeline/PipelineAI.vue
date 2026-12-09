@@ -36,6 +36,13 @@
         <div v-if="error" class="px-4 py-1.5 bg-[#ff1744]/10 border-t border-[#ff1744]/20 text-[#ff6b81] text-[11px]">
           {{ error }}
         </div>
+        <div v-if="quotaReached" data-testid="ai-quota-reached" class="px-4 py-1.5 bg-[#ff69b4]/10 border-t border-[#ff69b4]/20 text-[#ffb3d9] text-[11px] leading-snug">
+          <template v-if="isPro">{{ $t('ai.quotaPro') }}</template>
+          <template v-else>
+            {{ $t('ai.quotaFree', { free: limits.free, pro: limits.pro }) }}
+            <NuxtLink to="/terminal/pricing" data-testid="ai-quota-pricing" class="underline underline-offset-2 font-bold text-white hover:text-[#ff69b4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff69b4]">{{ $t('ai.seePlans') }}</NuxtLink>
+          </template>
+        </div>
         <div v-if="rateLimitLeft > 0" data-testid="ai-rate-limited" class="px-4 py-1.5 bg-[#ffab00]/10 border-t border-[#ffab00]/20 text-[#ffcc66] text-[11px] leading-snug">
           {{ $t('ai.rateLimitedFallback', { seconds: rateLimitLeft }) }}
         </div>
@@ -82,6 +89,8 @@
 import { ref, computed, watch, nextTick, onUnmounted } from 'vue'
 import { useAIPipeline } from '~/composables/useAIPipeline'
 import { Sparkles } from '@lucide/vue'
+import { usePlan } from '~/composables/usePlan'
+import { PLAN_LIMITS } from '~/utils/billing/plans'
 
 const { t } = useI18n()
 const engineError = useEngineError()
@@ -93,6 +102,10 @@ const emit = defineEmits<{
 }>()
 
 const { generate } = useAIPipeline()
+const { isPro } = usePlan()
+const limits = { free: PLAN_LIMITS.free.aiPerDay, pro: PLAN_LIMITS.pro.aiPerDay }
+/** True after the server refused a generation because today's AI quota is used up. */
+const quotaReached = ref(false)
 
 const open = ref(props.modelValue)
 const query = ref('')
@@ -179,6 +192,7 @@ async function doGenerate() {
   result.value = null
   nextTick(() => scrollBottom())
   const plan = await generate(q)
+  quotaReached.value = 'quotaReached' in plan
   if ('error' in plan) {
     error.value = engineError(plan)
     conversation.value.push({ role: 'assistant', content: error.value })

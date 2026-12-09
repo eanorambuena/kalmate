@@ -84,7 +84,7 @@ describe('entitlements', () => {
 describe('runner gate', () => {
   const spec = {
     nodes: [
-      { id: 'a', type: 'smaIndicator', position: { x: 0, y: 0 }, data: { period: 5 } },
+      { id: 'a', type: 'forecastNode', position: { x: 0, y: 0 }, data: { steps: 5 } },
       { id: 'b', type: 'symbolInput', position: { x: 0, y: 0 }, data: { symbol: 'AAPL' } },
     ],
     edges: [],

@@ -1,5 +1,5 @@
 export default {
-  "kicker": "REAL-TIME MARKET DATA",
+  "kicker": "MARKET DATA AND ANALYSIS PIPELINES",
   "subtitle": "A free market terminal for equities, forex, bonds, commodities and crypto. Build visual analysis pipelines with Kalman filters and indicators, and save your portfolio and alerts to your account.",
   "cta": {
     "pipelines": "Explore pipelines →",
@@ -12,25 +12,27 @@ export default {
   "featuresKicker": "FEATURES",
   "featuresTitle": "Professional Tools, Zero Cost",
   "featuresSub": "Everything you need to follow and analyze financial markets, free to use.",
-  "techKicker": "TECHNOLOGY",
-  "techTitle": "Built for Performance",
   "blogKicker": "LATEST FROM BLOG",
   "blogTitle": "Market Insights & Tutorials",
   "blogSub": "Deep dives into financial terminals, technical indicators, and portfolio strategies.",
   "viewAll": "VIEW ALL POSTS →",
   "pricingKicker": "PLANS",
   "pricingTitle": "Free to start. Pro when you need more.",
-  "pricingSub": "The terminal is free with no time limit. Pro unlocks advanced pipeline nodes when you need them.",
+  "pricingSub": "The terminal and the basic pipeline nodes are free with no time limit. Pro adds the Forecast node, more AI generations and unlimited saved pipelines.",
   "seePricing": "Compare plans in detail",
   "getPro": "Start free, try Pro for 14 days",
   "features": {
+    "pipeline": {
+      "title": "Visual Pipelines",
+      "desc": "Connect nodes such as the Kalman filter, SMA, RSI and z-score to build your own analysis without code, or describe it and let the AI draft it."
+    },
     "market": {
       "title": "Market Dashboard",
-      "desc": "Real-time quotes for equities, forex, bonds, commodities, and crypto. Organized by category with instant search."
+      "desc": "Quotes for equities, forex, bonds, commodities, and crypto from Yahoo Finance (some markets are delayed). Organized by category with instant search."
     },
     "portfolio": {
       "title": "Portfolio Tracking",
-      "desc": "Track your holdings with real-time P&L. Add positions and follow performance across devices."
+      "desc": "Track your holdings with up-to-date P&L. Add positions and follow performance across devices."
     },
     "alerts": {
       "title": "Smart Alerts",
@@ -65,26 +67,26 @@ export default {
       "note": "No time limit",
       "f1": "Market dashboard, screener and charts",
       "f2": "Portfolio and price alerts saved to your account",
-      "f3": "Visual pipeline editor with basic nodes and the Kalman filter"
+      "f3": "Pipeline editor with basic nodes (SMA, EMA, RSI, Kalman, z-score), 5 AI generations a day and 3 saved pipelines"
     },
     "pro": {
       "name": "Pro",
       "price": "USD 9.99 / month",
       "note": "14-day free trial for new accounts",
-      "f1": "Pro nodes: SMA, EMA, RSI and Forecast",
-      "f2": "Forecast with a 95% band and an accuracy check",
-      "f3": "Pro pipeline templates"
+      "f1": "Forecast node with an uncertainty band and an accuracy check, plus the Forecast template",
+      "f2": "100 AI pipeline generations a day",
+      "f3": "Unlimited saved pipelines"
     }
   },
   "faqTitle": "Questions before you start",
   "faq": {
     "free": {
       "q": "Is Kalmate really free?",
-      "a": "Yes. The terminal, screener, charts, portfolio, alerts and the basic pipeline nodes are free with no time limit. You only pay if you choose Pro."
+      "a": "Yes. The terminal, screener, charts, portfolio, alerts and the basic pipeline nodes (including SMA, EMA, RSI and the Kalman filter) are free with no time limit. Free includes 5 AI pipeline generations a day and 3 saved pipelines. You only pay if you choose Pro."
     },
     "pro": {
       "q": "What does Pro add?",
-      "a": "Pro unlocks the SMA, EMA, RSI and Forecast pipeline nodes and the Pro pipeline templates. New accounts get 14 days of Pro free, without entering a card."
+      "a": "Pro adds the Forecast node and template, 100 AI pipeline generations a day instead of 5, and unlimited saved pipelines instead of 3. New accounts get 14 days of Pro free, without entering a card."
     },
     "cancel": {
       "q": "How do payments and cancellation work?",

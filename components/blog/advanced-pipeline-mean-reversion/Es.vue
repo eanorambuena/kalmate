@@ -1,7 +1,7 @@
 <template>
   <div class="prose prose-invert max-w-none text-[#ccc] leading-relaxed space-y-4">
     <p class="text-lg">
-      En este tutorial avanzado armarás una verificación de reversión a la media para un activo. El Z-Score mide qué tan lejos está el precio de hoy de su propio promedio reciente, el RSI mide el momentum y un nodo Alerta avisa cuando el Z-Score cae por debajo de tu umbral.
+      En este tutorial avanzado armarás una verificación de reversión a la media para un activo. El Z-Score mide qué tan lejos está el precio de hoy de su propio promedio reciente, el RSI mide el momentum y un nodo Chequeo de umbral avisa cuando el Z-Score cae por debajo de tu umbral.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
@@ -13,7 +13,7 @@
         <span class="text-[#555]">→</span>
         <span class="bg-[#00c853]/20 border border-[#00c853]/30 px-3 py-1 rounded">Z-Score</span>
         <span class="text-[#555]">→</span>
-        <span class="bg-[#ff69b4]/20 border border-[#ff69b4]/30 px-3 py-1 rounded">Alerta</span>
+        <span class="bg-[#ff69b4]/20 border border-[#ff69b4]/30 px-3 py-1 rounded">Chequeo de umbral</span>
       </div>
       <p class="text-[#888] text-xs mt-3">Los nodos RSI y Gráfico van junto al Z-Score para mostrar el momentum y el historial de precios.</p>
     </div>
@@ -43,24 +43,24 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 3: Agrega el RSI y un Gráfico</h2>
     <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra un nodo <strong class="text-white">RSI</strong> (nodo Pro) al lienzo y conéctale la Serie de precios de la Fuente de precios.</li>
+      <li>Arrastra un nodo <strong class="text-white">RSI</strong> (nodo gratis) al lienzo y conéctale la Serie de precios de la Fuente de precios.</li>
       <li>Deja el <strong>Período (días)</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">14</code> (el estándar).</li>
       <li>Arrastra un nodo <strong class="text-white">Gráfico</strong>. Conecta la Serie de precios de la Fuente de precios a <strong>Serie principal</strong>.</li>
       <li>Conecta la salida <strong>Serie RSI</strong> del nodo RSI a una superposición. El gráfico la dibuja en un panel debajo del precio.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 4: Agrega una Alerta</h2>
+    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 4: Agrega un Chequeo de umbral</h2>
     <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra un nodo <strong class="text-white">Alerta</strong> al lienzo.</li>
-      <li>Conecta la salida <strong>Z-Score</strong> del nodo Z-Score (el último valor) con la entrada <strong>Valor</strong> de la Alerta.</li>
+      <li>Arrastra un nodo <strong class="text-white">Chequeo de umbral</strong> al lienzo.</li>
+      <li>Conecta la salida <strong>Z-Score</strong> del nodo Z-Score (el último valor) con la entrada <strong>Valor</strong> del Chequeo de umbral.</li>
       <li>Define <strong>Activar cuando</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">Bajo el umbral</code> y <strong>Umbral</strong> en <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">-2</code>.</li>
     </ol>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 5: Ejecuta y lee el resultado</h2>
     <ol class="list-decimal pl-6 space-y-2">
       <li>Haz clic en <strong class="text-[#00c853]">▶ Ejecutar</strong>.</li>
-      <li>El nodo Z-Score muestra el último valor. La Alerta muestra <strong>Activada</strong> cuando el valor está bajo -2 y <strong>En vigilancia</strong> en cualquier otro caso.</li>
-      <li>La Alerta solo informa su estado dentro del editor. No envía notificaciones, así que revisa el pipeline cuando quieras una actualización.</li>
+      <li>El nodo Z-Score muestra el último valor. El Chequeo de umbral muestra <strong>Activada</strong> cuando el valor está bajo -2 y <strong>En vigilancia</strong> en cualquier otro caso.</li>
+      <li>El Chequeo de umbral solo informa su estado dentro del editor. No envía notificaciones, así que revisa el pipeline cuando quieras una actualización.</li>
     </ol>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
