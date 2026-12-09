@@ -1,15 +1,14 @@
 export default {
   "feature": "PRO FEATURE",
-  "tagline": "Add indicators and forecasts to your pipelines",
+  "tagline": "Forecasting, a higher AI quota and unlimited saved pipelines",
   "once": "Per month. Cancel anytime.",
   "activate": "See Pro plans",
   "unlock": "Unlock",
   "f": {
-    "rsi": "RSI — Relative market strength",
-    "sma": "SMA — Customizable moving averages",
-    "ema": "EMA — Exponential moving averages",
-    "forecast": "Forecast — Price projection with a 95% band and an accuracy check",
-    "runs": "Unlimited pipeline runs"
+    "forecast": "Forecast node — price projection with an uncertainty band and an accuracy check",
+    "templates": "Advanced templates built on the Forecast node",
+    "ai": "AI pipeline generation: {pro} a day (Free: {free})",
+    "saved": "Unlimited saved pipelines (Free: {free})"
   },
   "name": "Pro",
   "badge": "PRO",

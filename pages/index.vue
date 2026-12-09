@@ -10,10 +10,10 @@ const canonical = canonicalUrl('/')
 usePageSeo('index', { canonical })
 
 const { el: featuresEl, visible: featuresVisible } = useScrollReveal(0.1, 100)
-const { el: techEl, visible: techVisible } = useScrollReveal(0.2, 200)
 const { el: blogEl, visible: blogVisible } = useScrollReveal(0.3, 100)
 
 const features = [
+  { icon: '<svg class="w-6 h-6 text-[#00c853]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="5" cy="6" r="2" stroke-width="1.5"/><circle cx="5" cy="18" r="2" stroke-width="1.5"/><circle cx="19" cy="12" r="2" stroke-width="1.5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 6h4a2 2 0 012 2v2a2 2 0 002 2h2M7 18h4a2 2 0 002-2v-2a2 2 0 012-2"/></svg>', key: 'pipeline' },
   { icon: '<svg class="w-6 h-6 text-[#00c853]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>', key: 'market' },
   { icon: '<svg class="w-6 h-6 text-[#00c853]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>', key: 'portfolio' },
   { icon: '<svg class="w-6 h-6 text-[#00c853]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>', key: 'alerts' },
@@ -22,7 +22,6 @@ const features = [
   { icon: '<svg class="w-6 h-6 text-[#00c853]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>', key: 'news' },
 ]
 
-const tech = ['Nuxt 4', 'Vue 3', 'TypeScript', 'Tailwind CSS', 'TradingView Charts', 'Yahoo Finance API', 'Cloudflare Pages', 'Nitro Server']
 
 // Landing teaser: the four posts below, in this order; every visible string comes from the `blog` namespace.
 const LANDING_SLUGS = ['what-is-a-financial-terminal', 'understanding-market-indicators', 'build-diversified-portfolio', 'first-pipeline-tutorial']
@@ -168,22 +167,6 @@ const titleWords = computed(() => t('landing.title').split(' '))
             </summary>
             <p class="mt-3 text-sm text-[#ccc] leading-relaxed">{{ $t(`landing.faq.${q}.a`) }}</p>
           </details>
-        </div>
-      </div>
-    </section>
-
-    <section id="tech" class="py-32 px-6 bg-[#060606]" ref="techEl">
-      <div class="max-w-6xl mx-auto">
-        <div class="text-center mb-20" :class="techVisible ? 'animate-fade-in-up' : 'opacity-0'">
-          <p class="text-[#00c853] text-sm font-mono tracking-widest mb-4">{{ $t('landing.techKicker') }}</p>
-          <h2 class="text-4xl md:text-5xl font-bold text-white">{{ $t('landing.techTitle') }}</h2>
-        </div>
-        <div class="flex flex-wrap justify-center gap-4">
-          <span v-for="(t, i) in tech" :key="t"
-            class="px-6 py-3 bg-[#111] border border-[#222] rounded-full text-[#ccc] text-sm"
-            :class="techVisible ? 'animate-fade-in-up' : 'opacity-0'"
-            :style="{ animationDelay: `${i * 0.08}s` }"
-          >{{ t }}</span>
         </div>
       </div>
     </section>

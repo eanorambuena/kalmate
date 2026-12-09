@@ -59,7 +59,8 @@ const { t } = useI18n()
 import { ref, watch } from 'vue'
 import Modal from '../Modal.vue'
 import { trackStep } from '../../composables/useFunnel'
-import { TrendingUp, BarChart3, Sparkles, Activity, Zap } from '@lucide/vue'
+import { BarChart3, Sparkles, Activity, Zap } from '@lucide/vue'
+import { PLAN_LIMITS } from '../../utils/billing/plans'
 
 const props = defineProps<{ modelValue?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
@@ -72,11 +73,10 @@ watch(open, (v) => {
 })
 
 const proFeatures = computed(() => [
-  { icon: TrendingUp, label: t('pro.f.rsi') },
-  { icon: BarChart3, label: t('pro.f.sma') },
-  { icon: Activity, label: t('pro.f.ema') },
   { icon: Sparkles, label: t('pro.f.forecast') },
-  { icon: Zap, label: t('pro.f.runs') },
+  { icon: BarChart3, label: t('pro.f.templates') },
+  { icon: Zap, label: t('pro.f.ai', { pro: PLAN_LIMITS.pro.aiPerDay, free: PLAN_LIMITS.free.aiPerDay }) },
+  { icon: Activity, label: t('pro.f.saved', { free: PLAN_LIMITS.free.savedPipelines ?? 0 }) },
 ])
 
 function goPricing() {

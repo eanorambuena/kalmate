@@ -85,7 +85,7 @@
       A diferencia de las terminales tradicionales, Kalmate incluye un <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">pipeline de datos visual</NuxtLink> donde conectas nodos para armar análisis a tu medida. Arrastra un <strong class="text-white">Símbolo</strong>, conéctalo a un nodo <strong class="text-white">Fuente de precios</strong>, luego a un <strong class="text-white">Filtro de Kalman</strong> y a un <strong class="text-white">Gráfico</strong>, sin programar.
     </p>
     <p>
-      17 tipos de nodo son gratuitos y 4 nodos pro (SMA, EMA, RSI, Pronóstico) suman indicadores avanzados y pronósticos.
+      20 tipos de nodo son gratuitos, incluidos SMA, EMA y RSI, y el nodo Pro Pronóstico agrega proyecciones del precio con banda de incertidumbre.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
@@ -101,7 +101,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-lg p-3 border border-[#ff69b4]/30">
           <div class="text-[#ff69b4] font-bold">Salida</div>
-          <div class="text-[#ccc] mt-1">Gráfico, Gráfico de velas, Visor, Alerta</div>
+          <div class="text-[#ccc] mt-1">Gráfico, Gráfico de velas, Visor, Chequeo de umbral</div>
         </div>
       </div>
     </div>

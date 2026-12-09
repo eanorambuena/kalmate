@@ -15,11 +15,11 @@ export default {
   },
   "nodes": {
     "title": "Nodos disponibles",
-    "text": "Entrada: Símbolo, Moneda, Número, Fuente de precios. Proceso: Filtro de Kalman, Z-Score, Rebasar a 100, Fundamentales, Valor razonable, Comparar con referencia, Matemática, Promedio ponderado, Noticias. Salida: Gráfico, Gráfico de velas, Visor, Alerta."
+    "text": "Entrada: Símbolo, Moneda, Número, Fuente de precios. Proceso: SMA, EMA, RSI, Filtro de Kalman, Z-Score, Rebasar a 100, Fundamentales, Valor razonable, Comparar con referencia, Matemática, Promedio ponderado, Noticias. Salida: Gráfico, Gráfico de velas, Visor, Chequeo de umbral."
   },
   "pro": {
-    "title": "Nodos Pro",
-    "text": "SMA, EMA, RSI y Pronóstico. El Pronóstico proyecta el precio con una banda del 95% y compara su precisión pasada con un pronóstico sin cambio. Mejora tu plan en Precios para desbloquearlos."
+    "title": "Nodo Pro",
+    "text": "El Pronóstico proyecta el precio con una banda de incertidumbre (95%) y compara su precisión pasada con un pronóstico sin cambio. Mejora tu plan en Precios para desbloquearlo."
   },
   "run": {
     "title": "Ejecutar el pipeline",

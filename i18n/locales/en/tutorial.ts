@@ -15,11 +15,11 @@ export default {
   },
   "nodes": {
     "title": "Available Nodes",
-    "text": "Input: Symbol, Currency, Number, Price Feed. Process: Kalman Filter, Z-Score, Rebase to 100, Fundamentals, Fair Value, Compare to Reference, Math, Weighted Average, News. Output: Chart, Candle Chart, Display, Alert."
+    "text": "Input: Symbol, Currency, Number, Price Feed. Process: SMA, EMA, RSI, Kalman Filter, Z-Score, Rebase to 100, Fundamentals, Fair Value, Compare to Reference, Math, Weighted Average, News. Output: Chart, Candle Chart, Display, Threshold check."
   },
   "pro": {
-    "title": "Pro Nodes",
-    "text": "SMA, EMA, RSI and Forecast. Forecast projects the price with a 95% band and checks its past accuracy against a no-change forecast. Upgrade on Pricing to unlock."
+    "title": "Pro Node",
+    "text": "Forecast projects the price with an uncertainty band (95%) and checks its past accuracy against a no-change forecast. Upgrade on Pricing to unlock it."
   },
   "run": {
     "title": "Run Pipeline",
