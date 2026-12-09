@@ -142,7 +142,7 @@ watch(range, () => {
               <div class="text-3xl font-bold font-mono" :aria-label="$t('stock.currentAria', { v: formatPrice(quote.regularMarketPrice) })">{{ formatPrice(quote.regularMarketPrice) }}</div>
               <div
                 class="text-sm font-mono"
-                :class="quote.regularMarketChange >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
+                :class="quote.regularMarketChange == null ? 'text-[#888]' : quote.regularMarketChange >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
                 :aria-label="$t('markets.changeAria', { v: `${formatChange(quote.regularMarketChange)} (${formatChangePercent(quote.regularMarketChangePercent)})` })"
               >
                 {{ formatChange(quote.regularMarketChange) }}
