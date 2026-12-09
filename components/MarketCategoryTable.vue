@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useCurrency } from '~/composables/useCurrency'
+import { fmtFixed } from '~/utils/format'
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
 const instrumentName = useInstrumentName()
+const { locale } = useI18n()
 
 import type { CategoryItem } from '~/utils/quotePoller'
 
@@ -58,7 +60,7 @@ const props = defineProps<{
             </td>
             <td class="px-3 py-2.5 text-[#bbb] text-xs hidden sm:table-cell font-sans truncate max-w-[160px]">{{ instrumentName(item.symbol, item.name) }}</td>
             <td class="px-3 py-2.5 text-right font-mono font-medium" :aria-label="$t('screener.opt.price')">
-              {{ typeof item.price === 'number' ? formatPrice(item.price) : '...' }}
+              {{ typeof item.price !== 'number' ? '...' : title === 'INDICES' ? fmtFixed(item.price, locale, 2) : formatPrice(item.price) }}
             </td>
             <td
               class="px-3 py-2.5 text-right font-mono font-medium"
