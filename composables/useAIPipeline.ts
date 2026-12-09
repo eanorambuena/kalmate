@@ -30,7 +30,7 @@ const KEYWORD_MAP: Record<string, string[]> = {
   kalman: ['kalman', 'filtro', 'filter', 'suave', 'smooth'],
   forecast: ['forecast', 'prediccion', 'prediction', 'pronostico', 'futuro', 'future'],
   zscore: ['zscore', 'z-score', 'desviacion'],
-  value: ['undervalued', 'overvalued', 'fair value', 'valor justo', 'infravalorado', 'caro', 'barato', 'valuation', 'valoracion'],
+  value: ['undervalued', 'overvalued', 'fair value', 'valor justo', 'infravalorado', 'caro', 'barato', 'valuation', 'valoracion', 'reference price', 'precio de referencia'],
   fundamentals: ['fundamentals', 'fundamentales', 'eps', 'earnings', 'utilidades', 'book value'],
   compare: ['compare', 'compar', 'vs', 'versus', 'contra'],
 }

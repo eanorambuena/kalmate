@@ -251,6 +251,14 @@ describe('local keyword generator intents', () => {
   const edgeFrom = (p: { edges: any[] }, source: number, sourceHandle: string) =>
     p.edges.find(e => e.source === source && e.sourceHandle === sourceHandle)
 
+  it('the UI example prompts plan a fair value check for NVDA', async () => {
+    for (const q of ['compare NVDA to a reference price', 'compara NVDA con un precio de referencia']) {
+      const p = await plan(q)
+      assert.ok(idx(p, 'fairValue') >= 0, q)
+      assert.equal(p.nodes[idx(p, 'symbolInput')]!.data.symbol, 'NVDA', q)
+    }
+  })
+
   it('value intent: Symbol feeds Fair Value with the price feed; upside goes to a Display', async () => {
     const p = await plan('is AAPL undervalued')
     const sym = idx(p, 'symbolInput')
