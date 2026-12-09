@@ -173,8 +173,8 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 
 | Flow | Owning spec | What the test proves |
 | --- | --- | --- |
-| `landing.sections` | `e2e/landing.spec.ts` | the landing page shows the hero, features and blog teasers |
-| `landing.cta` | `e2e/landing.spec.ts` | the hero buttons lead to the pipeline editor, the terminal, the blog and a sample stock |
+| `landing.sections` | `e2e/landing.spec.ts` | the landing page shows the hero, features, plans, FAQ and blog teasers |
+| `landing.cta` | `e2e/landing.spec.ts` | the primary CTA opens sign-up; secondary links lead to the terminal, pipelines and a sample stock |
 
 ### Blog
 

@@ -1,8 +1,8 @@
 export default {
   "feature": "FUNCIÓN PRO",
-  "tagline": "Lleva tu análisis al siguiente nivel",
+  "tagline": "Agrega indicadores y pronósticos a tus pipelines",
   "once": "Al mes. Cancela cuando quieras.",
-  "activate": "Activar Pro ahora",
+  "activate": "Ver planes Pro",
   "unlock": "Desbloquea",
   "f": {
     "rsi": "RSI — Fuerza relativa del mercado",
@@ -14,5 +14,8 @@ export default {
   "name": "Pro",
   "badge": "PRO",
   "price": "USD 9,99",
-  "methods": "MACH · Buda · GitHub Sponsors · Sistema de confianza"
+  "methods": "Paga con PayPal (mensual, cancela cuando quieras) o Flow en Chile (30 días, sin renovación).",
+  "trial": "Las cuentas nuevas reciben 14 días de Pro gratis. Sin tarjeta.",
+  "later": "Ahora no",
+  "disclaimer": "Solo herramientas de análisis. No es asesoría de inversión."
 }
