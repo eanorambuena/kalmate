@@ -17,9 +17,9 @@ export default {
   "presets": {
     "largeCaps": "Large caps",
     "mostTraded": "Most traded",
-    "gainers": "Top Gainers",
-    "losers": "Top Losers",
-    "tech": "Tech Stocks",
+    "gainers": "Top gainers",
+    "losers": "Top losers",
+    "tech": "Tech stocks",
     "dividend": "Highest dividend yield"
   },
   "presetHint": {

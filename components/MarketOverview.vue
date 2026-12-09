@@ -3,7 +3,6 @@ import { MAJOR_INDICES } from '../utils/constants'
 import { useCurrency } from '~/composables/useCurrency'
 import type { CategoryItem } from '~/utils/quotePoller'
 import { fmtFixed, fmtSigned } from '~/utils/format'
-const { formatPrice } = useCurrency()
 const { locale } = useI18n()
 const fx = (v: number | null | undefined) => fmtSigned(v, locale.value, 2)
 
@@ -58,7 +57,7 @@ const indices = computed<IndexDisplay[]>(() => {
       >
         <div class="text-xs text-[#bbb] font-sans font-medium">{{ idx.name }}</div>
         <div class="text-lg font-mono font-bold mt-0.5 tracking-tight">
-          {{ formatPrice(idx.price) }}
+          {{ idx.price != null ? fmtFixed(idx.price, locale, 2) : "—" }}
         </div>
         <div
           class="text-xs font-mono font-medium mt-0.5"
