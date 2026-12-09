@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { MAJOR_INDICES } from '../utils/constants'
-import { useCurrency } from '~/composables/useCurrency'
 import type { CategoryItem } from '~/utils/quotePoller'
 import { fmtFixed, fmtSigned } from '~/utils/format'
 const { locale } = useI18n()

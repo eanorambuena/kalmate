@@ -83,7 +83,7 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 2: Growth Exposure (15%)</h2>
     <p>
-      <NuxtLink to="/terminal/stock/QQQ" class="text-[#00c853] hover:underline">QQQ</NuxtLink> tracks the Nasdaq-100, heavy on tech: Apple, Microsoft, Nvidia, Meta, Google, Amazon, Tesla. In 2026, tech continues to drive market returns in the AI era. Use Kalmate's <NuxtLink to="/terminal/screener" class="text-[#00c853] hover:underline">Screener</NuxtLink> with the "Tech Stocks" preset to discover more.
+      <NuxtLink to="/terminal/stock/QQQ" class="text-[#00c853] hover:underline">QQQ</NuxtLink> tracks the Nasdaq-100, heavy on tech: Apple, Microsoft, Nvidia, Meta, Google, Amazon, Tesla. In 2026, tech continues to drive market returns in the AI era. Use Kalmate's <NuxtLink to="/terminal/screener" class="text-[#00c853] hover:underline">Screener</NuxtLink> with the "Tech stocks" preset to discover more.
     </p>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 3: Bonds for Stability (20%)</h2>

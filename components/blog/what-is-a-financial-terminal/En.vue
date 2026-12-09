@@ -74,7 +74,7 @@
     <ul class="list-disc pl-6 space-y-2">
       <li><strong class="text-white">Market Dashboard</strong> — 6 asset categories in a single-page view with real-time prices, change %, and color-coded movement</li>
       <li><strong class="text-white">Professional Charts</strong> — Candlestick + volume charts with 6 time ranges (1d/5d/1mo/3mo/6mo/1y)</li>
-      <li><strong class="text-white">Stock Screener</strong> — Search and filter thousands of instruments with 5 presets: Top Gainers, Top Losers, Tech Stocks, Dividend, Growth</li>
+      <li><strong class="text-white">Stock Screener</strong> — Search and filter thousands of instruments with 5 presets: Top gainers, Top losers, Tech stocks, Dividend, Growth</li>
       <li><strong class="text-white">Portfolio Tracker</strong> — Add positions, track real-time P&amp;L, stored locally in your browser</li>
       <li><strong class="text-white">Price Alerts</strong> — Set above/below thresholds with 30-second polling and browser notifications</li>
       <li><strong class="text-white">Data Pipeline</strong> — Visual node editor with 21 node types across 3 categories: input, process, output</li>
