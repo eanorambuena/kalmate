@@ -64,7 +64,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">10. Z-Score <span class="text-[#00c853] font-normal">(Gratis)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Cuántas desviaciones estándar está el logaritmo del precio respecto de su propia media móvil. Bajo -2 está barato frente a su propio historial; sobre +2, caro.</p>
+          <p class="text-[#ccc] text-xs mt-1">Cuántas desviaciones estándar está el logaritmo del precio respecto de su propia media móvil. Bajo -2 está inusualmente bajo frente a su propio historial; sobre +2, inusualmente alto. Describe la ventana pasada y no dice que el precio vaya a revertir.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> Serie Z-Score, Z-Score (último valor). <span class="text-white">Parámetros:</span> Ventana (días) (de 20 a 1260, por defecto 252).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
@@ -94,7 +94,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">16. Promedio ponderado <span class="text-[#00c853] font-normal">(Gratis)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Promedio ponderado de varias entradas, por ejemplo lecturas de distintos indicadores. Empieza con dos entradas y agrega más según lo necesites.</p>
+          <p class="text-[#ccc] text-xs mt-1">Promedio ponderado de varias entradas, por ejemplo lecturas de distintos indicadores. Lleva antes las entradas a una escala común: el RSI (0 a 100) aplastaría a un Z-Score (entre -3 y +3 aprox.). Empieza con dos entradas y agrega más según lo necesites.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Entrada 1, Entrada 2, ... (cualquiera). <span class="text-white">Salidas:</span> Promedio ponderado. <span class="text-white">Parámetros:</span> Peso por entrada (por defecto 1).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">

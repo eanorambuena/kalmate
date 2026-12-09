@@ -59,7 +59,7 @@
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
       <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">CONSEJO: prueba las opciones de suavizado</h3>
-      <p class="text-[#ccc] text-sm">Cambia <strong class="text-white">Suavizado</strong> entre Reactivo, Equilibrado y Suave y observa cómo la superposición sigue al precio. El Filtro de Kalman adapta su estimación a los datos, así que no necesitas ajustar el ruido manualmente.</p>
+      <p class="text-[#ccc] text-sm">Cambia <strong class="text-white">Suavizado</strong> entre Reactivo, Equilibrado y Suave y observa cómo la superposición sigue al precio. El ajuste de Suavizado fija cuánto ruido espera el Filtro de Kalman, así que no hay otros parámetros de ruido que ajustar.</p>
     </div>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">¿Qué sigue?</h2>

@@ -71,7 +71,7 @@
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Tuning Your Strategy</h2>
     <ul class="list-disc pl-6 space-y-2">
       <li><strong class="text-white">Shorten the Z-Score window</strong> (e.g., 60) to react to shorter swings, at the cost of more noise.</li>
-      <li><strong class="text-white">Combine signals</strong> with a Weighted Average node: connect RSI and Z-Score to its inputs and display the result.</li>
+      <li><strong class="text-white">Combine signals</strong> with a Weighted Average node: connect RSI and Z-Score to its inputs and display the result. RSI runs from 0 to 100 and the Z-Score usually from about -3 to +3, so put them on a common scale first (for example (RSI - 50) / 10 with Math nodes) or RSI will dominate the average.</li>
       <li><strong class="text-white">Compare with a reference</strong> using Compare to Reference, for example against a fair value or a target price, to label the price as Undervalued or Overvalued within a tolerance band.</li>
     </ul>
 

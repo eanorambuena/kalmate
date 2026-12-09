@@ -11,7 +11,7 @@
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
       <h3 class="text-[#2979ff] text-sm font-mono tracking-widest mb-3">SMA(3) — PASO A PASO</h3>
-      <p class="text-xs text-[#888] mb-3">Con cierres de ejemplo de una semana típica de AAPL</p>
+      <p class="text-xs text-[#888] mb-3">Con cierres ilustrativos (números redondos, no datos reales de AAPL)</p>
       <div class="overflow-x-auto">
         <table class="text-xs w-full">
           <thead>
@@ -117,21 +117,21 @@
     </div>
 
     <p>
-      Fíjate en la diferencia del día 5: SMA = 103.00 frente a EMA = 103.50. La EMA reaccionó más rápido porque le dio al último precio (105) un peso de 50% en vez de 33%. Por eso la EMA suele preferirse para el análisis de corto plazo.
+      Fíjate en la diferencia del día 5: SMA = 103.00 frente a EMA = 103.50. La EMA reaccionó más rápido porque le dio al último precio (105) un peso de 50% en vez de 33%. La contrapartida: la EMA sigue más de cerca los movimientos recientes, así que también reacciona más al ruido.
     </p>
 
-    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Filtro de Kalman — suavizado adaptativo</h2>
+    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Filtro de Kalman — suavizado ponderado por incertidumbre</h2>
     <p>
-      El filtro de Kalman es un algoritmo recursivo que estima el precio "real" filtrando el ruido. A diferencia de la SMA y la EMA, que usan ventanas fijas, el filtro de Kalman <strong class="text-white">se adapta a la volatilidad automáticamente</strong>.
+      El filtro de Kalman es un algoritmo recursivo que estima el precio "real" filtrando el ruido. A diferencia de la SMA y la EMA, que usan ventanas fijas, el filtro de Kalman <strong class="text-white">pondera cada precio nuevo según la incertidumbre de su estimación actual</strong>. El nodo de Kalmate modela el logaritmo del precio como un nivel más una pendiente; el ajuste Suavizado fija cuánto ruido espera, así que no vuelve a estimar la volatilidad cuando cambia el mercado.
     </p>
 
     <div class="bg-[#0a0a0a] border border-[#222] rounded-xl p-4 my-6 font-mono text-xs">
-      <div class="text-[#888] mb-2">// Filtro de Kalman — modelo de 2 factores de Schwartz-Smith</div>
-      <div class="text-[#ccc]">state = { trend, cycle }</div>
-      <div class="text-[#ccc]">predict: trend[t] = phi × trend[t-1] + noise</div>
-      <div class="text-[#ccc]">update: state[t] = predict + KalmanGain × (price - predict)</div>
-      <div class="text-[#888] mt-2">// Parámetros por defecto en Kalmate</div>
-      <div class="text-[#ccc]">{ phi: 0.9, mu: 0.0001, sigmaChi: 0.02, sigmaXi: 0.005 }</div>
+      <div class="text-[#888] mb-2">// Nodo Kalman Filter — tendencia lineal local sobre ln(precio)</div>
+      <div class="text-[#ccc]">state = { level, slope }</div>
+      <div class="text-[#ccc]">predict: level[t|t-1] = level[t-1] + slope[t-1]</div>
+      <div class="text-[#ccc]">update: level[t] = level[t|t-1] + KalmanGain × (ln price[t] - level[t|t-1])</div>
+      <div class="text-[#888] mt-2">// El ajuste Suavizado fija la razón q entre ruido del proceso y de medición</div>
+      <div class="text-[#ccc]">{ reactivo: 0.05, equilibrado: 0.005, suave: 0.0005 }</div>
     </div>
 
     <p>
@@ -143,15 +143,15 @@
       <div class="space-y-4 text-sm">
         <div class="flex gap-4 bg-[#0a0a0a] rounded-lg p-4">
           <div class="text-[#2979ff] font-bold shrink-0 w-12">SMA</div>
-          <div class="text-[#ccc]">Ideal para identificar la dirección de la tendencia de largo plazo. Usa SMA(50) y SMA(200) para las clásicas señales de "cruz dorada" y "cruz de la muerte".</div>
+          <div class="text-[#ccc]">Ideal para identificar la dirección de la tendencia de largo plazo. Cuando la SMA(50) cruza por encima o por debajo de la SMA(200) se habla de "cruz dorada" o "cruz de la muerte"; describe un cambio de tendencia pasado y no predice el siguiente.</div>
         </div>
         <div class="flex gap-4 bg-[#0a0a0a] rounded-lg p-4">
           <div class="text-[#00c853] font-bold shrink-0 w-12">EMA</div>
-          <div class="text-[#ccc]">Ideal para el análisis de corto plazo. Usa EMA(12) y EMA(26) para el cruce del MACD. Reacciona más rápido a los cambios de precio.</div>
+          <div class="text-[#ccc]">Útil para leer tendencias de plazo más corto. El MACD es EMA(12) − EMA(26), y suele mostrarse con una EMA de 9 periodos del MACD como línea de señal. Reacciona más rápido a los cambios de precio.</div>
         </div>
         <div class="flex gap-4 bg-[#0a0a0a] rounded-lg p-4">
           <div class="text-[#ff69b4] font-bold shrink-0 w-12">Kalman</div>
-          <div class="text-[#ccc]">Ideal para mercados volátiles o erráticos donde necesitas un suavizado adaptativo. El filtro de Kalman ajusta su sensibilidad automáticamente según las condiciones del mercado.</div>
+          <div class="text-[#ccc]">Útil para series ruidosas: suaviza sin una ventana fija y además sigue una pendiente. Su sensibilidad la fija el ajuste Suavizado (Reactivo, Equilibrado, Suave); no se reajusta sola.</div>
         </div>
       </div>
     </div>
@@ -166,7 +166,7 @@
       <li>Agrega un nodo <strong class="text-white">SMA</strong> (período 20) y conéctale la Serie de precios de la Fuente de precios</li>
       <li>Agrega un <strong class="text-white">Filtro de Kalman</strong> y conéctale la Serie de precios de la Fuente de precios</li>
       <li>Agrega un nodo <strong class="text-white">Gráfico</strong>: Serie de precios a Serie principal, SMA a Superposición A y la salida Suavizado del Kalman a Superposición B</li>
-      <li>Compara las líneas suavizadas — observa cómo Kalman se adapta mientras la SMA se retrasa</li>
+      <li>Compara las líneas suavizadas — observa cuánto se retrasa cada línea respecto del precio</li>
     </ol>
     <p class="mt-4">
       El Pipeline se ejecuta automáticamente a medida que lo armas. Cambia el símbolo a <code class="text-[#00c853]">BTC-USD</code> o a cualquier otro ticker y mira cómo se actualizan ambos indicadores al instante.

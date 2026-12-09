@@ -1,12 +1,12 @@
 <template>
   <div class="prose prose-invert max-w-none text-[#ccc] leading-relaxed space-y-4">
     <p class="text-lg">
-      Diversification is the practice of spreading investments across assets that behave differently. When stocks drop, bonds often rise. When the dollar weakens, gold typically gains. The goal: smoother returns over time.
+      Diversification is the practice of spreading investments across assets that behave differently. High-quality government bonds have often held up when stocks fell, though not always (in 2022 both fell together), and gold has tended to gain when the dollar weakens. The goal: returns that vary less over time, not higher returns.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
       <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-4">SAMPLE DIVERSIFIED PORTFOLIO</h3>
-      <p class="text-xs text-[#888] mb-4">Track this portfolio live in <NuxtLink to="/terminal/portfolio" class="text-[#00c853] hover:underline">Kalmate's Portfolio Tracker</NuxtLink></p>
+      <p class="text-xs text-[#888] mb-4">An illustrative allocation to explain the idea, not a recommendation. Track positions in <NuxtLink to="/terminal/portfolio" class="text-[#00c853] hover:underline">Kalmate's Portfolio Tracker</NuxtLink></p>
       <div class="overflow-x-auto">
         <table class="text-xs w-full">
           <thead>
@@ -34,7 +34,7 @@
               <td class="text-left py-2 pl-4">Tech/growth exposure</td>
             </tr>
             <tr class="border-b border-[#1a1a1a]">
-              <td class="py-2 pr-4 font-bold text-white">US 10Y Bond</td>
+              <td class="py-2 pr-4 font-bold text-white">US Treasuries (reference: 10Y yield)</td>
               <td class="py-2 pr-4 text-[#2979ff]">^TNX</td>
               <td class="text-right py-2 pr-4">20%</td>
               <td class="text-right py-2 pr-4">—</td>
@@ -83,16 +83,16 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 2: Growth Exposure (15%)</h2>
     <p>
-      <NuxtLink to="/terminal/stock/QQQ" class="text-[#00c853] hover:underline">QQQ</NuxtLink> tracks the Nasdaq-100, heavy on tech: Apple, Microsoft, Nvidia, Meta, Google, Amazon, Tesla. In 2026, tech continues to drive market returns in the AI era. Use Kalmate's <NuxtLink to="/terminal/screener" class="text-[#00c853] hover:underline">Screener</NuxtLink> with the "Tech stocks" preset to discover more.
+      <NuxtLink to="/terminal/stock/QQQ" class="text-[#00c853] hover:underline">QQQ</NuxtLink> tracks the Nasdaq-100, heavy on tech: Apple, Microsoft, Nvidia, Meta, Google, Amazon, Tesla. That concentration means QQQ overlaps heavily with SPY. Use Kalmate's <NuxtLink to="/terminal/screener" class="text-[#00c853] hover:underline">Screener</NuxtLink> with the "Tech stocks" preset to discover more.
     </p>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 3: Bonds for Stability (20%)</h2>
     <p>
-      When equities drop, bonds historically rise. The <NuxtLink to="/terminal/stock/%5ETNX" class="text-[#00c853] hover:underline">US 10-Year Treasury yield (^TNX)</NuxtLink> is the benchmark. Track it alongside the 5-year (^FVX) and 30-year (^TYX) in Kalmate's bond section. In 2026 with rates where they are, a 20% bond allocation provides meaningful downside protection.
+      Government bonds have often, but not always, cushioned equity drawdowns. Note that ^TNX is a yield, not a price you can buy: bond prices move opposite to yields, and the exposure itself comes from a bond fund or the bonds themselves. The <NuxtLink to="/terminal/stock/%5ETNX" class="text-[#00c853] hover:underline">US 10-Year Treasury yield (^TNX)</NuxtLink> is the benchmark. Track it alongside the 5-year (^FVX) and 30-year (^TYX) in Kalmate's bond section. How much a bond allocation cushions a fall depends on duration and on whether inflation is driving rates; in 2022 stocks and bonds fell together.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
-      <h3 class="text-[#2979ff] text-sm font-mono tracking-widest mb-3">ASSET CORRELATION IN 2026</h3>
+      <h3 class="text-[#2979ff] text-sm font-mono tracking-widest mb-3">TYPICAL CORRELATIONS (THEY CHANGE OVER TIME)</h3>
       <div class="grid grid-cols-2 gap-4 text-sm">
         <div class="bg-[#0a0a0a] rounded-lg p-4">
           <div class="text-[#00c853] text-xs mb-1">Low correlation pairs</div>
@@ -111,12 +111,12 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 4: Commodities (15%)</h2>
     <p>
-      Gold (<NuxtLink to="/terminal/stock/GC%3DF" class="text-[#00c853] hover:underline">GC=F</NuxtLink>) acts as an inflation hedge and store of value. Silver (<NuxtLink to="/terminal/stock/SI%3DF" class="text-[#00c853] hover:underline">SI=F</NuxtLink>) has industrial demand too. Crude Oil (<NuxtLink to="/terminal/stock/CL%3DF" class="text-[#00c853] hover:underline">CL=F</NuxtLink>) moves with economic activity. These assets often zig when equities zag. Track all five of Kalmate's commodity symbols in real time.
+      Gold (<NuxtLink to="/terminal/stock/GC%3DF" class="text-[#00c853] hover:underline">GC=F</NuxtLink>) acts as an inflation hedge and store of value. Silver (<NuxtLink to="/terminal/stock/SI%3DF" class="text-[#00c853] hover:underline">SI=F</NuxtLink>) has industrial demand too. Crude Oil (<NuxtLink to="/terminal/stock/CL%3DF" class="text-[#00c853] hover:underline">CL=F</NuxtLink>) moves with economic activity. GC=F and CL=F are futures prices; their correlation with equities is usually low but varies by period. Track all five of Kalmate's commodity symbols in real time.
     </p>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 5: Crypto (10%)</h2>
     <p>
-      Bitcoin (<NuxtLink to="/terminal/stock/BTC-USD" class="text-[#00c853] hover:underline">BTC-USD</NuxtLink>) and Ethereum (<NuxtLink to="/terminal/stock/ETH-USD" class="text-[#00c853] hover:underline">ETH-USD</NuxtLink>) are now established alternative assets. In 2026, institutional adoption continues to grow. Limit crypto to 5-10% due to high volatility — you can monitor both alongside Solana (<NuxtLink to="/terminal/stock/SOL-USD" class="text-[#00c853] hover:underline">SOL-USD</NuxtLink>) in Kalmate's crypto section.
+      Bitcoin (<NuxtLink to="/terminal/stock/BTC-USD" class="text-[#00c853] hover:underline">BTC-USD</NuxtLink>) and Ethereum (<NuxtLink to="/terminal/stock/ETH-USD" class="text-[#00c853] hover:underline">ETH-USD</NuxtLink>) are now established alternative assets. Their volatility is several times that of broad equity indexes, which is why this example keeps them to a small share; you can monitor both alongside Solana (<NuxtLink to="/terminal/stock/SOL-USD" class="text-[#00c853] hover:underline">SOL-USD</NuxtLink>) in Kalmate's crypto section.
     </p>
 
     <div class="bg-[#0a0a0a] border border-[#222] rounded-xl p-4 my-6 font-mono text-xs">
