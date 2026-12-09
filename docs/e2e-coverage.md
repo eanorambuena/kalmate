@@ -138,6 +138,8 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `pipeline.ai-generate` | `e2e/pipeline.spec.ts` | describing a pipeline calls the AI endpoint and builds the returned plan |
 | `pipeline.ai-fallback` | `e2e/pipeline.spec.ts` | when the AI endpoint fails the local generator still builds a pipeline |
 | `pipeline.ai-invalid` | `e2e/pipeline.spec.ts` | a query that describes nothing is rejected without touching the canvas |
+| `pipeline.ai-rate-limited` | `e2e/pipeline.spec.ts` | a 429 from the AI endpoint still builds a pipeline locally and says when AI is back |
+| `pipeline.ai-example-keyboard` | `e2e/pipeline.spec.ts` | an example prompt builds a pipeline and Escape closes the panel back to its toggle |
 | `pipeline.plan-replace-undo` | `e2e/pipeline.spec.ts` | Replace swaps the canvas for the new plan and Undo restores the old one |
 | `pipeline.plan-add` | `e2e/pipeline.spec.ts` | "Add next to it" keeps the current nodes and appends the new plan |
 | `pipeline.plan-cancel` | `e2e/pipeline.spec.ts` | cancelling the Replace/Add choice leaves the canvas unchanged |

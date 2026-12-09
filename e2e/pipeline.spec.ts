@@ -169,6 +169,27 @@ test('pipeline.ai-invalid: a query that describes nothing is rejected without to
   await expect(nodes(page)).toHaveCount(0)
 })
 
+test('pipeline.ai-rate-limited: a 429 from the AI endpoint still builds a pipeline locally and says when AI is back', async ({ page, api }) => {
+  api.generateRetryAfter = 42
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('ai-toggle').click()
+  await expect(page.getByTestId('ai-input')).toBeFocused()
+  await page.getByTestId('ai-input').fill('chart AAPL')
+  await page.getByTestId('ai-send').click()
+  await expect(node(page, 'chartOutput')).toBeVisible()
+  await expect(page.getByTestId('ai-rate-limited')).toContainText(/about (42|41|40) s/)
+})
+
+test('pipeline.ai-example-keyboard: an example prompt builds a pipeline and Escape closes the panel back to its toggle', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-example').first().click()
+  await expect(node(page, 'chartOutput')).toBeVisible()
+  await page.getByTestId('ai-input').press('Escape')
+  await expect(page.getByTestId('ai-panel')).toHaveCount(0)
+  await expect(page.getByTestId('ai-toggle')).toBeFocused()
+})
+
 test('pipeline.plan-replace-undo: Replace swaps the canvas for the new plan and Undo restores the old one', async ({ page }) => {
   await open(page, '/terminal/pipeline')
   await loadTemplate(page, 'price-and-trend')
