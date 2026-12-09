@@ -73,7 +73,7 @@ export default {
       "note": "14-day free trial for new accounts",
       "f1": "Pro nodes: SMA, EMA, RSI and Forecast",
       "f2": "Forecast with a 95% band and an accuracy check",
-      "f3": "Unlimited pipeline runs"
+      "f3": "Pro pipeline templates"
     }
   },
   "faqTitle": "Questions before you start",
@@ -84,7 +84,7 @@ export default {
     },
     "pro": {
       "q": "What does Pro add?",
-      "a": "Pro unlocks the SMA, EMA, RSI and Forecast pipeline nodes and unlimited pipeline runs. New accounts get 14 days of Pro free, without entering a card."
+      "a": "Pro unlocks the SMA, EMA, RSI and Forecast pipeline nodes and the Pro pipeline templates. New accounts get 14 days of Pro free, without entering a card."
     },
     "cancel": {
       "q": "How do payments and cancellation work?",

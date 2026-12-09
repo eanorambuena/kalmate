@@ -147,9 +147,6 @@ function latestPoint(known: XbrlFact[]): number | null {
   return sorted[0]?.val ?? null
 }
 
-/** Response body of GET /api/fundamentals. */
-export type FundamentalsResponse = FundamentalsSnapshot
-
 /** Builds what was publicly known about a company at `asOf` (YYYY-MM-DD). */
 export function snapshotAt(cf: CompanyFacts, asOf: string, splits: StockSplit[] = []): FundamentalsSnapshot {
   const netIncome = ttmFlow(knownBy(factsFor(cf, CONCEPTS.netIncome), asOf))

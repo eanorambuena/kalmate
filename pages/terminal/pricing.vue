@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { canonicalUrl } from '../../utils/seo'
 import { fmtCurrencyCode } from '../../utils/format'
-import { honorProvider } from '../../utils/billing/checkout'
+import { supportMethods } from '../../utils/billing/checkout'
 import { trackStep } from '../../composables/useFunnel'
 import { BillingError, useBilling, type BillingFailure, type BillingProviderName } from '../../composables/useBilling'
 
@@ -115,7 +115,7 @@ async function confirmCancel() {
 }
 
 /** Honor-system links, kept as a secondary option. They do not change the plan. */
-const otherMethods = computed(() => honorProvider.methods.map(m => ({
+const otherMethods = computed(() => supportMethods.map(m => ({
   id: m.id,
   url: m.url,
   qr: m.qr,

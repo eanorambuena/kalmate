@@ -71,7 +71,7 @@ export default {
     "f3": "Forecast with a 95% band and accuracy check",
     "f4": "Real-time market data",
     "f5": "Kalman filter analysis",
-    "f6": "Unlimited pipeline runs",
+    "f6": "Pro pipeline templates",
     "f7": "Stock detail page with charts"
   }
 }

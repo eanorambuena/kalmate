@@ -9,12 +9,12 @@ export default {
     "sma": "SMA — Customizable moving averages",
     "ema": "EMA — Exponential moving averages",
     "forecast": "Forecast — Price projection with a 95% band and an accuracy check",
-    "runs": "Unlimited pipeline runs"
+    "runs": "Pro pipeline templates"
   },
   "name": "Pro",
   "badge": "PRO",
   "price": "USD 9.99",
-  "methods": "Pay with PayPal (monthly, cancel anytime) or Flow in Chile (30 days, no renewal).",
+  "methods": "Pay with PayPal (monthly, cancel anytime) or Flow in Chile (CLP 9,990 for 30 days, no renewal).",
   "trial": "New accounts get 14 days of Pro free. No card needed.",
   "later": "Not now",
   "disclaimer": "Analysis tools only. Not investment advice."

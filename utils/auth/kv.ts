@@ -34,9 +34,12 @@ export function memoryKv(now: () => number = Date.now): KvLike {
 
 let fallback: KvLike | null = null
 
+/** The part of a Cloudflare env that kvFor reads. */
+export type KvEnv = { KALMATE_KV?: unknown } | null
+
 /** The KV namespace for this request, or the shared in-memory fallback. */
-export function kvFor(env?: any): KvLike {
-  const bound = env?.KALMATE_KV
+export function kvFor(env?: KvEnv): KvLike {
+  const bound = env?.KALMATE_KV as Partial<KvLike> | undefined
   if (bound && typeof bound.get === 'function') return bound as KvLike
   fallback ??= memoryKv()
   return fallback
