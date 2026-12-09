@@ -8,6 +8,6 @@ export default {
   "generate": "Generar",
   "intro": "Describe el pipeline que quieres construir.",
   "example1": "grafica AAPL con SMA20",
-  "example2": "NVDA está subvaluada",
+  "example2": "compara NVDA con un precio de referencia",
   "counts": "{nodes} nodos, {edges} conexiones"
 }
