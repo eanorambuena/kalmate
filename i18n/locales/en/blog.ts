@@ -30,9 +30,9 @@ export default {
     },
     "understanding-market-indicators": {
       "title": "Understanding Market Indicators: SMA, EMA, and Kalman Filters",
-      "excerpt": "See SMA(3) vs EMA(3) calculated step by step with worked numbers. Learn when to use each indicator and try them live in Kalmate's Pipeline.",
+      "excerpt": "See SMA(3) vs EMA(3) calculated step by step with worked numbers. Learn when to use each indicator and try them in Kalmate's Pipeline.",
       "metaTitle": "SMA, EMA and Kalman Filters — Explained with Numbers {'|'} Kalmate",
-      "metaDescription": "Learn SMA, EMA, and Kalman filters with worked numbers and step-by-step tables. Compare SMA(3) vs EMA(3) on sample data. Try them live in the Kalmate Pipeline.",
+      "metaDescription": "Learn SMA, EMA, and Kalman filters with worked numbers and step-by-step tables. Compare SMA(3) vs EMA(3) on sample data. Try them in the Kalmate Pipeline.",
       "keywords": "SMA, EMA, Kalman filter, technical indicators, moving average, trading indicators, kalmate pipeline, market analysis"
     },
     "build-diversified-portfolio": {

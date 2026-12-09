@@ -75,9 +75,6 @@
         <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m8 14.25-.345.666a.75.75 0 0 0 .69 0l-.345-.666Zm0 0 .345.666a.75.75 0 0 1-.69 0L8 14.25ZM4.268 2.47a3.72 3.72 0 0 0-3.31 1.34c-1.27 1.7-1 4.04.64 5.78l.02.02.02.02L8 14.25l6.37-4.62.02-.02.02-.02c1.64-1.74 1.91-4.08.64-5.78a3.72 3.72 0 0 0-3.31-1.34 4.9 4.9 0 0 0-3.3 1.73L8 4.69l-.44-.49a4.9 4.9 0 0 0-3.3-1.73h.02Z"/></svg>
         {{ $t('common.sponsor') }}
       </a>
-      <span class="text-xs text-[#ccc] hidden 2xl:block" aria-live="polite" :aria-label="$t('header.liveAria')">
-        <span class="text-[#2979ff] animate-pulse" aria-hidden="true">●</span> {{ $t('header.live') }}
-      </span>
     </div>
   </header>
 

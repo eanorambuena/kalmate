@@ -30,9 +30,9 @@ export default {
     },
     "understanding-market-indicators": {
       "title": "Entendiendo los indicadores de mercado: SMA, EMA y filtros de Kalman",
-      "excerpt": "Mira SMA(3) y EMA(3) calculadas paso a paso con un ejemplo numérico. Aprende cuándo usar cada indicador y pruébalos en vivo en el Pipeline de Kalmate.",
+      "excerpt": "Mira SMA(3) y EMA(3) calculadas paso a paso con un ejemplo numérico. Aprende cuándo usar cada indicador y pruébalos en el Pipeline de Kalmate.",
       "metaTitle": "SMA, EMA y filtro de Kalman — Explicados con números {'|'} Kalmate",
-      "metaDescription": "Aprende SMA, EMA y filtros de Kalman con un ejemplo numérico y tablas paso a paso. Compara SMA(3) y EMA(3) con datos de ejemplo y pruébalos en vivo en el Pipeline de Kalmate.",
+      "metaDescription": "Aprende SMA, EMA y filtros de Kalman con un ejemplo numérico y tablas paso a paso. Compara SMA(3) y EMA(3) con datos de ejemplo y pruébalos en el Pipeline de Kalmate.",
       "keywords": "SMA, EMA, filtro de Kalman, indicadores técnicos, media móvil, indicadores de trading, pipeline de kalmate, análisis de mercado"
     },
     "build-diversified-portfolio": {
