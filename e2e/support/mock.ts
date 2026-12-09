@@ -22,6 +22,8 @@ export interface MockApi {
   failQuotes: Set<string>
   /** When true, /api/fundamentals answers 404 (the stock page then hides the panel). */
   failFundamentals: boolean
+  /** When true, /api/indicadores-chile answers 503. */
+  failChile: boolean
   callsTo(path: string): ApiCall[]
 }
 
@@ -108,6 +110,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
     generatePlan: () => DEFAULT_PLAN,
     failQuotes: new Set(),
     failFundamentals: false,
+    failChile: false,
     callsTo(path) { return api.calls.filter(c => c.path === path) },
   }
   let nextId = 1
@@ -158,7 +161,12 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return json(route, fundamentalsSnapshotFor(query.symbol ?? 'AAPL'))
     }
     if (path === '/api/news') return json(route, NEWS)
-    if (path === '/api/indicadores-chile') return json(route, CHILE)
+    if (path === '/api/indicadores-chile') {
+      if (api.failChile) {
+        return json(route, { statusMessage: 'Upstream unavailable' }, 503)
+      }
+      return json(route, CHILE)
+    }
 
     if (path === '/api/metrics/event') return route.fulfill({ status: 204 })
 
