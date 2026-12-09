@@ -1,4 +1,4 @@
-import { apiError } from '../../utils/apiError'
+import { toHttpError } from '../../utils/services'
 import { requireUser } from '../../utils/auth'
 import { checkAlerts } from '../../../utils/alerts'
 import { getCached, setCache } from '../../../utils/cache'
@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     }
     setCache(cacheKey, body, 30_000)
     return body
-  } catch (error: any) {
-    throw apiError(500, 'upstreamError', { message: String(error?.message ?? 'unknown error') })
+  } catch (error) {
+    toHttpError(error)
   }
 })
