@@ -20,5 +20,14 @@ export default {
   "promptAlertsTitle": "Sign in to save your alerts",
   "promptBody": "Positions and alerts are stored per account, so they follow you across devices.",
   "promptAction": "Sign in or create an account",
-  "planManagedNote": "Your plan is kept on your account, so changes made in this browser do not apply while you are signed in."
+  "planManagedNote": "Your plan is kept on your account, so changes made in this browser do not apply while you are signed in.",
+  "loginHeading": "Sign in to Kalmate",
+  "registerHeading": "Create your free account",
+  "benefits": {
+    "free": "Free plan with no time limit",
+    "noEmail": "Only a username and password. No email or card",
+    "trial": "New accounts get 14 days of Pro free",
+    "sync": "Portfolio and alerts saved to your account"
+  },
+  "disclaimer": "Kalmate is an analysis tool, not investment advice."
 }

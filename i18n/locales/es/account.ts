@@ -20,5 +20,14 @@ export default {
   "promptAlertsTitle": "Inicia sesión para guardar tus alertas",
   "promptBody": "Las posiciones y alertas se guardan por cuenta, así que te siguen entre dispositivos.",
   "promptAction": "Inicia sesión o crea una cuenta",
-  "planManagedNote": "Tu plan se guarda en tu cuenta, así que los cambios hechos en este navegador no se aplican mientras tengas la sesión iniciada."
+  "planManagedNote": "Tu plan se guarda en tu cuenta, así que los cambios hechos en este navegador no se aplican mientras tengas la sesión iniciada.",
+  "loginHeading": "Inicia sesión en Kalmate",
+  "registerHeading": "Crea tu cuenta gratis",
+  "benefits": {
+    "free": "Plan gratis sin límite de tiempo",
+    "noEmail": "Solo usuario y contraseña. Sin email ni tarjeta",
+    "trial": "Las cuentas nuevas reciben 14 días de Pro gratis",
+    "sync": "Portafolio y alertas guardados en tu cuenta"
+  },
+  "disclaimer": "Kalmate es una herramienta de análisis, no asesoría de inversión."
 }

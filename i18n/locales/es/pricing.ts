@@ -1,6 +1,6 @@
 export default {
-  "title": "Planes simples para cada inversionista",
-  "sub": "Empieza gratis y mejora cuando necesites nodos pro.",
+  "title": "Planes para cada etapa de tu análisis",
+  "sub": "Empieza gratis y sin límite de tiempo. Pasa a Pro cuando necesites nodos de pipeline avanzados. Kalmate es una herramienta de análisis, no asesoría de inversión.",
   "freeNote": "Gratis para siempre en el uso básico.",
   "once": "Al mes. Cancela cuando quieras.",
   "trialNote": "Las cuentas nuevas tienen 14 días de Pro gratis. Sin tarjeta.",

@@ -1,6 +1,6 @@
 export default {
-  "title": "Simple Plans for Every Trader",
-  "sub": "Start free, upgrade when you need pro nodes.",
+  "title": "Plans for Every Stage of Your Analysis",
+  "sub": "Start free with no time limit. Upgrade to Pro when you need advanced pipeline nodes. Kalmate is an analysis tool, not investment advice.",
   "freeNote": "Forever free for basic usage.",
   "once": "Per month. Cancel anytime.",
   "trialNote": "New accounts get 14 days of Pro free. No card needed.",

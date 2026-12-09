@@ -28,6 +28,14 @@ const tech = ['Nuxt 4', 'Vue 3', 'TypeScript', 'Tailwind CSS', 'TradingView Char
 const LANDING_SLUGS = ['what-is-a-financial-terminal', 'understanding-market-indicators', 'build-diversified-portfolio', 'first-pipeline-tutorial']
 const blogPosts = sortPostsByDateDesc(LANDING_SLUGS.map(slug => allPosts.find(p => p.slug === slug)!))
 
+const { user } = useAccount()
+// Signed-in visitors already have an account, so the primary CTA takes them to their workspace instead of sign-up.
+const primaryTo = computed(() => user.value ? '/terminal/portfolio' : '/login?mode=register')
+const primaryLabel = computed(() => user.value ? t('landing.cta.workspace') : t('landing.cta.signup'))
+const plansTo = computed(() => user.value ? '/terminal/pricing' : '/login?mode=register')
+
+const faqKeys = ['free', 'pro', 'cancel', 'advice', 'data', 'account']
+
 const titleWords = computed(() => t('landing.title').split(' '))
 </script>
 
@@ -36,12 +44,12 @@ const titleWords = computed(() => t('landing.title').split(' '))
     <Header />
 
     <main class="focus:outline-none">
-    <section class="min-h-screen flex items-center relative overflow-hidden">
+    <section class="min-h-[90vh] py-24 flex items-center relative overflow-hidden">
       <div class="absolute inset-0 bg-gradient-to-br from-[#00c853]/5 via-transparent to-[#2979ff]/5" />
       <div class="max-w-6xl mx-auto px-6 relative z-10">
         <div class="max-w-3xl">
           <div data-testid="landing-kicker" class="text-[#00c853] text-sm font-mono tracking-widest mb-6 animate-fade-in-down">{{ $t('landing.kicker') }}</div>
-          <h1 data-testid="landing-title" class="text-5xl md:text-7xl font-bold text-white leading-tight mb-6">
+          <h1 data-testid="landing-title" class="text-4xl sm:text-5xl md:text-7xl font-bold text-white leading-tight mb-6">
             <template v-for="(word, i) in titleWords" :key="i">
               <span
                 class="inline-block animate-word-stagger"
@@ -53,21 +61,32 @@ const titleWords = computed(() => t('landing.title').split(' '))
           <p class="text-[#ccc] text-lg md:text-xl leading-relaxed mb-8 max-w-xl animate-fade-in-up" style="animation-delay: 0.5s">
             {{ $t('landing.subtitle') }}
           </p>
-          <div class="animate-fade-in-up flex flex-col items-start gap-3" style="animation-delay: 0.7s">
-            <div class="flex items-center gap-4 flex-wrap">
-              <a href="/terminal/pipeline" class="inline-flex items-center gap-2 bg-[#00c853] text-black font-bold px-8 py-3.5 rounded-lg hover:bg-[#00e060] transition-colors text-sm tracking-wide whitespace-nowrap">
-                {{ $t('landing.cta.pipelines') }}
-              </a>
-              <a href="/terminal" class="inline-flex items-center gap-2 border border-[#333] text-[#ccc] px-8 py-3.5 rounded-lg hover:border-[#555] transition-colors text-sm">
+          <div class="animate-fade-in-up flex flex-col items-start gap-4" style="animation-delay: 0.7s">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
+              <NuxtLink
+                :to="primaryTo"
+                data-testid="landing-primary-cta"
+                class="inline-flex justify-center items-center gap-2 bg-[#00c853] text-black font-bold px-8 py-3.5 rounded-lg hover:bg-[#00e060] transition-colors text-sm tracking-wide whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00c853] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              >
+                {{ primaryLabel }}
+              </NuxtLink>
+              <a href="/terminal" class="inline-flex justify-center items-center gap-2 text-[#ccc] hover:text-white underline underline-offset-4 decoration-[#555] px-2 py-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ccc] rounded">
                 {{ $t('landing.cta.terminal') }}
               </a>
-              <a href="/blog" class="inline-flex items-center gap-2 border border-[#333] text-[#ccc] px-8 py-3.5 rounded-lg hover:border-[#555] transition-colors text-sm">
-                {{ $t('landing.cta.blog') }}
-              </a>
             </div>
-            <a href="/terminal/stock/AAPL" class="text-[#ccc] hover:text-[#ccc] transition-colors text-xs font-mono tracking-wider no-underline">
-              {{ $t('landing.cta.sample') }}
-            </a>
+            <ul class="flex flex-col sm:flex-row sm:flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#bbb]" data-testid="landing-reassurance">
+              <li v-for="k in ['free', 'noCard', 'trial']" :key="k" class="flex items-center gap-1.5">
+                <span class="text-[#00c853]" aria-hidden="true">✓</span>{{ $t(`landing.reassure.${k}`) }}
+              </li>
+            </ul>
+            <p class="text-xs text-[#999] max-w-xl">
+              {{ $t('landing.heroDisclaimer') }}
+              <NuxtLink to="/disclaimer" class="underline underline-offset-2 hover:text-[#ccc]">{{ $t('landing.disclaimerLink') }}</NuxtLink>
+            </p>
+            <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono tracking-wider">
+              <a href="/terminal/pipeline" class="text-[#ccc] hover:text-white">{{ $t('landing.cta.pipelines') }}</a>
+              <a href="/terminal/stock/AAPL" class="text-[#ccc] hover:text-white">{{ $t('landing.cta.sample') }}</a>
+            </div>
           </div>
         </div>
       </div>
@@ -96,25 +115,59 @@ const titleWords = computed(() => t('landing.title').split(' '))
     </section>
 
     <section id="plans" class="py-24 px-6" data-testid="landing-plans">
-      <div class="max-w-3xl mx-auto text-center">
-        <p class="text-[#00c853] text-sm font-mono tracking-widest mb-4">{{ $t('landing.pricingKicker') }}</p>
-        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">{{ $t('landing.pricingTitle') }}</h2>
-        <p class="text-[#ccc] mb-8">{{ $t('landing.pricingSub') }}</p>
-        <div class="flex flex-wrap justify-center gap-4">
-          <NuxtLink
-            to="/terminal/pricing"
-            class="inline-flex items-center gap-2 border border-[#333] text-[#ccc] px-6 py-3 rounded-lg hover:border-[#555] transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ccc] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-            data-testid="landing-see-pricing"
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <p class="text-[#00c853] text-sm font-mono tracking-widest mb-4">{{ $t('landing.pricingKicker') }}</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">{{ $t('landing.pricingTitle') }}</h2>
+          <p class="text-[#ccc] max-w-xl mx-auto">{{ $t('landing.pricingSub') }}</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <div v-for="plan in (['free', 'pro'] as const)" :key="plan"
+            class="bg-[#111] border rounded-2xl p-6 sm:p-8"
+            :class="plan === 'pro' ? 'border-[#ff69b4]/40' : 'border-[#222]'"
+            :data-testid="`landing-plan-${plan}`"
           >
-            {{ $t('landing.seePricing') }}
-          </NuxtLink>
+            <h3 class="text-white font-bold text-lg">{{ $t(`landing.plans.${plan}.name`) }}</h3>
+            <p class="mt-2 mb-1 text-3xl font-bold text-white">{{ $t(`landing.plans.${plan}.price`) }}</p>
+            <p class="text-xs text-[#aaa] mb-5">{{ $t(`landing.plans.${plan}.note`) }}</p>
+            <ul class="space-y-2 text-sm text-[#ccc]">
+              <li v-for="n in 3" :key="n" class="flex gap-2">
+                <span :class="plan === 'pro' ? 'text-[#ff69b4]' : 'text-[#00c853]'" aria-hidden="true">✓</span>
+                {{ $t(`landing.plans.${plan}.f${n}`) }}
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
           <NuxtLink
-            to="/terminal/pricing"
-            class="inline-flex items-center gap-2 bg-[#ff69b4] text-black px-6 py-3 rounded-lg hover:bg-[#ff85c8] transition-colors text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff69b4] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            :to="plansTo"
+            class="inline-flex justify-center w-full sm:w-auto items-center gap-2 bg-[#00c853] text-black px-8 py-3.5 rounded-lg hover:bg-[#00e060] transition-colors text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00c853] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             data-testid="landing-get-pro"
           >
             {{ $t('landing.getPro') }}
           </NuxtLink>
+          <NuxtLink
+            to="/terminal/pricing"
+            class="inline-flex items-center gap-2 text-[#ccc] hover:text-white underline underline-offset-4 decoration-[#555] px-2 py-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ccc] rounded"
+            data-testid="landing-see-pricing"
+          >
+            {{ $t('landing.seePricing') }}
+          </NuxtLink>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="py-24 px-6" data-testid="landing-faq">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-10">{{ $t('landing.faqTitle') }}</h2>
+        <div class="space-y-3">
+          <details v-for="q in faqKeys" :key="q" class="group bg-[#111] border border-[#222] rounded-xl px-5 py-4 open:border-[#333]">
+            <summary class="cursor-pointer list-none flex justify-between items-center gap-4 text-white font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00c853] rounded">
+              {{ $t(`landing.faq.${q}.q`) }}
+              <span class="text-[#00c853] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="mt-3 text-sm text-[#ccc] leading-relaxed">{{ $t(`landing.faq.${q}.a`) }}</p>
+          </details>
         </div>
       </div>
     </section>
@@ -171,6 +224,19 @@ const titleWords = computed(() => t('landing.title').split(' '))
       </div>
     </section>
 
+    <section class="py-24 px-6 border-t border-[#1a1a1a]" data-testid="landing-final-cta">
+      <div class="max-w-2xl mx-auto text-center">
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">{{ $t('landing.finalTitle') }}</h2>
+        <p class="text-[#ccc] mb-8">{{ $t('landing.finalSub') }}</p>
+        <NuxtLink
+          :to="primaryTo"
+          class="inline-flex justify-center w-full sm:w-auto items-center gap-2 bg-[#00c853] text-black font-bold px-8 py-3.5 rounded-lg hover:bg-[#00e060] transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00c853] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        >
+          {{ primaryLabel }}
+        </NuxtLink>
+        <p class="mt-4 text-xs text-[#999]">{{ $t('landing.heroDisclaimer') }}</p>
+      </div>
+    </section>
     </main>
 
     <AppFooter />
