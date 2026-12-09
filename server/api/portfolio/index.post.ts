@@ -2,7 +2,7 @@ import { apiError } from '../../utils/apiError'
 import { requireUser } from '../../utils/auth'
 import { toHttpError } from '../../utils/services'
 import { boundedNumber, optionalText, requiredSymbol, PRICE_MAX } from '../../utils/validate'
-import { addHolding, getPortfolio, MAX_HOLDINGS } from '../../../utils/store'
+import { addHolding, MAX_HOLDINGS } from '../../../utils/store'
 
 const SHARES_MAX = 1_000_000_000_000
 
@@ -25,8 +25,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const env = event.context.cloudflare?.env
-  if ((await getPortfolio(user.id, env)).holdings.length >= MAX_HOLDINGS) {
-    throw apiError(400, 'listFull', { max: MAX_HOLDINGS })
-  }
-  return addHolding(user.id, holding, env)
+  const added = await addHolding(user.id, holding, env)
+  if (!added) throw apiError(400, 'listFull', { max: MAX_HOLDINGS })
+  return added
 })

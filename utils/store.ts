@@ -26,8 +26,10 @@ export async function savePortfolio(userId: string, data: PortfolioData, env?: a
   await kvFor(env).put(portfolioKey(userId), JSON.stringify(data))
 }
 
-export async function addHolding(userId: string, holding: PortfolioHolding, env?: any): Promise<PortfolioHolding> {
+/** Adds the holding, or returns null when the list is already at MAX_HOLDINGS (checked on the same read that is written). */
+export async function addHolding(userId: string, holding: PortfolioHolding, env?: any): Promise<PortfolioHolding | null> {
   const portfolio = await getPortfolio(userId, env)
+  if (portfolio.holdings.length >= MAX_HOLDINGS) return null
   portfolio.holdings.push(holding)
   await savePortfolio(userId, portfolio, env)
   return holding
@@ -63,8 +65,10 @@ export async function saveAlerts(userId: string, alerts: AlertCondition[], env?:
   await kvFor(env).put(alertsKey(userId), JSON.stringify(alerts))
 }
 
-export async function addAlert(userId: string, alert: AlertCondition, env?: any): Promise<AlertCondition> {
+/** Adds the alert, or returns null when the list is already at MAX_ALERTS (checked on the same read that is written). */
+export async function addAlert(userId: string, alert: AlertCondition, env?: any): Promise<AlertCondition | null> {
   const alerts = await getAlerts(userId, env)
+  if (alerts.length >= MAX_ALERTS) return null
   alerts.push(alert)
   await saveAlerts(userId, alerts, env)
   return alert

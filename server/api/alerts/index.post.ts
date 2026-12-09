@@ -2,7 +2,7 @@ import { apiError } from '../../utils/apiError'
 import { requireUser } from '../../utils/auth'
 import { toHttpError } from '../../utils/services'
 import { boundedNumber, PRICE_MAX, requiredSymbol } from '../../utils/validate'
-import { addAlert, getAlerts, MAX_ALERTS } from '../../../utils/store'
+import { addAlert, MAX_ALERTS } from '../../../utils/store'
 
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
@@ -29,8 +29,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const env = event.context.cloudflare?.env
-  if ((await getAlerts(user.id, env)).length >= MAX_ALERTS) {
-    throw apiError(400, 'listFull', { max: MAX_ALERTS })
-  }
-  return addAlert(user.id, alert, env)
+  const added = await addAlert(user.id, alert, env)
+  if (!added) throw apiError(400, 'listFull', { max: MAX_ALERTS })
+  return added
 })
