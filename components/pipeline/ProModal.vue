@@ -23,10 +23,10 @@
 
         <div class="text-center mb-6 animate-fade-in" style="animation-delay: 0.4s">
           <p class="text-3xl font-bold text-white">
-            <span class="text-[#aaa] line-through text-xl">$0</span>
-            <span class="bg-gradient-to-r from-[#ff69b4] to-[#ffd700] bg-clip-text text-transparent"> {{ $t('pro.price') }}</span>
+            <span class="bg-gradient-to-r from-[#ff69b4] to-[#ffd700] bg-clip-text text-transparent">{{ $t('pro.price') }}</span>
           </p>
           <p class="text-[#aaa] text-xs">{{ $t('pro.once') }}</p>
+          <p class="text-[#ccc] text-xs mt-1" data-testid="pro-modal-trial">{{ $t('pro.trial') }}</p>
         </div>
 
         <button
@@ -43,9 +43,13 @@
           </span>
         </button>
 
-        <p class="text-[#aaa] text-[10px] text-center mt-4 animate-fade-in" style="animation-delay: 0.6s">
+        <button type="button" class="w-full mt-3 py-2 text-sm text-[#ccc] hover:text-white rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ccc]" data-testid="pro-modal-later" @click="open = false">
+          {{ $t('pro.later') }}
+        </button>
+        <p class="text-[#aaa] text-xs text-center mt-3 animate-fade-in" style="animation-delay: 0.6s">
           {{ $t('pro.methods') }}
         </p>
+        <p class="text-[#999] text-[11px] text-center mt-2">{{ $t('pro.disclaimer') }}</p>
     </div>
   </Modal>
 </template>
