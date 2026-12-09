@@ -61,6 +61,9 @@ English UI text, because the suite runs in English.
 | `stock.invalid-symbol` | `e2e/stock.spec.ts` | a malformed symbol shows the unavailable message without calling the API |
 | `stock.fundamentals` | `e2e/stock.spec.ts` | the SEC fundamentals panel and the symbol news feed render for the stock |
 | `stock.fundamentals-missing` | `e2e/stock.spec.ts` | a 404 from fundamentals hides the panel without an error |
+| `help.stock` | `e2e/help.spec.ts` | the quote, Kalman and fundamentals "how to read it" hints open and explain the terms |
+| `help.pages` | `e2e/help.spec.ts` | portfolio and alerts explain what the page is for |
+| `help.mobile` | `e2e/help.spec.ts` | an opened hint fits a 375px screen without horizontal scroll |
 
 ### Search
 

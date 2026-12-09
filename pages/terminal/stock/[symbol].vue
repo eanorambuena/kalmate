@@ -185,6 +185,7 @@ watch(range, () => {
               <span class="text-white font-mono">{{ formatPrice(quote.fiftyTwoWeekLow) }}</span>
             </div>
           </div>
+          <HelpHint topic="quote" />
         </div>
 
         <div class="bg-[#111] border border-[#333] rounded p-4">
@@ -227,6 +228,7 @@ watch(range, () => {
               {{ $t('stock.fundamentalsAsOf', { date: fmtDate(fundamentals.asOf + 'T12:00:00', locale) }) }}.
               {{ $t('stock.fundamentalsNote') }}
             </p>
+            <HelpHint topic="fundamentals" />
             <dl class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
               <div v-for="m in fundamentalMetrics" :key="m.key">
                 <dt class="text-[#ccc] font-sans">{{ m.label }}</dt>
