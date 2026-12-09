@@ -10,9 +10,9 @@ test('market.overview: indices, category tables, Chile indicators and news rende
   }
   await expect(page.getByRole('table', { name: /EQUITIES quotes/ })).toBeVisible()
   // Yields, index levels and FX rates are not amounts in the user's currency.
-  const bondPrice = page.getByRole('table', { name: /BONDS quotes/ }).getByRole('cell', { name: 'Price' }).first()
+  const bondPrice = page.getByRole('table', { name: /BONDS quotes/ }).locator('tbody tr').first().getByRole('cell').nth(2)
   await expect(bondPrice).toHaveText(/^\d[\d.,]*%$/)
-  const fxPrice = page.getByRole('table', { name: /FOREX quotes/ }).getByRole('cell', { name: 'Price' }).first()
+  const fxPrice = page.getByRole('table', { name: /FOREX quotes/ }).locator('tbody tr').first().getByRole('cell').nth(2)
   await expect(fxPrice).toHaveText(/^\d[\d.,]*$/)
   await expect(page.getByText('Markets close higher on test earnings')).toBeVisible()
   await expect(page.getByText('Unit of account (UF)')).toBeVisible()
@@ -23,7 +23,7 @@ test('market.overview: indices, category tables, Chile indicators and news rende
 test('market.chile-retry: a failed Chile indicators load offers a retry that recovers', async ({ page, api }) => {
   api.failChile = true
   await open(page, '/terminal')
-  const alert = page.getByRole('alert').filter({ hasText: 'No data available' })
+  const alert = page.getByRole('alert').filter({ hasText: 'Chilean indicators could not be loaded' })
   await expect(alert).toBeVisible()
   api.failChile = false
   await alert.getByRole('button', { name: 'Retry' }).click()

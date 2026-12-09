@@ -1,22 +1,33 @@
-import { readFileSync } from 'fs'
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { fmtPrice, currencyPrefix, priceDecimals, fmtCompactAmount } from '../utils/format.ts'
+import { kalmanCurrency } from '../utils/kalmanAnalysis.ts'
 
-const FILE = new URL('../composables/useCurrency.ts', import.meta.url).pathname
-
-describe('useCurrency', () => {
-  it('localStorage debe leerse dentro de onMounted, no en module scope', () => {
-    const content = readFileSync(FILE, 'utf-8')
-    const hasModuleLevelRead = content.includes('localStorage.getItem') && !content.includes('onMounted')
-    const hasMountedRead = content.includes('onMounted') && content.includes('localStorage.getItem')
-
-    assert.ok(
-      hasMountedRead,
-      'localStorage.getItem debe estar dentro de onMounted para SSR safety'
-    )
-    assert.ok(
-      !hasModuleLevelRead,
-      'no debe haber localStorage.getItem en module scope (solo en onMounted)'
-    )
+describe('price formatting by quote currency', () => {
+  it('uses 0 decimals for CLP and 2 otherwise', () => {
+    assert.equal(priceDecimals('CLP'), 0)
+    assert.equal(priceDecimals('USD'), 2)
+    assert.equal(priceDecimals(null), 2)
   })
+  it('prefixes by currency, not by locale guess', () => {
+    assert.equal(currencyPrefix('CLP', 'en'), 'CLP ')
+    assert.equal(currencyPrefix('EUR', 'en'), 'EUR ')
+    assert.equal(currencyPrefix(null, 'en'), '')
+  })
+  it('formats prices in their own currency', () => {
+    assert.equal(fmtPrice(1234.5, 'en', 'USD'), '$1,234.50')
+    assert.equal(fmtPrice(1234.5, 'en', 'CLP'), 'CLP 1,235')
+    assert.equal(fmtPrice(null, 'en', 'USD'), '-')
+  })
+  it('compacts market cap with T/B/M', () => {
+    assert.equal(fmtCompactAmount(2.5e12, 'en', 'USD'), '$2.50T')
+    assert.equal(fmtCompactAmount(3.2e9, 'en', 'USD'), '$3.20B')
+    assert.equal(fmtCompactAmount(4e6, 'en', 'CLP'), 'CLP 4.00M')
+  })
+})
+
+describe('kalmanCurrency', () => {
+  it('prefers the quote currency', () => assert.equal(kalmanCurrency('SQM-B.SN', 'USD'), 'USD'))
+  it('falls back to inference from the symbol', () => assert.equal(kalmanCurrency('SQM-B.SN'), 'CLP'))
+  it('ignores malformed currency codes', () => assert.equal(kalmanCurrency('SQM-B.SN', 'xx'), 'CLP'))
 })

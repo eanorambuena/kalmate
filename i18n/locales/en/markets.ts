@@ -16,10 +16,9 @@ export default {
     "FVX": "US 5Y",
     "IRX": "US 3M"
   },
-  "dataAria": "{title} market data",
+  "pageTitle": "Market overview",
+  "staleQuotes": "Quotes could not be refreshed; the figures below may be out of date.",
   "quotesAria": "{title} quotes",
-  "changeAria": "Change: {v}",
-  "pctAria": "Percent change: {v}",
   "indicesTitle": "MARKET INDICES",
   "indicesAria": "Market indices",
   "up": "up",

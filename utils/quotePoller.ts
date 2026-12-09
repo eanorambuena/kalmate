@@ -4,6 +4,8 @@ export interface CategoryItem {
   price: number | null
   change: number | null
   changePercent: number | null
+  /** ISO quote currency, or null when unknown. */
+  currency?: string | null
 }
 
 export interface CategoryData {
@@ -47,6 +49,7 @@ export function distributeQuotes(
         price: q?.regularMarketPrice ?? null,
         change: q?.regularMarketChange ?? null,
         changePercent: q?.regularMarketChangePercent ?? null,
+        currency: q?.currency ?? null,
       }
     }),
   }))

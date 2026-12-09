@@ -12,7 +12,6 @@ export default {
   "disclaimer": "Disclaimer",
   "data": "Data: Yahoo Finance",
   "deploy": "Deploy: Cloudflare Pages",
-  "currency": "Currency:",
   "license": "Open source under MIT License.",
   "budaLabel": "Donate with Buda (crypto in Chile)",
   "fintualLabel": "Support Kalmate via Fintual referral",

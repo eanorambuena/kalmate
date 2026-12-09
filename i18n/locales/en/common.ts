@@ -12,6 +12,7 @@ export default {
   "close": "Close",
   "somethingWrong": "Something went wrong",
   "backToTerminal": "Back to Terminal",
+  "home": "Home",
   "retry": "Retry",
   "notFoundTitle": "Page not found",
   "notFound": "The page you are looking for does not exist.",
