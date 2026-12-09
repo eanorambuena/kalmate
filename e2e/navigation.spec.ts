@@ -34,6 +34,13 @@ test('nav.keyboard: number keys jump between sections and ? opens the shortcuts 
   await expect(page).toHaveURL(/\/terminal\/screener$/)
   await page.keyboard.press('3')
   await expect(page).toHaveURL(/\/terminal\/alerts$/)
+  await page.keyboard.press('5')
+  await expect(page).toHaveURL(/\/terminal\/pipeline$/)
+  await page.keyboard.press('6')
+  await expect(page).toHaveURL(/\/terminal\/pricing$/)
+  await page.keyboard.press('7')
+  await expect(page).toHaveURL(/\/blog$/)
+  await open(page, '/terminal')
   await page.keyboard.press('1')
   await expect(page).toHaveURL(/\/terminal$/)
   await page.keyboard.press('?')
@@ -70,6 +77,18 @@ test('nav.mobile-menu: the hamburger opens a slide-out dialog with every link (c
   await expect(panel.locator('select')).toBeVisible()
   await panel.getByRole('link', { name: /ABOUT/ }).click()
   await expect(page).toHaveURL(/\/about$/)
+})
+
+test('nav.drawer-focus-trap: Tab and Shift+Tab stay inside the open mobile drawer', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await open(page, '/terminal')
+  await page.getByTestId('menu-toggle').click()
+  const panel = page.getByTestId('mobile-drawer')
+  await expect(page.getByTestId('drawer-close')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  expect(await panel.evaluate(el => el.contains(document.activeElement))).toBe(true)
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Tab')
+  expect(await panel.evaluate(el => el.contains(document.activeElement))).toBe(true)
 })
 
 test('footer.links: the footer links reach the info and legal pages', async ({ page }) => {

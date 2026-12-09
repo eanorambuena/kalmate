@@ -126,7 +126,7 @@
     </p>
 
     <div class="bg-[#0a0a0a] border border-[#222] rounded-xl p-4 my-6 font-mono text-xs">
-      <div class="text-[#888] mb-2">// Nodo Kalman Filter — tendencia lineal local sobre ln(precio)</div>
+      <div class="text-[#888] mb-2">// Nodo Filtro de Kalman — tendencia lineal local sobre ln(precio)</div>
       <div class="text-[#ccc]">state = { level, slope }</div>
       <div class="text-[#ccc]">predict: level[t|t-1] = level[t-1] + slope[t-1]</div>
       <div class="text-[#ccc]">update: level[t] = level[t|t-1] + KalmanGain × (ln price[t] - level[t|t-1])</div>

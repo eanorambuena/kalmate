@@ -35,7 +35,7 @@ test('market.open-stock: clicking a ticker in a market table opens its stock pag
   await open(page, '/terminal')
   await page.getByRole('link', { name: /^AAPL - / }).first().click()
   await expect(page).toHaveURL(/\/terminal\/stock\/AAPL$/)
-  await expect(page.getByRole('heading', { name: 'AAPL' })).toBeVisible()
+  await expect(page.locator('#stock-heading')).toHaveText('AAPL')
 })
 
 async function expectNoHydrationMismatch(page: Page, context: BrowserContext, baseURL: string | undefined, locale: 'en' | 'es') {

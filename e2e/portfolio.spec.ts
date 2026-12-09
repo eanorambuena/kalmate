@@ -55,3 +55,11 @@ test('portfolio.symbol-suggest: typing a symbol suggests matches that fill the f
   await page.getByRole('button', { name: /MSFT/ }).click()
   await expect(page.locator('#pos-symbol')).toHaveValue('MSFT')
 })
+
+test('portfolio.example: the empty state explains an example and can fill it into the form', async ({ page, api }) => {
+  await open(page, '/terminal/portfolio')
+  await expect(page.getByTestId('portfolio-example')).toContainText('10 shares of AAPL')
+  await page.getByTestId('portfolio-fill-example').click()
+  await expect(page.locator('#pos-symbol')).toHaveValue('AAPL')
+  expect(api.portfolio).toHaveLength(0)
+})

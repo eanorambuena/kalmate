@@ -49,7 +49,7 @@ export default {
   },
   "pricing": {
     "title": "Precios — Planes Gratis y Pro {'|'} Kalmate",
-    "description": "Compara Kalmate Gratis y Pro. La terminal, el screener, el portafolio, las alertas y los nodos básicos son gratis; Pro suma nodos avanzados y ejecuciones ilimitadas.",
+    "description": "Kalmate Gratis vs Pro: terminal, screener, portafolio, alertas y nodos básicos gratis; Pro suma el nodo Pronóstico, más generaciones con IA y pipelines guardados ilimitados.",
     "keywords": "precios kalmate, terminal financiera gratis, plan pro, editor de pipelines",
     "twTitle": "Precios {'|'} Kalmate",
     "twDescription": "Compara los planes Gratis y Pro de Kalmate."

@@ -40,3 +40,18 @@ test('alerts.rearm: a triggered alert can be re-armed', async ({ page, api }) =>
   await expect(page.getByText('Alert re-armed')).toBeVisible()
   expect(api.alerts[0]!.triggered).toBe(false)
 })
+
+test('alerts.notifications: the page says alerts run only while the tab is open and offers browser notifications', async ({ page }) => {
+  // Headless Chromium reports "denied" up front, so stand in for a browser that has not asked yet.
+  await page.addInitScript(() => {
+    let state: NotificationPermission = 'default'
+    const Fake = function () {} as unknown as typeof Notification
+    Object.defineProperty(Fake, 'permission', { get: () => state })
+    ;(Fake as any).requestPermission = async () => (state = 'granted')
+    ;(window as any).Notification = Fake
+  })
+  await open(page, '/terminal/alerts')
+  await expect(page.getByTestId('alerts-tab-note')).toContainText('only while this tab is open')
+  await page.getByTestId('alerts-enable-notifications').click()
+  await expect(page.getByText('Browser notifications are on.')).toBeVisible()
+})

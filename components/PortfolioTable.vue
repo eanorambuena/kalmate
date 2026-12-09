@@ -185,7 +185,7 @@ function selectSearchResult(symbol: string) {
             id="pos-symbol"
             v-model="newSymbol"
             :placeholder="$t('table.symbol')"
-            class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm w-24 text-white uppercase placeholder-[#555] focus:border-[#00c853] focus:outline-none transition-colors"
+            class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm w-28 text-white uppercase placeholder-[#888] focus:border-[#00c853] focus:outline-none transition-colors"
           />
           <div
             v-if="showSearch && newSymbol.length > 0"
@@ -214,7 +214,7 @@ function selectSearchResult(symbol: string) {
           min="0"
           step="any"
           inputmode="decimal"
-          class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm w-20 text-white placeholder-[#555] focus:border-[#00c853] focus:outline-none transition-colors"
+          class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm w-24 text-white placeholder-[#888] focus:border-[#00c853] focus:outline-none transition-colors"
         />
         <label for="pos-price" class="sr-only">{{ $t('portfolio.avgPrice') }}</label>
         <input
@@ -225,7 +225,7 @@ function selectSearchResult(symbol: string) {
           min="0"
           step="any"
           inputmode="decimal"
-          class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm w-24 text-white placeholder-[#555] focus:border-[#00c853] focus:outline-none transition-colors"
+          class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm w-32 text-white placeholder-[#888] focus:border-[#00c853] focus:outline-none transition-colors"
         />
         <button
           type="submit"

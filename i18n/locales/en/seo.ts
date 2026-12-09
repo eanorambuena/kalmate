@@ -49,7 +49,7 @@ export default {
   },
   "pricing": {
     "title": "Pricing — Free and Pro Plans {'|'} Kalmate",
-    "description": "Compare Kalmate Free and Pro. The terminal, screener, portfolio, alerts and basic pipeline nodes are free; Pro adds advanced nodes and unlimited pipeline runs.",
+    "description": "Kalmate Free vs Pro: the terminal, screener, portfolio, alerts and basic nodes are free; Pro adds the Forecast node, more AI generations and unlimited saved pipelines.",
     "keywords": "kalmate pricing, free financial terminal, pro plan, pipeline editor pricing",
     "twTitle": "Pricing {'|'} Kalmate",
     "twDescription": "Compare the Kalmate Free and Pro plans."
