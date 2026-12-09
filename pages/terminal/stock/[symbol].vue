@@ -12,7 +12,10 @@ const route = useRoute()
 /** Reactive: navigating from one stock to another (e.g. via search) reuses this page instance. */
 const symbol = computed(() => String(route.params.symbol ?? ''))
 const validSymbol = computed(() => isValidSymbol(symbol.value))
-useHead(() => ({ title: `${symbol.value} | Kalmate` }))
+usePageSeo('stock', {
+  params: { symbol: symbol.value.toUpperCase() },
+  breadcrumbs: [{ name: 'seo.breadcrumbs.terminal', path: '/terminal' }, { name: symbol.value.toUpperCase(), path: `/terminal/stock/${encodeURIComponent(symbol.value)}` }],
+})
 
 type Range = '1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y'
 const RANGES: readonly Range[] = ['1d', '5d', '1mo', '3mo', '6mo', '1y']

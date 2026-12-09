@@ -11,12 +11,12 @@ export default {
   "rearmTitle": "Re-arm alert",
   "fill": "Fill in symbol and target price",
   "created": "Alert created",
-  "createFail": "Failed to create alert",
+  "createFail": "Couldn't create the alert. Try again.",
   "deleted": "Alert deleted",
   "rearmed": "Alert re-armed",
-  "rearmFail": "Failed to re-arm alert",
+  "rearmFail": "Couldn't re-arm the alert. Try again.",
   "createBtn": "CREATE",
-  "empty": "No alerts configured.",
+  "empty": "No alerts yet. Create one above to get notified when a price crosses your level.",
   "notification": {
     "title": "Alert triggered",
     "body": "{symbol} {op} {target}, now {price}"

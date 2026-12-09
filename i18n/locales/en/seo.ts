@@ -1,81 +1,89 @@
+// Titles follow "Page — detail {'|'} Kalmate" (~50-60 chars); descriptions ~150-160 chars.
+// Data is delayed (not real-time) and nothing here is investment advice.
 export default {
+  "site": {
+    "description": "Open-source financial terminal with delayed market quotes, portfolio tracking, price alerts, a stock screener and a visual pipeline editor."
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "terminal": "Markets",
+    "blog": "Blog"
+  },
   "index": {
-    "title": "Kalmate — Free Open-Source Financial Terminal & Data Pipeline",
-    "description": "Kalmate is a free open-source financial terminal with real-time market data, portfolio tracking, price alerts, stock screener, and visual data pipeline with node editor. No sign-up required.",
-    "keywords": "kalmate, financial terminal, open source trading platform, visual pipeline, node editor, data pipeline finance, real-time stock quotes, portfolio tracker, stock screener, market analysis, forex, crypto",
-    "ogTitle": "Kalmate — Professional Financial Terminal",
-    "ogDescription": "Free professional financial terminal with real-time market data, portfolio tracking, alerts, and professional charts.",
-    "twTitle": "Kalmate — Professional Financial Terminal",
-    "twDescription": "Free professional financial terminal with real-time market data, portfolio tracking, alerts, and professional charts."
+    "title": "Kalmate — Open-Source Financial Terminal & Pipelines",
+    "description": "Track stocks, forex and crypto, build visual pipelines with indicators and statistical forecasts, and set price alerts. Free plan, no card. Not investment advice.",
+    "keywords": "kalmate, financial terminal, open source, visual pipeline, node editor, stock quotes, portfolio tracker, stock screener, price alerts, kalman filter",
+    "ogTitle": "Kalmate — Open-Source Financial Terminal",
+    "ogDescription": "Quotes, charts, portfolio tracking, alerts and a visual pipeline editor for indicators and statistical forecasts. Free plan available.",
+    "twTitle": "Kalmate — Open-Source Financial Terminal",
+    "twDescription": "Quotes, charts, portfolio tracking, alerts and visual pipelines for stocks, forex and crypto."
   },
   "terminal": {
-    "title": "Market Dashboard — Real-Time Stock Quotes & Forex | Kalmate",
-    "description": "Browse real-time market quotes for equities, forex, bonds, commodities, and crypto on Kalmate financial terminal. Free stock tracker with live prices, charts, and news.",
-    "keywords": "kalmate market dashboard, real-time stock quotes, forex tracker, crypto prices, commodity prices, financial terminal, live market data",
-    "ogTitle": "Market Dashboard — Real-Time Stock Quotes & Forex | Kalmate",
-    "ogDescription": "Browse real-time market quotes for equities, forex, bonds, commodities, and crypto on Kalmate financial terminal.",
-    "twTitle": "Market Dashboard | Kalmate",
-    "twDescription": "Browse real-time quotes for equities, forex, bonds, commodities, and crypto in Kalmate."
+    "title": "Markets — Stock, Forex & Crypto Quotes {'|'} Kalmate",
+    "description": "Browse delayed quotes, charts and news for stocks, indices, forex, bonds, commodities and crypto in one free dashboard. Data from Yahoo Finance; may be delayed.",
+    "keywords": "market dashboard, stock quotes, forex quotes, crypto prices, commodity prices, financial terminal, kalmate",
+    "twTitle": "Markets {'|'} Kalmate",
+    "twDescription": "Quotes, charts and news for stocks, forex, bonds, commodities and crypto in one dashboard."
   },
   "alerts": {
-    "title": "Price Alerts — Real-Time Stock Notifications | Kalmate",
-    "description": "Set custom price alerts for stocks, crypto, and forex on Kalmate. Get real-time browser notifications when prices hit your targets. Free price alert system.",
-    "keywords": "kalmate alerts, price alerts, stock price notifications, real-time alerts, crypto alerts, forex alerts, browser notifications, free stock alerts",
-    "ogTitle": "Price Alerts — Real-Time Stock Notifications | Kalmate",
-    "ogDescription": "Set custom price alerts for stocks, crypto, and forex on Kalmate. Get real-time browser notifications when prices hit your targets.",
-    "twTitle": "Price Alerts | Kalmate",
-    "twDescription": "Set up stock price alerts and monitor market moves with Kalmate."
+    "title": "Price Alerts — Stock, Forex & Crypto Alerts {'|'} Kalmate",
+    "description": "Set price alerts for stocks, forex and crypto and get a browser notification when a price crosses your level. Free; checks use delayed quotes, not live ticks.",
+    "keywords": "price alerts, stock price alerts, crypto alerts, forex alerts, browser notifications, kalmate",
+    "twTitle": "Price Alerts {'|'} Kalmate",
+    "twDescription": "Get a browser notification when a stock, forex pair or crypto crosses your price level."
   },
   "portfolio": {
-    "title": "Portfolio Tracker — Live P&L & Holdings | Kalmate",
-    "description": "Track your investment portfolio with real-time P&L, position monitoring, and performance analytics on Kalmate. Free portfolio tracker for stocks, ETFs, and crypto.",
-    "keywords": "kalmate portfolio, portfolio tracker, investment tracking, real-time P&L, stock portfolio manager, crypto portfolio, free portfolio tracker",
-    "ogTitle": "Portfolio Tracker — Live P&L & Holdings | Kalmate",
-    "ogDescription": "Track your investment portfolio with real-time P&L, position monitoring, and performance analytics on Kalmate.",
-    "twTitle": "Portfolio | Kalmate",
-    "twDescription": "Track your holdings and performance with Kalmate portfolio tools."
+    "title": "Portfolio — Track Your Holdings and P&L {'|'} Kalmate",
+    "description": "Add your stock, ETF and crypto holdings with average price and shares, and see total value, return and profit and loss. Free tracker; quotes may be delayed.",
+    "keywords": "portfolio tracker, investment tracker, holdings, profit and loss, stock portfolio, crypto portfolio, kalmate",
+    "twTitle": "Portfolio {'|'} Kalmate",
+    "twDescription": "Track your holdings, return and profit and loss in one place."
   },
   "pricing": {
-    "title": "Pricing — Free vs Pro Plan | Kalmate",
-    "description": "Kalmate is free forever with no sign-up required. Compare our free and pro plans for the financial terminal with real-time data, pipeline editor, and portfolio tracking.",
-    "keywords": "kalmate pricing, free financial terminal, free forever, no sign-up, pro plan, financial terminal pricing",
-    "ogTitle": "Pricing — Free vs Pro Plan | Kalmate",
-    "ogDescription": "Kalmate is free forever with no sign-up required. Compare our free and pro plans.",
-    "twTitle": "Pricing | Kalmate",
-    "twDescription": "Compare Kalmate free and pro plans."
+    "title": "Pricing — Free and Pro Plans {'|'} Kalmate",
+    "description": "Compare Kalmate Free and Pro. The terminal, screener, portfolio, alerts and basic pipeline nodes are free; Pro adds advanced nodes and unlimited pipeline runs.",
+    "keywords": "kalmate pricing, free financial terminal, pro plan, pipeline editor pricing",
+    "twTitle": "Pricing {'|'} Kalmate",
+    "twDescription": "Compare the Kalmate Free and Pro plans."
   },
   "screener": {
-    "title": "Stock Screener — Filter Thousands of Stocks & ETFs | Kalmate",
-    "description": "Screen and filter thousands of stocks, ETFs, forex, and crypto on Kalmate. Use pre-built presets or custom filters to explore the market.",
-    "keywords": "kalmate screener, stock screener, stock filter, ETF screener, forex screener, crypto screener, market screener",
-    "ogTitle": "Stock Screener — Filter Thousands of Stocks & ETFs | Kalmate",
-    "ogDescription": "Screen and filter thousands of stocks, ETFs, forex, and crypto on Kalmate. Use pre-built presets or custom filters.",
-    "twTitle": "Stock Screener | Kalmate",
-    "twDescription": "Filter and sort thousands of instruments with the Kalmate stock screener."
+    "title": "Stock Screener — Filter Stocks, ETFs & Crypto {'|'} Kalmate",
+    "description": "Filter and sort stocks, ETFs, forex and crypto by price change, volume, market cap and more. Start from a preset or build your own filters. Free to use.",
+    "keywords": "stock screener, ETF screener, crypto screener, forex screener, stock filter, kalmate",
+    "twTitle": "Stock Screener {'|'} Kalmate",
+    "twDescription": "Filter and sort stocks, ETFs, forex and crypto with presets or your own filters."
+  },
+  "stock": {
+    "title": "{symbol} — Quote, Chart and Key Stats {'|'} Kalmate",
+    "description": "{symbol} price chart, key statistics, fundamentals and news, plus a Kalman filter trend estimate. Data from Yahoo Finance; may be delayed. Not investment advice."
+  },
+  "login": {
+    "title": "Sign In or Create an Account {'|'} Kalmate",
+    "description": "Sign in to Kalmate to save your portfolio, alerts and pipelines across devices."
   },
   "about": {
-    "title": "About Kalmate — Open-Source Financial Terminal & Data Pipeline",
-    "description": "Learn about Kalmate, the free open-source financial terminal with real-time market data, visual data pipeline editor, portfolio tracking, and professional charts. Built by Emmanuel Norambuena.",
-    "keywords": "kalmate, about kalmate, open source financial terminal, free market data, financial data pipeline, emmanuel norambuena"
+    "title": "About — Who Builds Kalmate and Why {'|'} Kalmate",
+    "description": "Kalmate is an open-source financial terminal with a visual pipeline editor for indicators and statistical forecasts. Learn who builds it and how it works.",
+    "keywords": "about kalmate, open source financial terminal, financial data pipeline, emmanuel norambuena"
   },
   "contact": {
-    "title": "Contact — Financial Terminal Support | Kalmate",
-    "description": "Contact the Kalmate team. Send us an email at a25.eanorambuena{'@'}gmail.com or open an issue on GitHub for support with the financial terminal.",
-    "keywords": "contact kalmate, financial terminal support, kalmate email, kalmate github"
+    "title": "Contact — Support, Feedback and Bug Reports {'|'} Kalmate",
+    "description": "Questions, feedback or a bug to report? Email the Kalmate team at a25.eanorambuena{'@'}gmail.com or open an issue on GitHub. We usually reply within a few days.",
+    "keywords": "contact kalmate, kalmate support, kalmate github"
   },
   "privacy": {
-    "title": "Privacy Policy — Data & Cookie Practices | Kalmate",
-    "description": "Kalmate Privacy Policy. Learn how we handle cookies, Google AdSense data, local storage, and third-party services on our financial terminal.",
-    "keywords": "kalmate privacy, privacy policy, cookie policy, google adsense, data privacy"
+    "title": "Privacy Policy — Cookies, Accounts and Data {'|'} Kalmate",
+    "description": "How Kalmate handles cookies, accounts, local storage, Google AdSense and other third-party services, and the choices you have over your data.",
+    "keywords": "kalmate privacy, privacy policy, cookie policy, data privacy"
   },
   "terms": {
-    "title": "Terms of Service — Terms & Conditions | Kalmate",
-    "description": "Kalmate Terms of Service governing the use of the free open-source financial terminal, data pipeline, and portfolio tracking tools.",
-    "keywords": "kalmate terms, terms of service, financial terminal terms, open source terms"
+    "title": "Terms of Service — Rules for Using Kalmate {'|'} Kalmate",
+    "description": "The terms that govern your use of Kalmate: the financial terminal, the pipeline editor, portfolio and alerts, and the Free and Pro plans.",
+    "keywords": "kalmate terms, terms of service"
   },
   "disclaimer": {
-    "title": "Disclaimer — Financial Data & No Investment Advice | Kalmate",
-    "description": "Kalmate disclaimer. Market data is for informational purposes only and does not constitute financial advice. No guarantee of data accuracy.",
-    "keywords": "kalmate disclaimer, financial disclaimer, investment disclaimer, market data disclaimer"
+    "title": "Disclaimer — Not Investment Advice {'|'} Kalmate",
+    "description": "Kalmate shows market data and statistical estimates for information only. It is not investment advice; data may be delayed or wrong and the past does not predict the future.",
+    "keywords": "kalmate disclaimer, financial disclaimer, not investment advice, market data disclaimer"
   }
 }

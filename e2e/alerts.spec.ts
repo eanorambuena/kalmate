@@ -4,7 +4,7 @@ const base = { createdAt: '2026-01-01T00:00:00Z', triggered: false }
 
 test('alerts.create: filling the form creates an alert', async ({ page, api }) => {
   await open(page, '/terminal/alerts')
-  await expect(page.getByText('No alerts configured.')).toBeVisible()
+  await expect(page.getByText('No alerts yet. Create one above to get notified when a price crosses your level.')).toBeVisible()
   await page.locator('#alert-symbol').fill('AAPL')
   await page.getByRole('form').getByRole('combobox').selectOption('below')
   await page.getByPlaceholder('TARGET PRICE').fill('150')

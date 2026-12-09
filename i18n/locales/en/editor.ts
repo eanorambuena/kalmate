@@ -61,11 +61,11 @@ export default {
   "autorunRetrying": "Server busy. Retrying in {seconds} s",
   "autorunPaused": "Auto-run paused after too many runs. Press Run to try again.",
   "seo": {
-    "title": "Data Pipeline & Visual Node Editor | Kalmate",
+    "title": "Data Pipeline & Visual Node Editor {'|'} Kalmate",
     "description": "Build visual financial data pipelines with Kalmate's node editor. Connect indicators like SMA, EMA, Kalman filters and Z-Score, rebase assets to compare them, and add fair value or forecasts in a drag-and-drop interface. No coding required.",
     "keywords": "kalmate pipeline, financial pipeline, visual node editor, data pipeline finance, drag and drop trading, technical indicators, SMA, EMA, Kalman filter, no-code finance",
     "ogDescription": "Build visual financial data pipelines with Kalmate's node editor. Connect indicators like SMA, EMA, Kalman filters and Z-Score, and compare assets in a drag-and-drop interface.",
-    "twitterTitle": "Pipeline | Kalmate",
+    "twitterTitle": "Pipeline {'|'} Kalmate",
     "twitterDescription": "Build and run visual trading pipelines in Kalmate."
   },
   "templates": {

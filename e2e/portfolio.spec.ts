@@ -7,7 +7,7 @@ const seed = [
 
 test('portfolio.empty: with no holdings the table invites adding one', async ({ page }) => {
   await open(page, '/terminal/portfolio')
-  await expect(page.getByText('No positions. Add one above.')).toBeVisible()
+  await expect(page.getByText('No positions yet. Add a holding above to track its value and P&L.')).toBeVisible()
 })
 
 test('portfolio.summary: holdings show live price, P&L per row and the portfolio summary', async ({ page, api }) => {

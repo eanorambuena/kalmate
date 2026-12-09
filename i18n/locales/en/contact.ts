@@ -1,5 +1,5 @@
 export default {
-  "title": "Contact Us",
+  "title": "Contact us",
   "intro": "Have a question, suggestion, or feedback? We'd love to hear from you.",
   "email": "Email",
   "emailText": "Send us an email at:",
