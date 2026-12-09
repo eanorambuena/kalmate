@@ -1,6 +1,7 @@
 import type { AlertCondition } from './types.ts'
 import { getAlerts, saveAlerts } from './store.ts'
 import { getQuote } from './yahoo.ts'
+import type { KvEnv } from './auth/kv.ts'
 
 const QUOTE_CONCURRENCY = 8
 
@@ -8,7 +9,7 @@ const QUOTE_CONCURRENCY = 8
  * Checks only this account's untriggered alerts. `userId` must come from the server-side session.
  * Each distinct symbol is quoted once (a few at a time) and the list is written back once.
  */
-export async function checkAlerts(userId: string, env?: any) {
+export async function checkAlerts(userId: string, env?: KvEnv) {
   const all = await getAlerts(userId, env)
   const pending = all.filter(a => !a.triggered)
   const symbols = [...new Set(pending.map(a => a.symbol))]
