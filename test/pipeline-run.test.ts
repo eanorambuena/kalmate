@@ -85,9 +85,9 @@ describe('pro gate on POST /api/pipeline/run', () => {
     // SMA(3) of 10..14: [11, 12, 13]
     assert.deepEqual(r.sma.smaSeries.map((p: any) => p.value), [11, 12, 13])
     assert.equal(r.sma.last, 13)
-    // EMA(3), alpha 0.5, seeded with the first close: 10, 10.5, 11.25, 12.125, 13.0625. Shown from index 2.
-    assert.deepEqual(r.ema.emaSeries.map((p: any) => p.value), [11.25, 12.125, 13.0625])
-    assert.equal(r.ema.last, 13.0625)
+    // EMA(3), alpha 0.5, seeded with SMA(3) of the first three closes = 11; then 12, 13. Shown from index 2.
+    assert.deepEqual(r.ema.emaSeries.map((p: any) => p.value), [11, 12, 13])
+    assert.equal(r.ema.last, 13)
     // RSI(2), Wilder, on [10, 12, 11, 13, 12]: values 66.67, 85.71, 54.55; the last is 100 - 100/2.2.
     const rsiServices = market(async () => closes([10, 12, 11, 13, 12]))
     const rsi = await runPipelineRequest(indicatorGraph('FIXB'), deps('pro', rsiServices).run as any)
