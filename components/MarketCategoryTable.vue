@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useCurrency } from '~/composables/useCurrency'
-import { fmtFixed } from '~/utils/format'
+import { fmtFixed, fmtSigned } from '~/utils/format'
 const { formatPrice, formatChange, formatChangePercent } = useCurrency()
 const instrumentName = useInstrumentName()
 const { locale } = useI18n()
@@ -14,13 +14,31 @@ const props = defineProps<{
 }>()
 
 // Index levels are points, bond quotes are yields and FX quotes are rates:
-// none of them is an amount in the user's currency.
+// none of them is an amount in the user's currency, so they keep fixed decimals.
+const fixedDigits = computed<number | null>(() => {
+  if (props.title === 'FOREX') return 4
+  if (props.title === 'INDICES' || props.title === 'BONDS') return 2
+  return null
+})
+
+/** While loading a missing value is pending ("..."); after that it is simply unavailable. */
+const missing = computed(() => (props.loading ? '...' : '-'))
+
 function priceText(price: number | null | undefined): string {
-  if (typeof price !== 'number') return '...'
-  if (props.title === 'INDICES') return fmtFixed(price, locale.value, 2)
-  if (props.title === 'BONDS') return fmtFixed(price, locale.value, 2) + '%'
-  if (props.title === 'FOREX') return fmtFixed(price, locale.value, 4)
-  return formatPrice(price)
+  if (typeof price !== 'number') return missing.value
+  const digits = fixedDigits.value
+  if (digits === null) return formatPrice(price)
+  return fmtFixed(price, locale.value, digits) + (props.title === 'BONDS' ? '%' : '')
+}
+
+function changeText(change: number | null | undefined): string {
+  if (typeof change !== 'number') return missing.value
+  const digits = fixedDigits.value
+  return digits === null ? formatChange(change) : fmtSigned(change, locale.value, digits)
+}
+
+function percentText(pct: number | null | undefined): string {
+  return typeof pct === 'number' ? formatChangePercent(pct) : missing.value
 }
 </script>
 
@@ -74,23 +92,17 @@ function priceText(price: number | null | undefined): string {
             </td>
             <td
               class="px-3 py-2.5 text-right font-mono font-medium"
-              :class="(item.change ?? 0) >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
-              :aria-label="$t('markets.changeAria', { v: typeof item.change === 'number' ? formatChange(item.change) : '...' })"
+              :class="typeof item.change !== 'number' ? 'text-[#888]' : item.change >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
+              :aria-label="$t('markets.changeAria', { v: changeText(item.change) })"
             >
-              <span v-if="typeof item.change === 'number'" class="animate-count-up">
-                {{ formatChange(item.change) }}
-              </span>
-              <span v-else>...</span>
+              <span :class="{ 'animate-count-up': typeof item.change === 'number' }">{{ changeText(item.change) }}</span>
             </td>
             <td
               class="px-3 py-2.5 text-right font-mono font-medium hidden sm:table-cell"
-              :class="(item.changePercent ?? 0) >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
-              :aria-label="$t('markets.pctAria', { v: typeof item.changePercent === 'number' ? formatChangePercent(item.changePercent) : '...' })"
+              :class="typeof item.changePercent !== 'number' ? 'text-[#888]' : item.changePercent >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
+              :aria-label="$t('markets.pctAria', { v: percentText(item.changePercent) })"
             >
-              <span v-if="typeof item.changePercent === 'number'">
-                {{ formatChangePercent(item.changePercent) }}
-              </span>
-              <span v-else>...</span>
+              {{ percentText(item.changePercent) }}
             </td>
           </tr>
         </tbody>
