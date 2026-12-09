@@ -104,7 +104,7 @@ export const nodeDefinitions: NodeDefinition[] = [
   {
     type: 'emaIndicator',
     label: 'EMA',
-    description: 'Exponential Moving Average: like SMA but weights recent prices more, so it reacts faster. Use it for earlier trend-change signals. The first N-1 days have no value and are left out.',
+    description: 'Exponential Moving Average: like SMA but weights recent prices more (alpha = 2/(N+1), seeded with the N-day SMA), so it reacts faster. Use it for earlier trend-change signals. The first N-1 days have no value and are left out.',
     category: 'process',
     color: PROCESS,
     pro: true,
@@ -140,7 +140,7 @@ export const nodeDefinitions: NodeDefinition[] = [
     inputs: [{ id: 'priceSeries', label: 'Price Series', type: 'series' }],
     outputs: [
       { id: 'forecastSeries', label: 'Forecast', type: 'series', unit: 'price' },
-      { id: 'expectedReturn', label: 'Expected Return', type: 'scalar', unit: 'percent' },
+      { id: 'expectedReturn', label: 'Median Forecast Return', type: 'scalar', unit: 'percent' },
       { id: 'skill', label: 'Skill vs No Change', type: 'scalar', unit: 'percent' },
     ],
     params: [
@@ -186,7 +186,7 @@ export const nodeDefinitions: NodeDefinition[] = [
   {
     type: 'zScore',
     label: 'Z-Score',
-    description: 'How many standard deviations the log price sits from its own rolling mean over the window. Below -2 is cheap against its own history, above +2 is expensive.',
+    description: 'How many standard deviations the log price sits from its own rolling mean over the window. Uses the population standard deviation of the window. Below -2 means unusually low and above +2 unusually high relative to its own recent history; it describes the data and is not a valuation or a signal.',
     category: 'process',
     color: PROCESS,
     pro: false,

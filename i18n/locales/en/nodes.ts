@@ -53,7 +53,7 @@ export default {
   },
   "emaIndicator": {
     "label": "EMA",
-    "description": "Exponential Moving Average: like SMA but weights recent prices more, so it reacts faster. Use it for earlier trend-change signals. The first N-1 days have no value and are left out.",
+    "description": "Exponential Moving Average: like SMA but weights recent prices more (alpha = 2/(N+1), seeded with the N-day SMA), so it reacts faster. Use it for earlier trend-change signals. The first N-1 days have no value and are left out.",
     "inputs": {
       "priceSeries": "Price Series"
     },
@@ -86,7 +86,7 @@ export default {
     },
     "outputs": {
       "forecastSeries": "Forecast",
-      "expectedReturn": "Expected Return",
+      "expectedReturn": "Median Forecast Return",
       "skill": "Skill vs No Change"
     },
     "fields": {
@@ -122,7 +122,7 @@ export default {
   },
   "zScore": {
     "label": "Z-Score",
-    "description": "How many standard deviations the log price sits from its own rolling mean over the window. Below -2 is cheap against its own history, above +2 is expensive.",
+    "description": "How many standard deviations the log price sits from its own rolling mean over the window. Uses the population standard deviation of the window. Below -2 means unusually low and above +2 unusually high relative to its own recent history; it describes the data and is not a valuation or a signal.",
     "inputs": {
       "priceSeries": "Price Series"
     },

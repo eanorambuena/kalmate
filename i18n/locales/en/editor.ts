@@ -65,7 +65,7 @@ export default {
     },
     "forecast": {
       "name": "Forecast",
-      "description": "The price with a 30-day forecast band and the expected return over that horizon."
+      "description": "The price with a 30-day forecast band and the median estimated return over that horizon (a statistical estimate with uncertainty, not a promise)."
     },
     "valuation": {
       "name": "Valuation",

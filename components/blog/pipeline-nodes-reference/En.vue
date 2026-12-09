@@ -55,7 +55,7 @@
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">8. Forecast <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Projects the price forward with the chosen model and a 95% band. It also reports how that model did against the &quot;no change&quot; forecast on this asset&#x27;s own past. An estimate, not a trading signal and not a promise of returns.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> Forecast (series with band), Expected Return, Skill vs No Change. <span class="text-white">Parameters:</span> Model (Auto, Trend, Autoregressive, Mean reversion; default Auto) and horizon in days (5 to 252, default 30).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> Forecast (series with band), Median Forecast Return, Skill vs No Change. <span class="text-white">Parameters:</span> Model (Auto, Trend, Autoregressive, Mean reversion; default Auto) and horizon in days (5 to 252, default 30).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">9. Kalman Filter <span class="text-[#00c853] font-normal">(Free)</span></p>
@@ -140,7 +140,7 @@
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Spot stretched prices:</strong><span class="text-[#ccc]">Symbol → Price Feed → Z-Score → Alert (trigger below -2)</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Compare two assets:</strong><span class="text-[#ccc]">Symbol → Price Feed → Rebase to 100, for each asset, into one Chart</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Check valuation:</strong><span class="text-[#ccc]">Symbol and Price Feed → Fair Value → Display (Upside %)</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Project the price:</strong><span class="text-[#ccc]">Price Feed → Forecast → Chart overlay, and Expected Return → Display</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Project the price:</strong><span class="text-[#ccc]">Price Feed → Forecast → Chart overlay, and Median Forecast Return → Display</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combine indicators:</strong><span class="text-[#ccc]">RSI and Z-Score → Weighted Average → Display</span></p>
       </div>
     </div>

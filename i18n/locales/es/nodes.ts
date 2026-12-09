@@ -86,7 +86,7 @@ export default {
     },
     "outputs": {
       "forecastSeries": "Pronóstico",
-      "expectedReturn": "Retorno esperado",
+      "expectedReturn": "Retorno mediano pronosticado",
       "skill": "Habilidad vs. sin cambio"
     },
     "fields": {
@@ -122,7 +122,7 @@ export default {
   },
   "zScore": {
     "label": "Z-Score",
-    "description": "Cuántas desviaciones estándar está el precio logarítmico de su propia media móvil en la ventana. Por debajo de -2 es barato frente a su propio historial; por encima de +2, caro.",
+    "description": "Cuántas desviaciones estándar está el precio logarítmico de su propia media móvil en la ventana. Usa la desviación estándar poblacional de la ventana. Por debajo de -2 es inusualmente bajo y por encima de +2 inusualmente alto respecto de su propio historial reciente; describe los datos y no es una valoración ni una señal.",
     "inputs": {
       "priceSeries": "Serie de precios"
     },

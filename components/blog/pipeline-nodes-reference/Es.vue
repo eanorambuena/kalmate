@@ -55,7 +55,7 @@
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">8. Pronóstico <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Proyecta el precio hacia adelante con el modelo elegido y una banda de 95%. También informa cómo le fue a ese modelo frente al pronóstico de &quot;sin cambio&quot; en el propio pasado de este activo. Es una estimación, no una señal de trading ni una promesa de retornos.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> Pronóstico (serie con banda), Retorno esperado, Habilidad vs. sin cambio. <span class="text-white">Parámetros:</span> Modelo (Automático (mejor mezcla), Tendencia (drift), Autorregresivo (AR), Reversión a la media (Kalman); por defecto Automático (mejor mezcla)) y Horizonte (días) (de 5 a 252, por defecto 30).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Entradas:</span> Serie de precios. <span class="text-white">Salidas:</span> Pronóstico (serie con banda), Retorno mediano pronosticado, Habilidad vs. sin cambio. <span class="text-white">Parámetros:</span> Modelo (Automático (mejor mezcla), Tendencia (drift), Autorregresivo (AR), Reversión a la media (Kalman); por defecto Automático (mejor mezcla)) y Horizonte (días) (de 5 a 252, por defecto 30).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">9. Filtro de Kalman <span class="text-[#00c853] font-normal">(Gratis)</span></p>
@@ -140,7 +140,7 @@
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Detectar precios extremos:</strong><span class="text-[#ccc]">Símbolo → Fuente de precios → Z-Score → Alerta (activar bajo -2)</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Comparar dos activos:</strong><span class="text-[#ccc]">Símbolo → Fuente de precios → Rebasar a 100, para cada activo, hacia un mismo Gráfico</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Revisar la valoración:</strong><span class="text-[#ccc]">Símbolo y Fuente de precios → Valor razonable → Visor (Potencial %)</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Proyectar el precio:</strong><span class="text-[#ccc]">Fuente de precios → Pronóstico → superposición del Gráfico, y Retorno esperado → Visor</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Proyectar el precio:</strong><span class="text-[#ccc]">Fuente de precios → Pronóstico → superposición del Gráfico, y Retorno mediano pronosticado → Visor</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combinar indicadores:</strong><span class="text-[#ccc]">RSI y Z-Score → Promedio ponderado → Visor</span></p>
       </div>
     </div>

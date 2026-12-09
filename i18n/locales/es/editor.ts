@@ -65,7 +65,7 @@ export default {
     },
     "forecast": {
       "name": "Pronóstico",
-      "description": "El precio con una banda de pronóstico a 30 días y el retorno esperado en ese horizonte."
+      "description": "El precio con una banda de pronóstico a 30 días y el retorno mediano estimado en ese horizonte (una estimación estadística con incertidumbre, no una promesa)."
     },
     "valuation": {
       "name": "Valoración",
