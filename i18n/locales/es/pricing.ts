@@ -71,7 +71,7 @@ export default {
     "f3": "Pronóstico con banda del 95% y control de precisión",
     "f4": "Datos de mercado en tiempo real",
     "f5": "Análisis con filtro de Kalman",
-    "f6": "Ejecuciones de pipeline ilimitadas",
+    "f6": "Plantillas de pipeline Pro",
     "f7": "Página de detalle de cada acción con gráficos"
   }
 }

@@ -73,7 +73,7 @@ export default {
       "note": "Prueba gratis de 14 días para cuentas nuevas",
       "f1": "Nodos Pro: SMA, EMA, RSI y Pronóstico",
       "f2": "Pronóstico con banda del 95% y control de precisión",
-      "f3": "Ejecuciones de pipeline ilimitadas"
+      "f3": "Plantillas de pipeline Pro"
     }
   },
   "faqTitle": "Preguntas antes de empezar",
@@ -84,7 +84,7 @@ export default {
     },
     "pro": {
       "q": "¿Qué agrega Pro?",
-      "a": "Pro desbloquea los nodos SMA, EMA, RSI y Pronóstico, y ejecuciones de pipeline ilimitadas. Las cuentas nuevas reciben 14 días de Pro gratis, sin ingresar tarjeta."
+      "a": "Pro desbloquea los nodos SMA, EMA, RSI y Pronóstico, y las plantillas de pipeline Pro. Las cuentas nuevas reciben 14 días de Pro gratis, sin ingresar tarjeta."
     },
     "cancel": {
       "q": "¿Cómo funcionan los pagos y la cancelación?",
