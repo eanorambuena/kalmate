@@ -11,7 +11,7 @@ export default {
     "saved": "Pipelines guardados ilimitados (Gratis: {free})"
   },
   "keepFree": "Seguir con Free",
-  "freeNote": "Todo lo demás del editor sigue gratis: plantillas, generación con IA, Kalman, gráficos y guardado.",
+  "freeNote": "Free mantiene SMA, EMA, RSI, Kalman, gráficos, las plantillas básicas, 5 generaciones con IA al día y 3 pipelines guardados.",
   "name": "Pro",
   "badge": "PRO",
   "price": "USD 9,99",

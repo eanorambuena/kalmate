@@ -11,7 +11,7 @@ export default {
     "saved": "Unlimited saved pipelines (Free: {free})"
   },
   "keepFree": "Keep using Free",
-  "freeNote": "Everything else in the editor stays free: templates, AI generation, Kalman, charts and saving.",
+  "freeNote": "Free keeps SMA, EMA, RSI, Kalman, charts, the basic templates, 5 AI generations a day and 3 saved pipelines.",
   "name": "Pro",
   "badge": "PRO",
   "price": "USD 9.99",
