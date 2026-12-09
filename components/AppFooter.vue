@@ -14,9 +14,10 @@
         </div>
 
         <div>
-          <h4 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.links') }}</h4>
+          <h2 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.links') }}</h2>
           <ul class="space-y-2.5">
             <li><NuxtLink to="/terminal" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.terminal') }}</NuxtLink></li>
+            <li><NuxtLink to="/terminal/pipeline" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.pipeline') }}</NuxtLink></li>
             <li><NuxtLink to="/about" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.about') }}</NuxtLink></li>
             <li><NuxtLink to="/contact" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.contact') }}</NuxtLink></li>
             <li><NuxtLink to="/blog" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.blog') }}</NuxtLink></li>
@@ -24,7 +25,7 @@
         </div>
 
         <div>
-          <h4 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.legal') }}</h4>
+          <h2 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.legal') }}</h2>
           <ul class="space-y-2.5">
             <li><NuxtLink to="/privacy" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.privacy') }}</NuxtLink></li>
             <li><NuxtLink to="/terms" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.terms') }}</NuxtLink></li>

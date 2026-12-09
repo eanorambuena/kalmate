@@ -1,4 +1,11 @@
 export default {
+  "cta": {
+    "title": "Try it in the Pipeline editor",
+    "text": "Start from a template or describe what you want to see. It is free and needs no account.",
+    "pipeline": "Open the Pipeline editor",
+    "more": "More articles",
+    "disclaimer": "Kalmate shows descriptive data and indicators. It is not investment advice."
+  },
   "title": "Blog",
   "tagline": "Market insights, tutorials, and financial education.",
   "readMore": "Read more →",

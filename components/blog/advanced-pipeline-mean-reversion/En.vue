@@ -5,7 +5,7 @@
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">PIPELINE FLOW</h3>
+      <p class="text-[#00c853] text-sm font-mono tracking-widest mb-3">PIPELINE FLOW</p>
       <div class="flex items-center gap-2 text-sm text-[#ccc] flex-wrap">
         <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Symbol</span>
         <span class="text-[#555]">→</span>

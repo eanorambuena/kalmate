@@ -5,7 +5,7 @@
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-4">SAMPLE DIVERSIFIED PORTFOLIO</h3>
+      <p class="text-[#00c853] text-sm font-mono tracking-widest mb-4">SAMPLE DIVERSIFIED PORTFOLIO</p>
       <p class="text-xs text-[#888] mb-4">Track this portfolio live in <NuxtLink to="/terminal/portfolio" class="text-[#00c853] hover:underline">Kalmate's Portfolio Tracker</NuxtLink></p>
       <div class="overflow-x-auto">
         <table class="text-xs w-full">
