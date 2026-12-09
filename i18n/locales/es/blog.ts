@@ -3,7 +3,7 @@ export default {
   "tagline": "Análisis de mercado, tutoriales y educación financiera.",
   "readMore": "Leer más →",
   "back": "← Volver al blog",
-  "metaTitle": "Blog — Kalmate | Educación financiera y análisis de mercado",
+  "metaTitle": "Blog — Educación financiera y análisis de mercado | Kalmate",
   "metaDescription": "Análisis de mercado, tutoriales y educación financiera de Kalmate. Aprende sobre indicadores técnicos como SMA, EMA y filtros de Kalman, diversificación de portafolio y terminales financieras.",
   "keywords": "blog de kalmate, educación financiera, análisis de mercado, tutoriales de trading, indicadores técnicos, gestión de portafolio, SMA, EMA, filtro de Kalman",
   "categories": {
@@ -36,7 +36,7 @@ export default {
     "first-pipeline-tutorial": {
       "title": "Tu primer pipeline: Símbolo → Fuente de precios → Filtro de Kalman → Gráfico",
       "excerpt": "Tutorial para principiantes, paso a paso: arma en 5 minutos un pipeline que suaviza el precio en vivo. Arrastra nodos, conéctalos y mira fluir los datos de AAPL en tiempo real.",
-      "metaTitle": "Tutorial de tu primer pipeline — Kalmate | Gráfico de precios con filtro de Kalman",
+      "metaTitle": "Tutorial de tu primer pipeline — Gráfico de precios con filtro de Kalman | Kalmate",
       "metaDescription": "Tutorial paso a paso: crea tu primer pipeline en Kalmate. Conecta Símbolo → Fuente de precios → Filtro de Kalman → Gráfico para suavizar el historial de precios de AAPL. Sin escribir código.",
       "keywords": "tutorial pipeline kalmate, tutorial filtro de kalman, pipeline de datos visual, tutorial editor de nodos, gráfico aapl en tiempo real, pipeline financiero para principiantes"
     },

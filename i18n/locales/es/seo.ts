@@ -59,22 +59,22 @@ export default {
     "keywords": "kalmate, acerca de kalmate, terminal financiera de código abierto, datos de mercado gratuitos, pipeline de datos financieros, emmanuel norambuena"
   },
   "contact": {
-    "title": "Contacto — Kalmate | Soporte de la terminal financiera",
+    "title": "Contacto — Soporte de la terminal financiera | Kalmate",
     "description": "Contacta al equipo de Kalmate. Escríbenos a a25.eanorambuena{'@'}gmail.com o abre un issue en GitHub para recibir soporte con la terminal financiera.",
     "keywords": "contacto kalmate, soporte de terminal financiera, correo de kalmate, github de kalmate"
   },
   "privacy": {
-    "title": "Política de Privacidad — Kalmate | Datos y cookies",
+    "title": "Política de Privacidad — Datos y cookies | Kalmate",
     "description": "Política de Privacidad de Kalmate. Conoce cómo manejamos las cookies, los datos de Google AdSense, el almacenamiento local y los servicios de terceros en nuestra terminal financiera.",
     "keywords": "privacidad kalmate, política de privacidad, política de cookies, google adsense, privacidad de datos"
   },
   "terms": {
-    "title": "Términos de Servicio — Kalmate | Términos y condiciones",
+    "title": "Términos de Servicio — Términos y condiciones | Kalmate",
     "description": "Términos de Servicio de Kalmate que regulan el uso de la terminal financiera gratuita y de código abierto, el pipeline de datos y las herramientas de seguimiento de portafolio.",
     "keywords": "términos kalmate, términos de servicio, términos de terminal financiera, términos de código abierto"
   },
   "disclaimer": {
-    "title": "Aviso Legal — Kalmate | Datos financieros y aviso de inversión",
+    "title": "Aviso Legal — Datos financieros, sin asesoría de inversión | Kalmate",
     "description": "Aviso legal de Kalmate. Los datos de mercado tienen fines informativos y no constituyen asesoría financiera. No se garantiza la exactitud de los datos.",
     "keywords": "aviso legal kalmate, aviso financiero, aviso de inversión, aviso de datos de mercado"
   }

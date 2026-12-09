@@ -59,22 +59,22 @@ export default {
     "keywords": "kalmate, about kalmate, open source financial terminal, free market data, financial data pipeline, emmanuel norambuena"
   },
   "contact": {
-    "title": "Contact Kalmate — Get in Touch | Financial Terminal Support",
+    "title": "Contact — Financial Terminal Support | Kalmate",
     "description": "Contact the Kalmate team. Send us an email at a25.eanorambuena{'@'}gmail.com or open an issue on GitHub for support with the financial terminal.",
     "keywords": "contact kalmate, financial terminal support, kalmate email, kalmate github"
   },
   "privacy": {
-    "title": "Privacy Policy — Kalmate | Data & Cookie Practices",
+    "title": "Privacy Policy — Data & Cookie Practices | Kalmate",
     "description": "Kalmate Privacy Policy. Learn how we handle cookies, Google AdSense data, local storage, and third-party services on our financial terminal.",
     "keywords": "kalmate privacy, privacy policy, cookie policy, google adsense, data privacy"
   },
   "terms": {
-    "title": "Terms of Service — Kalmate | Terms & Conditions",
+    "title": "Terms of Service — Terms & Conditions | Kalmate",
     "description": "Kalmate Terms of Service governing the use of the free open-source financial terminal, data pipeline, and portfolio tracking tools.",
     "keywords": "kalmate terms, terms of service, financial terminal terms, open source terms"
   },
   "disclaimer": {
-    "title": "Disclaimer — Kalmate | Financial Data & Investment Disclaimer",
+    "title": "Disclaimer — Financial Data & No Investment Advice | Kalmate",
     "description": "Kalmate disclaimer. Market data is for informational purposes only and does not constitute financial advice. No guarantee of data accuracy.",
     "keywords": "kalmate disclaimer, financial disclaimer, investment disclaimer, market data disclaimer"
   }

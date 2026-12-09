@@ -3,7 +3,7 @@ export default {
   "tagline": "Market insights, tutorials, and financial education.",
   "readMore": "Read more →",
   "back": "← Back to Blog",
-  "metaTitle": "Blog — Kalmate | Financial Education & Market Insights",
+  "metaTitle": "Blog — Financial Education & Market Insights | Kalmate",
   "metaDescription": "Market insights, tutorials, and financial education from Kalmate. Learn about technical indicators like SMA, EMA, Kalman filters, portfolio diversification, and financial terminals.",
   "keywords": "kalmate blog, financial education, market insights, trading tutorials, technical indicators, portfolio management, SMA, EMA, Kalman filter",
   "categories": {
@@ -15,7 +15,7 @@ export default {
     "what-is-a-financial-terminal": {
       "title": "What Is a Financial Terminal and Why Do You Need One?",
       "excerpt": "Bloomberg costs $24K/year. Kalmate is free. Compare costs, explore 29 symbols across 6 asset classes, and see real-time AAPL data in action.",
-      "metaTitle": "What Is a Financial Terminal? — Kalmate Blog | Market Data Tools",
+      "metaTitle": "What Is a Financial Terminal? — Market Data Tools | Kalmate Blog",
       "metaDescription": "Learn what a financial terminal is, compare Bloomberg vs Kalmate costs, see real-time AAPL data, and explore 29 symbols across 6 asset classes — all free, no sign-up.",
       "keywords": "financial terminal, bloomberg alternative, free market data, kalmate, yahoo finance terminal, real-time stock quotes, visual pipeline"
     },
@@ -36,7 +36,7 @@ export default {
     "first-pipeline-tutorial": {
       "title": "Your First Pipeline: Symbol → Price Feed → Kalman Filter → Chart",
       "excerpt": "Step-by-step beginner tutorial: build a live price-smoothing pipeline in 5 minutes. Drag nodes, connect them, watch real-time AAPL data flow.",
-      "metaTitle": "Your First Pipeline Tutorial — Kalmate | Build a Kalman Filter Price Chart",
+      "metaTitle": "Your First Pipeline Tutorial — Build a Kalman Filter Price Chart | Kalmate",
       "metaDescription": "Step-by-step tutorial: build your first Kalmate pipeline. Connect Symbol → Price Feed → Kalman Filter → Chart to smooth AAPL price history. No code required.",
       "keywords": "kalmate pipeline tutorial, kalman filter tutorial, visual data pipeline, node editor tutorial, aapl real-time chart, financial pipeline beginner"
     },
