@@ -1,5 +1,5 @@
 // Títulos con el formato "Página — detalle {'|'} Kalmate" (~50-60 caracteres); descripciones ~150-160.
-// Los datos tienen retraso (no son en tiempo real) y nada aquí es asesoría de inversión.
+// Los datos tienen retraso (no son al instante) y nada aquí es asesoría de inversión.
 export default {
   "site": {
     "description": "Terminal financiera de código abierto con cotizaciones diferidas, seguimiento de portafolio, alertas de precio, screener de acciones y editor visual de pipelines."

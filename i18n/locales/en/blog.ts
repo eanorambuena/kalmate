@@ -19,7 +19,7 @@ export default {
       "excerpt": "Bloomberg costs about $24K a year; Kalmate has a free plan. Compare costs, explore 29 symbols across 6 asset classes, and see AAPL data in action.",
       "metaTitle": "What Is a Financial Terminal? — A Plain Guide {'|'} Kalmate",
       "metaDescription": "What a financial terminal is, how Bloomberg and Kalmate compare on cost, and a tour of 29 symbols across 6 asset classes with AAPL as the example. Free to try.",
-      "keywords": "financial terminal, bloomberg alternative, free market data, kalmate, yahoo finance terminal, real-time stock quotes, visual pipeline"
+      "keywords": "financial terminal, bloomberg alternative, free market data, kalmate, yahoo finance terminal, stock quotes, visual pipeline"
     },
     "understanding-market-indicators": {
       "title": "Understanding Market Indicators: SMA, EMA, and Kalman Filters",
@@ -40,7 +40,7 @@ export default {
       "excerpt": "A beginner tutorial: build a price-smoothing pipeline in about 5 minutes. Drag nodes, connect them and watch AAPL data flow through.",
       "metaTitle": "First Pipeline — Smooth a Price Chart with Kalman {'|'} Kalmate",
       "metaDescription": "Step-by-step tutorial: build your first Kalmate pipeline. Connect Symbol → Price Feed → Kalman Filter → Chart to smooth AAPL price history. No code required.",
-      "keywords": "kalmate pipeline tutorial, kalman filter tutorial, visual data pipeline, node editor tutorial, aapl real-time chart, financial pipeline beginner"
+      "keywords": "kalmate pipeline tutorial, kalman filter tutorial, visual data pipeline, node editor tutorial, aapl price chart, financial pipeline beginner"
     },
     "advanced-pipeline-mean-reversion": {
       "title": "Advanced Pipeline: Mean Reversion with Z-Score and RSI",

@@ -11,8 +11,8 @@ export default {
   "current": "CURRENT",
   "value": "VALUE",
   "fill": "Fill in all fields",
-  "addFail": "Failed to add position",
+  "addFail": "Couldn't add the position. Try again.",
   "deleted": "Position deleted",
   "addBtn": "ADD",
-  "empty": "No positions. Add one above."
+  "empty": "No positions yet. Add a holding above to track its value and P&L."
 }

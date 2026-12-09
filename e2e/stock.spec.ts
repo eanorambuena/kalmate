@@ -28,7 +28,7 @@ test('stock.kalman: the Kalman analysis section renders for the symbol', async (
 test('stock.unavailable: a failing quote shows the data-unavailable message', async ({ page, api }) => {
   api.failQuotes.add('BAD')
   await open(page, '/terminal/stock/BAD')
-  await expect(page.getByText('Data Unavailable')).toBeVisible()
+  await expect(page.getByText('Data unavailable')).toBeVisible()
   await expect(page.getByText(/BAD is not a valid symbol/)).toBeVisible()
 })
 
@@ -36,7 +36,7 @@ test('stock.invalid-symbol: a malformed symbol shows the unavailable message wit
   const failed: string[] = []
   page.on('response', r => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`) })
   await open(page, '/terminal/stock/%3Cx%3E')
-  await expect(page.getByText('Data Unavailable')).toBeVisible()
+  await expect(page.getByText('Data unavailable')).toBeVisible()
   expect(api.callsTo('/api/quote')).toHaveLength(0)
   expect(api.callsTo('/api/history')).toHaveLength(0)
   expect(api.callsTo('/api/fundamentals')).toHaveLength(0)

@@ -8,7 +8,7 @@ test('static.about: the About page renders its story and sections', async ({ pag
 
 test('static.contact: the Contact page lists the email and GitHub channels', async ({ page }) => {
   await open(page, '/contact')
-  await expect(page.getByRole('heading', { level: 1, name: 'Contact Us' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Contact us' })).toBeVisible()
   await expect(page.locator('main a[href^="mailto:"]')).toBeVisible()
   await expect(page.locator('main a[href*="github.com"]').first()).toBeVisible()
 })

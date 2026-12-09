@@ -37,7 +37,7 @@ export default {
     "description": "Add your stock, ETF and crypto holdings with average price and shares, and see total value, return and profit and loss. Free tracker; quotes may be delayed.",
     "keywords": "portfolio tracker, investment tracker, holdings, profit and loss, stock portfolio, crypto portfolio, kalmate",
     "twTitle": "Portfolio {'|'} Kalmate",
-    "twDescription": "Track your holdings, profit and loss and allocation in one place."
+    "twDescription": "Track your holdings, return and profit and loss in one place."
   },
   "pricing": {
     "title": "Pricing — Free and Pro Plans {'|'} Kalmate",

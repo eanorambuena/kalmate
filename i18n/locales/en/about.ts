@@ -1,24 +1,24 @@
 export default {
   "title": "About Kalmate",
-  "intro": "Kalmate is a free, professional financial terminal built for modern web. It provides real-time market data, professional charts, portfolio tracking, and advanced tools — all at zero cost.",
+  "intro": "Kalmate is an open-source financial terminal for the web. It brings together market quotes, charts, portfolio tracking, price alerts and a visual pipeline editor for indicators and statistical forecasts, with a free plan.",
   "whyTitle": "Why Kalmate?",
-  "why1": "Financial data tools are expensive. Professional terminals cost thousands per year. We built Kalmate to democratize access to real-time market intelligence — completely free, no sign-up required.",
-  "why2": "Powered by Yahoo Finance and TradingView charts, Kalmate delivers professional-grade market analysis directly in your browser.",
+  "why1": "Financial data tools are expensive: professional terminals cost thousands of dollars a year. We built Kalmate so anyone can explore market data and test ideas visually. Browsing is free and needs no account.",
+  "why2": "Quotes come from Yahoo Finance (they may be delayed) and charts use TradingView Lightweight Charts, all in your browser. Kalmate describes data; it does not give investment advice.",
   "featuresTitle": "Features",
   "f": {
-    "data": "Real-time Data",
+    "data": "Market data",
     "dataDesc": "Equities, forex, bonds, commodities, and crypto",
-    "charts": "Professional Charts",
-    "chartsDesc": "TradingView-powered with full technical analysis",
-    "portfolio": "Portfolio Tracking",
-    "portfolioDesc": "Monitor holdings with real-time P&L",
-    "screener": "Smart Screener",
-    "screenerDesc": "Find opportunities across thousands of instruments",
-    "pipeline": "Data Pipeline",
-    "pipelineDesc": "Build custom analysis workflows with visual nodes"
+    "charts": "Interactive charts",
+    "chartsDesc": "Candlestick charts with ranges, indicators and a Kalman trend estimate",
+    "portfolio": "Portfolio tracking",
+    "portfolioDesc": "Follow your holdings, return and P&L",
+    "screener": "Screener",
+    "screenerDesc": "Filter and sort thousands of instruments",
+    "pipeline": "Visual pipelines",
+    "pipelineDesc": "Connect nodes to build your own indicators, alerts and forecasts"
   },
-  "osTitle": "Open Source",
-  "os": "Kalmate is open source and free forever. You can contribute, report issues, or fork the project on GitHub.",
+  "osTitle": "Open source",
+  "os": "Kalmate's code is open source. You can contribute, report issues or fork the project on GitHub.",
   "creatorTitle": "Creator",
   "builtBy": "Built by {name}."
 }

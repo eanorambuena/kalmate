@@ -27,7 +27,7 @@ export default {
     "s4": {
       "h": "4. Servicios de terceros",
       "intro": "Kalmate se integra con los siguientes servicios de terceros:",
-      "yahoo": "datos de mercado en tiempo real",
+      "yahoo": "datos de mercado (pueden tener retraso)",
       "tradingview": "gráficos y análisis técnico",
       "adsense": "publicidad",
       "cloudflare": "alojamiento y CDN"
@@ -53,7 +53,7 @@ export default {
     },
     "s2": {
       "h": "2. Descripción del servicio",
-      "p1": "Kalmate es una herramienta gratuita de visualización de datos financieros que ofrece datos de mercado en tiempo real obtenidos de APIs públicas. El servicio se entrega \"tal cual\", sin garantía de ningún tipo."
+      "p1": "Kalmate es una herramienta gratuita de visualización de datos financieros que muestra datos de mercado obtenidos de APIs públicas, que pueden tener retraso. El servicio se entrega \"tal cual\", sin garantía de ningún tipo."
     },
     "s3": {
       "h": "3. Sin asesoría financiera",

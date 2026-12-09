@@ -1,6 +1,6 @@
 export default {
   "loading": "Loading market data...",
-  "unavailable": "Data Unavailable",
+  "unavailable": "Data unavailable",
   "noChart": "No chart data available",
   "open": "Open",
   "high": "High",

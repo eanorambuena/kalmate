@@ -19,7 +19,7 @@ export default {
       "excerpt": "Bloomberg cuesta unos US$24 mil al año; Kalmate tiene un plan gratuito. Compara costos, explora 29 símbolos en 6 clases de activos y mira datos de AAPL.",
       "metaTitle": "¿Qué es una terminal financiera? — Guía simple {'|'} Kalmate",
       "metaDescription": "Qué es una terminal financiera, cómo se comparan Bloomberg y Kalmate en costo y un recorrido por 29 símbolos en 6 clases de activos con AAPL de ejemplo.",
-      "keywords": "terminal financiera, alternativa a bloomberg, datos de mercado gratis, kalmate, terminal yahoo finance, cotizaciones en tiempo real, pipeline visual"
+      "keywords": "terminal financiera, alternativa a bloomberg, datos de mercado gratis, kalmate, terminal yahoo finance, cotizaciones de acciones, pipeline visual"
     },
     "understanding-market-indicators": {
       "title": "Entendiendo los indicadores de mercado: SMA, EMA y filtros de Kalman",
@@ -40,7 +40,7 @@ export default {
       "excerpt": "Tutorial para principiantes: arma en unos 5 minutos un pipeline que suaviza el precio. Arrastra nodos, conéctalos y mira cómo fluyen los datos de AAPL.",
       "metaTitle": "Tu primer pipeline — Suaviza precios con Kalman {'|'} Kalmate",
       "metaDescription": "Tutorial paso a paso: crea tu primer pipeline en Kalmate. Conecta Símbolo → Fuente de precios → Filtro de Kalman → Gráfico para suavizar el historial de precios de AAPL. Sin escribir código.",
-      "keywords": "tutorial pipeline kalmate, tutorial filtro de kalman, pipeline de datos visual, tutorial editor de nodos, gráfico aapl en tiempo real, pipeline financiero para principiantes"
+      "keywords": "tutorial pipeline kalmate, tutorial filtro de kalman, pipeline de datos visual, tutorial editor de nodos, gráfico de precios aapl, pipeline financiero para principiantes"
     },
     "advanced-pipeline-mean-reversion": {
       "title": "Pipeline avanzado: reversión a la media con Z-Score y RSI",
