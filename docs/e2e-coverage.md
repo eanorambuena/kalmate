@@ -45,6 +45,7 @@ English UI text, because the suite runs in English.
 | Flow | Owning spec | What the test proves |
 | --- | --- | --- |
 | `market.overview` | `e2e/market.spec.ts` | indices, category tables, Chile indicators and news render from quotes |
+| `market.chile-retry` | `e2e/market.spec.ts` | a failed Chile indicators load offers a retry that recovers |
 | `market.open-stock` | `e2e/market.spec.ts` | clicking a ticker in a market table opens its stock page |
 | `market.hydration-en` | `e2e/market.spec.ts` | the terminal hydrates in English without mismatch warnings |
 | `market.hydration-es` | `e2e/market.spec.ts` | the terminal hydrates in Spanish without mismatch warnings |
@@ -57,6 +58,7 @@ English UI text, because the suite runs in English.
 | `stock.range` | `e2e/stock.spec.ts` | switching the range refetches history with the matching interval |
 | `stock.kalman` | `e2e/stock.spec.ts` | the Kalman analysis section renders for the symbol |
 | `stock.unavailable` | `e2e/stock.spec.ts` | a failing quote shows the data-unavailable message |
+| `stock.invalid-symbol` | `e2e/stock.spec.ts` | a malformed symbol shows the unavailable message without calling the API |
 | `stock.fundamentals` | `e2e/stock.spec.ts` | the SEC fundamentals panel and the symbol news feed render for the stock |
 | `stock.fundamentals-missing` | `e2e/stock.spec.ts` | a 404 from fundamentals hides the panel without an error |
 
