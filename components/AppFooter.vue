@@ -8,7 +8,7 @@
             {{ $t('footer.tagline') }}
           </p>
           <p class="text-[#888] text-xs leading-relaxed mt-3">{{ $t('footer.notAdvice') }}</p>
-          <a href="mailto:a25.eanorambuena@gmail.com" class="inline-block text-[#888] text-xs mt-3 hover:text-white transition-colors">
+          <a :href="`mailto:${email}`" class="inline-block text-[#888] text-xs mt-3 hover:text-white transition-colors">
             {{ email }}
           </a>
         </div>
@@ -105,13 +105,14 @@
 </template>
 
 <script setup lang="ts">
+import { CONTACT_EMAIL } from '~/utils/constants'
 import Modal from './Modal.vue'
 import { monetization as m } from '../utils/monetization'
 
 const showFintualModal = ref(false)
 const brand = 'KALMATE⌘'
 const brandName = 'Kalmate'
-const email = 'a25.eanorambuena@gmail.com'
+const email = CONTACT_EMAIL
 const author = 'Emmanuel Norambuena'
 const year = new Date().getFullYear()
 </script>

@@ -1,4 +1,4 @@
-import { codedError } from '../../utils/pipeline/errors'
+import { apiError } from '../utils/apiError'
 import { getHistory } from '../../utils/yahoo'
 import { analyzeKalman, cleanHistory, kalmanCurrency } from '../../utils/kalmanAnalysis'
 import { getCached, setCache } from '../../utils/cache'
@@ -42,10 +42,12 @@ export default defineEventHandler(async (event) => {
     }
     const { timestamps, prices, currency } = hist
     if (prices.length < 10) {
-      return { ...codedError('notEnoughData'), symbol, currency }
+      // 422: the symbol exists but has too little history to analyze.
+      throw apiError(422, 'notEnoughData')
     }
     return { symbol, currency, timestamps, prices, ...analyzeKalman(prices, predict) }
   } catch (error) {
+    if (isError(error)) throw error
     // Unknown symbols answer 404, upstream failures 502, anything else 500.
     toHttpError(error)
   }

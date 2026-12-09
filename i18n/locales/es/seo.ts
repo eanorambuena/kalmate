@@ -18,6 +18,14 @@ export default {
     "twTitle": "Kalmate — Terminal financiera de código abierto",
     "twDescription": "Cotizaciones, gráficos, portafolio, alertas y pipelines visuales para acciones, forex y cripto."
   },
+  "pipeline": {
+    "title": "Pipeline de datos y editor visual de nodos {'|'} Kalmate",
+    "description": "Crea pipelines visuales de análisis: conecta nodos SMA, EMA, RSI y filtro de Kalman, compara activos y agrega pronósticos. Sin programar.",
+    "keywords": "pipeline kalmate, pipeline financiero, editor visual de nodos, pipeline de datos finanzas, arrastrar y soltar, indicadores técnicos, SMA, EMA, filtro de Kalman, finanzas sin código",
+    "ogDescription": "Crea pipelines visuales de datos financieros con el editor de nodos de Kalmate. Conecta indicadores como SMA, EMA, filtros de Kalman y Z-Score, y compara activos arrastrando y soltando.",
+    "twTitle": "Pipeline {'|'} Kalmate",
+    "twDescription": "Crea y ejecuta pipelines visuales de análisis en Kalmate."
+  },
   "terminal": {
     "title": "Mercados — Cotizaciones de acciones, forex y cripto {'|'} Kalmate",
     "description": "Revisa cotizaciones diferidas, gráficos y noticias de acciones, índices, forex, bonos, materias primas y cripto en un panel gratuito. Datos de Yahoo Finance.",
@@ -41,7 +49,7 @@ export default {
   },
   "pricing": {
     "title": "Precios — Planes Gratis y Pro {'|'} Kalmate",
-    "description": "Compara Kalmate Gratis y Pro. La terminal, el screener, el portafolio, las alertas y los nodos básicos son gratis; Pro suma nodos avanzados y ejecuciones ilimitadas.",
+    "description": "Kalmate Gratis vs Pro: terminal, screener, portafolio, alertas y nodos básicos gratis; Pro suma el nodo Pronóstico, más generaciones con IA y pipelines guardados ilimitados.",
     "keywords": "precios kalmate, terminal financiera gratis, plan pro, editor de pipelines",
     "twTitle": "Precios {'|'} Kalmate",
     "twDescription": "Compara los planes Gratis y Pro de Kalmate."

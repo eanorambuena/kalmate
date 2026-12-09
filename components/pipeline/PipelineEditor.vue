@@ -770,7 +770,12 @@ watch(edges, syncPortfolioInputs)
 /** Replaces the canvas with a saved pipeline, migrated to the current node set. */
 function loadGraph(saved: any) {
   const m = migratePipeline(saved)
-  nodes.value = m.nodes.map(n => ({ ...n, zIndex: n.zIndex ?? 10 }))
+  // Saved nodes get the same screen-reader name as newly added ones (in the current language).
+  nodes.value = m.nodes.map((n: any) => ({
+    ...n,
+    zIndex: n.zIndex ?? 10,
+    ariaLabel: t('editor.nodeAria', { name: nt.displayLabel(n.data?.label ?? n.id) }),
+  }))
   edges.value = m.edges
   nodeCounter = m.counter
   autorun.value = m.autorun

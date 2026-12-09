@@ -1,6 +1,7 @@
 // Pistas en lenguaje simple "qué es / cómo leerlo" (components/help/HelpHint.vue).
 // Solo descriptivo: nunca decir al lector que compre, venda o invierta.
 export default {
+  "readPost": "Aprende más en la guía →",
   "notAdvice": "Información educativa, no es asesoría de inversión. El comportamiento pasado no predice resultados futuros.",
   "kalman": {
     "summary": "Cómo leer este panel",

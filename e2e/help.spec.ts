@@ -30,3 +30,11 @@ test('help.mobile: an opened hint fits a phone screen without horizontal scroll'
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 })
+
+test('help.blog-link: a hint with a matching guide links to that blog post', async ({ page }) => {
+  await open(page, '/terminal/stock/AAPL')
+  const hint = page.getByTestId('help-kalman')
+  await hint.locator('summary').click()
+  await hint.getByTestId('help-kalman-post').click()
+  await expect(page).toHaveURL(/\/blog\/understanding-market-indicators$/)
+})

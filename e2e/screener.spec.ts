@@ -70,7 +70,7 @@ test('screener.sort: clicking a column header sorts the request and sets aria-so
   await price.getByRole('button').click()
   await expect(price).toHaveAttribute('aria-sort', 'ascending')
   expect(api.callsTo('/api/screener').at(-1)!.query).toMatchObject({ sortBy: 'regularMarketPrice', sortDir: 'asc' })
-  await expect(page.getByRole('columnheader', { name: 'CHANGE', exact: true })).toHaveAttribute('aria-sort', 'none')
+  await expect(page.getByRole('columnheader', { name: 'CHANGE vs. last close', exact: true })).toHaveAttribute('aria-sort', 'none')
 })
 
 test('screener.empty: no matches shows the empty state with a hint and a reset action', async ({ page }) => {

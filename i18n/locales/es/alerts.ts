@@ -1,5 +1,10 @@
 export default {
   "off": "APAGADA",
+  "on": "Revisando cada 30 s",
+  "tabNote": "Las alertas solo se revisan mientras esta pestaña está abierta. Si la cierras, no se revisa nada hasta que vuelvas.",
+  "enableNotifications": "Activar notificaciones del navegador",
+  "notificationsOn": "Las notificaciones del navegador están activadas.",
+  "notificationsBlocked": "Las notificaciones están bloqueadas para este sitio. Permítelas en la configuración del navegador para ver un aviso cuando se active una alerta.",
   "create": "CREAR ALERTA",
   "loadingPrice": "Cargando precio...",
   "triggered": "ACTIVADA",

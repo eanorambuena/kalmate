@@ -57,6 +57,8 @@ English UI text, because the suite runs in English.
 | `stock.quote-chart` | `e2e/stock.spec.ts` | quote details and the candlestick chart render |
 | `stock.range` | `e2e/stock.spec.ts` | switching the range refetches history with the matching interval |
 | `stock.kalman` | `e2e/stock.spec.ts` | the Kalman analysis section renders for the symbol |
+| `stock.kalman-pipeline` | `e2e/stock.spec.ts` | the Kalman panel explains itself in plain words and links to the pipeline editor |
+| `stock.kalman-short-history` | `e2e/stock.spec.ts` | a 422 from the Kalman API shows the not-enough-data message |
 | `stock.unavailable` | `e2e/stock.spec.ts` | a failing quote shows the data-unavailable message |
 | `stock.invalid-symbol` | `e2e/stock.spec.ts` | a malformed symbol shows the unavailable message without calling the API |
 | `stock.fundamentals` | `e2e/stock.spec.ts` | the SEC fundamentals panel and the symbol news feed render for the stock |
@@ -64,6 +66,7 @@ English UI text, because the suite runs in English.
 | `help.stock` | `e2e/help.spec.ts` | the quote, Kalman and fundamentals "how to read it" hints open and explain the terms |
 | `help.pages` | `e2e/help.spec.ts` | portfolio and alerts explain what the page is for |
 | `help.mobile` | `e2e/help.spec.ts` | an opened hint fits a 375px screen without horizontal scroll |
+| `help.blog-link` | `e2e/help.spec.ts` | a hint with a matching guide links to that blog post |
 | `stock.currency` | `e2e/stock.spec.ts` | a Santiago listing shows its price in CLP |
 
 ### Search
@@ -101,6 +104,7 @@ English UI text, because the suite runs in English.
 | `portfolio.add` | `e2e/portfolio.spec.ts` | filling the form adds a position through the API |
 | `portfolio.validation` | `e2e/portfolio.spec.ts` | submitting an incomplete form shows an error and sends nothing |
 | `portfolio.remove` | `e2e/portfolio.spec.ts` | deleting a position asks to confirm, then removes it |
+| `portfolio.example` | `e2e/portfolio.spec.ts` | the empty state explains an example and can fill it into the form |
 | `portfolio.symbol-suggest` | `e2e/portfolio.spec.ts` | typing a symbol suggests matches that fill the field |
 
 ### Alerts
@@ -109,6 +113,7 @@ English UI text, because the suite runs in English.
 | --- | --- | --- |
 | `alerts.create` | `e2e/alerts.spec.ts` | filling the form creates an alert |
 | `alerts.validation` | `e2e/alerts.spec.ts` | an incomplete form shows an error and creates nothing |
+| `alerts.notifications` | `e2e/alerts.spec.ts` | the page says alerts run only while the tab is open and offers browser notifications |
 | `alerts.delete` | `e2e/alerts.spec.ts` | deleting an alert asks to confirm, then removes it |
 | `alerts.rearm` | `e2e/alerts.spec.ts` | a triggered alert can be re-armed |
 
@@ -210,6 +215,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `nav.keyboard` | `e2e/navigation.spec.ts` | number keys jump between sections and ? opens the shortcuts help |
 | `nav.mobile-tabs` | `e2e/navigation.spec.ts` | at 390px the bottom tab bar navigates and the desktop nav is hidden |
 | `nav.mobile-menu` | `e2e/navigation.spec.ts` | the hamburger opens a slide-out dialog with every link (current page marked) and the language switcher; Escape closes it |
+| `nav.drawer-focus-trap` | `e2e/navigation.spec.ts` | Tab and Shift+Tab stay inside the open mobile drawer |
 | `footer.links` | `e2e/navigation.spec.ts` | the footer links reach the info and legal pages |
 | `footer.fintual-modal` | `e2e/navigation.spec.ts` | the Fintual referral button opens and closes its modal |
 

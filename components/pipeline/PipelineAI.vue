@@ -17,7 +17,7 @@
           <p class="mt-2 text-[#999]">{{ $t('ai.tryOne') }}</p>
           <div class="mt-2 flex flex-wrap justify-center gap-2">
             <button v-for="ex in examples" :key="ex" type="button" data-testid="ai-example"
-                    class="font-mono text-[11px] text-[#ccc] bg-[#1a1a1a] border border-[#333] rounded-full px-3 py-1.5 min-h-[32px] hover:border-[#00c853] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00c853]"
+                    class="text-left text-[11px] text-[#ccc] bg-[#1a1a1a] border border-[#333] rounded-full px-3 py-1.5 min-h-[32px] hover:border-[#00c853] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00c853]"
                     :disabled="generating" @click="useExample(ex)">{{ ex }}</button>
           </div>
           <p class="mt-3 text-[10px] text-[#888]">{{ $t('ai.disclaimer') }}</p>
@@ -116,7 +116,7 @@ const conversation = ref<Array<{ role: string; content: string }>>([])
 const messagesRef = ref<HTMLElement | null>(null)
 const panelRef = ref<HTMLElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
-const examples = computed(() => [t('ai.example1'), t('ai.example2')])
+const examples = computed(() => [t('ai.example1'), t('ai.example2'), t('ai.example3')])
 
 /** Seconds until the AI service accepts requests again after a 429; the local generator keeps working meanwhile. */
 const rateLimitLeft = ref(0)

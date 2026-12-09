@@ -35,6 +35,14 @@ const { data, pending, error, refresh } = await useAsyncData(
   { default: () => null as KalmanData | null, server: false, lazy: true }
 )
 
+/** Coded API errors (e.g. 422 notEnoughData) show their translated text; anything else a generic one. */
+const errorText = computed(() => {
+  const body = (error.value as { data?: { data?: { code?: string, params?: Record<string, string | number> } } } | null)?.data?.data
+  return (body?.code && engineError({ errorCode: body.code, errorParams: body.params }))
+    || (data.value?.error && engineError(data.value))
+    || t('kalman.loadFailed')
+})
+
 /** Median spacing of the last points, so forecast steps land on trading days. */
 function stepMs(ts: number[]): number {
   const gaps = ts.slice(-30).slice(1).map((t, i) => t - ts.slice(-30)[i]!).sort((a, b) => a - b)
@@ -101,7 +109,7 @@ const skillText = computed(() => {
 
   <div v-else-if="error || data?.error" role="alert" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5 text-[#aaa] text-sm">
     <h3 class="text-white font-bold text-base mb-1">{{ $t('kalman.title') }}</h3>
-    {{ (data?.error && engineError(data)) || $t('kalman.loadFailed') }}
+    {{ errorText }}
     <button type="button" class="ml-2 underline text-[#2979ff] hover:text-white" @click="refresh()">{{ $t('common.retry') }}</button>
   </div>
 
@@ -110,6 +118,7 @@ const skillText = computed(() => {
       <div>
         <h3 class="text-white font-bold text-base">{{ $t('kalman.title') }}</h3>
         <p class="text-[#aaa] text-xs font-mono">{{ symbol }} · {{ $t('kalman.subtitle') }}</p>
+        <p class="mt-1 max-w-prose text-[#ccc] text-xs" data-testid="kalman-plain">{{ $t('kalman.plain') }}</p>
       </div>
       <div class="flex items-center gap-4 text-xs">
         <div class="text-center">
@@ -138,7 +147,8 @@ const skillText = computed(() => {
     />
 
     <p class="mt-3 text-[11px] text-[#aaa]">{{ skillText }}</p>
-    <p class="mt-1 text-[10px] text-[#666]">{{ $t('kalman.disclaimer') }}</p>
+    <p class="mt-1 text-[10px] text-[#999]">{{ $t('kalman.disclaimer') }}</p>
+    <NuxtLink to="/terminal/pipeline" class="mt-3 inline-block text-xs text-[#2979ff] hover:text-white hover:underline" data-testid="kalman-open-pipeline">{{ $t('kalman.openPipeline') }}</NuxtLink>
     <HelpHint topic="kalman" />
   </div>
 </template>

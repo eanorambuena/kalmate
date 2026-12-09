@@ -70,3 +70,20 @@ test('stock.currency: a Santiago listing shows its price in CLP', async ({ page 
   await expect(page.getByText(/Prices in CLP/)).toBeVisible()
   await expect(page.getByText(/CLP [\d,]+/).first()).toBeVisible()
 })
+
+test('stock.kalman-pipeline: the Kalman panel explains itself in plain words and links to the pipeline editor', async ({ page }) => {
+  await open(page, '/terminal/stock/AAPL')
+  await expect(page.getByTestId('kalman-plain')).toContainText('underlying trend')
+  await page.getByTestId('kalman-open-pipeline').click()
+  await expect(page).toHaveURL(/\/terminal\/pipeline$/)
+})
+
+test('stock.kalman-short-history: a 422 from the Kalman API shows the not-enough-data message', async ({ page }) => {
+  await page.route('**/api/kalman**', route => route.fulfill({
+    status: 422,
+    contentType: 'application/json',
+    body: JSON.stringify({ statusCode: 422, statusMessage: 'Not enough historical data', data: { code: 'notEnoughData' } }),
+  }))
+  await open(page, '/terminal/stock/AAPL')
+  await expect(page.getByRole('alert').filter({ hasText: 'Kalman Analysis' })).toContainText('Not enough historical data')
+})

@@ -14,3 +14,15 @@ describe('keyboard plugin', () => {
     assert.ok(hasRouterGo, 'debe usar router.go(0) o refreshNuxtData()')
   })
 })
+
+describe('header shortcut hints', () => {
+  it('every [n] hint in the header has a matching key handler', () => {
+    const header = readFileSync(new URL('../components/Header.vue', import.meta.url).pathname, 'utf-8')
+    const plugin = readFileSync(FILE, 'utf-8')
+    const links = [...header.matchAll(/\{ to: '([^']+)', label: '[^']+', key: '(\d)'/g)]
+    assert.ok(links.length >= 7)
+    for (const [, to, key] of links) {
+      assert.ok(plugin.includes(`if (e.key === '${key}') router.push('${to}')`), `key ${key} should open ${to}`)
+    }
+  })
+})

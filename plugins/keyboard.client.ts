@@ -3,9 +3,12 @@ export default defineNuxtPlugin(() => {
   const { t } = useNuxtApp().$i18n
 
   function handler(e: KeyboardEvent) {
-    if ((e.target as HTMLElement)?.matches('input, textarea, select')) return
+    const target = e.target as HTMLElement | null
+    if (target?.matches?.('input, textarea, select') || target?.isContentEditable) return
+    if (e.ctrlKey || e.metaKey || e.altKey) return
 
-    if (e.key === '?' && !e.shiftKey) {
+    // '?' needs Shift on most layouts, so Shift is not checked.
+    if (e.key === '?') {
       e.preventDefault()
       const existing = document.getElementById('kb-help-overlay')
       if (existing) {
@@ -26,6 +29,9 @@ export default defineNuxtPlugin(() => {
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.portfolio')}</span><span class="text-[#00c853] font-mono">2</span></div>
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.alerts')}</span><span class="text-[#00c853] font-mono">3</span></div>
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.screener')}</span><span class="text-[#00c853] font-mono">4</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.pipeline')}</span><span class="text-[#00c853] font-mono">5</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.pricing')}</span><span class="text-[#00c853] font-mono">6</span></div>
+              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.blog')}</span><span class="text-[#00c853] font-mono">7</span></div>
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.search')}</span><span class="text-[#00c853] font-mono">${t('common.shortcuts.searchKeys')}</span></div>
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.reload')}</span><span class="text-[#00c853] font-mono">r</span></div>
               <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.help')}</span><span class="text-[#00c853] font-mono">?</span></div>
@@ -55,6 +61,9 @@ export default defineNuxtPlugin(() => {
     if (e.key === '2') router.push('/terminal/portfolio')
     if (e.key === '3') router.push('/terminal/alerts')
     if (e.key === '4') router.push('/terminal/screener')
+    if (e.key === '5') router.push('/terminal/pipeline')
+    if (e.key === '6') router.push('/terminal/pricing')
+    if (e.key === '7') router.push('/blog')
     if (e.key === '/') {
       e.preventDefault()
       const input = document.querySelector<HTMLInputElement>('input[type="text"]')

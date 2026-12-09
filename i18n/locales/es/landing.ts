@@ -1,5 +1,6 @@
 export default {
   "kicker": "DATOS DE MERCADO Y PIPELINES DE ANÁLISIS",
+  "gain": "Ve tus inversiones, su tendencia y qué las movió en un solo lugar, explicado en lenguaje simple y sin planillas.",
   "subtitle": "Una terminal de mercados gratuita para acciones, divisas, bonos, materias primas y cripto. Crea pipelines visuales de análisis con filtros de Kalman e indicadores, y guarda tu portafolio y alertas en tu cuenta.",
   "cta": {
     "pipelines": "Explorar pipelines →",

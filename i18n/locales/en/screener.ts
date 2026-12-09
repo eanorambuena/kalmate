@@ -1,5 +1,11 @@
 export default {
   "run": "SCREEN",
+  "hint": {
+    "change": "vs. last close",
+    "changePct": "today, in %",
+    "volume": "shares traded today",
+    "mktCap": "total company value"
+  },
   "reset": "Reset filters",
   "loading": "Loading screener results",
   "intro": "Filter listed stocks by name or theme, price range and sort order. Pick a preset to start, or set your own filters. The URL keeps your filters, so you can share or bookmark the screen.",
