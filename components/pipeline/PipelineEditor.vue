@@ -78,9 +78,23 @@
           :class="eraserMode ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-[#1a1a1a] text-[#bbb] hover:text-white border border-transparent'"
           :aria-pressed="eraserMode"
           :title="$t('editor.eraser')"
+          :aria-label="$t('editor.eraser')"
           @click="eraserMode = !eraserMode"
         >
-          <Trash2 class="w-3.5 h-3.5" />
+          <Trash2 class="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+        <button
+          v-if="nodes.length > 1"
+          type="button"
+          class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
+          :class="showConnect ? 'bg-[#00c853]/20 text-[#00c853] border border-[#00c853]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
+          :aria-expanded="showConnect"
+          aria-controls="keyboard-connect"
+          :title="$t('editor.connectTitle')"
+          data-testid="connect-toggle"
+          @click="toggleConnect"
+        >
+          <Link2 class="w-3 h-3 inline -mt-px" aria-hidden="true" /> {{ $t('editor.connect') }}
         </button>
         <button
           class="px-2 py-1 bg-[#1a1a1a] text-[#bbb] text-[10px] font-bold rounded hover:text-white transition-colors border border-transparent"
@@ -140,12 +154,51 @@
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
           :class="showSaver ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
           :title="$t('editor.saveLoad')"
+          :aria-label="$t('editor.saveLoad')"
+          :aria-pressed="showSaver"
           data-testid="saver-toggle"
           @click="showSaver = !showSaver"
         >
-          <Folder class="w-3.5 h-3.5" />
+          <Folder class="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
+
+      <form
+        v-if="showConnect && nodes.length > 1"
+        id="keyboard-connect"
+        class="absolute top-14 right-2 left-2 md:left-auto md:w-80 z-20 bg-[#111] border border-[#333] rounded-lg p-3 space-y-2 shadow-xl"
+        :aria-label="$t('editor.connectTitle')"
+        data-testid="connect-panel"
+        @submit.prevent="connectFromPanel"
+        @keydown.esc="closeConnect"
+      >
+        <label class="block text-[10px] text-[#bbb]">
+          {{ $t('editor.connectFrom') }}
+          <select
+            ref="connectFromEl"
+            v-model="connectFrom"
+            data-testid="connect-from"
+            class="mt-1 w-full bg-[#161616] border border-[#2a2a2a] rounded px-2 py-1.5 text-[11px] text-white outline-none focus:border-[#00c853]"
+          >
+            <option v-for="p in ports.outputs" :key="portKey(p)" :value="portKey(p)">{{ portText(p, 'out') }}</option>
+          </select>
+        </label>
+        <label class="block text-[10px] text-[#bbb]">
+          {{ $t('editor.connectTo') }}
+          <select
+            v-model="connectTo"
+            data-testid="connect-to"
+            class="mt-1 w-full bg-[#161616] border border-[#2a2a2a] rounded px-2 py-1.5 text-[11px] text-white outline-none focus:border-[#00c853]"
+          >
+            <option v-for="p in ports.inputs" :key="portKey(p)" :value="portKey(p)">{{ portText(p, 'in') }}</option>
+          </select>
+        </label>
+        <p v-if="connectMessage" class="text-[10px]" :class="connectOk ? 'text-[#00c853]' : 'text-[#ff8a80]'" role="status" data-testid="connect-message">{{ connectMessage }}</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="closeConnect">{{ $t('common.close') }}</button>
+          <button type="submit" data-testid="connect-submit" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black">{{ $t('editor.connect') }}</button>
+        </div>
+      </form>
 
       <div ref="flowContainer" class="w-full h-full" :class="{ 'eraser-active': eraserMode }" @click="onCanvasClick">
         <VueFlow
@@ -190,9 +243,11 @@
       <!-- Empty state: starter templates -->
       <div
         v-if="nodes.length === 0"
-        class="absolute inset-0 z-[5] flex items-center justify-center p-4 pointer-events-none"
+        class="absolute inset-0 z-[5] flex items-center justify-center px-4 pb-4 pt-28 md:pt-16 pointer-events-none"
       >
-        <div class="pointer-events-auto w-full max-w-md bg-[#111] border border-[#333] rounded-2xl p-5 shadow-xl">
+        <div class="pointer-events-auto w-full max-w-md max-h-full overflow-y-auto bg-[#111] border border-[#333] rounded-2xl p-5 shadow-xl" role="region" :aria-label="$t('editor.emptyTitle')" data-testid="empty-state">
+          <h1 class="text-white text-base font-bold mb-1">{{ $t('editor.emptyTitle') }}</h1>
+          <p class="text-[#bbb] text-[11px] mb-4 leading-relaxed">{{ $t('editor.emptyIntro') }}</p>
           <button
             type="button"
             class="w-full mb-4 flex items-center justify-center gap-2 bg-[#00c853] hover:bg-[#00e863] text-black text-[11px] font-bold rounded-lg py-2.5 transition-colors"
@@ -224,7 +279,7 @@
       </div>
 
       <div class="absolute bottom-3 left-3 z-10 hidden lg:flex items-center gap-2 text-[10px] text-[#bbb] font-mono bg-[#111]/80 border border-[#222] rounded-lg px-3 py-1.5">
-        <MousePointer2 class="w-3 h-3 text-[#00c853] flex-shrink-0" />
+        <MousePointer2 class="w-3 h-3 text-[#00c853] flex-shrink-0" aria-hidden="true" />
         <span>{{ $t('editor.connectHint') }}</span>
       </div>
     </div>
@@ -326,7 +381,8 @@ import PipelineAI from './PipelineAI.vue'
 import { snapshotGraph, type GraphSnapshot } from '../../utils/pipeline/snapshot'
 import { intlLocale } from '../../utils/format'
 import PipelineSaver from './PipelineSaver.vue'
-import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search } from '@lucide/vue'
+import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search, Link2 } from '@lucide/vue'
+import { listPorts, portKey, type PortRef } from '../../utils/pipeline/ports'
 
 const STORAGE_KEY = 'kalmate-pipeline'
 const AUTO_RUN_DELAY_MS = 1500
@@ -429,6 +485,8 @@ function makeNode(def: NodeDefinition, id: string, position: { x: number; y: num
     type: nodeTypeFor(def.type),
     position,
     zIndex: 10,
+    // Screen readers announce this when Tab reaches the node; arrow keys then move it (Vue Flow keyboard a11y).
+    ariaLabel: t('editor.nodeAria', { name: nt.displayLabel(data.label ?? `${def.label} ${nodeCounter}`) }),
     data: { ...data, type: def.type, pro: def.pro, label: data.label ?? `${def.label} ${nodeCounter}` },
   }
 }
@@ -648,6 +706,9 @@ async function runPipeline(opts: { manual?: boolean } = {}) {
     autorunStatus.value = ''
   } catch (e) {
     console.error(e)
+    // Never fail silently: say what happened and how to recover.
+    if (opts.manual || !autorun.value) toast.add(t('editor.runFailed'), 'error')
+    else autorunStatus.value = 'paused'
   } finally {
     running.value = false
     if (queued) {
@@ -882,6 +943,51 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
   setTimeout(() => fitView({ padding: 0.15, duration: 300 }), 50)
 }
 
+// ---- Keyboard connecting: pick an output and an input instead of dragging ----
+const showConnect = ref(false)
+const connectFrom = ref('')
+const connectTo = ref('')
+const connectMessage = ref('')
+const connectOk = ref(false)
+const connectFromEl = ref<HTMLSelectElement | null>(null)
+const ports = computed(() => listPorts(nodes.value as any[], nodeDefinitions))
+
+function portText(p: PortRef, dir: 'in' | 'out') {
+  const port = dir === 'out' ? nt.output(p.type, p.portId, p.portLabel) : nt.input(p.type, p.portId, p.portLabel)
+  return `${nt.displayLabel(p.label)} · ${port}`
+}
+
+function toggleConnect() {
+  if (showConnect.value) return closeConnect()
+  showConnect.value = true
+  connectMessage.value = ''
+  const firstOut = ports.value.outputs[0]
+  connectFrom.value = firstOut ? portKey(firstOut) : ''
+  const firstIn = ports.value.inputs.find(p => p.nodeId !== firstOut?.nodeId) ?? ports.value.inputs[0]
+  connectTo.value = firstIn ? portKey(firstIn) : ''
+  nextTick(() => connectFromEl.value?.focus())
+}
+
+function closeConnect() {
+  showConnect.value = false
+  nextTick(() => (document.querySelector('[data-testid="connect-toggle"]') as HTMLElement | null)?.focus())
+}
+
+function connectFromPanel() {
+  const [source, sourceHandle] = connectFrom.value.split('::')
+  const [target, targetHandle] = connectTo.value.split('::')
+  if (!source || !target) return
+  const conn = { source, target, sourceHandle: sourceHandle ?? null, targetHandle: targetHandle ?? null }
+  if (!connectionAllowed(conn, nodes.value, edges.value)) {
+    connectOk.value = false
+    connectMessage.value = t('editor.connectInvalid')
+    return
+  }
+  onConnect(conn)
+  connectOk.value = true
+  connectMessage.value = t('editor.connectDone')
+}
+
 function applyTemplate(t: PipelineTemplate) {
   if (!templateAllowed(t.id)) {
     showProModal.value = true
@@ -904,6 +1010,12 @@ function applyTemplate(t: PipelineTemplate) {
 }
 .vue-flow__node:active {
   cursor: grabbing;
+}
+/* Keyboard users see which node has focus (Tab to reach it, arrow keys to move it). */
+.vue-flow__node:focus-visible {
+  outline: 2px solid #00c853;
+  outline-offset: 3px;
+  border-radius: 10px;
 }
 .vue-flow__edge-path {
   stroke: #555 !important;

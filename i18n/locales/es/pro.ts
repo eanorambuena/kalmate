@@ -11,6 +11,8 @@ export default {
     "forecast": "Pronóstico — Proyección del precio con banda del 95% y control de precisión",
     "runs": "Plantillas de pipeline Pro"
   },
+  "keepFree": "Seguir con Free",
+  "freeNote": "Todo lo demás del editor sigue gratis: plantillas, generación con IA, Kalman, gráficos y guardado.",
   "name": "Pro",
   "badge": "PRO",
   "price": "USD 9,99",

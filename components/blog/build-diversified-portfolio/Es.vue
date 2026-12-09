@@ -5,7 +5,7 @@
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-4">PORTAFOLIO DIVERSIFICADO DE EJEMPLO</h3>
+      <p class="text-[#00c853] text-sm font-mono tracking-widest mb-4">PORTAFOLIO DIVERSIFICADO DE EJEMPLO</p>
       <p class="text-xs text-[#888] mb-4">Una asignación ilustrativa para explicar la idea, no una recomendación. Sigue posiciones en el <NuxtLink to="/terminal/portfolio" class="text-[#00c853] hover:underline">Portafolio de Kalmate</NuxtLink></p>
       <div class="overflow-x-auto">
         <table class="text-xs w-full">

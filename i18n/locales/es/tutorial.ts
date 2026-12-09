@@ -1,29 +1,23 @@
 export default {
   "next": "Siguiente",
-  "done": "Listo",
+  "done": "Empezar a construir",
+  "dialog": "Tutorial del editor de pipelines",
+  "stepOf": "Paso {n} de {total}",
   "welcome": {
     "title": "Bienvenido al editor de pipelines",
-    "text": "Editor visual de pipelines para análisis financiero. Conecta nodos para armar tus propios análisis sin programar."
+    "text": "Arma gráficos de indicadores descriptivos conectando nodos, sin programar. Lo más rápido: elige una plantilla o describe un pipeline a la IA, y se ejecuta solo."
   },
   "add": {
     "title": "Agregar nodos",
-    "text": "Haz clic en los botones FREE/Pro de la barra para agregar nodos al lienzo. Cada nodo tiene entradas (azul) y salidas (verde)."
+    "text": "Elige un nodo en la barra lateral (en el teléfono, ábrela con el botón Nodos) para agregarlo al lienzo. Cada nodo tiene entradas (azul) a la izquierda y salidas (verde) a la derecha."
   },
   "connect": {
     "title": "Conectar nodos",
-    "text": "Arrastra desde un puerto de salida (verde) a uno de entrada (azul) para conectar nodos. El pipeline va de izquierda a derecha."
-  },
-  "nodes": {
-    "title": "Nodos disponibles",
-    "text": "Entrada: Símbolo, Moneda, Número, Fuente de precios. Proceso: Filtro de Kalman, Z-Score, Rebasar a 100, Fundamentales, Valor razonable, Comparar con referencia, Matemática, Promedio ponderado, Noticias. Salida: Gráfico, Gráfico de velas, Visor, Alerta."
-  },
-  "pro": {
-    "title": "Nodos Pro",
-    "text": "SMA, EMA, RSI y Pronóstico. El Pronóstico proyecta el precio con una banda del 95% y compara su precisión pasada con un pronóstico sin cambio. Mejora tu plan en Precios para desbloquearlos."
+    "text": "Arrastra desde una salida (verde) a una entrada (azul). Con el teclado, usa el botón Conectar de la barra: elige una salida y una entrada y presiona Conectar. Tab recorre los nodos, Enter selecciona uno y las flechas lo mueven."
   },
   "run": {
-    "title": "Ejecutar el pipeline",
-    "text": "Presiona Ejecutar para correr el pipeline. Los resultados aparecen en cada nodo y en el panel lateral."
+    "title": "Ver los resultados",
+    "text": "Con Auto activado, el pipeline se ejecuta cada vez que lo cambias; si no, presiona Ejecutar. Los resultados aparecen en cada nodo. Kalmate muestra datos descriptivos, no asesoría de inversión."
   },
   "skip": "Saltar tutorial",
   "back": "Atrás"

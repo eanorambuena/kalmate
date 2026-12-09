@@ -9,7 +9,7 @@
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">COMPARACIÓN DE COSTOS</h3>
+      <p class="text-[#00c853] text-sm font-mono tracking-widest mb-3">COMPARACIÓN DE COSTOS</p>
       <div class="grid grid-cols-2 gap-4 text-sm">
         <div class="bg-[#0a0a0a] rounded-lg p-4 border border-[#222]">
           <div class="text-[#888] mb-1">Bloomberg Terminal</div>
@@ -32,25 +32,25 @@
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div>
-          <h4 class="text-[#2979ff] font-bold mb-2">Acciones</h4>
+          <h3 class="text-[#2979ff] font-bold mb-2">Acciones</h3>
           <div class="text-[#ccc] space-y-1">
             <div>SPY, QQQ, AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA</div>
           </div>
         </div>
         <div>
-          <h4 class="text-[#2979ff] font-bold mb-2">Índices</h4>
+          <h3 class="text-[#2979ff] font-bold mb-2">Índices</h3>
           <div class="text-[#ccc] space-y-1">
             <div>S&P 500 (^GSPC), NASDAQ (^IXIC), DOW (^DJI), NIKKEI 225 (^N225)</div>
           </div>
         </div>
         <div>
-          <h4 class="text-[#2979ff] font-bold mb-2">Divisas y bonos</h4>
+          <h3 class="text-[#2979ff] font-bold mb-2">Divisas y bonos</h3>
           <div class="text-[#ccc] space-y-1">
             <div>USD/EUR, USD/CLP, USD/BRL, US 10Y (^TNX), US 30Y (^TYX), US 5Y (^FVX)</div>
           </div>
         </div>
         <div>
-          <h4 class="text-[#2979ff] font-bold mb-2">Materias primas y cripto</h4>
+          <h3 class="text-[#2979ff] font-bold mb-2">Materias primas y cripto</h3>
           <div class="text-[#ccc] space-y-1">
             <div>Oro (GC=F), Plata (SI=F), Petróleo crudo (CL=F), Bitcoin (BTC-USD), Ethereum (ETH-USD)</div>
           </div>

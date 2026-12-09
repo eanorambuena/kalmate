@@ -11,6 +11,8 @@ export default {
     "forecast": "Forecast — Price projection with a 95% band and an accuracy check",
     "runs": "Pro pipeline templates"
   },
+  "keepFree": "Keep using Free",
+  "freeNote": "Everything else in the editor stays free: templates, AI generation, Kalman, charts and saving.",
   "name": "Pro",
   "badge": "PRO",
   "price": "USD 9.99",

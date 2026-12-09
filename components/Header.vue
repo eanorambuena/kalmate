@@ -50,10 +50,14 @@
       </div>
       <LanguageSwitcher class="hidden xl:block" testid="language-switcher" />
       <button
-        class="xl:hidden text-[#ccc] hover:text-white transition-colors p-1"
+        ref="menuButton"
+        type="button"
+        class="xl:hidden text-[#ccc] hover:text-white transition-colors p-2 -m-1"
         @click="mobileOpen = !mobileOpen"
         :aria-label="mobileOpen ? $t('header.closeMenu') : $t('header.openMenu')"
         :aria-expanded="mobileOpen"
+        aria-controls="mobile-drawer"
+        data-testid="menu-toggle"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path v-if="!mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -68,7 +72,7 @@
         class="hidden 2xl:inline-flex items-center gap-1 text-[10px] text-[#ccc] hover:text-[#ff69b4] transition-colors"
         :aria-label="$t('header.sponsorAria')"
       >
-        <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><path d="m8 14.25-.345.666a.75.75 0 0 0 .69 0l-.345-.666Zm0 0 .345.666a.75.75 0 0 1-.69 0L8 14.25ZM4.268 2.47a3.72 3.72 0 0 0-3.31 1.34c-1.27 1.7-1 4.04.64 5.78l.02.02.02.02L8 14.25l6.37-4.62.02-.02.02-.02c1.64-1.74 1.91-4.08.64-5.78a3.72 3.72 0 0 0-3.31-1.34 4.9 4.9 0 0 0-3.3 1.73L8 4.69l-.44-.49a4.9 4.9 0 0 0-3.3-1.73h.02Z"/></svg>
+        <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m8 14.25-.345.666a.75.75 0 0 0 .69 0l-.345-.666Zm0 0 .345.666a.75.75 0 0 1-.69 0L8 14.25ZM4.268 2.47a3.72 3.72 0 0 0-3.31 1.34c-1.27 1.7-1 4.04.64 5.78l.02.02.02.02L8 14.25l6.37-4.62.02-.02.02-.02c1.64-1.74 1.91-4.08.64-5.78a3.72 3.72 0 0 0-3.31-1.34 4.9 4.9 0 0 0-3.3 1.73L8 4.69l-.44-.49a4.9 4.9 0 0 0-3.3-1.73h.02Z"/></svg>
         {{ $t('common.sponsor') }}
       </a>
       <span class="text-xs text-[#ccc] hidden 2xl:block" aria-live="polite" :aria-label="$t('header.liveAria')">
@@ -111,24 +115,39 @@
     <div
       v-if="mobileOpen"
       id="mobile-drawer"
-      class="fixed inset-0 z-40 xl:hidden"
+      class="fixed inset-0 z-[60] xl:hidden"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="$t('header.mobileNav')"
+      data-testid="mobile-drawer"
       @click="mobileOpen = false"
+      @keydown.esc="mobileOpen = false"
     >
-      <div class="absolute inset-0 bg-black/60" />
-      <div class="absolute right-0 top-0 bottom-0 w-64 bg-[#111] border-l border-[#2a2a2a] p-6" @click.stop>
-        <div class="flex flex-col gap-2 mt-8">
+      <div class="absolute inset-0 bg-black/60" aria-hidden="true" />
+      <div class="absolute right-0 top-0 bottom-0 w-72 max-w-[85vw] overflow-y-auto bg-[#111] border-l border-[#2a2a2a] p-6" @click.stop>
+        <button
+          ref="drawerClose"
+          type="button"
+          class="absolute top-3 right-3 p-2 rounded-md text-[#ccc] hover:text-white hover:bg-white/5"
+          :aria-label="$t('header.closeMenu')"
+          data-testid="drawer-close"
+          @click="mobileOpen = false"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+        <nav class="flex flex-col gap-2 mt-8" :aria-label="$t('header.mainNav')">
           <NuxtLink
             v-for="link in navLinks" :key="link.to"
             :to="link.to"
             class="px-4 py-3 rounded-lg text-[#ccc] hover:bg-white/5 hover:text-white transition-colors flex items-center gap-3"
-            :class="{ 'text-white bg-white/5': isActive(link.to) }"
+            :class="isActive(link.to) ? 'text-white bg-white/5 border-l-2 border-[#00c853]' : ''"
+            :aria-current="isActive(link.to) ? 'page' : undefined"
             @click="mobileOpen = false"
           >
-            <span class="text-lg">{{ link.icon }}</span>
+            <span class="text-lg" aria-hidden="true">{{ link.icon }}</span>
             <span class="font-medium">{{ $t(link.label) }}</span>
-            <span class="text-[#ccc] text-xs font-mono ml-auto">[{{ link.key }}]</span>
           </NuxtLink>
-        </div>
+        </nav>
         <div class="mt-6 px-4"><LanguageSwitcher testid="language-switcher-mobile" /></div>
       </div>
     </div>
@@ -141,6 +160,22 @@ import { watchSessionRecheck } from '../utils/auth/sessionRecheck.ts'
 
 const route = useRoute()
 const mobileOpen = ref(false)
+const menuButton = ref<HTMLButtonElement | null>(null)
+const drawerClose = ref<HTMLButtonElement | null>(null)
+
+// The drawer is a modal dialog: focus moves into it on open and back to the opener on close,
+// and any navigation closes it.
+let drawerOpener: HTMLElement | null = null
+watch(mobileOpen, async (open) => {
+  if (open) {
+    drawerOpener = document.activeElement as HTMLElement | null
+    await nextTick()
+    drawerClose.value?.focus()
+  } else {
+    (drawerOpener ?? menuButton.value)?.focus?.()
+  }
+})
+watch(() => route.path, () => { mobileOpen.value = false })
 
 // The header is on every page, so it is the one place that asks the server who is signed in.
 const account = useAccount()

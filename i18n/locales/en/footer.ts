@@ -1,4 +1,5 @@
 export default {
+  "pipeline": "Pipeline editor",
   "tagline": "Real-time financial data at your fingertips. Free open-source financial terminal.",
   "notAdvice": "Descriptive market data and analytics. Not investment advice or a buy/sell recommendation.",
   "links": "Links",

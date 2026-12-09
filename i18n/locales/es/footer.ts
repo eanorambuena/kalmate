@@ -1,4 +1,5 @@
 export default {
+  "pipeline": "Editor de pipelines",
   "tagline": "Datos financieros en tiempo real al alcance de tu mano. Terminal financiera libre y de código abierto.",
   "notAdvice": "Datos y análisis de mercado descriptivos. No es asesoría de inversión ni recomendación de compra o venta.",
   "links": "Enlaces",
