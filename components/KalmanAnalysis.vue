@@ -137,5 +137,6 @@ const skillText = computed(() => {
 
     <p class="mt-3 text-[11px] text-[#aaa]">{{ skillText }}</p>
     <p class="mt-1 text-[10px] text-[#666]">{{ $t('kalman.disclaimer') }}</p>
+    <HelpHint topic="kalman" />
   </div>
 </template>

@@ -22,6 +22,7 @@ watch(user, (current) => {
       {{ isPolling ? $t('header.live') : $t('alerts.off') }}
     </span>
   </div>
+  <HelpHint topic="alerts" />
   <AlertForm v-if="user" :refresh-key="refreshKey" />
   <SignInPrompt v-else-if="ready" :title="$t('account.promptAlertsTitle')" />
 </template>
