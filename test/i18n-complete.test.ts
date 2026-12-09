@@ -31,7 +31,7 @@ const SAME_EVERYWHERE = new Set([
 const COMMON_KEYS = [
   'footer.terminal', 'footer.legal', 'editor.seo.twitterTitle', 'saver.title', 'chart.log', 'blog.categories.tutorial',
   'nodes.symbolInput.fields.symbol', 'legal.privacy.s2.h', 'legal.privacy.s3.h',
-  'common.shortcuts.screener', 'nav.pipeline', 'nav.blog', 'footer.blog', 'blog.title', 'editor.auto', // same word in Spanish
+  'common.shortcuts.screener', 'nav.pipeline', 'nav.blog', 'footer.blog', 'blog.title', 'seo.breadcrumbs.blog', 'editor.auto', // same word in Spanish
 ]
 const ALLOW_KEYS: Record<'es', Set<string>> = {
   es: new Set([...COMMON_KEYS, 'node.chartAria', 'chile.names.euro', 'chile.names.bitcoin']), // "series", "Euro" and "Bitcoin" are also Spanish

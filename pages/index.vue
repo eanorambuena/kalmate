@@ -7,7 +7,32 @@ import { blogPosts as allPosts, formatBlogDate, sortPostsByDateDesc } from '../u
 
 const canonical = canonicalUrl('/')
 
-usePageSeo('index', { canonical })
+// SoftwareApplication lists only the Free offer (its price is fixed); Pro pricing can change by gateway.
+// FAQPage mirrors the FAQ rendered below (same keys as `faqKeys`).
+usePageSeo('index', {
+  canonical,
+  jsonLd: () => [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'Kalmate',
+      url: canonical,
+      applicationCategory: 'FinanceApplication',
+      operatingSystem: 'Web',
+      description: t('seo.index.description'),
+      offers: { '@type': 'Offer', name: t('landing.plans.free.name'), price: '0', priceCurrency: 'USD' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: ['free', 'pro', 'cancel', 'advice', 'data', 'account'].map(q => ({
+        '@type': 'Question',
+        name: t(`landing.faq.${q}.q`),
+        acceptedAnswer: { '@type': 'Answer', text: t(`landing.faq.${q}.a`) },
+      })),
+    },
+  ],
+})
 
 const { el: featuresEl, visible: featuresVisible } = useScrollReveal(0.1, 100)
 const { el: techEl, visible: techVisible } = useScrollReveal(0.2, 200)

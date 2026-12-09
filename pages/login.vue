@@ -7,7 +7,7 @@ const route = useRoute()
 const { user, refresh, logout } = useAccount()
 const engineError = useEngineError()
 
-useHead({ title: () => `${t('account.title')} | Kalmate` })
+usePageSeo('login', { noindex: true })
 
 const mode = ref<'login' | 'register'>(route.query.mode === 'register' ? 'register' : 'login')
 const username = ref('')

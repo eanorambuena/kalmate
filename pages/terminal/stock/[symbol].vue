@@ -9,7 +9,10 @@ const { locale, t } = useI18n()
 
 const route = useRoute()
 const symbol = route.params.symbol as string
-useHead({ title: `${symbol} | Kalmate` })
+usePageSeo('stock', {
+  params: { symbol: symbol.toUpperCase() },
+  breadcrumbs: [{ name: 'seo.breadcrumbs.terminal', path: '/terminal' }, { name: symbol.toUpperCase(), path: `/terminal/stock/${encodeURIComponent(symbol)}` }],
+})
 
 const quote = ref<QuoteData | null>(null)
 const history = ref<HistoryData[]>([])

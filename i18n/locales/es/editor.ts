@@ -51,11 +51,11 @@ export default {
   "autorunRetrying": "Servidor ocupado. Reintentando en {seconds} s",
   "autorunPaused": "Autoejecución pausada por demasiadas ejecuciones. Pulsa Ejecutar para volver a intentarlo.",
   "seo": {
-    "title": "Pipeline de datos y editor visual de nodos | Kalmate",
+    "title": "Pipeline de datos y editor visual de nodos {'|'} Kalmate",
     "description": "Crea pipelines visuales de datos financieros con el editor de nodos de Kalmate. Conecta indicadores como SMA, EMA, filtros de Kalman y Z-Score, rebasa activos para compararlos y agrega valor razonable o pronósticos arrastrando y soltando. Sin programar.",
     "keywords": "pipeline kalmate, pipeline financiero, editor visual de nodos, pipeline de datos finanzas, arrastrar y soltar, indicadores técnicos, SMA, EMA, filtro de Kalman, finanzas sin código",
     "ogDescription": "Crea pipelines visuales de datos financieros con el editor de nodos de Kalmate. Conecta indicadores como SMA, EMA, filtros de Kalman y Z-Score, y compara activos arrastrando y soltando.",
-    "twitterTitle": "Pipeline | Kalmate",
+    "twitterTitle": "Pipeline {'|'} Kalmate",
     "twitterDescription": "Crea y ejecuta pipelines visuales de análisis en Kalmate."
   },
   "templates": {

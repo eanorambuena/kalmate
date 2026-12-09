@@ -34,14 +34,13 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Kalmate is a free, open-source professional financial terminal. Track real-time stock quotes, forex, commodities, crypto, and indices. Manage your portfolio with live P&L, set price alerts with browser notifications, screen stocks by filters, build visual data pipelines with node editor, and view professional candlestick charts. No API key required. Powered by Yahoo Finance.' },
-        { name: 'keywords', content: 'kalmate, financial terminal, financial pipeline, visual node editor, data pipeline finance, open source trading platform, real-time stock tracker, portfolio manager, stock screener, price alerts, candlestick charts, forex tracker, crypto tracker, yahoo finance, market analysis tools, bloomberg alternative' },
+        { name: 'description', content: 'Kalmate is an open-source financial terminal with delayed market quotes, a portfolio tracker, price alerts, a stock screener and a visual pipeline editor for indicators and statistical forecasts. Not investment advice.' },
+        { name: 'keywords', content: 'kalmate, financial terminal, financial pipeline, visual node editor, data pipeline finance, open source trading platform, stock tracker, portfolio manager, stock screener, price alerts, candlestick charts, forex tracker, crypto tracker, yahoo finance, market analysis tools, bloomberg alternative' },
 
         // Open Graph
         { property: 'og:type', content: 'website' },
-        { property: 'og:url', content: 'https://kalmate.pages.dev' },
-        { property: 'og:title', content: 'Kalmate — Free Professional Financial Terminal' },
-        { property: 'og:description', content: 'Free, open-source financial terminal with real-time stock quotes, portfolio tracking with live P&L, price alerts, stock screener, and professional charts. No API key needed.' },
+        { property: 'og:title', content: 'Kalmate — Open-Source Financial Terminal' },
+        { property: 'og:description', content: 'Open-source financial terminal with delayed market quotes, portfolio tracking, price alerts, a stock screener and a visual pipeline editor. Not investment advice.' },
         { property: 'og:image', content: 'https://kalmate.pages.dev/og-image.png' },
         { property: 'og:image:width', content: '1200' },
         { property: 'og:image:height', content: '630' },
@@ -50,14 +49,12 @@ export default defineNuxtConfig({
 
         // Twitter
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: 'Kalmate — Free Professional Financial Terminal' },
-        { name: 'twitter:description', content: 'Free, open-source financial terminal. Track stocks, forex, crypto with live charts and portfolio management.' },
+        { name: 'twitter:title', content: 'Kalmate — Open-Source Financial Terminal' },
+        { name: 'twitter:description', content: 'Open-source financial terminal: quotes, charts, portfolio tracking and visual pipelines for stocks, forex and crypto.' },
         { name: 'twitter:image', content: 'https://kalmate.pages.dev/og-image.png' },
 
         // SEO
         { name: 'robots', content: 'index, follow, max-snippet:-1, max-image-preview:large' },
-        { name: 'googlebot', content: 'index, follow' },
-        { name: 'revisit-after', content: '1 day' },
         { name: 'application-name', content: 'Kalmate' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
@@ -66,45 +63,7 @@ export default defineNuxtConfig({
         { name: 'google-adsense-account', content: 'ca-pub-5127016522335908' },
         { name: 'google-site-verification', content: 'ETMJGDCplFUTbulIfX35-4WKsisdvvdKkhR_TZNkeb8' },
       ],
-      script: [
-        {
-          type: 'application/ld+json',
-          innerHTML: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebApplication',
-            name: 'Kalmate',
-            url: 'https://kalmate.pages.dev',
-            description: 'Free professional financial terminal with real-time market data, portfolio tracking, price alerts, stock screener, and professional candlestick charts.',
-            applicationCategory: 'FinanceApplication',
-            operatingSystem: 'Web',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          }),
-        },
-        {
-          type: 'application/ld+json',
-          innerHTML: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Market Dashboard', item: 'https://kalmate.pages.dev/terminal' },
-              { '@type': 'ListItem', position: 2, name: 'Portfolio', item: 'https://kalmate.pages.dev/terminal/portfolio' },
-              { '@type': 'ListItem', position: 3, name: 'Price Alerts', item: 'https://kalmate.pages.dev/terminal/alerts' },
-              { '@type': 'ListItem', position: 4, name: 'Stock Screener', item: 'https://kalmate.pages.dev/terminal/screener' },
-            ],
-          }),
-        },
-        {
-          type: 'application/ld+json',
-          innerHTML: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'SoftwareSourceCode',
-            name: 'Kalmate',
-            description: 'Open-source professional financial terminal built with Nuxt 4, Vue 3, and Tailwind CSS.',
-            codeRepository: 'https://github.com/eanorambuena/kalmate',
-            programmingLanguage: 'TypeScript',
-          }),
-        },
-      ],
+      // Page-level JSON-LD comes from usePageSeo; site-wide Organization/WebSite from useLocaleSeoHead.
     },
     // Default (in-place) mode, not 'out-in'. With out-in, navigating between login and pricing left the
     // leaving page mounted next to the entering one (the leave never finished, so both rendered in <main>
