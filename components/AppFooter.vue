@@ -8,15 +8,16 @@
             {{ $t('footer.tagline') }}
           </p>
           <p class="text-[#888] text-xs leading-relaxed mt-3">{{ $t('footer.notAdvice') }}</p>
-          <a href="mailto:a25.eanorambuena@gmail.com" class="inline-block text-[#888] text-xs mt-3 hover:text-white transition-colors">
+          <a :href="`mailto:${email}`" class="inline-block text-[#888] text-xs mt-3 hover:text-white transition-colors">
             {{ email }}
           </a>
         </div>
 
         <div>
-          <h4 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.links') }}</h4>
+          <h2 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.links') }}</h2>
           <ul class="space-y-2.5">
             <li><NuxtLink to="/terminal" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.terminal') }}</NuxtLink></li>
+            <li><NuxtLink to="/terminal/pipeline" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.pipeline') }}</NuxtLink></li>
             <li><NuxtLink to="/about" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.about') }}</NuxtLink></li>
             <li><NuxtLink to="/contact" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.contact') }}</NuxtLink></li>
             <li><NuxtLink to="/blog" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.blog') }}</NuxtLink></li>
@@ -24,7 +25,7 @@
         </div>
 
         <div>
-          <h4 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.legal') }}</h4>
+          <h2 class="text-white text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.legal') }}</h2>
           <ul class="space-y-2.5">
             <li><NuxtLink to="/privacy" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.privacy') }}</NuxtLink></li>
             <li><NuxtLink to="/terms" class="text-[#888] text-sm hover:text-white transition-colors">{{ $t('footer.terms') }}</NuxtLink></li>
@@ -39,21 +40,6 @@
         <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-[#888]">
           <span>{{ $t('footer.data') }}</span>
           <span>{{ $t('footer.deploy') }}</span>
-          <span class="flex items-center gap-2">
-            {{ $t('footer.currency') }}
-            <button
-              class="font-mono px-2 py-0.5 rounded transition-colors"
-              :aria-pressed="currency === 'CLP'"
-              :class="currency === 'CLP' ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-[#333] hover:text-white'"
-              @click="setCurrency('CLP')"
-            >CLP</button>
-            <button
-              class="font-mono px-2 py-0.5 rounded transition-colors"
-              :aria-pressed="currency === 'USD'"
-              :class="currency === 'USD' ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-[#333] hover:text-white'"
-              @click="setCurrency('USD')"
-            >USD</button>
-          </span>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
@@ -119,18 +105,14 @@
 </template>
 
 <script setup lang="ts">
+import { CONTACT_EMAIL } from '~/utils/constants'
 import Modal from './Modal.vue'
 import { monetization as m } from '../utils/monetization'
-import { useCurrency } from '~/composables/useCurrency'
 
 const showFintualModal = ref(false)
 const brand = 'KALMATE⌘'
 const brandName = 'Kalmate'
-const email = 'a25.eanorambuena@gmail.com'
+const email = CONTACT_EMAIL
 const author = 'Emmanuel Norambuena'
 const year = new Date().getFullYear()
-const { currency, toggleCurrency } = useCurrency()
-function setCurrency(c: 'CLP' | 'USD') {
-  if (currency.value !== c) toggleCurrency()
-}
 </script>

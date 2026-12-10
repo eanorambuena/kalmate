@@ -1,42 +1,20 @@
-import { computed, ref, watch, onMounted } from 'vue'
-import { fmtNumber, fmtSigned, currencySymbol } from '../utils/format'
+import { fmtPrice, fmtSigned, priceDecimals } from '../utils/format'
 
-const STORAGE_KEY = 'kalmate-currency'
-
-function detectCurrency(): 'CLP' | 'USD' {
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
-    if (tz.includes('Santiago') || tz.includes('Chile')) return 'CLP'
-  } catch {}
-  return 'USD'
-}
-
-const currency = ref<'CLP' | 'USD'>(detectCurrency())
-
-onMounted(() => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved === 'CLP' || saved === 'USD') currency.value = saved
-  } catch {}
-})
-
-watch(currency, (c) => {
-  try { localStorage.setItem(STORAGE_KEY, c) } catch {}
-})
-
+/**
+ * Locale-aware price formatting. Kalmate never converts between currencies, so every amount is
+ * labeled with the currency it is quoted in (QuoteData.currency). An unknown currency (null)
+ * shows the bare number rather than a guessed symbol.
+ */
 export function useCurrency() {
   const { locale } = useI18n()
 
-  const defaultDecimals = () => (currency.value === 'CLP' ? 0 : 2)
-
-  function formatPrice(value: number | undefined | null, decimals?: number): string {
-    if (value == null || isNaN(value)) return '-'
-    return currencySymbol(currency.value, locale.value) + fmtNumber(value, locale.value, decimals ?? defaultDecimals())
+  function formatPrice(value: number | undefined | null, currency?: string | null, decimals?: number): string {
+    return fmtPrice(value, locale.value, currency, decimals)
   }
 
-  function formatChange(value: number | undefined | null): string {
+  function formatChange(value: number | undefined | null, currency?: string | null): string {
     if (value == null || isNaN(value)) return '-'
-    return fmtSigned(value, locale.value, defaultDecimals())
+    return fmtSigned(value, locale.value, priceDecimals(currency))
   }
 
   function formatChangePercent(value: number | undefined | null): string {
@@ -44,11 +22,5 @@ export function useCurrency() {
     return fmtSigned(value, locale.value, 2) + '%'
   }
 
-  function toggleCurrency() {
-    currency.value = currency.value === 'CLP' ? 'USD' : 'CLP'
-  }
-
-  const currencyLabel = computed(() => currency.value === 'CLP' ? 'CLP' : 'USD')
-
-  return { currency, currencyLabel, formatPrice, formatChange, formatChangePercent, toggleCurrency }
+  return { formatPrice, formatChange, formatChangePercent }
 }

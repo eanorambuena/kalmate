@@ -76,7 +76,7 @@ async function pricingAs(page: Page, api: MockApi, plan: 'free' | 'pro' | null) 
 
 async function proModal(page: Page) {
   await open(page, '/terminal/pipeline')
-  await page.getByTestId('node-smaIndicator').dispatchEvent('click')
+  await page.getByTestId('node-forecastNode').dispatchEvent('click')
   await expect(page.getByTestId('pro-modal')).toBeVisible()
 }
 

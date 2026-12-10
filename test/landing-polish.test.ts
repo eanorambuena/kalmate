@@ -6,19 +6,17 @@ const ROOT = new URL('..', import.meta.url).pathname
 const read = (p: string) => readFileSync(`${ROOT}${p}`, 'utf-8')
 
 describe('landing JSON-LD', () => {
-  it('nuxt.config.ts writes ld+json bodies with innerHTML (unhead renders `children` as an attribute)', () => {
-    const config = read('nuxt.config.ts')
-    const ldBlocks = config.match(/type: 'application\/ld\+json',\n\s+\w+:/g) ?? []
-    assert.equal(ldBlocks.length, 3)
-    for (const block of ldBlocks) assert.match(block, /innerHTML:$/)
-    assert.doesNotMatch(config, /children:\s*JSON\.stringify/)
+  it('JSON-LD is written with innerHTML (unhead renders `children` as an attribute)', () => {
+    for (const f of ['composables/usePageSeo.ts', 'composables/useLocaleSeoHead.ts']) {
+      const src = read(f)
+      assert.match(src, /type: 'application\/ld\+json',\s+innerHTML: JSON\.stringify/)
+      assert.doesNotMatch(src, /children:\s*JSON\.stringify/)
+    }
   })
 
-  it('keeps a single WebApplication block with operatingSystem "Web"', () => {
-    const config = read('nuxt.config.ts')
-    assert.equal((config.match(/'@type': 'WebApplication'/g) ?? []).length, 1)
-    assert.match(config, /operatingSystem: 'Web'/)
-    assert.match(config, /url: 'https:\/\/kalmate\.pages\.dev'/)
+  it('nuxt.config.ts has no global JSON-LD (site-wide schema lives in useLocaleSeoHead, page schema in usePageSeo)', () => {
+    assert.doesNotMatch(read('nuxt.config.ts'), /application\/ld\+json/)
+    assert.match(read('pages/index.vue'), /'@type': 'SoftwareApplication'[\s\S]*operatingSystem: 'Web'/)
   })
 
   it('pages/index.vue does not emit JSON-LD through the children attribute', () => {
@@ -60,10 +58,9 @@ describe('landing assets and markup', () => {
     }
   })
 
-  it('marks the currency toggle buttons with aria-pressed and derives the footer year', () => {
+  it('drops the misleading currency toggle and derives the footer year', () => {
     const footer = read('components/AppFooter.vue')
-    assert.match(footer, /:aria-pressed="currency === 'CLP'"/)
-    assert.match(footer, /:aria-pressed="currency === 'USD'"/)
+    assert.doesNotMatch(footer, /setCurrency|aria-pressed="currency/)
     assert.match(footer, /new Date\(\)\.getFullYear\(\)/)
   })
 

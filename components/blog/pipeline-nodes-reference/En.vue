@@ -5,8 +5,8 @@
     </p>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Free vs Pro</h2>
-    <p><strong class="text-[#00c853]">Free</strong> nodes (17 types) cover the basics: symbols, prices, Kalman filter, z-score, rebasing, fundamentals, fair value, charts and display.</p>
-    <p><strong class="text-[#ff69b4]">Pro</strong> nodes (4 types) add SMA, EMA, RSI and Forecast. USD 9.99 per month, with a 14-day free trial for new accounts.</p>
+    <p><strong class="text-[#00c853]">Free</strong> nodes (20 types) cover the basics: symbols, prices, SMA, EMA, RSI, Kalman filter, z-score, rebasing, fundamentals, fair value, charts and display.</p>
+    <p><strong class="text-[#ff69b4]">Pro</strong> adds the Forecast node, a price projection with an uncertainty band, and the forecast template. USD 9.99 per month, with a 14-day free trial for new accounts.</p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
       <h3 class="text-[#2979ff] text-sm font-mono tracking-widest mb-3">INPUT NODES</h3>
@@ -38,24 +38,24 @@
       <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">PROCESS NODES</h3>
       <div class="space-y-4">
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">5. SMA <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
+          <p class="text-white font-bold text-sm">5. SMA <span class="text-[#00c853] font-normal">(Free)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Simple Moving Average: the average of the last N closes. Shows the general trend direction. The first N-1 days have no value and are left out.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> SMA (series). <span class="text-white">Parameters:</span> Period in days (2 to 400, default 20).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">6. EMA <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
+          <p class="text-white font-bold text-sm">6. EMA <span class="text-[#00c853] font-normal">(Free)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Exponential Moving Average: like SMA but weights recent prices more, so it reacts faster to trend changes. The first N-1 days are left out.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> EMA (series). <span class="text-white">Parameters:</span> Period in days (2 to 400, default 20).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">7. RSI <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
+          <p class="text-white font-bold text-sm">7. RSI <span class="text-[#00c853] font-normal">(Free)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Relative Strength Index (Wilder): momentum on a 0 to 100 scale. Above 70 is often read as overbought, below 30 as oversold.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> RSI (latest value), RSI Series. <span class="text-white">Parameters:</span> Period in days (2 to 100, default 14).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">8. Forecast <span class="text-[#ff69b4] font-normal">(Pro)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Projects the price forward with the chosen model and a 95% band. It also reports how that model did against the &quot;no change&quot; forecast on this asset&#x27;s own past. An estimate, not a trading signal and not a promise of returns.</p>
-          <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> Forecast (series with band), Expected Return, Skill vs No Change. <span class="text-white">Parameters:</span> Model (Auto, Trend, Autoregressive, Mean reversion; default Auto) and horizon in days (5 to 252, default 30).</p>
+          <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> Forecast (series with band), Median Forecast Return, Skill vs No Change. <span class="text-white">Parameters:</span> Model (Auto, Trend, Autoregressive, Mean reversion; default Auto) and horizon in days (5 to 252, default 30).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">9. Kalman Filter <span class="text-[#00c853] font-normal">(Free)</span></p>
@@ -64,7 +64,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">10. Z-Score <span class="text-[#00c853] font-normal">(Free)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">How many standard deviations the log price sits from its own rolling mean. Below -2 is cheap against its own history, above +2 is expensive.</p>
+          <p class="text-[#ccc] text-xs mt-1">How many standard deviations the log price sits from its own rolling mean. Below -2 is unusually low against its own history, above +2 unusually high. It describes the past window and does not say the price will revert.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Price Series. <span class="text-white">Outputs:</span> Z-Score Series, Z-Score (latest value). <span class="text-white">Parameters:</span> Window in days (20 to 1260, default 252).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
@@ -94,7 +94,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
           <p class="text-white font-bold text-sm">16. Weighted Average <span class="text-[#00c853] font-normal">(Free)</span></p>
-          <p class="text-[#ccc] text-xs mt-1">Weighted average of several inputs, such as readings from different indicators. Start with two inputs and add more as needed.</p>
+          <p class="text-[#ccc] text-xs mt-1">Weighted average of several inputs, such as readings from different indicators. Put inputs on a common scale first: RSI (0 to 100) would swamp a Z-Score (about -3 to +3). Start with two inputs and add more as needed.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Input 1, Input 2, ... (any). <span class="text-white">Outputs:</span> Weighted Average. <span class="text-white">Parameters:</span> Weight per input (default 1).</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
@@ -124,7 +124,7 @@
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Value (any). <span class="text-white">Outputs:</span> None. <span class="text-white">Parameters:</span> None.</p>
         </div>
         <div class="bg-[#0a0a0a] rounded-xl p-4 border border-[#222]">
-          <p class="text-white font-bold text-sm">21. Alert <span class="text-[#00c853] font-normal">(Free)</span></p>
+          <p class="text-white font-bold text-sm">21. Threshold check <span class="text-[#00c853] font-normal">(Free)</span></p>
           <p class="text-[#ccc] text-xs mt-1">Checks a value against a threshold and reports whether the alert is Triggered or Watching. It only shows the result in the editor; it does not send notifications.</p>
           <p class="text-[#888] text-xs mt-2"><span class="text-white">Inputs:</span> Value (any). <span class="text-white">Outputs:</span> None. <span class="text-white">Parameters:</span> Trigger when (above or below the threshold, default above), threshold (default 0).</p>
         </div>
@@ -137,10 +137,10 @@
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Watch one price:</strong><span class="text-[#ccc]">Symbol → Price Feed → Chart</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Smooth noisy data:</strong><span class="text-[#ccc]">Symbol → Price Feed → Kalman Filter (Smoothed) → Chart overlay</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Track trend:</strong><span class="text-[#ccc]">Symbol → Price Feed → SMA or EMA → Chart</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Spot stretched prices:</strong><span class="text-[#ccc]">Symbol → Price Feed → Z-Score → Alert (trigger below -2)</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Spot stretched prices:</strong><span class="text-[#ccc]">Symbol → Price Feed → Z-Score → Threshold check (trigger below -2)</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Compare two assets:</strong><span class="text-[#ccc]">Symbol → Price Feed → Rebase to 100, for each asset, into one Chart</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Check valuation:</strong><span class="text-[#ccc]">Symbol and Price Feed → Fair Value → Display (Upside %)</span></p>
-        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Project the price:</strong><span class="text-[#ccc]">Price Feed → Forecast → Chart overlay, and Expected Return → Display</span></p>
+        <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Project the price:</strong><span class="text-[#ccc]">Price Feed → Forecast → Chart overlay, and Median Forecast Return → Display</span></p>
         <p><span class="text-[#2979ff] font-bold min-w-[24px]">→</span><strong class="text-white min-w-[110px]">Combine indicators:</strong><span class="text-[#ccc]">RSI and Z-Score → Weighted Average → Display</span></p>
       </div>
     </div>

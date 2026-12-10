@@ -10,9 +10,9 @@ test('market.overview: indices, category tables, Chile indicators and news rende
   }
   await expect(page.getByRole('table', { name: /EQUITIES quotes/ })).toBeVisible()
   // Yields, index levels and FX rates are not amounts in the user's currency.
-  const bondPrice = page.getByRole('table', { name: /BONDS quotes/ }).getByRole('cell', { name: 'Price' }).first()
+  const bondPrice = page.getByRole('table', { name: /BONDS quotes/ }).locator('tbody tr').first().getByRole('cell').nth(2)
   await expect(bondPrice).toHaveText(/^\d[\d.,]*%$/)
-  const fxPrice = page.getByRole('table', { name: /FOREX quotes/ }).getByRole('cell', { name: 'Price' }).first()
+  const fxPrice = page.getByRole('table', { name: /FOREX quotes/ }).locator('tbody tr').first().getByRole('cell').nth(2)
   await expect(fxPrice).toHaveText(/^\d[\d.,]*$/)
   await expect(page.getByText('Markets close higher on test earnings')).toBeVisible()
   await expect(page.getByText('Unit of account (UF)')).toBeVisible()
@@ -20,11 +20,22 @@ test('market.overview: indices, category tables, Chile indicators and news rende
   expect(api.callsTo('/api/quote')).toHaveLength(1)
 })
 
+test('market.chile-retry: a failed Chile indicators load offers a retry that recovers', async ({ page, api }) => {
+  api.failChile = true
+  await open(page, '/terminal')
+  const alert = page.getByRole('alert').filter({ hasText: 'Chilean indicators could not be loaded' })
+  await expect(alert).toBeVisible()
+  api.failChile = false
+  await alert.getByRole('button', { name: 'Retry' }).click()
+  await expect(alert).toBeHidden()
+  await expect(page.getByText('Unit of account (UF)')).toBeVisible()
+})
+
 test('market.open-stock: clicking a ticker in a market table opens its stock page', async ({ page }) => {
   await open(page, '/terminal')
   await page.getByRole('link', { name: /^AAPL - / }).first().click()
   await expect(page).toHaveURL(/\/terminal\/stock\/AAPL$/)
-  await expect(page.getByRole('heading', { name: 'AAPL' })).toBeVisible()
+  await expect(page.locator('#stock-heading')).toHaveText('AAPL')
 })
 
 async function expectNoHydrationMismatch(page: Page, context: BrowserContext, baseURL: string | undefined, locale: 'en' | 'es') {

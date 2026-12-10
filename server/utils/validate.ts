@@ -13,8 +13,8 @@ export class InputError extends Error {
   }
 }
 
-/** Symbols as Yahoo writes them: letters, digits, `.` (BRK.B, BSANTANDER.SN), `^` (^GSPC), `=` (EURUSD=X), `-` (BTC-USD). */
-export const SYMBOL_PATTERN = /^[A-Z0-9.^=-]{1,15}$/
+import { SYMBOL_PATTERN } from '../../utils/symbolPattern.ts'
+export { SYMBOL_PATTERN }
 export const PRICE_MAX = 1_000_000_000
 
 export const HISTORY_RANGES = ['1d', '5d', '1mo', '3mo', '6mo', '1y', '5y'] as const
@@ -101,4 +101,12 @@ export function pipelineQuery(body: unknown): string {
   if (typeof query !== 'string' || query.trim() === '') throw new InputError('describePipeline')
   if (query.length > PIPELINE_QUERY_MAX) throw new InputError('queryTooLong', { max: PIPELINE_QUERY_MAX })
   return query
+}
+
+/** A `YYYY-MM-DD` date, or undefined when absent or blank. Throws asOfFormat otherwise. */
+export function isoDate(value: unknown, name: string): string | undefined {
+  const raw = singleString(value, name)
+  if (raw === undefined || raw === '') return undefined
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw))) throw new InputError('asOfFormat')
+  return raw
 }

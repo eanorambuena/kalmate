@@ -10,5 +10,8 @@ export default {
   "none": "No saved pipelines",
   "import": "Import",
   "ok": "OK",
+  "count": "{used} of {max} saved pipelines",
+  "limit": "The Free plan keeps up to {max} saved pipelines. Delete one or export it to a file to make room. Pro has no limit.",
+  "seePlans": "See Pro plans",
   "tooLarge": "The file is larger than 1 MB."
 }

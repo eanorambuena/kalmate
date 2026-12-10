@@ -52,7 +52,7 @@
       <section class="mb-8">
         <h2 class="text-2xl font-bold text-white mb-4">{{ $t('legal.privacy.s7.h') }}</h2>
         <p class="text-[#ccc] leading-relaxed">
-          <i18n-t keypath="legal.privacy.s7.p1" scope="global"><template #email><a href="mailto:a25.eanorambuena@gmail.com" class="text-[#00c853] hover:underline">{{ email }}</a></template></i18n-t>
+          <i18n-t keypath="legal.privacy.s7.p1" scope="global"><template #email><a :href="`mailto:${email}`" class="text-[#00c853] hover:underline">{{ email }}</a></template></i18n-t>
         </p>
       </section>
     </main>
@@ -62,9 +62,10 @@
 </template>
 
 <script setup lang="ts">
+import { CONTACT_EMAIL } from '~/utils/constants'
 definePageMeta({ layout: 'landing' })
 
-const email = 'a25.eanorambuena@gmail.com'
+const email = CONTACT_EMAIL
 const services = [
   { name: 'Yahoo Finance', key: 'yahoo' },
   { name: 'TradingView', key: 'tradingview' },

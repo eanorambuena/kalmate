@@ -1,12 +1,14 @@
 export default {
-  "title": "Planes simples para cada inversionista",
-  "sub": "Empieza gratis y mejora cuando necesites nodos pro.",
+  "title": "Planes para cada etapa de tu análisis",
+  "sub": "Empieza gratis y sin límite de tiempo. Pasa a Pro para el nodo Pronóstico, más generaciones con IA al día y pipelines guardados ilimitados. Kalmate es una herramienta de análisis, no asesoría de inversión.",
   "freeNote": "Gratis para siempre en el uso básico.",
   "once": "Al mes. Cancela cuando quieras.",
   "trialNote": "Las cuentas nuevas tienen 14 días de Pro gratis. Sin tarjeta.",
   "trialActive": "Prueba Pro gratis: te quedan {days} días. Suscríbete para seguir con Pro cuando termine.",
   "flowNote": "Flow: un pago da 30 días de Pro, sin renovación automática. PayPal se renueva cada mes hasta que canceles.",
-  "unlock": "Desbloquea todos los nodos y funciones pro.",
+  "unlock": "Pronósticos, más generaciones con IA y pipelines guardados ilimitados.",
+  "perDay": "{n} / día",
+  "unlimited": "Ilimitados",
   "comparison": "Comparación de funciones",
   "free": "GRATIS",
   "current": "Plan actual",
@@ -66,12 +68,13 @@ export default {
   },
   "features": {
     "f0": "Editor visual de nodos",
-    "f1": "Nodos básicos (Símbolo, Precio, Gráfico, Kalman, Valor justo)",
-    "f2": "Nodos pro (SMA, EMA, RSI, Pronóstico)",
-    "f3": "Pronóstico con banda del 95% y control de precisión",
-    "f4": "Datos de mercado en tiempo real",
-    "f5": "Análisis con filtro de Kalman",
-    "f6": "Ejecuciones de pipeline ilimitadas",
-    "f7": "Página de detalle de cada acción con gráficos"
+    "f1": "Nodos básicos (Símbolo, Precio, SMA, EMA, RSI, Kalman, Z-Score, Valor justo, Gráfico)",
+    "f2": "Nodo Pronóstico con banda de incertidumbre y control de precisión",
+    "f3": "Plantillas avanzadas (Pronóstico)",
+    "f4": "Generación de pipelines con IA",
+    "f5": "Pipelines guardados",
+    "f6": "Importar y exportar pipelines como archivos",
+    "f7": "Datos de mercado de Yahoo Finance (pueden tener retraso)",
+    "f8": "Página de detalle de cada acción con gráficos"
   }
 }

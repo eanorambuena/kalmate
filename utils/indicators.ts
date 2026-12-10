@@ -46,14 +46,28 @@ export function calcRSI(data: number[], period: number): number[] {
   return result
 }
 
+/**
+ * Exponential moving average with alpha = 2 / (period + 1), seeded with the
+ * simple average of the first `period` values (the standard convention, so the
+ * result does not depend on whichever price happens to be first). Indices
+ * before `period - 1` are warm-up values (running mean of the data so far);
+ * callers should drop them.
+ */
 export function calcEMA(data: number[], period: number): number[] {
-  const result: number[] = []
-  const multiplier = 2 / (period + 1)
-  let ema = data[0]!
-  for (let i = 0; i < data.length; i++) {
-    if (i === 0) { result.push(ema); continue }
-    ema = data[i]! * multiplier + ema * (1 - multiplier)
-    result.push(ema)
+  const n = data.length
+  const p = Math.max(1, Math.floor(period))
+  const result: number[] = new Array(n)
+  const alpha = 2 / (p + 1)
+  let sum = 0
+  let ema = 0
+  for (let i = 0; i < n; i++) {
+    if (i < p) {
+      sum += data[i]!
+      ema = sum / (i + 1)
+    } else {
+      ema = data[i]! * alpha + ema * (1 - alpha)
+    }
+    result[i] = ema
   }
   return result
 }

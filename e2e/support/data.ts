@@ -45,7 +45,7 @@ export function quoteFor(symbol: string) {
     marketCap: 2_500_000_000_000,
     fiftyTwoWeekHigh: round2(price * 1.2),
     fiftyTwoWeekLow: round2(price * 0.8),
-    currency: 'USD',
+    currency: /\.SN$/.test(symbol) ? 'CLP' : 'USD',
     exchangeName: 'NMS',
     quoteType: 'EQUITY',
   }

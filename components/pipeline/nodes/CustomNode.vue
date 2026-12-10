@@ -125,6 +125,7 @@
               step="0.1"
               min="0"
               :title="$t('node.weightOf', { n: Number(idx) + 1 })"
+              :aria-label="$t('node.weightOf', { n: Number(idx) + 1 })"
               class="nodrag w-12 bg-[#222] border border-[#444] rounded px-1.5 py-0.5 text-white text-[10px] font-mono outline-none focus:border-[#00c853]"
             />
           </div>

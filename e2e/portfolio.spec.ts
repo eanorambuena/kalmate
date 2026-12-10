@@ -7,7 +7,7 @@ const seed = [
 
 test('portfolio.empty: with no holdings the table invites adding one', async ({ page }) => {
   await open(page, '/terminal/portfolio')
-  await expect(page.getByText('No positions. Add one above.')).toBeVisible()
+  await expect(page.getByText('No positions yet. Add a holding above to track its value and P&L.')).toBeVisible()
 })
 
 test('portfolio.summary: holdings show live price, P&L per row and the portfolio summary', async ({ page, api }) => {
@@ -54,4 +54,12 @@ test('portfolio.symbol-suggest: typing a symbol suggests matches that fill the f
   await page.locator('#pos-symbol').fill('ms')
   await page.getByRole('button', { name: /MSFT/ }).click()
   await expect(page.locator('#pos-symbol')).toHaveValue('MSFT')
+})
+
+test('portfolio.example: the empty state explains an example and can fill it into the form', async ({ page, api }) => {
+  await open(page, '/terminal/portfolio')
+  await expect(page.getByTestId('portfolio-example')).toContainText('10 shares of AAPL')
+  await page.getByTestId('portfolio-fill-example').click()
+  await expect(page.locator('#pos-symbol')).toHaveValue('AAPL')
+  expect(api.portfolio).toHaveLength(0)
 })

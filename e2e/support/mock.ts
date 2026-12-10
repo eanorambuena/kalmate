@@ -18,10 +18,16 @@ export interface MockApi {
   calls: ApiCall[]
   /** Reply of /api/generate-pipeline. Return null to answer 500 (the app then falls back to its local generator). */
   generatePlan: (() => unknown) | null
+  /** When set, /api/generate-pipeline answers 429 with this Retry-After (seconds). */
+  generateRetryAfter: number | null
+  /** When set, /api/generate-pipeline answers 429 aiQuotaReached with this daily limit (the server's daily AI quota). */
+  generateQuotaLimit: number | null
   /** Symbols whose /api/quote answers 404. */
   failQuotes: Set<string>
   /** When true, /api/fundamentals answers 404 (the stock page then hides the panel). */
   failFundamentals: boolean
+  /** When true, /api/indicadores-chile answers 503. */
+  failChile: boolean
   callsTo(path: string): ApiCall[]
 }
 
@@ -106,8 +112,11 @@ export async function mockApi(page: Page): Promise<MockApi> {
     takenUsernames: new Set(['taken-user']),
     calls: [],
     generatePlan: () => DEFAULT_PLAN,
+    generateRetryAfter: null,
+    generateQuotaLimit: null,
     failQuotes: new Set(),
     failFundamentals: false,
+    failChile: false,
     callsTo(path) { return api.calls.filter(c => c.path === path) },
   }
   let nextId = 1
@@ -158,7 +167,12 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return json(route, fundamentalsSnapshotFor(query.symbol ?? 'AAPL'))
     }
     if (path === '/api/news') return json(route, NEWS)
-    if (path === '/api/indicadores-chile') return json(route, CHILE)
+    if (path === '/api/indicadores-chile') {
+      if (api.failChile) {
+        return json(route, { statusMessage: 'Upstream unavailable' }, 503)
+      }
+      return json(route, CHILE)
+    }
 
     if (path === '/api/metrics/event') return route.fulfill({ status: 204 })
 
@@ -217,6 +231,24 @@ export async function mockApi(page: Page): Promise<MockApi> {
     }
 
     if (path === '/api/generate-pipeline') {
+      if (api.generateQuotaLimit != null) {
+        const limit = api.generateQuotaLimit
+        return route.fulfill({
+          status: 429,
+          contentType: 'application/json',
+          headers: { 'Retry-After': '3600' },
+          body: JSON.stringify({ statusCode: 429, data: { code: 'aiQuotaReached', params: { limit, plan: 'free' } } }),
+        })
+      }
+      if (api.generateRetryAfter != null) {
+        const seconds = api.generateRetryAfter
+        return route.fulfill({
+          status: 429,
+          contentType: 'application/json',
+          headers: { 'Retry-After': String(seconds) },
+          body: JSON.stringify({ statusCode: 429, data: { code: 'aiRateLimitedWait', params: { seconds } } }),
+        })
+      }
       const plan = api.generatePlan?.()
       return plan == null ? json(route, { error: 'unavailable' }, 500) : json(route, plan)
     }

@@ -5,7 +5,7 @@
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">LO QUE VAS A CONSTRUIR</h3>
+      <p class="text-[#00c853] text-sm font-mono tracking-widest mb-3">LO QUE VAS A CONSTRUIR</p>
       <div class="flex items-center gap-2 text-sm text-[#ccc] flex-wrap">
         <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Símbolo</span>
         <span class="text-[#555]">→</span>
@@ -59,14 +59,14 @@
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
       <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">CONSEJO: prueba las opciones de suavizado</h3>
-      <p class="text-[#ccc] text-sm">Cambia <strong class="text-white">Suavizado</strong> entre Reactivo, Equilibrado y Suave y observa cómo la superposición sigue al precio. El Filtro de Kalman adapta su estimación a los datos, así que no necesitas ajustar el ruido manualmente.</p>
+      <p class="text-[#ccc] text-sm">Cambia <strong class="text-white">Suavizado</strong> entre Reactivo, Equilibrado y Suave y observa cómo la superposición sigue al precio. El ajuste de Suavizado fija cuánto ruido espera el Filtro de Kalman, así que no hay otros parámetros de ruido que ajustar.</p>
     </div>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">¿Qué sigue?</h2>
     <ul class="list-disc pl-6 space-y-2">
       <li>Agrega un nodo <strong class="text-white">Z-Score</strong> después de la Fuente de precios para ver qué tan lejos está el precio de su propio promedio reciente.</li>
       <li>Cambia <strong class="text-white">Gráfico</strong> por <strong class="text-white">Gráfico de velas</strong> para ver velas de apertura, máximo, mínimo y cierre.</li>
-      <li>Agrega un nodo <strong class="text-white">Alerta</strong> para marcar cuándo un valor cruza un umbral. La alerta muestra su estado en el editor.</li>
+      <li>Agrega un nodo <strong class="text-white">Chequeo de umbral</strong> para marcar cuándo un valor cruza un umbral. Muestra su estado en el editor.</li>
       <li>Lee <NuxtLink to="/blog/advanced-pipeline-mean-reversion" class="text-[#00c853] hover:underline">Pipeline avanzado: reversión a la media con Z-Score y RSI</NuxtLink>.</li>
       <li>Consulta <NuxtLink to="/blog/pipeline-nodes-reference" class="text-[#00c853] hover:underline">Los 21 nodos del Pipeline explicados</NuxtLink>.</li>
     </ul>

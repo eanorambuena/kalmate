@@ -1,8 +1,11 @@
 export default {
+  "loadFailed": "The Kalman analysis could not be loaded.",
   "title": "Kalman Analysis",
   "vsTrend": "Vs. trend",
   "disclaimer": "Descriptive analysis, not investment advice.",
-  "subtitle": "Local-trend Kalman filter · validated forecast",
+  "subtitle": "Local-trend Kalman filter · backtested forecast",
+  "plain": "Shows the price with its day-to-day noise filtered out, so you can see the underlying trend and where the price sits relative to it.",
+  "openPipeline": "Explore this in the Pipeline editor →",
   "price": "Price",
   "forecastD": "Forecast ({n}d)",
   "chartAria": "{symbol}: price, Kalman trend and forecast",

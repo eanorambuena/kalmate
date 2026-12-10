@@ -18,8 +18,9 @@ export default defineEventHandler(async (event) => {
     }
     if (body?.targetPrice !== undefined) update.targetPrice = boundedNumber(body.targetPrice, 'targetPrice', 0, PRICE_MAX)
     if (body?.triggered !== undefined) {
-      if (typeof body.triggered !== 'boolean') throw new InputError('paramInvalid', { name: 'triggered' })
-      update.triggered = body.triggered
+      // Clients may only re-arm an alert; only the server-side check marks one as triggered.
+      if (body.triggered !== false) throw new InputError('paramInvalid', { name: 'triggered' })
+      update.triggered = false
     }
   } catch (err) {
     toHttpError(err)

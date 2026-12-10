@@ -46,3 +46,5 @@ export const ALL_MARKETS = {
   'CRYPTO': CRYPTO,
 }
 
+/** The one public contact address shown on the contact, legal and footer pages. */
+export const CONTACT_EMAIL = 'a25.eanorambuena@gmail.com'

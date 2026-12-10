@@ -4,7 +4,7 @@ import {
   PLAN_IDS, FEATURES, canUse, canUseNode, canUseTemplate, isProNode, isProTemplate,
   lockedNodeTypes, parsePlan, pipelineNodeTypes,
 } from '../utils/billing/plans.ts'
-import { checkoutReducer, createCheckout, honorProvider, INITIAL_CHECKOUT, type PaymentProvider } from '../utils/billing/checkout.ts'
+import { supportMethods } from '../utils/billing/checkout.ts'
 import { getEntitlements } from '../server/utils/entitlements.ts'
 import { nodeDefinitions } from '../utils/pipeline/nodeDefinitions.ts'
 import { templates } from '../utils/pipeline/templates.ts'
@@ -53,52 +53,11 @@ describe('plans', () => {
   })
 })
 
-describe('checkout machine', () => {
-  const ids = honorProvider.methods.map(m => m.id)
-
-  it('goes plans → methods → activate and back one step at a time', () => {
-    let s = INITIAL_CHECKOUT
-    s = checkoutReducer(s, { type: 'upgrade' }, ids)
-    assert.deepEqual(s, { step: 'methods' })
-    s = checkoutReducer(s, { type: 'selectMethod', methodId: 'mach' }, ids)
-    assert.deepEqual(s, { step: 'activate', methodId: 'mach' })
-    s = checkoutReducer(s, { type: 'back' }, ids)
-    assert.deepEqual(s, { step: 'methods' }, 'back from activate returns to methods')
-    s = checkoutReducer(s, { type: 'back' }, ids)
-    assert.deepEqual(s, { step: 'plans' }, 'back from methods returns to plans')
-    assert.deepEqual(checkoutReducer(s, { type: 'back' }, ids), { step: 'plans' })
-  })
-
-  it('ignores out-of-place events and unknown methods', () => {
-    assert.deepEqual(checkoutReducer(INITIAL_CHECKOUT, { type: 'selectMethod', methodId: 'mach' }, ids), INITIAL_CHECKOUT)
-    assert.deepEqual(checkoutReducer({ step: 'methods' }, { type: 'selectMethod', methodId: 'nope' }, ids), { step: 'methods' })
-    assert.deepEqual(checkoutReducer({ step: 'methods' }, { type: 'upgrade' }, ids), { step: 'methods' })
-  })
-
-  it('honor provider activates Pro for every method', async () => {
-    for (const m of honorProvider.methods) {
-      const plans: string[] = []
-      const c = createCheckout(honorProvider, p => plans.push(p))
-      c.send({ type: 'upgrade' })
-      c.send({ type: 'selectMethod', methodId: m.id })
-      assert.equal(c.method()?.id, m.id)
-      assert.deepEqual(await c.activate(), { status: 'active', plan: 'pro' })
-      assert.deepEqual(plans, ['pro'])
-      assert.deepEqual(c.state, INITIAL_CHECKOUT)
-    }
-    assert.equal((await honorProvider.activate('nope')).status, 'failed')
-  })
-
-  it('a pending provider does not change the plan', async () => {
-    const pending: PaymentProvider = { id: 'p', methods: [{ id: 'card', icon: '', color: '#000' }], activate: async () => ({ status: 'pending' }) }
-    const plans: string[] = []
-    const c = createCheckout(pending, p => plans.push(p))
-    assert.equal((await c.activate()).status, 'failed')
-    c.send({ type: 'upgrade' })
-    c.send({ type: 'selectMethod', methodId: 'card' })
-    assert.deepEqual(await c.activate(), { status: 'pending' })
-    assert.deepEqual(plans, [])
-    assert.equal(c.state.step, 'activate')
+describe('support methods', () => {
+  it('are external links with unique ids', () => {
+    const ids = supportMethods.map(m => m.id)
+    assert.deepEqual(ids, ['buda', 'mach', 'github'])
+    for (const m of supportMethods) assert.match(m.url ?? '', /^https:\/\//, m.id)
   })
 })
 
@@ -125,7 +84,7 @@ describe('entitlements', () => {
 describe('runner gate', () => {
   const spec = {
     nodes: [
-      { id: 'a', type: 'smaIndicator', position: { x: 0, y: 0 }, data: { period: 5 } },
+      { id: 'a', type: 'forecastNode', position: { x: 0, y: 0 }, data: { steps: 5 } },
       { id: 'b', type: 'symbolInput', position: { x: 0, y: 0 }, data: { symbol: 'AAPL' } },
     ],
     edges: [],

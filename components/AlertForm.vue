@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
-import { fmtFixed, currencySymbol } from '~/utils/format'
+import { fmtPrice } from '~/utils/format'
+import { inferCurrency } from '~/utils/yahoo'
 import type { AlertCondition } from '../utils/types'
 import { useToast } from '../composables/useToast'
 
@@ -13,6 +14,7 @@ const symbol = ref('')
 const type = ref<'above' | 'below'>('above')
 const targetPrice = ref('')
 const currentPrice = ref<number | null>(null)
+const currentCurrency = ref<string | null>(null)
 const loadingPrice = ref(false)
 const deletingId = ref<string | null>(null)
 const searchResults = ref<any[]>([])
@@ -28,9 +30,10 @@ async function fetchCurrentPrice() {
   }
   loadingPrice.value = true
   try {
-    const data = await $fetch(`/api/quote?symbol=${symbol.value}`)
-    const q = data as { regularMarketPrice: number }
+    const data = await $fetch('/api/quote', { query: { symbol: symbol.value } })
+    const q = data as { regularMarketPrice: number; currency?: string | null }
     currentPrice.value = q.regularMarketPrice
+    currentCurrency.value = q.currency || inferCurrency(symbol.value) || 'USD'
     if (!targetPrice.value) {
       targetPrice.value = typeof q.regularMarketPrice === 'number' ? String(q.regularMarketPrice.toFixed(2)) : ''
     }
@@ -154,7 +157,7 @@ watch(() => props.refreshKey, () => {
 <template>
   <div>
     <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-4 mb-4 card-hover">
-      <div class="text-xs text-[#ccc] mb-3 tracking-wider font-sans" id="create-alert-label">{{ $t('alerts.create') }}</div>
+      <h2 class="text-xs text-[#ccc] mb-3 tracking-wider font-sans" id="create-alert-label">{{ $t('alerts.create') }}</h2>
       <div class="flex flex-wrap gap-2 items-center" role="form" aria-labelledby="create-alert-label">
         <div class="relative">
           <label for="alert-symbol" class="sr-only">{{ $t('table.symbol') }}</label>
@@ -166,7 +169,7 @@ watch(() => props.refreshKey, () => {
           />
           <div class="mt-1">
             <div v-if="loadingPrice" class="text-[#999] text-[10px] animate-pulse">{{ $t('alerts.loadingPrice') }}</div>
-            <div v-else-if="currentPrice" class="text-[#00c853] text-[10px] font-mono">{{ currencySymbol('USD', locale) }}{{ fmtFixed(currentPrice, locale, 2) }}</div>
+            <div v-else-if="currentPrice" class="text-[#00c853] text-[10px] font-mono">{{ fmtPrice(currentPrice, locale, currentCurrency) }}</div>
           </div>
           <div
             v-if="showSearch && symbol.length > 0"
@@ -176,6 +179,7 @@ watch(() => props.refreshKey, () => {
             <button
               v-for="r in searchResults"
               :key="r.symbol"
+              type="button"
               class="w-full text-left px-3 py-2 hover:bg-[#2a2a2a] border-b border-[#222] last:border-0 transition-colors"
               @mousedown="selectSearchResult(r.symbol)"
             >
@@ -185,15 +189,21 @@ watch(() => props.refreshKey, () => {
             </button>
           </div>
         </div>
+        <label for="alert-type" class="sr-only">{{ $t('alerts.condition') }}</label>
         <select
+          id="alert-type"
           v-model="type"
           class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm text-white focus:border-[#2979ff] focus:outline-none transition-colors font-sans"
         >
           <option value="above">{{ $t('alerts.above') }}</option>
           <option value="below">{{ $t('alerts.below') }}</option>
         </select>
+        <label for="alert-target" class="sr-only">{{ $t('alerts.target') }}</label>
         <input
+          id="alert-target"
           v-model="targetPrice"
+          inputmode="decimal"
+          min="0"
           :placeholder="$t('alerts.target')"
           type="number"
           step="0.01"
@@ -233,7 +243,7 @@ watch(() => props.refreshKey, () => {
             class="text-sm font-mono font-medium"
             :class="a.type === 'above' ? 'text-[#00c853]' : 'text-[#ff1744]'"
           >
-            {{ a.type === 'above' ? '>' : '<' }} {{ currencySymbol('USD', locale) }}{{ fmtFixed(a.targetPrice, locale, 2) }}
+            {{ a.type === 'above' ? '>' : '<' }} {{ fmtPrice(a.targetPrice, locale, inferCurrency(a.symbol) ?? 'USD') }}
           </span>
           <span
             v-if="a.triggered"
@@ -249,8 +259,10 @@ watch(() => props.refreshKey, () => {
             >{{ $t('alerts.rearm') }}</button>
             <button
               class="text-[#888] hover:text-[#ff1744] text-xs transition-colors px-1"
+              type="button"
               @click="deleteAlert(a.id)"
               :title="$t('common.delete')"
+              :aria-label="`${$t('common.delete')} ${a.symbol}`"
             >✕</button>
           </div>
           <template v-else>

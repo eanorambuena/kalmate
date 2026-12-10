@@ -2,7 +2,7 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   InputError, normalizeSymbol, requiredSymbol, optionalSymbol, symbolList, optionOf, numberIn,
-  optionalText, pipelineQuery, singleString, HISTORY_RANGES, PIPELINE_QUERY_MAX,
+  optionalText, pipelineQuery, singleString, isoDate, HISTORY_RANGES, PIPELINE_QUERY_MAX,
 } from '../server/utils/validate.ts'
 
 function codeOf(fn: () => unknown): string | undefined {
@@ -107,5 +107,32 @@ describe('pipeline request body', () => {
     assert.equal(codeOf(() => pipelineQuery({ query: '   ' })), 'describePipeline')
     assert.equal(codeOf(() => pipelineQuery({ query: ['a'] })), 'describePipeline')
     assert.equal(codeOf(() => pipelineQuery({ query: 'x'.repeat(PIPELINE_QUERY_MAX + 1) })), 'queryTooLong')
+  })
+})
+
+describe('isValidSymbol (client-side guard)', () => {
+  it('accepts what normalizeSymbol accepts and rejects the rest', async () => {
+    const { isValidSymbol } = await import('../utils/symbolPattern.ts')
+    for (const s of ['AAPL', ' brk.b ', '^GSPC', 'EURUSD=X', 'BTC-USD']) {
+      assert.equal(isValidSymbol(s), true, s)
+      assert.doesNotThrow(() => normalizeSymbol(s))
+    }
+    for (const s of ['', '<x>', 'A B', 'TOOLONGSYMBOL1234', 'a/b']) {
+      assert.equal(isValidSymbol(s), false, s)
+    }
+  })
+})
+
+describe('isoDate (fundamentals asOf)', () => {
+  it('accepts YYYY-MM-DD and treats absent or blank as undefined', () => {
+    assert.equal(isoDate('2024-05-01', 'asOf'), '2024-05-01')
+    assert.equal(isoDate(undefined, 'asOf'), undefined)
+    assert.equal(isoDate('', 'asOf'), undefined)
+  })
+  it('refuses other shapes with an InputError, which toHttpError maps to 400', () => {
+    for (const v of ['2024-5-1', 'yesterday', '2024-13-45', '2024-05-01T00:00']) {
+      assert.equal(codeOf(() => isoDate(v, 'asOf')), 'asOfFormat', v)
+    }
+    assert.equal(codeOf(() => isoDate(['2024-05-01'], 'asOf')), 'paramInvalid')
   })
 })

@@ -44,6 +44,7 @@ export const ENGINE_ERRORS = {
   aiUnreachable: 'Could not reach the AI service',
   aiRateLimited: 'Rate limited. Try again in a moment.',
   aiRateLimitedWait: 'Rate limited. Try again in about {seconds} seconds.',
+  aiQuotaReached: 'You have used all {limit} AI generations for today. The quota resets at 00:00 UTC. You can still build pipelines by hand or from a template.',
   aiServiceError: 'AI service error {status}',
   aiNoJson: 'AI response contained no JSON',
   aiInvalidPlan: 'Invalid pipeline from AI: {reason}',

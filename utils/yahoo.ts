@@ -43,21 +43,28 @@ export async function getQuote(symbol: string): Promise<QuoteData> {
   if (!meta) throw new DataError(404, `No quote data for ${symbol}`)
 
   const quote = result.indicators?.quote?.[0]
+  const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
+  const lastOf = (arr: unknown): number | undefined => (Array.isArray(arr) ? num(arr[arr.length - 1]) : undefined)
+  const price = num(meta.regularMarketPrice) ?? num(meta.previousClose)
+  if (price === undefined) throw new DataError(404, `No quote data for ${symbol}`)
+  const prev = num(meta.chartPreviousClose)
+  // Change is only meaningful against a real previous close; never invent 0 or -100%.
+  const change = prev ? price - prev : undefined
   return {
     symbol: meta.symbol,
     shortName: meta.shortName ?? meta.longName ?? meta.symbol,
     longName: meta.longName ?? meta.symbol,
-    regularMarketPrice: meta.regularMarketPrice ?? meta.previousClose ?? 0,
-    regularMarketChange: meta.chartPreviousClose ? (meta.regularMarketPrice ?? 0) - meta.chartPreviousClose : 0,
-    regularMarketChangePercent: meta.chartPreviousClose ? (((meta.regularMarketPrice ?? 0) - meta.chartPreviousClose) / meta.chartPreviousClose) * 100 : 0,
-    regularMarketPreviousClose: meta.chartPreviousClose ?? 0,
-    regularMarketOpen: quote?.open?.[quote.open.length - 1] ?? 0,
-    regularMarketDayHigh: quote?.high?.[quote.high.length - 1] ?? 0,
-    regularMarketDayLow: quote?.low?.[quote.low.length - 1] ?? 0,
-    regularMarketVolume: quote?.volume?.[quote.volume.length - 1] ?? 0,
-    marketCap: meta.marketCap ?? 0,
-    fiftyTwoWeekHigh: meta.fiftyTwoWeekHigh ?? 0,
-    fiftyTwoWeekLow: meta.fiftyTwoWeekLow ?? 0,
+    regularMarketPrice: price,
+    regularMarketChange: change ?? null,
+    regularMarketChangePercent: change !== undefined ? (change / prev!) * 100 : null,
+    regularMarketPreviousClose: prev ?? null,
+    regularMarketOpen: lastOf(quote?.open),
+    regularMarketDayHigh: lastOf(quote?.high),
+    regularMarketDayLow: lastOf(quote?.low),
+    regularMarketVolume: lastOf(quote?.volume),
+    marketCap: num(meta.marketCap),
+    fiftyTwoWeekHigh: num(meta.fiftyTwoWeekHigh),
+    fiftyTwoWeekLow: num(meta.fiftyTwoWeekLow),
     currency: meta.currency ?? inferCurrency(meta.symbol ?? symbol),
     exchangeName: meta.exchangeName ?? '',
     quoteType: meta.instrumentType ?? 'EQUITY',
@@ -66,9 +73,13 @@ export async function getQuote(symbol: string): Promise<QuoteData> {
 
 const QUOTE_BATCH = 6
 export const MAX_QUOTE_SYMBOLS = 40
-const MAX_RETRIES = 10
+/** Total retries shared by one getQuotes call (not per symbol), so subrequests stay bounded. */
+const MAX_RETRIES = 5
 
-/** Quotes in batches of QUOTE_BATCH with one retry each, so Yahoo is not hit with dozens of parallel calls. */
+/**
+ * Quotes in batches of QUOTE_BATCH, so Yahoo is not hit with dozens of parallel calls.
+ * A symbol that fails transiently is retried once, while the shared MAX_RETRIES budget lasts.
+ */
 export async function getQuotes(symbols: string[]): Promise<QuoteData[]> {
   let retries = MAX_RETRIES
   const failures: unknown[] = []
@@ -121,14 +132,16 @@ export async function getHistory(
   const timestamps: number[] = result.timestamp ?? []
   const quote = result.indicators?.quote?.[0]
   if (!quote) return []
-  return timestamps.map((t, i) => ({
-    timestamp: t,
-    open: quote.open?.[i] ?? 0,
-    high: quote.high?.[i] ?? 0,
-    low: quote.low?.[i] ?? 0,
-    close: quote.close?.[i] ?? 0,
-    volume: quote.volume?.[i] ?? 0,
-  })).filter(h => h.close > 0)
+  const ok = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+  const bars: HistoryData[] = []
+  timestamps.forEach((t, i) => {
+    const open = quote.open?.[i], high = quote.high?.[i], low = quote.low?.[i], close = quote.close?.[i]
+    // A bar with any missing OHLC value would draw a wick to 0, so it is dropped.
+    if (!ok(open) || !ok(high) || !ok(low) || !ok(close) || close <= 0) return
+    const volume = quote.volume?.[i]
+    bars.push({ timestamp: t, open, high, low, close, volume: ok(volume) ? volume : 0 })
+  })
+  return bars
 }
 
 export async function searchTickers(query: string) {

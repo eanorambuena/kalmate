@@ -1,12 +1,14 @@
 export default {
-  "title": "Simple Plans for Every Trader",
-  "sub": "Start free, upgrade when you need pro nodes.",
+  "title": "Plans for Every Stage of Your Analysis",
+  "sub": "Start free with no time limit. Upgrade to Pro for the Forecast node, a higher daily AI quota and unlimited saved pipelines. Kalmate is an analysis tool, not investment advice.",
   "freeNote": "Forever free for basic usage.",
   "once": "Per month. Cancel anytime.",
   "trialNote": "New accounts get 14 days of Pro free. No card needed.",
   "trialActive": "Free Pro trial: {days} days left. Subscribe to keep Pro after it ends.",
   "flowNote": "Flow: one payment gives 30 days of Pro, no automatic renewal. PayPal renews monthly until you cancel.",
-  "unlock": "Unlock all pro nodes and features.",
+  "unlock": "Forecasting, more AI generations and unlimited saved pipelines.",
+  "perDay": "{n} / day",
+  "unlimited": "Unlimited",
   "comparison": "Feature Comparison",
   "free": "FREE",
   "current": "Current Plan",
@@ -66,12 +68,13 @@ export default {
   },
   "features": {
     "f0": "Visual node editor",
-    "f1": "Basic nodes (Symbol, Price Feed, Chart, Kalman, Fair Value)",
-    "f2": "Pro nodes (SMA, EMA, RSI, Forecast)",
-    "f3": "Forecast with a 95% band and accuracy check",
-    "f4": "Real-time market data",
-    "f5": "Kalman filter analysis",
-    "f6": "Unlimited pipeline runs",
-    "f7": "Stock detail page with charts"
+    "f1": "Basic nodes (Symbol, Price Feed, SMA, EMA, RSI, Kalman, Z-Score, Fair Value, Chart)",
+    "f2": "Forecast node with an uncertainty band and an accuracy check",
+    "f3": "Advanced templates (Forecast)",
+    "f4": "AI pipeline generation",
+    "f5": "Saved pipelines",
+    "f6": "Import and export pipelines as files",
+    "f7": "Market data from Yahoo Finance (may be delayed)",
+    "f8": "Stock detail page with charts"
   }
 }

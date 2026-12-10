@@ -9,7 +9,7 @@
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">COST COMPARISON</h3>
+      <p class="text-[#00c853] text-sm font-mono tracking-widest mb-3">COST COMPARISON</p>
       <div class="grid grid-cols-2 gap-4 text-sm">
         <div class="bg-[#0a0a0a] rounded-lg p-4 border border-[#222]">
           <div class="text-[#888] mb-1">Bloomberg Terminal</div>
@@ -32,25 +32,25 @@
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div>
-          <h4 class="text-[#2979ff] font-bold mb-2">Equities</h4>
+          <h3 class="text-[#2979ff] font-bold mb-2">Equities</h3>
           <div class="text-[#ccc] space-y-1">
             <div>SPY, QQQ, AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA</div>
           </div>
         </div>
         <div>
-          <h4 class="text-[#2979ff] font-bold mb-2">Indices</h4>
+          <h3 class="text-[#2979ff] font-bold mb-2">Indices</h3>
           <div class="text-[#ccc] space-y-1">
             <div>S&P 500 (^GSPC), NASDAQ (^IXIC), DOW (^DJI), NIKKEI 225 (^N225)</div>
           </div>
         </div>
         <div>
-          <h4 class="text-[#2979ff] font-bold mb-2">Forex & Bonds</h4>
+          <h3 class="text-[#2979ff] font-bold mb-2">Forex & Bonds</h3>
           <div class="text-[#ccc] space-y-1">
             <div>USD/EUR, USD/CLP, USD/BRL, US 10Y (^TNX), US 30Y (^TYX), US 5Y (^FVX)</div>
           </div>
         </div>
         <div>
-          <h4 class="text-[#2979ff] font-bold mb-2">Commodities & Crypto</h4>
+          <h3 class="text-[#2979ff] font-bold mb-2">Commodities & Crypto</h3>
           <div class="text-[#ccc] space-y-1">
             <div>Gold (GC=F), Silver (SI=F), Crude Oil (CL=F), Bitcoin (BTC-USD), Ethereum (ETH-USD)</div>
           </div>
@@ -85,7 +85,7 @@
       Unlike traditional terminals, Kalmate includes a <NuxtLink to="/terminal/pipeline" class="text-[#00c853] hover:underline">visual data pipeline</NuxtLink> where you connect nodes to build custom analysis. Drag a <strong class="text-white">Symbol</strong>, connect it to a <strong class="text-white">Price Feed</strong>, then to a <strong class="text-white">Kalman Filter</strong> and a <strong class="text-white">Chart</strong>, no coding required.
     </p>
     <p>
-      17 node types are free, and 4 pro nodes (SMA, EMA, RSI, Forecast) add advanced indicators and forecasting.
+      20 node types are free, including SMA, EMA and RSI, and the Pro Forecast node adds price projections with an uncertainty band.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
@@ -101,7 +101,7 @@
         </div>
         <div class="bg-[#0a0a0a] rounded-lg p-3 border border-[#ff69b4]/30">
           <div class="text-[#ff69b4] font-bold">Output</div>
-          <div class="text-[#ccc] mt-1">Chart, Candle Chart, Display, Alert</div>
+          <div class="text-[#ccc] mt-1">Chart, Candle Chart, Display, Threshold check</div>
         </div>
       </div>
     </div>

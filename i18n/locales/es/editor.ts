@@ -1,4 +1,14 @@
 export default {
+  "connect": "Conectar",
+  "connectTitle": "Conectar dos nodos con el teclado",
+  "connectFrom": "Desde la salida",
+  "connectTo": "A la entrada",
+  "connectDone": "Conectado.",
+  "connectInvalid": "Estos puertos no se pueden conectar. Elige una salida y una entrada de tipo compatible en nodos distintos.",
+  "nodeAria": "Nodo {name}. Enter lo selecciona; luego las flechas lo mueven y Retroceso lo elimina.",
+  "runFailed": "No se pudo ejecutar el pipeline. Revisa tu conexión y presiona Ejecutar para reintentar.",
+  "emptyTitle": "Arma tu primer pipeline",
+  "emptyIntro": "Parte de un ejemplo que funciona: se ejecuta solo y luego puedes cambiarlo.",
   "running": "Ejecutando…",
   "generate": "Generar con IA",
   "describe": "Describe un pipeline y genéralo con IA",
@@ -50,14 +60,6 @@ export default {
   "proNotice": "Este pipeline usa nodos Pro: {nodes}.",
   "autorunRetrying": "Servidor ocupado. Reintentando en {seconds} s",
   "autorunPaused": "Autoejecución pausada por demasiadas ejecuciones. Pulsa Ejecutar para volver a intentarlo.",
-  "seo": {
-    "title": "Pipeline de datos y editor visual de nodos | Kalmate",
-    "description": "Crea pipelines visuales de datos financieros con el editor de nodos de Kalmate. Conecta indicadores como SMA, EMA, filtros de Kalman y Z-Score, rebasa activos para compararlos y agrega valor razonable o pronósticos arrastrando y soltando. Sin programar.",
-    "keywords": "pipeline kalmate, pipeline financiero, editor visual de nodos, pipeline de datos finanzas, arrastrar y soltar, indicadores técnicos, SMA, EMA, filtro de Kalman, finanzas sin código",
-    "ogDescription": "Crea pipelines visuales de datos financieros con el editor de nodos de Kalmate. Conecta indicadores como SMA, EMA, filtros de Kalman y Z-Score, y compara activos arrastrando y soltando.",
-    "twitterTitle": "Pipeline | Kalmate",
-    "twitterDescription": "Crea y ejecuta pipelines visuales de análisis en Kalmate."
-  },
   "templates": {
     "price-and-trend": {
       "name": "Precio y tendencia",
@@ -65,7 +67,7 @@ export default {
     },
     "forecast": {
       "name": "Pronóstico",
-      "description": "El precio con una banda de pronóstico a 30 días y el retorno esperado en ese horizonte."
+      "description": "El precio con una banda de pronóstico a 30 días y el retorno mediano estimado en ese horizonte (una estimación estadística con incertidumbre, no una promesa)."
     },
     "valuation": {
       "name": "Valoración",

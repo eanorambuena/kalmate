@@ -1,5 +1,6 @@
 export default {
-  "tagline": "Datos financieros en tiempo real al alcance de tu mano. Terminal financiera libre y de código abierto.",
+  "pipeline": "Editor de pipelines",
+  "tagline": "Terminal financiera de código abierto. Los datos de mercado pueden tener retraso.",
   "notAdvice": "Datos y análisis de mercado descriptivos. No es asesoría de inversión ni recomendación de compra o venta.",
   "links": "Enlaces",
   "terminal": "Terminal",
@@ -12,7 +13,6 @@ export default {
   "disclaimer": "Descargo de responsabilidad",
   "data": "Datos: Yahoo Finance",
   "deploy": "Despliegue: Cloudflare Pages",
-  "currency": "Moneda:",
   "license": "Código abierto bajo licencia MIT.",
   "budaLabel": "Dona con Buda (cripto en Chile)",
   "fintualLabel": "Apoya Kalmate con el referido de Fintual",

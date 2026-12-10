@@ -3,9 +3,10 @@ export interface QuoteData {
   shortName?: string
   longName?: string
   regularMarketPrice: number
-  regularMarketChange: number
-  regularMarketChangePercent: number
-  regularMarketPreviousClose: number
+  /** null when Yahoo gives no previous close to compare against. */
+  regularMarketChange: number | null
+  regularMarketChangePercent: number | null
+  regularMarketPreviousClose: number | null
   regularMarketOpen?: number
   regularMarketDayHigh?: number
   regularMarketDayLow?: number

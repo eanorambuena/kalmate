@@ -82,20 +82,24 @@ onUnmounted(() => {
 
 <template>
   <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-3 card-hover">
-    <div class="text-xs text-[#ccc] mb-3 tracking-wider font-sans flex items-center gap-2" aria-live="polite" :aria-label="$t('chile.aria')">
+    <h2 class="text-xs text-[#ccc] mb-3 tracking-wider font-sans font-normal flex items-center gap-2">
       <span>{{ $t('chile.title') }}</span>
-      <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" :aria-label="$t('common.updating')" />
-      <span class="text-[#666] text-[10px] ml-auto font-normal">{{ 'mindicador.cl' }}</span>
+      <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" aria-hidden="true" />
+      <span v-if="pending" class="sr-only">{{ $t('common.updating') }}</span>
+      <span class="text-[#888] text-[10px] ml-auto font-normal">{{ $t('chile.source', { source: 'mindicador.cl' }) }}</span>
+    </h2>
+    <div v-if="error" role="alert" class="text-[#bbb] text-xs py-4 text-center">
+      {{ $t('chile.loadFailed') }}
+      <button type="button" class="ml-2 underline text-[#2979ff] hover:text-white disabled:opacity-50" :disabled="pending" @click="refresh()">{{ $t('common.retry') }}</button>
     </div>
-    <div v-if="error" role="alert" class="text-[#888] text-xs py-4 text-center">{{ $t('common.noData') }}</div>
-    <div v-else-if="pending && indicators.length === 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3" :aria-label="$t('common.loading')">
+    <div v-else-if="pending && indicators.length === 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3" role="status" :aria-label="$t('common.loading')">
       <div v-for="i in 8" :key="i" class="rounded-lg p-3 bg-[#1a1a1a]">
         <div class="skeleton h-3 w-12 mb-2" />
         <div class="skeleton h-6 w-20 mb-1" />
         <div class="skeleton h-3 w-16" />
       </div>
     </div>
-    <div v-else-if="indicators.length === 0" role="alert" class="text-[#888] text-xs py-4 text-center">
+    <div v-else-if="indicators.length === 0" role="status" class="text-[#888] text-xs py-4 text-center">
       {{ $t('chile.none') }}
     </div>
     <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">

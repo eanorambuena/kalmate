@@ -18,6 +18,29 @@ type EdgeSpec = {
 export type PipelinePlan = {
   nodes: NodeSpec[]
   edges: EdgeSpec[]
+  /** Set when the AI service answered 429 and the local generator built the plan instead. */
+  rateLimitedSec?: number
+}
+
+/** Set on the error when the daily AI quota is used up: the panel then links to the plans. */
+export type QuotaError = CodedError & { quotaReached: true }
+
+/** The daily-quota refusal from the server (429 `aiQuotaReached`), or undefined for any other failure. */
+function quotaErrorOf(err: any): QuotaError | undefined {
+  const data = err?.data?.data ?? err?.data
+  if (data?.code !== 'aiQuotaReached') return undefined
+  const limit = Number(data?.params?.limit)
+  return { ...codedError('aiQuotaReached', { limit: Number.isFinite(limit) ? limit : 0 }), quotaReached: true }
+}
+
+/** Seconds to wait from a 429: the Retry-After header first, then the error params. */
+function retryAfterOf(err: any): number | undefined {
+  const status = err?.statusCode ?? err?.response?.status
+  if (status !== 429) return undefined
+  const header = Number(err?.response?.headers?.get?.('retry-after'))
+  if (Number.isFinite(header) && header > 0) return Math.ceil(header)
+  const param = Number(err?.data?.data?.params?.seconds ?? err?.data?.params?.seconds)
+  return Number.isFinite(param) && param > 0 ? Math.ceil(param) : 60
 }
 
 /** Intent keywords, matched at the start of a word on the accent-free lowercase query. */
@@ -276,7 +299,7 @@ function parseKeywords(query: string): PipelinePlan {
 }
 
 export function useAIPipeline() {
-  async function generate(query: string): Promise<PipelinePlan | CodedError> {
+  async function generate(query: string): Promise<PipelinePlan | CodedError | QuotaError> {
     if (!isValidQuery(query)) {
       return codedError('describePipeline')
     }
@@ -287,7 +310,13 @@ export function useAIPipeline() {
       })
       // Any server failure, or a plan that does not match the node definitions, falls back to the local generator.
       if (res && !res.error && validatePlan(res).ok) return res as PipelinePlan
-    } catch {}
+    } catch (err) {
+      // The daily quota is a plan limit, not a busy service: say so instead of quietly using the local builder.
+      const quota = quotaErrorOf(err)
+      if (quota) return quota
+      const wait = retryAfterOf(err)
+      if (wait !== undefined) return { ...parseKeywords(query), rateLimitedSec: wait }
+    }
     return parseKeywords(query)
   }
 

@@ -5,16 +5,18 @@
  * stored plan is read from the server. A signed-out caller is always Free. No cookie or header a client
  * sends can make a plan Pro (`kalmate-plan` and `x-kalmate-plan` were trusted before and are not any more).
  *
- * Routes that gate paid features use `getRequestEntitlements`. Pro is set only by a verified provider
- * webhook (see docs/billing.md).
+ * The pipeline routes resolve the plan through `sessionPlan` (server/utils/pipelineRun.ts) and SSR through
+ * `resolveRequestAccount`. A paid Pro is set only by a verified provider webhook (see docs/billing.md); the
+ * free trial (utils/billing/trial.ts) also serves Pro for its 14 days.
  */
+import type { H3EventContext } from 'h3'
 import { canUse, type Feature, type PlanId } from '../../utils/billing/plans.ts'
 import { kvFor } from '../../utils/auth/kv.ts'
 import { effectivePlan } from '../../utils/billing/trial.ts'
 import { accountPlanFor, lookupSession, readSessionCookie, type AccountUser } from '../../utils/auth/accounts.ts'
 import { accountDbFor } from '../../utils/auth/users.ts'
 
-async function sessionAccount(event: any): Promise<AccountUser | null> {
+async function sessionAccount(event: RequestEvent): Promise<AccountUser | null> {
   const token = readSessionCookie(header(event, 'cookie'))
   return lookupSession(kvFor(event.context?.cloudflare?.env), token)
 }
@@ -29,6 +31,8 @@ export interface Entitlements {
 }
 
 type HeaderSource = { get(name: string): string | null | undefined }
+/** An h3 event as far as session lookup needs it: headers plus the Cloudflare env. */
+type RequestEvent = EntitlementsEvent & { context?: { cloudflare?: { env?: any } } | H3EventContext }
 /** The part of an h3 event this needs, so it works with plain objects in tests. */
 export type EntitlementsEvent = {
   headers?: HeaderSource
@@ -58,9 +62,9 @@ export function entitlementsForAccount(plan: PlanId): Entitlements {
 
 /**
  * Entitlements for a request: the account's stored plan when a valid session cookie exists,
- * otherwise Free. Routes that gate paid features should use this one.
+ * otherwise Free. No route calls it today (see the header); the tests use it to check the gate.
  */
-export async function getRequestEntitlements(event: any): Promise<Entitlements> {
+export async function getRequestEntitlements(event: RequestEvent): Promise<Entitlements> {
   const resolved = await resolveRequestAccount(event)
   if (resolved) return entitlementsForAccount(resolved.plan)
   return getEntitlements(event)
@@ -71,7 +75,7 @@ export async function getRequestEntitlements(event: any): Promise<Entitlements> 
  * plan cookie is never consulted here: a valid session decides the plan, whatever the cookie says.
  * Used by `getRequestEntitlements` and by the SSR plugin that seeds the client state.
  */
-export async function resolveRequestAccount(event: any): Promise<{ user: AccountUser; plan: PlanId; trialEndsAt: number | null } | null> {
+export async function resolveRequestAccount(event: RequestEvent): Promise<{ user: AccountUser; plan: PlanId; trialEndsAt: number | null } | null> {
   const account = await sessionAccount(event)
   if (!account) return null
   const env = event.context?.cloudflare?.env

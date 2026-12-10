@@ -1,37 +1,55 @@
 <template>
   <Modal v-model="show">
-    <div class="bg-[#111] border border-[#333] rounded-2xl p-8 max-w-lg w-full shadow-2xl">
-      <button class="absolute top-4 right-4 text-[#aaa] hover:text-white text-lg cursor-pointer" @click="close">✕</button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      :aria-label="$t('tutorial.dialog')"
+      aria-describedby="tutorial-step-text"
+      data-testid="pipeline-tutorial"
+      class="bg-[#111] border border-[#333] rounded-2xl p-6 sm:p-8 max-w-lg w-[calc(100vw-2rem)] shadow-2xl"
+      @keydown.right="next"
+      @keydown.left="prev"
+    >
+      <button
+        type="button"
+        class="absolute top-4 right-4 text-[#aaa] hover:text-white text-lg cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00c853] rounded"
+        :aria-label="$t('tutorial.skip')"
+        @click="close"
+      >
+        <span aria-hidden="true">✕</span>
+      </button>
 
       <div class="text-center mb-6">
-        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" :style="{ background: step.color + '20' }">
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" :style="{ background: step.color + '20' }" aria-hidden="true">
           <component :is="step.icon" class="w-7 h-7" :style="{ color: step.color }" />
         </div>
-        <h3 class="text-white font-bold text-lg mb-2">{{ step.title }}</h3>
-        <p class="text-[#aaa] text-sm leading-relaxed">{{ step.text }}</p>
-      </div>
-
-      <div v-if="step.code" class="bg-[#0a0a0a] border border-[#222] rounded-xl p-3 mb-6 text-left font-mono text-xs text-[#aaa]">
-        <div v-for="(line, i) in step.code" :key="i">{{ line }}</div>
+        <p class="text-[10px] font-mono uppercase tracking-wider text-[#999] mb-1" data-testid="tutorial-progress">
+          {{ $t('tutorial.stepOf', { n: currentStep + 1, total: steps.length }) }}
+        </p>
+        <h2 class="text-white font-bold text-lg mb-2" aria-live="polite">{{ step.title }}</h2>
+        <p id="tutorial-step-text" class="text-[#bbb] text-sm leading-relaxed">{{ step.text }}</p>
       </div>
 
       <div class="flex items-center justify-between gap-3">
-        <button class="text-[#aaa] hover:text-white text-xs transition-colors cursor-pointer" @click="close">
+        <button type="button" class="text-[#aaa] hover:text-white text-xs transition-colors cursor-pointer" @click="close">
           {{ $t('tutorial.skip') }}
         </button>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2" aria-hidden="true">
           <div v-for="(s, i) in steps" :key="i" class="w-2 h-2 rounded-full transition-colors" :class="i === currentStep ? 'bg-[#00c853]' : 'bg-[#333]'" />
         </div>
         <div class="flex gap-2">
           <button
             v-if="currentStep > 0"
+            type="button"
             class="px-4 py-2 bg-[#222] text-[#ccc] text-sm rounded-xl hover:bg-[#333] transition-colors cursor-pointer"
             @click="prev"
           >
             {{ $t('tutorial.back') }}
           </button>
           <button
-            class="px-5 py-2 text-sm font-bold rounded-xl transition-colors cursor-pointer"
+            ref="nextBtn"
+            type="button"
+            class="px-5 py-2 text-sm font-bold rounded-xl transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             :style="{ background: step.color, color: '#000' }"
             @click="next"
           >
@@ -45,31 +63,44 @@
 
 <script setup lang="ts">
 const { t } = useI18n()
-import { ref, computed, onMounted, type Component } from 'vue'
+import { ref, computed, nextTick, onMounted, watch, type Component } from 'vue'
 import Modal from '../Modal.vue'
-import { Shuffle, Plus, Link2, Package, Diamond, Play } from '@lucide/vue'
+import { Shuffle, Plus, Link2, Play } from '@lucide/vue'
 
 interface TutorialStep {
   icon: Component
   color: string
   title: string
   text: string
-  code?: string[]
 }
 
 const show = ref(false)
+const nextBtn = ref<HTMLButtonElement | null>(null)
 
+// Four short steps so a new user reaches the canvas (and its templates) quickly. Pro is not pitched
+// here: locked nodes and templates explain it when someone actually reaches for them.
 const steps = computed((): TutorialStep[] => [
   { icon: Shuffle, color: '#2979ff', title: t('tutorial.welcome.title'), text: t('tutorial.welcome.text') },
   { icon: Plus, color: '#2979ff', title: t('tutorial.add.title'), text: t('tutorial.add.text') },
   { icon: Link2, color: '#00c853', title: t('tutorial.connect.title'), text: t('tutorial.connect.text') },
-  { icon: Package, color: '#2979ff', title: t('tutorial.nodes.title'), text: t('tutorial.nodes.text') },
-  { icon: Diamond, color: '#ff69b4', title: t('tutorial.pro.title'), text: t('tutorial.pro.text') },
-  { icon: Play, color: '#2979ff', title: t('tutorial.run.title'), text: t('tutorial.run.text') },
+  { icon: Play, color: '#00c853', title: t('tutorial.run.title'), text: t('tutorial.run.text') },
 ])
 
 const currentStep = ref(0)
 const step = computed(() => steps.value[currentStep.value]!)
+
+let returnFocus: HTMLElement | null = null
+watch(show, async (open) => {
+  if (open) {
+    returnFocus = document.activeElement as HTMLElement | null
+    await nextTick()
+    nextBtn.value?.focus()
+  } else {
+    // Escape and the backdrop close through Modal's v-model; they count as dismissing too.
+    try { localStorage.setItem('kalmate-pipeline-tutorial', 'done') } catch { /* storage blocked */ }
+    returnFocus?.focus?.()
+  }
+})
 
 function next() {
   if (currentStep.value < steps.value.length - 1) {
@@ -84,13 +115,12 @@ function prev() {
 }
 
 function close() {
-  if (import.meta.client) localStorage.setItem('kalmate-pipeline-tutorial', 'done')
   show.value = false
 }
 
 onMounted(() => {
-  if (import.meta.client && !localStorage.getItem('kalmate-pipeline-tutorial')) {
-    show.value = true
-  }
+  let seen = true
+  try { seen = !!localStorage.getItem('kalmate-pipeline-tutorial') } catch { /* storage blocked: skip */ }
+  if (!seen) show.value = true
 })
 </script>

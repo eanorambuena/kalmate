@@ -1,12 +1,12 @@
 <template>
   <div class="prose prose-invert max-w-none text-[#ccc] leading-relaxed space-y-4">
     <p class="text-lg">
-      Diversificar es repartir las inversiones entre activos que se comportan de forma distinta. Cuando las acciones caen, los bonos suelen subir. Cuando el dólar se debilita, el oro tiende a ganar valor. El objetivo: retornos más estables en el tiempo.
+      Diversificar es repartir las inversiones entre activos que se comportan de forma distinta. Los bonos soberanos de buena calidad a menudo se han sostenido cuando caen las acciones, aunque no siempre (en 2022 cayeron ambos), y el oro ha tendido a subir cuando el dólar se debilita. El objetivo: retornos que varíen menos en el tiempo, no retornos más altos.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-4">PORTAFOLIO DIVERSIFICADO DE EJEMPLO</h3>
-      <p class="text-xs text-[#888] mb-4">Sigue este portafolio en vivo en el <NuxtLink to="/terminal/portfolio" class="text-[#00c853] hover:underline">Portafolio de Kalmate</NuxtLink></p>
+      <p class="text-[#00c853] text-sm font-mono tracking-widest mb-4">PORTAFOLIO DIVERSIFICADO DE EJEMPLO</p>
+      <p class="text-xs text-[#888] mb-4">Una asignación ilustrativa para explicar la idea, no una recomendación. Sigue posiciones en el <NuxtLink to="/terminal/portfolio" class="text-[#00c853] hover:underline">Portafolio de Kalmate</NuxtLink></p>
       <div class="overflow-x-auto">
         <table class="text-xs w-full">
           <thead>
@@ -34,7 +34,7 @@
               <td class="text-left py-2 pl-4">Exposición a tecnología y crecimiento</td>
             </tr>
             <tr class="border-b border-[#1a1a1a]">
-              <td class="py-2 pr-4 font-bold text-white">Bono del Tesoro de EE. UU. a 10 años</td>
+              <td class="py-2 pr-4 font-bold text-white">Bonos del Tesoro de EE. UU. (referencia: tasa a 10 años)</td>
               <td class="py-2 pr-4 text-[#2979ff]">^TNX</td>
               <td class="text-right py-2 pr-4">20%</td>
               <td class="text-right py-2 pr-4">—</td>
@@ -83,16 +83,16 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 2: Exposición a crecimiento (15%)</h2>
     <p>
-      <NuxtLink to="/terminal/stock/QQQ" class="text-[#00c853] hover:underline">QQQ</NuxtLink> replica el Nasdaq-100, con mucho peso en tecnología: Apple, Microsoft, Nvidia, Meta, Google, Amazon, Tesla. En 2026, la tecnología sigue impulsando los retornos del mercado en la era de la IA. Usa el <NuxtLink to="/terminal/screener" class="text-[#00c853] hover:underline">Screener</NuxtLink> de Kalmate con el filtro "Acciones tecnológicas" para descubrir más.
+      <NuxtLink to="/terminal/stock/QQQ" class="text-[#00c853] hover:underline">QQQ</NuxtLink> replica el Nasdaq-100, con mucho peso en tecnología: Apple, Microsoft, Nvidia, Meta, Google, Amazon, Tesla. Esa concentración hace que QQQ se superponga mucho con SPY. Usa el <NuxtLink to="/terminal/screener" class="text-[#00c853] hover:underline">Screener</NuxtLink> de Kalmate con el filtro "Acciones tecnológicas" para descubrir más.
     </p>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 3: Bonos para dar estabilidad (20%)</h2>
     <p>
-      Cuando las acciones caen, los bonos históricamente suben. El <NuxtLink to="/terminal/stock/%5ETNX" class="text-[#00c853] hover:underline">rendimiento del bono del Tesoro de EE. UU. a 10 años (^TNX)</NuxtLink> es la referencia. Síguelo junto al de 5 años (^FVX) y al de 30 años (^TYX) en la sección de bonos de Kalmate. En 2026, con las tasas donde están, una asignación de 20% a bonos ofrece una protección considerable frente a caídas.
+      Los bonos soberanos a menudo, pero no siempre, han amortiguado las caídas de las acciones. Ojo: ^TNX es una tasa, no un precio que se pueda comprar; el precio de un bono se mueve en sentido contrario a su tasa, y la exposición se obtiene con un fondo de bonos o con los bonos mismos. El <NuxtLink to="/terminal/stock/%5ETNX" class="text-[#00c853] hover:underline">rendimiento del bono del Tesoro de EE. UU. a 10 años (^TNX)</NuxtLink> es la referencia. Síguelo junto al de 5 años (^FVX) y al de 30 años (^TYX) en la sección de bonos de Kalmate. Cuánto amortigua una asignación a bonos depende de su duración y de si la inflación es la que mueve las tasas; en 2022 acciones y bonos cayeron juntos.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-6">
-      <h3 class="text-[#2979ff] text-sm font-mono tracking-widest mb-3">CORRELACIÓN ENTRE ACTIVOS EN 2026</h3>
+      <h3 class="text-[#2979ff] text-sm font-mono tracking-widest mb-3">CORRELACIONES TÍPICAS (CAMBIAN CON EL TIEMPO)</h3>
       <div class="grid grid-cols-2 gap-4 text-sm">
         <div class="bg-[#0a0a0a] rounded-lg p-4">
           <div class="text-[#00c853] text-xs mb-1">Pares con baja correlación</div>
@@ -111,12 +111,12 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 4: Materias primas (15%)</h2>
     <p>
-      El oro (<NuxtLink to="/terminal/stock/GC%3DF" class="text-[#00c853] hover:underline">GC=F</NuxtLink>) funciona como cobertura contra la inflación y reserva de valor. La plata (<NuxtLink to="/terminal/stock/SI%3DF" class="text-[#00c853] hover:underline">SI=F</NuxtLink>) además tiene demanda industrial. El petróleo crudo (<NuxtLink to="/terminal/stock/CL%3DF" class="text-[#00c853] hover:underline">CL=F</NuxtLink>) se mueve con la actividad económica. Estos activos a menudo van en sentido contrario al de las acciones. Sigue en tiempo real los cinco símbolos de materias primas de Kalmate.
+      El oro (<NuxtLink to="/terminal/stock/GC%3DF" class="text-[#00c853] hover:underline">GC=F</NuxtLink>) funciona como cobertura contra la inflación y reserva de valor. La plata (<NuxtLink to="/terminal/stock/SI%3DF" class="text-[#00c853] hover:underline">SI=F</NuxtLink>) además tiene demanda industrial. El petróleo crudo (<NuxtLink to="/terminal/stock/CL%3DF" class="text-[#00c853] hover:underline">CL=F</NuxtLink>) se mueve con la actividad económica. GC=F y CL=F son precios de futuros; su correlación con las acciones suele ser baja, pero varía según el periodo. Sigue en tiempo real los cinco símbolos de materias primas de Kalmate.
     </p>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Paso 5: Cripto (10%)</h2>
     <p>
-      Bitcoin (<NuxtLink to="/terminal/stock/BTC-USD" class="text-[#00c853] hover:underline">BTC-USD</NuxtLink>) y Ethereum (<NuxtLink to="/terminal/stock/ETH-USD" class="text-[#00c853] hover:underline">ETH-USD</NuxtLink>) ya son activos alternativos consolidados. En 2026, la adopción institucional sigue creciendo. Limita las criptomonedas a 5-10% por su alta volatilidad — puedes monitorear ambas junto con Solana (<NuxtLink to="/terminal/stock/SOL-USD" class="text-[#00c853] hover:underline">SOL-USD</NuxtLink>) en la sección de cripto de Kalmate.
+      Bitcoin (<NuxtLink to="/terminal/stock/BTC-USD" class="text-[#00c853] hover:underline">BTC-USD</NuxtLink>) y Ethereum (<NuxtLink to="/terminal/stock/ETH-USD" class="text-[#00c853] hover:underline">ETH-USD</NuxtLink>) ya son activos alternativos consolidados. Su volatilidad es varias veces la de los índices bursátiles amplios, por eso este ejemplo les da una proporción pequeña; puedes monitorear ambas junto con Solana (<NuxtLink to="/terminal/stock/SOL-USD" class="text-[#00c853] hover:underline">SOL-USD</NuxtLink>) en la sección de cripto de Kalmate.
     </p>
 
     <div class="bg-[#0a0a0a] border border-[#222] rounded-xl p-4 my-6 font-mono text-xs">

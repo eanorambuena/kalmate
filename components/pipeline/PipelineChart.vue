@@ -60,7 +60,7 @@ import { formatValue as formatValueIn } from '../../utils/pipeline/values'
 import { intlLocale } from '../../utils/format'
 import {
   HORIZONS, toLineData, toBandData, toCandleData, assignPanes, visibleFrom, legendAt,
-  type SeriesPoint, type LinePoint, type CandlePoint,
+  type ChartPoint, type LinePoint, type CandlePoint,
 } from '../../utils/lw-chart'
 
 export interface ChartLine {
@@ -68,7 +68,7 @@ export interface ChartLine {
   label: string
   unit?: string
   color: string
-  points: SeriesPoint[]
+  points: ChartPoint[]
 }
 
 const props = withDefaults(defineProps<{

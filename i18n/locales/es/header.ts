@@ -4,8 +4,7 @@ export default {
   "closeMenu": "Cerrar menú",
   "openMenu": "Abrir menú",
   "sponsorAria": "Patrocina Kalmate en GitHub",
-  "liveAria": "Conexión en vivo activa",
-  "live": "EN VIVO",
+  "live": "ACTIVO",
   "more": "Más",
   "mobileNav": "Navegación móvil"
 }

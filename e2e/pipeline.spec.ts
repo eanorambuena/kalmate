@@ -29,8 +29,10 @@ test('pipeline.tutorial: first visit shows the tutorial, which walks through its
   await open(page, '/terminal/pipeline')
   const dialogNext = page.getByRole('button', { name: 'Next' })
   await expect(dialogNext).toBeVisible()
-  for (let i = 0; i < 5; i++) await dialogNext.click()
-  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByRole('dialog', { name: 'Pipeline editor tutorial' })).toBeVisible()
+  await expect(page.getByTestId('tutorial-progress')).toHaveText('Step 1 of 4')
+  for (let i = 0; i < 3; i++) await dialogNext.click()
+  await page.getByRole('button', { name: 'Start building' }).click()
   await expect(dialogNext).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('kalmate-pipeline-tutorial'))).toBe('done')
   await page.reload()
@@ -87,6 +89,24 @@ test('pipeline.connect: dragging from an output handle to an input handle create
   await page.mouse.move(to.x, to.y, { steps: 5 })
   await page.mouse.up()
   await expect(edges(page)).toHaveCount(1)
+})
+
+test('pipeline.keyboard-connect: nodes are named for screen readers and the Connect panel links ports without a mouse', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('node-symbolInput').click()
+  await page.getByTestId('node-priceFeed').click()
+  await expect(nodes(page)).toHaveCount(2)
+  await expect(node(page, 'symbolInput')).toHaveAttribute('aria-label', /^Node Symbol/)
+  await page.getByTestId('connect-toggle').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('connect-from')).toBeFocused()
+  // Defaults pick the first output and an input on another node: Symbol -> Price Feed.
+  await page.getByTestId('connect-submit').click()
+  await expect(edges(page)).toHaveCount(1)
+  await expect(page.getByTestId('connect-message')).toHaveText('Connected.')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('connect-panel')).toHaveCount(0)
+  await expect(page.getByTestId('connect-toggle')).toBeFocused()
 })
 
 test('pipeline.template-load: a template builds its nodes and connections', async ({ page }) => {
@@ -169,6 +189,39 @@ test('pipeline.ai-invalid: a query that describes nothing is rejected without to
   await expect(nodes(page)).toHaveCount(0)
 })
 
+test('pipeline.ai-rate-limited: a 429 from the AI endpoint still builds a pipeline locally and says when AI is back', async ({ page, api }) => {
+  api.generateRetryAfter = 42
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('ai-toggle').click()
+  await expect(page.getByTestId('ai-input')).toBeFocused()
+  await page.getByTestId('ai-input').fill('chart AAPL')
+  await page.getByTestId('ai-send').click()
+  await expect(node(page, 'chartOutput')).toBeVisible()
+  await expect(page.getByTestId('ai-rate-limited')).toContainText(/about (42|41|40) s/)
+})
+
+test('pipeline.ai-quota: when the daily AI quota is used up the panel says so, links to the plans and adds nothing', async ({ page, api }) => {
+  api.generateQuotaLimit = 5
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-input').fill('chart AAPL')
+  await page.getByTestId('ai-send').click()
+  await expect(page.getByTestId('ai-panel')).toContainText('You have used all 5 AI generations for today')
+  await expect(page.getByTestId('ai-quota-reached')).toContainText('Free accounts get 5 AI generations a day; Pro gets 100.')
+  await expect(page.getByTestId('ai-quota-pricing')).toHaveAttribute('href', '/terminal/pricing')
+  await expect(nodes(page)).toHaveCount(0)
+})
+
+test('pipeline.ai-example-keyboard: an example prompt builds a pipeline and Escape closes the panel back to its toggle', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('ai-toggle').click()
+  await page.getByTestId('ai-example').first().click()
+  await expect(node(page, 'chartOutput')).toBeVisible()
+  await page.getByTestId('ai-input').press('Escape')
+  await expect(page.getByTestId('ai-panel')).toHaveCount(0)
+  await expect(page.getByTestId('ai-toggle')).toBeFocused()
+})
+
 test('pipeline.plan-replace-undo: Replace swaps the canvas for the new plan and Undo restores the old one', async ({ page }) => {
   await open(page, '/terminal/pipeline')
   await loadTemplate(page, 'price-and-trend')
@@ -230,6 +283,28 @@ async function withSavedPipeline(page: Page) {
   await page.getByTestId('saver-save').click()
   await expect(page.getByTestId('saver-load')).toHaveText('My trend')
 }
+
+test('pipeline.saver-limit: the Free plan keeps 3 saved pipelines; a 4th is refused with a link to the plans until one is deleted', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.evaluate(() => {
+    const graph = JSON.stringify({ nodes: [], edges: [], counter: 0, autorun: false })
+    localStorage.setItem('kalmate-pipeline', graph)
+    localStorage.setItem('kalmate-pipelines', JSON.stringify(['A', 'B', 'C'].map(name => ({ name, data: graph, savedAt: new Date().toISOString() }))))
+  })
+  await page.reload()
+  await page.getByTestId('saver-toggle').click()
+  await expect(page.getByTestId('saver-count')).toHaveText('3 of 3 saved pipelines')
+  await page.getByTestId('saver-name').fill('Fourth')
+  await page.getByTestId('saver-save').click()
+  await expect(page.getByTestId('saver-limit')).toContainText('The Free plan keeps up to 3 saved pipelines')
+  await expect(page.getByTestId('saver-limit-pricing')).toHaveAttribute('href', '/terminal/pricing')
+  await expect(page.getByTestId('saver-load')).toHaveCount(3)
+  await page.getByTestId('saver-delete').first().click()
+  await page.getByTestId('saver-save').click()
+  await expect(page.getByTestId('saver-load')).toHaveCount(3)
+  await expect(page.getByTestId('saver-load').last()).toHaveText('Fourth')
+  await expect(page.getByTestId('saver-limit')).toHaveCount(0)
+})
 
 test('pipeline.saver-rename: a saved pipeline can be renamed', async ({ page }) => {
   await withSavedPipeline(page)

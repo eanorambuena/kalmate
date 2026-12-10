@@ -1,18 +1,22 @@
 export default {
   "feature": "PRO FEATURE",
-  "tagline": "Take your analysis to the next level",
+  "tagline": "Forecasting, a higher AI quota and unlimited saved pipelines",
   "once": "Per month. Cancel anytime.",
-  "activate": "Activate Pro Now",
+  "activate": "See Pro plans",
   "unlock": "Unlock",
   "f": {
-    "rsi": "RSI — Relative market strength",
-    "sma": "SMA — Customizable moving averages",
-    "ema": "EMA — Exponential moving averages",
-    "forecast": "Forecast — Price projection with a 95% band and an accuracy check",
-    "runs": "Unlimited pipeline runs"
+    "forecast": "Forecast node — price projection with an uncertainty band and an accuracy check",
+    "templates": "Advanced templates built on the Forecast node",
+    "ai": "AI pipeline generation: {pro} a day (Free: {free})",
+    "saved": "Unlimited saved pipelines (Free: {free})"
   },
+  "keepFree": "Keep using Free",
+  "freeNote": "Free keeps SMA, EMA, RSI, Kalman, charts, the basic templates, 5 AI generations a day and 3 saved pipelines.",
   "name": "Pro",
   "badge": "PRO",
   "price": "USD 9.99",
-  "methods": "MACH · Buda · GitHub Sponsors · Honor system"
+  "methods": "Pay with PayPal (monthly, cancel anytime) or Flow in Chile (CLP 9,990 for 30 days, no renewal).",
+  "trial": "New accounts get 14 days of Pro free. No card needed.",
+  "later": "Not now",
+  "disclaimer": "Analysis tools only. Not investment advice."
 }

@@ -1,6 +1,9 @@
-import { apiError } from '../utils/apiError'
-import { getCached, setCache } from '../../utils/cache'
+import { toHttpError } from '../utils/services'
+import { createCache } from '../../utils/cache'
 import type { ChileIndicator } from '../../utils/types'
+
+// A single key, in its own cache so other routes never evict it.
+const cache = createCache(1)
 
 const MINDICADOR_URL = 'https://mindicador.cl/api'
 
@@ -8,7 +11,7 @@ const INDICADORES_CLAVE = ['uf', 'dolar', 'euro', 'utm', 'ipc', 'tpm', 'libra_co
 
 export default defineEventHandler(async () => {
   const cacheKey = 'indicadores-chile'
-  const cached = getCached<any>(cacheKey)
+  const cached = cache.get<ChileIndicator[]>(cacheKey)
   if (cached) return cached
 
   try {
@@ -33,9 +36,9 @@ export default defineEventHandler(async () => {
       })
       .filter((ind): ind is ChileIndicator => ind !== null)
 
-    setCache(cacheKey, indicators, 300_000)
+    cache.set(cacheKey, indicators, 300_000)
     return indicators
-  } catch (error: any) {
-    throw apiError(500, 'upstreamError', { message: String(error?.message ?? 'unknown error') })
+  } catch (error) {
+    toHttpError(error)
   }
 })

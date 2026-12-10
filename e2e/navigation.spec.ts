@@ -34,6 +34,13 @@ test('nav.keyboard: number keys jump between sections and ? opens the shortcuts 
   await expect(page).toHaveURL(/\/terminal\/screener$/)
   await page.keyboard.press('3')
   await expect(page).toHaveURL(/\/terminal\/alerts$/)
+  await page.keyboard.press('5')
+  await expect(page).toHaveURL(/\/terminal\/pipeline$/)
+  await page.keyboard.press('6')
+  await expect(page).toHaveURL(/\/terminal\/pricing$/)
+  await page.keyboard.press('7')
+  await expect(page).toHaveURL(/\/blog$/)
+  await open(page, '/terminal')
   await page.keyboard.press('1')
   await expect(page).toHaveURL(/\/terminal$/)
   await page.keyboard.press('?')
@@ -56,15 +63,32 @@ test('nav.mobile-tabs: at 390px the bottom tab bar navigates and the desktop nav
   expect(overflow).toBeLessThanOrEqual(0)
 })
 
-test('nav.mobile-menu: the hamburger opens a slide-out with every link and the language switcher', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+test('nav.mobile-menu: the hamburger opens a slide-out dialog with every link (current page marked) and the language switcher; Escape closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
   await open(page, '/terminal')
-  await page.getByRole('button', { name: 'Open menu' }).click()
-  const panel = page.locator('div.fixed.inset-0 > div.absolute.right-0')
+  await page.getByTestId('menu-toggle').click()
+  const panel = page.getByRole('dialog', { name: 'Mobile navigation' })
   await expect(panel.getByRole('link')).toHaveCount(9)
+  await expect(panel.getByRole('link', { name: /MARKET/ })).toHaveAttribute('aria-current', 'page')
+  await expect(panel.getByRole('button', { name: 'Close menu' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await page.getByTestId('menu-toggle').click()
   await expect(panel.locator('select')).toBeVisible()
   await panel.getByRole('link', { name: /ABOUT/ }).click()
   await expect(page).toHaveURL(/\/about$/)
+})
+
+test('nav.drawer-focus-trap: Tab and Shift+Tab stay inside the open mobile drawer', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await open(page, '/terminal')
+  await page.getByTestId('menu-toggle').click()
+  const panel = page.getByTestId('mobile-drawer')
+  await expect(page.getByTestId('drawer-close')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  expect(await panel.evaluate(el => el.contains(document.activeElement))).toBe(true)
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Tab')
+  expect(await panel.evaluate(el => el.contains(document.activeElement))).toBe(true)
 })
 
 test('footer.links: the footer links reach the info and legal pages', async ({ page }) => {
@@ -83,15 +107,6 @@ test('footer.links: the footer links reach the info and legal pages', async ({ p
     await footer.getByRole('link', { name, exact: true }).click()
     await expect(page).toHaveURL(url)
   }
-})
-
-test('footer.currency: the CLP/USD toggle changes how prices are formatted and is remembered', async ({ page }) => {
-  await open(page, '/terminal/stock/AAPL')
-  await expect(page.getByText('$', { exact: false }).first()).toBeVisible()
-  await page.getByRole('button', { name: 'CLP', exact: true }).click()
-  expect(await page.evaluate(() => localStorage.getItem('kalmate-currency'))).toBe('CLP')
-  await page.getByRole('button', { name: 'USD', exact: true }).click()
-  expect(await page.evaluate(() => localStorage.getItem('kalmate-currency'))).toBe('USD')
 })
 
 test('footer.fintual-modal: the Fintual referral button opens and closes its modal', async ({ page }) => {

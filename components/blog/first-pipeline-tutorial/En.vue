@@ -5,7 +5,7 @@
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">WHAT YOU'LL BUILD</h3>
+      <p class="text-[#00c853] text-sm font-mono tracking-widest mb-3">WHAT YOU'LL BUILD</p>
       <div class="flex items-center gap-2 text-sm text-[#ccc] flex-wrap">
         <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Symbol</span>
         <span class="text-[#555]">→</span>
@@ -59,14 +59,14 @@
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
       <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">TIP: Try the Smoothing Options</h3>
-      <p class="text-[#ccc] text-sm">Switch <strong class="text-white">Smoothing</strong> between Responsive, Balanced and Smooth and watch how the overlay follows the price. The Kalman Filter adapts its estimate to the data, so no manual noise settings are needed.</p>
+      <p class="text-[#ccc] text-sm">Switch <strong class="text-white">Smoothing</strong> between Responsive, Balanced and Smooth and watch how the overlay follows the price. The Smoothing preset sets how much noise the Kalman Filter expects, so there are no other noise settings to tune.</p>
     </div>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">What's Next?</h2>
     <ul class="list-disc pl-6 space-y-2">
       <li>Add a <strong class="text-white">Z-Score</strong> node after Price Feed to see how far the price sits from its own recent average.</li>
       <li>Swap <strong class="text-white">Chart</strong> for <strong class="text-white">Candle Chart</strong> to see open, high, low and close candles.</li>
-      <li>Add an <strong class="text-white">Alert</strong> node to flag when a value crosses a threshold. The alert shows its state in the editor.</li>
+      <li>Add a <strong class="text-white">Threshold check</strong> node to flag when a value crosses a threshold. It shows its state in the editor.</li>
       <li>Read <NuxtLink to="/blog/advanced-pipeline-mean-reversion" class="text-[#00c853] hover:underline">Advanced Pipeline: Mean Reversion with Z-Score and RSI</NuxtLink>.</li>
       <li>See <NuxtLink to="/blog/pipeline-nodes-reference" class="text-[#00c853] hover:underline">All 21 Pipeline Nodes Explained</NuxtLink>.</li>
     </ul>

@@ -55,11 +55,14 @@ describe('indicators', () => {
     assert.equal(rsi[rsi.length - 1], 100)
   })
 
-  it('calcEMA returns correct length and first value', () => {
+  it('calcEMA returns correct length and is seeded with the SMA of the first period', () => {
     const period = 5
     const ema = calcEMA(prices, period)
     assert.equal(ema.length, prices.length)
-    assert.equal(ema[0], prices[0])
+    const sma = prices.slice(0, period).reduce((a, b) => a + b, 0) / period
+    assert.ok(Math.abs(ema[period - 1]! - sma) < 1e-12)
+    const alpha = 2 / (period + 1)
+    assert.ok(Math.abs(ema[period]! - (prices[period]! * alpha + sma * (1 - alpha))) < 1e-12)
   })
 
   it('calcEMA with period 1 equals raw prices', () => {
@@ -67,21 +70,13 @@ describe('indicators', () => {
     assert.deepEqual(ema, prices)
   })
 
-  it('calcEMA recurrence matches known values', () => {
+  it('calcEMA recurrence matches known values (SMA seed)', () => {
     const data = [10, 12, 11, 13, 14]
     const ema = calcEMA(data, 3)
-    const k = 2 / (3 + 1)
-    let expected = data[0]!
-    const known: number[] = []
-    for (let i = 0; i < data.length; i++) {
-      if (i === 0) {
-        expected = data[0]!
-      } else {
-        expected = data[i]! * k + expected * (1 - k)
-      }
-      known.push(expected)
-    }
-    known.forEach((v, i) => assert.ok(Math.abs(ema[i]! - v) < 1e-9))
+    // seed = (10+12+11)/3 = 11; then 13*0.5+11*0.5 = 12; 14*0.5+12*0.5 = 13
+    assert.ok(Math.abs(ema[2]! - 11) < 1e-12)
+    assert.ok(Math.abs(ema[3]! - 12) < 1e-12)
+    assert.ok(Math.abs(ema[4]! - 13) < 1e-12)
   })
 
   it('calcRSI returns finite values within 0-100 for all samples', () => {

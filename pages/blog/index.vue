@@ -32,6 +32,7 @@
 
 <script setup lang="ts">
 import { blogPosts, formatBlogDate, sortPostsByDateDesc } from '~/utils/blog'
+import { canonicalUrl } from '~/utils/seo'
 
 definePageMeta({ layout: 'landing' })
 
@@ -40,11 +41,17 @@ const { t, locale } = useI18n()
 const now = new Date()
 const posts = sortPostsByDateDesc(blogPosts.filter(p => new Date(p.date) <= now))
 
-useHead(() => ({
-  title: t('blog.metaTitle'),
-  meta: [
-    { name: 'description', content: t('blog.metaDescription') },
-    { name: 'keywords', content: t('blog.keywords') },
-  ],
-}))
+usePageSeo('blog', {
+  title: () => t('blog.metaTitle'),
+  description: () => t('blog.metaDescription'),
+  breadcrumbs: [{ name: 'seo.breadcrumbs.blog', path: '/blog' }],
+  jsonLd: () => [{
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: t('blog.title'),
+    url: canonicalUrl('/blog'),
+    inLanguage: locale.value,
+    blogPost: posts.map(p => ({ '@type': 'BlogPosting', headline: t(`blog.posts.${p.slug}.title`), url: canonicalUrl(`/blog/${p.slug}`), datePublished: p.date })),
+  }],
+})
 </script>

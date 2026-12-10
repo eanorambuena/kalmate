@@ -1,4 +1,10 @@
 export default {
+  "hint": {
+    "change": "vs. cierre anterior",
+    "changePct": "hoy, en %",
+    "volume": "acciones transadas hoy",
+    "mktCap": "valor total de la empresa"
+  },
   "run": "BUSCAR",
   "reset": "Restablecer filtros",
   "loading": "Cargando resultados del buscador",

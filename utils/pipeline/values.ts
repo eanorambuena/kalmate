@@ -112,13 +112,17 @@ export function combine(a: any, b: any, op: string): any {
 
   // At least one side is a series; numbers broadcast over it.
   if (ka === 'series' && kb === 'series') {
-    // Timestamps are joined and returned as given (already ms in the pipeline).
+    // Timestamps are returned as given (already ms in the pipeline). Daily bars from different
+    // venues carry different times of day (Yahoo stamps each bar with its session open: US stocks
+    // 13:30Z, FX 23:00Z the evening before), so two daily series are joined by trading day.
     const sa = parseSeries(a, false)
-    const byTs = new Map<number, number>()
-    for (const p of parseSeries(b, false)) byTs.set(p.timestamp, p.value)
+    const sb = parseSeries(b, false)
+    const key = isDaily(sa) && isDaily(sb) ? tradingDay : (ts: number) => ts
+    const byKey = new Map<number, number>()
+    for (const p of sb) byKey.set(key(p.timestamp), p.value)
     const out: Series = []
     for (const p of sa) {
-      const other = byTs.get(p.timestamp)
+      const other = byKey.get(key(p.timestamp))
       if (other === undefined) continue
       const r = f(p.value, other)
       if (Number.isFinite(r)) out.push({ timestamp: p.timestamp, value: r })
@@ -133,6 +137,23 @@ export function combine(a: any, b: any, op: string): any {
     return mapSeries(parseSeries(b, false), v => f(a, v))
   }
   return null
+}
+
+/** Shift applied before taking the UTC date: a bar opening at 22:00Z or later belongs to the next day's session. */
+const SESSION_SHIFT_MS = 2 * 3_600_000
+
+/** Trading-day key of a daily bar (any venue from UTC-10 to UTC+12 opens on its own date after the shift). */
+function tradingDay(ts: number): number {
+  return Math.floor((toMs(ts) + SESSION_SHIFT_MS) / DAY_MS)
+}
+
+/** Whether the series is daily or coarser: median spacing of at least 20 hours. */
+function isDaily(s: Series): boolean {
+  if (s.length < 2) return false
+  const gaps: number[] = []
+  for (let i = 1; i < s.length; i++) gaps.push(toMs(s[i]!.timestamp) - toMs(s[i - 1]!.timestamp))
+  gaps.sort((x, y) => x - y)
+  return gaps[Math.floor(gaps.length / 2)]! >= 20 * 3_600_000
 }
 
 function finiteOrZero(r: number): number {

@@ -56,3 +56,37 @@ export function fmtCurrencyCode(v: number | null | undefined, code: string | und
 export function fmtDate(d: Date | string | number, code: string | undefined, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }): string {
   return new Date(d).toLocaleDateString(intlLocale(code), opts)
 }
+
+/** Decimals a price is shown with in its own currency: CLP has no minor unit in practice, the rest use 2. */
+export function priceDecimals(currency: string | null | undefined): number {
+  return currency?.toUpperCase() === 'CLP' ? 0 : 2
+}
+
+/**
+ * Prefix that labels an amount in `currency`. CLP is "$" in Spanish (Chilean usage) and "CLP " in English,
+ * where "$" alone would read as US dollars. USD follows currencySymbol(); any other ISO code is written
+ * as the code ("EUR 12.50"). An unknown currency gets no prefix: the bare number is never mislabeled.
+ */
+export function currencyPrefix(currency: string | null | undefined, code?: string): string {
+  const c = currency?.toUpperCase()
+  if (!c) return ''
+  if (c === 'CLP') return intlLocale(code).startsWith('es') ? '$' : 'CLP '
+  if (c === 'USD') return currencySymbol('USD', code)
+  return `${c} `
+}
+
+/** A price in the instrument's own quote currency, e.g. "$1,234.50", "US$1.234,50", "$12.345" (CLP, es). */
+export function fmtPrice(v: number | null | undefined, code: string | undefined, currency: string | null | undefined, decimals = priceDecimals(currency)): string {
+  if (!isNum(v)) return '-'
+  const sign = v < 0 ? '-' : ''
+  return sign + currencyPrefix(currency, code) + fmtFixed(Math.abs(v), code, decimals)
+}
+
+/** Large amounts scaled to T / B / M by magnitude in their own currency, e.g. "$2.50T", "CLP 830.00B". */
+export function fmtCompactAmount(v: number | null | undefined, code: string | undefined, currency: string | null | undefined, digits = 2): string {
+  if (!isNum(v)) return '-'
+  const abs = Math.abs(v)
+  const [div, unit] = abs >= 1e12 ? [1e12, 'T'] : abs >= 1e9 ? [1e9, 'B'] : abs >= 1e6 ? [1e6, 'M'] : [1, '']
+  const body = unit ? fmtFixed(abs / div, code, digits) + unit : fmtFixed(abs, code, 0)
+  return (v < 0 ? '-' : '') + currencyPrefix(currency, code) + body
+}

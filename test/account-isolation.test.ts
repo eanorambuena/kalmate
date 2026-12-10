@@ -5,7 +5,7 @@ import { registerUser, createSession, lookupSession } from '../utils/auth/accoun
 import { memoryAccountDb } from '../utils/auth/users.ts'
 import {
   addAlert, addHolding, getAlerts, getPortfolio, removeAlert, removeHolding, updateAlert, updateHolding,
-  alertsKey, portfolioKey,
+  alertsKey, portfolioKey, saveAlerts, MAX_ALERTS,
 } from '../utils/store.ts'
 import { checkAlerts } from '../utils/alerts.ts'
 import { boundedNumber, InputError, requiredSymbol, optionalText, symbolList } from '../server/utils/validate.ts'
@@ -79,6 +79,15 @@ describe('user A cannot see or change user B data', () => {
     const seen = await lookupSession(db.kv, tokenA)
     assert.equal(seen?.id, a.id)
     assert.notEqual(seen?.id, b.id)
+  })
+})
+
+describe('list caps', () => {
+  it('addAlert refuses past MAX_ALERTS on the same read it writes', async () => {
+    const e = env()
+    await saveAlerts('u', Array.from({ length: MAX_ALERTS }, (_, i) => alert(`a${i}`)), e)
+    assert.equal(await addAlert('u', alert('extra'), e), null)
+    assert.equal((await getAlerts('u', e)).length, MAX_ALERTS)
   })
 })
 

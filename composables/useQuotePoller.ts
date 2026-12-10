@@ -18,8 +18,9 @@ export function useQuotePoller(
       const result = await $fetch('/api/quote', { query: { symbols: symbols.join(',') } })
       categories.value = distributeQuotes(result, markets)
       error.value = null
-    } catch (e: any) {
-      error.value = e?.message || t('common.quotesFailed')
+    } catch {
+      // Raw fetch messages ('[GET] /api/quote: 502') mean nothing to users.
+      error.value = t('common.quotesFailed')
     } finally {
       pending.value = false
     }

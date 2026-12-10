@@ -46,13 +46,28 @@ test('billing.checkout-paid: fake checkout, paid webhook, /billing/return succee
   await expect(page.getByTestId('pay-flow')).toHaveCount(0)
 })
 
-test('billing.pipeline-lock: Pro nodes are locked before paying and unlocked after', async ({ page, request, baseURL }) => {
+test('billing.pipeline-lock: the Forecast node is locked before paying and unlocked after; SMA, EMA and RSI stay free', async ({ page, request, baseURL }) => {
   await register(page, PRICING)
   await open(page, '/terminal/pipeline')
-  await expect(page.getByTestId('node-smaIndicator')).toHaveAttribute('data-locked', 'true')
+  await expect(page.getByTestId('node-forecastNode')).toHaveAttribute('data-locked', 'true')
+  // SMA, EMA and RSI are Free nodes.
+  for (const type of ['smaIndicator', 'emaIndicator', 'rsiIndicator']) {
+    await expect(page.getByTestId(`node-${type}`)).not.toHaveAttribute('data-locked', 'true')
+  }
   await payWithFake(page, request, baseURL!, 'c@example.com')
   await open(page, '/terminal/pipeline')
-  await expect(page.getByTestId('node-smaIndicator')).not.toHaveAttribute('data-locked', 'true')
+  await expect(page.getByTestId('node-forecastNode')).not.toHaveAttribute('data-locked', 'true')
+})
+
+test('billing.pricing-table: the comparison lists the real limits and makes no real-time or unlimited-runs claim', async ({ page }) => {
+  await open(page, PRICING)
+  const rows = page.getByTestId('pricing-row')
+  await expect(rows.filter({ hasText: 'AI pipeline generation' })).toContainText('5 / day')
+  await expect(rows.filter({ hasText: 'AI pipeline generation' })).toContainText('100 / day')
+  await expect(rows.filter({ hasText: 'Saved pipelines' })).toContainText('Unlimited')
+  await expect(rows.filter({ hasText: 'may be delayed' })).toHaveCount(1)
+  await expect(page.getByText('Unlimited pipeline runs')).toHaveCount(0)
+  await expect(rows.filter({ hasText: /real-time/i })).toHaveCount(0)
 })
 
 test('billing.checkout-once: double-clicking Pay sends one checkout request', async ({ page, baseURL }) => {

@@ -1,11 +1,11 @@
 <template>
   <div class="prose prose-invert max-w-none text-[#ccc] leading-relaxed space-y-4">
     <p class="text-lg">
-      In this advanced tutorial, you'll build a mean-reversion check for one asset. The Z-Score measures how far today's price sits from its own recent average, RSI measures momentum, and an Alert node reports when the Z-Score drops below your threshold.
+      In this advanced tutorial, you'll build a mean-reversion check for one asset. The Z-Score measures how far today's price sits from its own recent average, RSI measures momentum, and a Threshold check node reports when the Z-Score drops below your threshold.
     </p>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
-      <h3 class="text-[#00c853] text-sm font-mono tracking-widest mb-3">PIPELINE FLOW</h3>
+      <p class="text-[#00c853] text-sm font-mono tracking-widest mb-3">PIPELINE FLOW</p>
       <div class="flex items-center gap-2 text-sm text-[#ccc] flex-wrap">
         <span class="bg-[#2979ff]/20 border border-[#2979ff]/30 px-3 py-1 rounded">Symbol</span>
         <span class="text-[#555]">→</span>
@@ -13,7 +13,7 @@
         <span class="text-[#555]">→</span>
         <span class="bg-[#00c853]/20 border border-[#00c853]/30 px-3 py-1 rounded">Z-Score</span>
         <span class="text-[#555]">→</span>
-        <span class="bg-[#ff69b4]/20 border border-[#ff69b4]/30 px-3 py-1 rounded">Alert</span>
+        <span class="bg-[#ff69b4]/20 border border-[#ff69b4]/30 px-3 py-1 rounded">Threshold check</span>
       </div>
       <p class="text-[#888] text-xs mt-3">RSI and Chart nodes sit beside the Z-Score to show momentum and the price history.</p>
     </div>
@@ -43,24 +43,24 @@
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 3: Add RSI and a Chart</h2>
     <ol class="list-decimal pl-6 space-y-2">
-      <li>Drag an <strong class="text-white">RSI</strong> (Pro node) onto the canvas and connect Price Feed's Price Series to it.</li>
+      <li>Drag an <strong class="text-white">RSI</strong> (free node) onto the canvas and connect Price Feed's Price Series to it.</li>
       <li>Keep <strong>Period</strong> at <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">14</code> (the standard).</li>
       <li>Drag a <strong class="text-white">Chart</strong> node. Connect Price Feed's Price Series to <strong>Main Series</strong>.</li>
       <li>Connect the RSI node's <strong>RSI Series</strong> output to an overlay. The chart draws it in a panel below the price.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 4: Add an Alert</h2>
+    <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 4: Add a Threshold check</h2>
     <ol class="list-decimal pl-6 space-y-2">
-      <li>Drag an <strong class="text-white">Alert</strong> node onto the canvas.</li>
-      <li>Connect Z-Score's <strong>Z-Score</strong> output (the latest value) to the Alert's <strong>Value</strong> input.</li>
+      <li>Drag a <strong class="text-white">Threshold check</strong> node onto the canvas.</li>
+      <li>Connect Z-Score's <strong>Z-Score</strong> output (the latest value) to the Threshold check's <strong>Value</strong> input.</li>
       <li>Set <strong>Trigger when</strong> to <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">Below threshold</code> and <strong>Threshold</strong> to <code class="bg-[#0a0a0a] px-1.5 py-0.5 rounded text-[#00c853] font-mono">-2</code>.</li>
     </ol>
 
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Step 5: Run and Read the Result</h2>
     <ol class="list-decimal pl-6 space-y-2">
       <li>Click <strong class="text-[#00c853]">▶ Run</strong>.</li>
-      <li>The Z-Score node shows the latest value. The Alert shows <strong>Triggered</strong> when the value is below -2, and <strong>Watching</strong> otherwise.</li>
-      <li>The Alert only reports the state inside the editor. It does not send notifications, so check the pipeline when you want an update.</li>
+      <li>The Z-Score node shows the latest value. The Threshold check shows <strong>Triggered</strong> when the value is below -2, and <strong>Watching</strong> otherwise.</li>
+      <li>The Threshold check only reports the state inside the editor. It does not send notifications, so check the pipeline when you want an update.</li>
     </ol>
 
     <div class="bg-[#111] border border-[#222] rounded-xl p-6 my-8">
@@ -71,7 +71,7 @@
     <h2 class="text-2xl font-bold text-white mt-8 mb-4">Tuning Your Strategy</h2>
     <ul class="list-disc pl-6 space-y-2">
       <li><strong class="text-white">Shorten the Z-Score window</strong> (e.g., 60) to react to shorter swings, at the cost of more noise.</li>
-      <li><strong class="text-white">Combine signals</strong> with a Weighted Average node: connect RSI and Z-Score to its inputs and display the result.</li>
+      <li><strong class="text-white">Combine signals</strong> with a Weighted Average node: connect RSI and Z-Score to its inputs and display the result. RSI runs from 0 to 100 and the Z-Score usually from about -3 to +3, so put them on a common scale first (for example (RSI - 50) / 10 with Math nodes) or RSI will dominate the average.</li>
       <li><strong class="text-white">Compare with a reference</strong> using Compare to Reference, for example against a fair value or a target price, to label the price as Undervalued or Overvalued within a tolerance band.</li>
     </ul>
 

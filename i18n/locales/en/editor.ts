@@ -1,4 +1,14 @@
 export default {
+  "connect": "Connect",
+  "connectTitle": "Connect two nodes with the keyboard",
+  "connectFrom": "From output",
+  "connectTo": "To input",
+  "connectDone": "Connected.",
+  "connectInvalid": "These ports cannot be connected. Pick an output and an input of a matching type on different nodes.",
+  "nodeAria": "Node {name}. Enter selects it; then arrow keys move it and Backspace deletes it.",
+  "runFailed": "The pipeline could not run. Check your connection and press Run to try again.",
+  "emptyTitle": "Build your first pipeline",
+  "emptyIntro": "Start from a working example: it runs by itself and you can change it afterwards.",
   "running": "Running…",
   "generate": "Generate with AI",
   "describe": "Describe a pipeline and generate it with AI",
@@ -50,14 +60,6 @@ export default {
   "proNotice": "This pipeline uses Pro nodes: {nodes}.",
   "autorunRetrying": "Server busy. Retrying in {seconds} s",
   "autorunPaused": "Auto-run paused after too many runs. Press Run to try again.",
-  "seo": {
-    "title": "Data Pipeline & Visual Node Editor | Kalmate",
-    "description": "Build visual financial data pipelines with Kalmate's node editor. Connect indicators like SMA, EMA, Kalman filters and Z-Score, rebase assets to compare them, and add fair value or forecasts in a drag-and-drop interface. No coding required.",
-    "keywords": "kalmate pipeline, financial pipeline, visual node editor, data pipeline finance, drag and drop trading, technical indicators, SMA, EMA, Kalman filter, no-code finance",
-    "ogDescription": "Build visual financial data pipelines with Kalmate's node editor. Connect indicators like SMA, EMA, Kalman filters and Z-Score, and compare assets in a drag-and-drop interface.",
-    "twitterTitle": "Pipeline | Kalmate",
-    "twitterDescription": "Build and run visual trading pipelines in Kalmate."
-  },
   "templates": {
     "price-and-trend": {
       "name": "Price and trend",
@@ -65,7 +67,7 @@ export default {
     },
     "forecast": {
       "name": "Forecast",
-      "description": "The price with a 30-day forecast band and the expected return over that horizon."
+      "description": "The price with a 30-day forecast band and the median estimated return over that horizon (a statistical estimate with uncertainty, not a promise)."
     },
     "valuation": {
       "name": "Valuation",

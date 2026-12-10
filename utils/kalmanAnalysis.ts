@@ -4,6 +4,7 @@
 
 import { localTrendFilter } from './kalman.ts'
 import { forecastWithBacktest, type BacktestResult } from './forecasting.ts'
+import { inferCurrency } from './yahoo.ts'
 
 const MIN_FORECAST_HISTORY = 60
 const MAX_STEPS = 60
@@ -23,6 +24,15 @@ export interface KalmanAnalysis {
   lastPrice: number | null
   predictedPrice: number | null
   backtest: BacktestResult
+}
+
+/**
+ * Currency the analysed prices are quoted in: the quote's own currency when known, else what the
+ * symbol implies (.SN listings trade in CLP), else null so the UI shows bare numbers instead of a guess.
+ */
+export function kalmanCurrency(symbol: string, quoteCurrency?: string | null): string | null {
+  const c = typeof quoteCurrency === 'string' ? quoteCurrency.trim().toUpperCase() : ''
+  return /^[A-Z]{3}$/.test(c) ? c : inferCurrency(symbol)
 }
 
 /** Drop non-positive or missing closes while keeping timestamps aligned. */

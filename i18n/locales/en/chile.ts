@@ -1,5 +1,7 @@
 export default {
   "title": "CHILE ECONOMIC INDICATORS",
+  "loadFailed": "Chilean indicators could not be loaded from mindicador.cl.",
+  "source": "Source: {source}",
   "none": "No indicators available",
   "aria": "Chilean economic indicators",
   "names": {

@@ -1,4 +1,4 @@
-// Compatibility wrapper: the cache now lives in utils/data (Store + cached).
+// Compatibility wrapper over utils/providers (d1Store + cached). Only test/api-cache.test.ts calls it.
 import type { D1Like } from './tickerStore.ts'
 import { d1Store } from './providers/store.ts'
 import { cached } from './providers/cache.ts'

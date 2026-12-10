@@ -265,3 +265,19 @@ describe('stripEdges', () => {
     assert.deepEqual(out, { id: 'x', source: 'a', target: 'b', sourceHandle: null, targetHandle: null })
   })
 })
+
+describe('listPorts (keyboard Connect panel)', () => {
+  it('lists outputs and inputs, one input per Weighted Average slot, and skips unknown nodes', async () => {
+    const { listPorts, portKey } = await import('../utils/pipeline/ports.ts')
+    const { nodeDefinitions: defs } = await import('../utils/pipeline/nodeDefinitions.ts')
+    const { outputs, inputs } = listPorts([
+      { id: 'a', data: { type: 'symbolInput', label: 'Symbol 1' } },
+      { id: 'w', data: { type: 'portfolioInput', weights: [1, 1, 1] } },
+      { id: 'x', data: { type: 'notARealNode' } },
+    ], defs)
+    assert.ok(outputs.some(p => p.nodeId === 'a' && p.label === 'Symbol 1'))
+    assert.deepEqual(inputs.filter(p => p.nodeId === 'w').map(p => p.portId), ['in0', 'in1', 'in2'])
+    assert.ok(!outputs.some(p => p.nodeId === 'x'))
+    assert.equal(portKey({ nodeId: 'a', portId: 'symbol' }), 'a::symbol')
+  })
+})

@@ -263,3 +263,15 @@ describe('forecastWithBacktest', () => {
     assert.ok(ms < 1500, `took ${ms.toFixed(0)} ms`)
   })
 })
+
+describe('mixtureMoments', () => {
+  it('includes between-model dispersion in the mixture variance', async () => {
+    const { mixtureMoments } = await import('../utils/forecasting.ts')
+    const r = mixtureMoments([0, 2], [1, 1], [0.5, 0.5])
+    assert.ok(Math.abs(r.mean - 1) < 1e-12)
+    // 0.5*(1+1) + 0.5*(1+1) = 2
+    assert.ok(Math.abs(r.sd - Math.SQRT2) < 1e-12)
+    const same = mixtureMoments([1, 1], [0.3, 0.3], [0.4, 0.6])
+    assert.ok(Math.abs(same.sd - 0.3) < 1e-12)
+  })
+})

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
-import { fmtFixed } from '~/utils/format'
+import { fmtFixed, fmtPrice } from '~/utils/format'
 const engineError = useEngineError()
 import PipelineChart, { type ChartLine } from './pipeline/PipelineChart.vue'
 
 interface KalmanData {
   symbol: string
+  /** ISO quote currency of the prices, or null when unknown. */
+  currency?: string | null
   /** Unix seconds. */
   timestamps: number[]
   prices: number[]
@@ -27,13 +29,19 @@ const props = defineProps<{
   symbol: string
 }>()
 
-const { data, pending, error } = await useAsyncData(
-  `kalman-${props.symbol}`,
-  async () => {
-    return await $fetch<KalmanData>(`/api/kalman?symbol=${encodeURIComponent(props.symbol)}&range=1y&predict=${STEPS}`)
-  },
+const { data, pending, error, refresh } = await useAsyncData(
+  () => `kalman-${props.symbol}`,
+  () => $fetch<KalmanData>('/api/kalman', { query: { symbol: props.symbol, range: '1y', predict: STEPS } }),
   { default: () => null as KalmanData | null, server: false, lazy: true }
 )
+
+/** Coded API errors (e.g. 422 notEnoughData) show their translated text; anything else a generic one. */
+const errorText = computed(() => {
+  const body = (error.value as { data?: { data?: { code?: string, params?: Record<string, string | number> } } } | null)?.data?.data
+  return (body?.code && engineError({ errorCode: body.code, errorParams: body.params }))
+    || (data.value?.error && engineError(data.value))
+    || t('kalman.loadFailed')
+})
 
 /** Median spacing of the last points, so forecast steps land on trading days. */
 function stepMs(ts: number[]): number {
@@ -68,7 +76,7 @@ const lines = computed<ChartLine[]>(() => {
 })
 
 function formatPrice(v: number | null | undefined): string {
-  return v != null && Number.isFinite(v) ? '$' + fmtFixed(v, locale.value, 2) : '-'
+  return fmtPrice(v, locale.value, data.value?.currency)
 }
 
 function pct(v: number | null | undefined, digits = 1): string {
@@ -91,7 +99,7 @@ const skillText = computed(() => {
 </script>
 
 <template>
-  <div v-if="pending" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5">
+  <div v-if="pending" role="status" :aria-label="$t('common.loading')" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5">
     <div class="flex items-center gap-3 mb-4">
       <div class="w-32 h-4 bg-[#2a2a2a] rounded animate-pulse" />
       <div class="w-20 h-4 bg-[#2a2a2a] rounded animate-pulse" />
@@ -99,8 +107,10 @@ const skillText = computed(() => {
     <div class="h-64 bg-[#2a2a2a] rounded animate-pulse" />
   </div>
 
-  <div v-else-if="error || data?.error" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5 text-[#aaa] text-sm">
-    {{ error?.message || engineError(data) || $t('common.noData') }}
+  <div v-else-if="error || data?.error" role="alert" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5 text-[#aaa] text-sm">
+    <h3 class="text-white font-bold text-base mb-1">{{ $t('kalman.title') }}</h3>
+    {{ errorText }}
+    <button type="button" class="ml-2 underline text-[#2979ff] hover:text-white" @click="refresh()">{{ $t('common.retry') }}</button>
   </div>
 
   <div v-else-if="data" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5">
@@ -108,6 +118,7 @@ const skillText = computed(() => {
       <div>
         <h3 class="text-white font-bold text-base">{{ $t('kalman.title') }}</h3>
         <p class="text-[#aaa] text-xs font-mono">{{ symbol }} · {{ $t('kalman.subtitle') }}</p>
+        <p class="mt-1 max-w-prose text-[#ccc] text-xs" data-testid="kalman-plain">{{ $t('kalman.plain') }}</p>
       </div>
       <div class="flex items-center gap-4 text-xs">
         <div class="text-center">
@@ -136,6 +147,8 @@ const skillText = computed(() => {
     />
 
     <p class="mt-3 text-[11px] text-[#aaa]">{{ skillText }}</p>
-    <p class="mt-1 text-[10px] text-[#666]">{{ $t('kalman.disclaimer') }}</p>
+    <p class="mt-1 text-[10px] text-[#999]">{{ $t('kalman.disclaimer') }}</p>
+    <NuxtLink to="/terminal/pipeline" class="mt-3 inline-block text-xs text-[#2979ff] hover:text-white hover:underline" data-testid="kalman-open-pipeline">{{ $t('kalman.openPipeline') }}</NuxtLink>
+    <HelpHint topic="kalman" />
   </div>
 </template>
