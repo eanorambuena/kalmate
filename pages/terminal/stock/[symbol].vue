@@ -234,17 +234,17 @@ const fundamentalMetrics = computed(() => {
           {{ $t(`stock.ranges.${r}.short`) }}<span class="sr-only"> ({{ $t(`stock.ranges.${r}.long`) }})</span>
         </button>
       </div>
-      <div v-if="historyState === 'failed'" role="alert" class="h-[400px] flex flex-col items-center justify-center gap-2 text-[#ccc] text-sm" data-testid="stock-history-error">
+      <div v-if="historyState === 'failed'" role="alert" class="h-[364px] sm:h-[434px] flex flex-col items-center justify-center gap-2 text-[#ccc] text-sm" data-testid="stock-history-error">
         {{ $t('stock.historyFailed') }}
         <button type="button" class="underline text-[#2979ff] hover:text-white text-xs" @click="fetchHistory()">{{ $t('common.retry') }}</button>
       </div>
       <div v-else-if="history.length > 0" :aria-busy="historyState === 'loading'">
-        <ClientOnly><StockChart :data="history" /></ClientOnly>
+        <ClientOnly><StockChart :data="history" :currency="quote?.currency ?? null" /><template #fallback><div class="h-[364px] sm:h-[434px]" /></template></ClientOnly>
       </div>
-      <div v-else-if="historyState === 'loading'" role="status" class="h-[400px] flex items-center justify-center text-[#ccc] text-sm animate-pulse-slow">
+      <div v-else-if="historyState === 'loading'" role="status" class="h-[364px] sm:h-[434px] flex items-center justify-center text-[#ccc] text-sm animate-pulse-slow">
         {{ $t('common.loading') }}
       </div>
-      <div v-else class="h-[400px] flex items-center justify-center text-[#ccc] text-sm">
+      <div v-else class="h-[364px] sm:h-[434px] flex items-center justify-center text-[#ccc] text-sm">
         {{ $t('stock.noChart') }}
       </div>
     </section>

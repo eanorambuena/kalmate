@@ -10,5 +10,16 @@ export default {
   "open": "A",
   "high": "Máx",
   "low": "Mín",
-  "close": "C"
+  "close": "C",
+  "volume": "Volumen",
+  "change": "Var",
+  "zoomIn": "Acercar",
+  "zoomOut": "Alejar",
+  "reset": "Restablecer",
+  "resetTitle": "Restablecer el zoom y mostrar todos los datos",
+  "keyHint": "Enfoca el gráfico y usa las flechas para recorrer los puntos; Inicio y Fin saltan al primero y al último.",
+  "summary": "Del {from} al {to}: primero {first}, último {last}, máximo {high}, mínimo {low}, variación {change} ({pct}).",
+  "empty": "No hay datos para graficar.",
+  "toggle": "Mostrar u ocultar {label}",
+  "seriesLegend": "Series del gráfico"
 }

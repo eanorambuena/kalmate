@@ -20,7 +20,7 @@
             @click="emit('close')"
           >×</button>
         </div>
-        <PipelineChart :lines="lines" :candles="candles" height="calc(85vh - 100px)" :initial-horizon="initialHorizon" :aria-label="title" />
+        <PipelineChart :lines="lines" :candles="candles" height="calc(85vh - 100px)" :initial-horizon="initialHorizon" :aria-label="title" size="full" />
       </div>
     </div>
   </Teleport>

@@ -10,5 +10,16 @@ export default {
   "open": "O",
   "high": "H",
   "low": "L",
-  "close": "C"
+  "close": "C",
+  "volume": "Vol",
+  "change": "Chg",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "reset": "Reset",
+  "resetTitle": "Reset zoom and fit all data on screen",
+  "keyHint": "Focus the chart and use the arrow keys to step through the points; Home and End jump to the first and last.",
+  "summary": "From {from} to {to}: first {first}, last {last}, high {high}, low {low}, change {change} ({pct}).",
+  "empty": "No data to chart.",
+  "toggle": "Show or hide {label}",
+  "seriesLegend": "Chart series"
 }

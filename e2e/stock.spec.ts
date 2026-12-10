@@ -1,4 +1,5 @@
 import { test, expect, open } from './support/fixtures'
+import { mockApi } from './support/mock'
 
 test('stock.quote-chart: quote details and the candlestick chart render', async ({ page }) => {
   await open(page, '/terminal/stock/AAPL')
@@ -86,4 +87,65 @@ test('stock.kalman-short-history: a 422 from the Kalman API shows the not-enough
   }))
   await open(page, '/terminal/stock/AAPL')
   await expect(page.getByRole('alert').filter({ hasText: 'Kalman Analysis' })).toContainText('Not enough historical data')
+})
+
+test('stock.chart-legend: the chart legend, text summary and keyboard stepping show values in the quote currency', async ({ page }) => {
+  await open(page, '/terminal/stock/SQM-B.SN')
+  const legend = page.getByTestId('stock-chart-legend')
+  // At rest the legend describes the latest bar, in CLP without decimals, with its change vs the previous close.
+  await expect(legend).toContainText(/C\s*CLP \d{3}(?![\d.,])/)
+  await expect(legend).toContainText('Vol')
+  await expect(page.getByTestId('stock-chart-change')).toContainText(/[▲▼■] [+-]?CLP \d+ \([+-]?\d+\.\d{2}%\)/)
+  await expect(page.getByTestId('stock-chart-summary')).toContainText(/^From .+ to .+: first CLP \d+, last CLP \d+, high CLP \d+, low CLP \d+, change/)
+  const canvas = page.getByTestId('stock-chart-canvas')
+  await expect(canvas).toHaveAttribute('aria-roledescription', 'chart')
+  await canvas.focus()
+  await page.keyboard.press('Home')
+  const live = page.getByTestId('stock-chart-live')
+  await expect(live).toContainText(/^[A-Z][a-z]{2} \d+, \d{4}: O CLP \d+, H CLP \d+/)
+  const first = await live.innerText()
+  await page.keyboard.press('ArrowRight')
+  await expect(live).not.toHaveText(first)
+  await expect(live).toContainText('Chg')
+  await page.getByRole('button', { name: 'Zoom in' }).click()
+  await page.getByTestId('stock-chart-reset').click()
+  await expect(canvas.locator('canvas').first()).toBeVisible()
+})
+
+test('stock.chart-touch: on a phone a vertical swipe over the charts scrolls the page instead of the chart', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: true, locale: 'en-US', timezoneId: 'UTC' })
+  const page = await ctx.newPage()
+  await mockApi(page)
+  await open(page, '/terminal/stock/AAPL')
+  const cdp = await ctx.newCDPSession(page)
+  async function swipeUp(testId: string) {
+    const el = page.getByTestId(testId)
+    await el.scrollIntoViewIfNeeded()
+    const b = (await el.boundingBox())!
+    const x = b.x + b.width / 2
+    const y = b.y + b.height / 2
+    const before = await page.evaluate(() => window.scrollY)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 15 }] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 50)
+  }
+  await swipeUp('stock-chart-canvas')
+  await swipeUp('pipeline-chart')
+  // Charts are shorter on phones so the page around them stays reachable.
+  expect((await page.getByTestId('stock-chart-canvas').boundingBox())!.height).toBeLessThanOrEqual(300)
+  await ctx.close()
+})
+
+test('stock.kalman-legend: the Kalman chart legend toggles each series and states the range in words', async ({ page }) => {
+  await open(page, '/terminal/stock/SQM-B.SN')
+  const toggle = page.getByTestId('chart-toggle-forecast')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('chart-summary')).toContainText(/first CLP \d+, last CLP \d+/)
+  await page.getByTestId('chart-reset').click()
+  await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })

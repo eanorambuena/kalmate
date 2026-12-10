@@ -113,7 +113,7 @@ const skillText = computed(() => {
     <button type="button" class="ml-2 underline text-[#2979ff] hover:text-white" @click="refresh()">{{ $t('common.retry') }}</button>
   </div>
 
-  <div v-else-if="data" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5">
+  <div v-else-if="data" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-3 sm:p-5">
     <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
       <div>
         <h3 class="text-white font-bold text-base">{{ $t('kalman.title') }}</h3>
@@ -141,7 +141,9 @@ const skillText = computed(() => {
     <PipelineChart
       v-if="lines.length"
       :lines="lines"
-      height="280px"
+      height="clamp(240px, 60vw, 320px)"
+      size="page"
+      :currency="data.currency ?? null"
       initial-horizon="6M"
       :aria-label="$t('kalman.chartAria', { symbol })"
     />

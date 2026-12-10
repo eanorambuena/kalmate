@@ -68,6 +68,9 @@ English UI text, because the suite runs in English.
 | `help.mobile` | `e2e/help.spec.ts` | an opened hint fits a 375px screen without horizontal scroll |
 | `help.blog-link` | `e2e/help.spec.ts` | a hint with a matching guide links to that blog post |
 | `stock.currency` | `e2e/stock.spec.ts` | a Santiago listing shows its price in CLP |
+| `stock.chart-legend` | `e2e/stock.spec.ts` | the chart legend, text summary and keyboard stepping show values in the quote currency |
+| `stock.chart-touch` | `e2e/stock.spec.ts` | on a phone a vertical swipe over the charts scrolls the page instead of the chart |
+| `stock.kalman-legend` | `e2e/stock.spec.ts` | the Kalman chart legend toggles each series and states the range in words |
 
 ### Search
 

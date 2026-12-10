@@ -89,6 +89,7 @@ export function kalmanFor(symbol: string) {
   const last = prices[prices.length - 1]!
   const predicted = Array.from({ length: 15 }, (_, i) => round2(last + i * 0.2))
   return {
+    currency: /\.SN$/.test(symbol) ? 'CLP' : 'USD',
     symbol,
     timestamps,
     prices,
