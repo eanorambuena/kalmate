@@ -94,7 +94,7 @@ export function kalmanFor(symbol: string) {
     timestamps,
     prices,
     smoothed,
-    deviationPct: 1.25,
+    deviationPct: 0.0125,
     position: 'above',
     predicted,
     lower: predicted.map(p => p - 3),
