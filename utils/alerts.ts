@@ -7,7 +7,7 @@ const QUOTE_CONCURRENCY = 8
 
 /**
  * Checks only this account's untriggered alerts. `userId` must come from the server-side session.
- * Each distinct symbol is quoted once (a few at a time) and the list is written back once.
+ * Each distinct symbol is quoted once (a few at a time) and the latest list is re-read before writing so concurrent edits survive.
  */
 export async function checkAlerts(userId: string, env?: KvEnv) {
   const all = await getAlerts(userId, env)
@@ -31,11 +31,23 @@ export async function checkAlerts(userId: string, env?: KvEnv) {
     const currentPrice = prices.get(alert.symbol)
     if (currentPrice === undefined) continue
     const triggered = alert.type === 'above' ? currentPrice >= alert.targetPrice : currentPrice <= alert.targetPrice
-    alert.triggered = triggered
-    alert.lastChecked = now
-    results.push({ alert, currentPrice, triggered })
+    results.push({ alert: { ...alert, triggered, lastChecked: now }, currentPrice, triggered })
   }
 
-  if (results.length) await saveAlerts(userId, all, env)
+  if (results.length) {
+    // Re-read so edits made while quotes were loading (delete, re-arm, add) are not overwritten;
+    // only the checked alerts that still exist and are still pending get their new state.
+    const checked = new Map(results.map(r => [r.alert.id, r.alert]))
+    const latest = await getAlerts(userId, env)
+    let changed = false
+    for (const a of latest) {
+      const c = checked.get(a.id)
+      if (!c || a.triggered) continue
+      a.triggered = c.triggered
+      a.lastChecked = c.lastChecked
+      changed = true
+    }
+    if (changed) await saveAlerts(userId, latest, env)
+  }
   return results
 }

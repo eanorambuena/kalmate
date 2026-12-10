@@ -96,6 +96,23 @@ describe('checkAlerts', () => {
     assert.equal(saved.find(a => a.id === 't')!.lastChecked, 'old')
     assert.ok(await kv.get(alertsKey('u')))
   })
+
+  it('keeps edits made while quotes were loading', async () => {
+    const env = { KALMATE_KV: memoryKv() }
+    await saveAlerts('u', [alert('gone', 'AAPL'), alert('kept', 'AAPL')], env)
+    globalThis.fetch = (async () => {
+      // The user deletes one alert and adds another while the quote is in flight.
+      await saveAlerts('u', [alert('kept', 'AAPL'), alert('new', 'MSFT')], env)
+      return new Response(JSON.stringify(chart({ regularMarketPrice: 150 })), { status: 200 })
+    }) as typeof fetch
+
+    await checkAlerts('u', env)
+
+    const saved = await getAlerts('u', env)
+    assert.deepEqual(saved.map(a => a.id), ['kept', 'new'])
+    assert.equal(saved.find(a => a.id === 'kept')!.triggered, true)
+    assert.equal(saved.find(a => a.id === 'new')!.triggered, false)
+  })
 })
 
 describe('pipelineQueryFromRaw', () => {
