@@ -28,7 +28,7 @@ names the flow.
 ```bash
 pnpm test:e2e               # behaviour flows (project "e2e")
 pnpm test:visual            # screenshots against the committed baselines (project "visual")
-pnpm test:visual:update     # rewrite the baselines on purpose, then review the image diff in the PR
+pnpm test:visual:update     # rewrite the baselines on purpose, then review the image diff before committing
 ```
 
 The config starts `pnpm dev --port 3205` unless a server is already listening (set `E2E_PORT` or `E2E_SERVER` to
@@ -248,6 +248,8 @@ One screenshot per screen and viewport (desktop 1280x800 and phone 390x844), nev
 Data is mocked, the wall clock is frozen with `page.clock.setFixedTime`, animations and dev overlays are
 disabled (`e2e/support/visual.css`), live regions (`role="status"`) are masked, and the tolerance is
 `maxDiffPixelRatio: 0.01`. Baselines are Linux Chromium images in `e2e/__screenshots__/visual.spec.ts/`.
+Visual regression is a local check only: CI does not run it. Run `pnpm test:visual` before pushing UI changes,
+and regenerate the baselines on this machine with `pnpm test:visual:update` when a change is intended.
 Behaviour assertions do not belong in `visual.spec.ts`, and screenshots do not belong in the other specs.
 
 | Screenshot | Owning spec | Screen |

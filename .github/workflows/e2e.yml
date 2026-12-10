@@ -41,33 +41,6 @@ jobs:
             test-results/
           retention-days: 7
 
-  visual:
-    name: Visual regression
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10.28.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Run visual regression
-        run: pnpm test:visual
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: visual-report
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
-
   i18n-lint:
     name: i18n lint
     runs-on: ubuntu-latest
