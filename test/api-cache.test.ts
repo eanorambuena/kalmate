@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { cachedFetch } from '../utils/apiCache.ts'
+import { d1Store } from '../utils/providers/store.ts'
+import { cached } from '../utils/providers/cache.ts'
 import { reduceCompanyFacts, snapshotAt, type CompanyFacts } from '../utils/fundamentals.ts'
 
 function fakeDb(initial: Record<string, { payload: string; expires_at: number }> = {}) {
@@ -23,34 +24,34 @@ function fakeDb(initial: Record<string, { payload: string; expires_at: number }>
   return { db: db as any, rows }
 }
 
-describe('cachedFetch', () => {
+describe('cached over D1', () => {
   it('serves a fresh row without calling upstream', async () => {
     const { db } = fakeDb({ k: { payload: '{"a":1}', expires_at: Date.now() + 60_000 } })
     let called = false
-    const v = await cachedFetch(db, 'k', { source: 's', ttlMs: 1000 }, async () => { called = true; return { a: 2 } })
+    const v = await cached(d1Store(db), 'k', { source: 's', ttlMs: 1000 }, async () => { called = true; return { a: 2 } })
     assert.deepEqual(v, { a: 1 })
     assert.equal(called, false)
   })
 
   it('fetches and stores on a miss', async () => {
     const { db, rows } = fakeDb()
-    const v = await cachedFetch(db, 'k', { source: 's', ttlMs: 1000 }, async () => ({ a: 2 }))
+    const v = await cached(d1Store(db), 'k', { source: 's', ttlMs: 1000 }, async () => ({ a: 2 }))
     assert.deepEqual(v, { a: 2 })
     assert.equal(JSON.parse(rows.k.payload).a, 2)
   })
 
   it('serves a stale row when upstream fails', async () => {
     const { db } = fakeDb({ k: { payload: '{"a":1}', expires_at: 0 } })
-    const v = await cachedFetch(db, 'k', { source: 's', ttlMs: 1000 }, async () => { throw new Error('down') })
+    const v = await cached(d1Store(db), 'k', { source: 's', ttlMs: 1000 }, async () => { throw new Error('down') })
     assert.deepEqual(v, { a: 1 })
   })
 
   it('rethrows when there is neither cache nor upstream', async () => {
-    await assert.rejects(cachedFetch(null, 'k', { source: 's', ttlMs: 1000 }, async () => { throw new Error('down') }))
+    await assert.rejects(cached(d1Store(null), 'k', { source: 's', ttlMs: 1000 }, async () => { throw new Error('down') }))
   })
 
   it('works without a database', async () => {
-    assert.deepEqual(await cachedFetch(null, 'k', { source: 's', ttlMs: 1 }, async () => ({ ok: true })), { ok: true })
+    assert.deepEqual(await cached(d1Store(null), 'k', { source: 's', ttlMs: 1 }, async () => ({ ok: true })), { ok: true })
   })
 })
 

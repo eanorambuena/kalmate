@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { summarize, changeVsPrevious, stepIndex, indexAtOrBefore, chartHeightFor } from '../utils/chart-summary.ts'
+import { summarize, changeVsPrevious, stepIndex, indexAtOrBefore } from '../utils/chart-summary.ts'
 
 describe('summarize', () => {
   it('returns null for an empty series', () => {
@@ -46,12 +46,5 @@ describe('indexAtOrBefore', () => {
     assert.equal(indexAtOrBefore(d, 25), 1)
     assert.equal(indexAtOrBefore(d, 5), -1)
     assert.equal(indexAtOrBefore(d, 30), 2)
-  })
-})
-
-describe('chartHeightFor', () => {
-  it('is shorter on phones', () => {
-    assert.equal(chartHeightFor(375, 280, 400), 280)
-    assert.equal(chartHeightFor(1280, 280, 400), 400)
   })
 })

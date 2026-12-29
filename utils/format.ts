@@ -32,12 +32,6 @@ export function fmtFixed(v: number | null | undefined, code: string | undefined,
   return fmtNumber(v, code, digits, digits)
 }
 
-/** USD market cap in billions, e.g. "$1.25B" (en) / "US$1,25B" (es). */
-export function fmtBillions(v: number | null | undefined, code: string | undefined, digits = 2): string {
-  if (!isNum(v)) return NONE
-  return currencySymbol('USD', code) + fmtFixed(v / 1e9, code, digits) + 'B'
-}
-
 /**
  * Currency prefix for display. In Spanish, USD is written "US$" so it is not mistaken for CLP's bare "$".
  * CLP and English USD keep "$".

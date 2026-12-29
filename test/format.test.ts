@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { intlLocale, fmtNumber, fmtFixed, fmtBillions, fmtDate, currencySymbol, fmtCurrencyCode, fmtSigned } from '../utils/format.ts'
+import { intlLocale, fmtNumber, fmtFixed, fmtDate, currencySymbol, fmtCurrencyCode, fmtSigned } from '../utils/format.ts'
 
 test('currencySymbol: USD is "US$" in Spanish, CLP and English keep "$"', () => {
   assert.equal(currencySymbol('USD', 'es'), 'US$')
@@ -38,12 +38,6 @@ test('fmtFixed: always the same number of decimals', () => {
   assert.equal(fmtFixed(5, 'es'), '5,00')
   assert.equal(fmtFixed(1.23456, 'es', 3), '1,235')
   assert.equal(fmtFixed(null, 'en'), '—')
-})
-
-test('fmtBillions: dollars in billions with locale decimals', () => {
-  assert.equal(fmtBillions(1.25e9, 'en'), '$1.25B')
-  assert.equal(fmtBillions(1.25e9, 'es'), 'US$1,25B')
-  assert.equal(fmtBillions(undefined, 'en'), '—')
 })
 
 test('fmtDate: month names follow the language', () => {

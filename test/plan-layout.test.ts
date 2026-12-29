@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { layoutPlan, lockedTypes, LAYOUT_COLUMN_GAP } from '../utils/pipeline/layout.ts'
+import { layoutPlan, LAYOUT_COLUMN_GAP } from '../utils/pipeline/layout.ts'
 
 const overlaps = (a: any, b: any, h: number) => a.x === b.x && Math.abs(a.y - b.y) < h
 
@@ -22,8 +22,4 @@ test('layoutPlan stacks nodes in a column without overlap', () => {
 test('layoutPlan terminates on cycles and ignores bad edges', () => {
   const p = layoutPlan(2, [{ source: 0, target: 1 }, { source: 1, target: 0 }, { source: 5, target: 0 }], () => 100)
   assert.equal(p.length, 2)
-})
-
-test('lockedTypes lists Pro types once', () => {
-  assert.deepEqual(lockedTypes(['quote', 'sma', 'sma', 'rsi'], t => t !== 'quote'), ['sma', 'rsi'])
 })

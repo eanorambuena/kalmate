@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { snapshotAt, snapshotSeries, quarterEnds, type CompanyFacts } from '../utils/fundamentals.ts'
+import { snapshotAt, quarterEnds, type CompanyFacts } from '../utils/fundamentals.ts'
 
 // Synthetic company facts shaped like SEC companyfacts JSON.
 const q = (start: string, end: string, val: number, filed: string) => ({ start, end, val, form: '10-Q', filed })
@@ -161,11 +161,6 @@ describe('stock splits', () => {
   it('leaves net income and cash flows unadjusted', () => {
     const ni = NI([annual('2019-01-01', '2019-12-31', 800, '2020-02-01')])
     assert.equal(snapshotAt(ni, '2020-09-15', split4).netIncome, 800)
-  })
-
-  it('snapshotSeries passes the splits through', () => {
-    const s = snapshotSeries(eps, ['2020-09-15'], split4)[0]!
-    assert.equal(s.eps, 2)
   })
 })
 

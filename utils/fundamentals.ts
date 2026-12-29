@@ -176,11 +176,6 @@ export function snapshotAt(cf: CompanyFacts, asOf: string, splits: StockSplit[] 
   }
 }
 
-/** Snapshot at each date in `dates`, for a backtest over filing history. */
-export function snapshotSeries(cf: CompanyFacts, dates: string[], splits: StockSplit[] = []): FundamentalsSnapshot[] {
-  return dates.map(d => snapshotAt(cf, d, splits))
-}
-
 const QUARTER_END_MD = ['12-31', '09-30', '06-30', '03-31'] as const
 
 /** The last `count` calendar quarter-ends strictly before `today` (YYYY-MM-DD), oldest first. */

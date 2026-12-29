@@ -79,8 +79,3 @@ export function indexAtOrBefore(data: { time: number }[], time: number): number 
   }
   return found
 }
-
-/** Chart height in px for a viewport width: shorter on phones so the page stays scrollable around it. */
-export function chartHeightFor(width: number, phone: number, desktop: number): number {
-  return width < 640 ? phone : desktop
-}

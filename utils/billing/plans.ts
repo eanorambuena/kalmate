@@ -45,12 +45,6 @@ export function limitsFor(plan: PlanId): PlanLimits {
   return PLAN_LIMITS[plan] ?? PLAN_LIMITS[DEFAULT_PLAN]
 }
 
-/** Whether a plan may add one more pipeline to a saved list that already holds `count`. */
-export function canSaveAnother(plan: PlanId, count: number): boolean {
-  const max = limitsFor(plan).savedPipelines
-  return max === null || count < max
-}
-
 export function isPlanId(x: unknown): x is PlanId {
   return typeof x === 'string' && (PLAN_IDS as readonly string[]).includes(x)
 }

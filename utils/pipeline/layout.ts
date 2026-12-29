@@ -34,8 +34,3 @@ export function layoutPlan(
     return { x: origin.x + d * LAYOUT_COLUMN_GAP, y }
   })
 }
-
-/** Node types in a plan that need Pro, in order of first appearance. */
-export function lockedTypes(types: string[], isProType: (type: string) => boolean): string[] {
-  return [...new Set(types.filter(isProType))]
-}

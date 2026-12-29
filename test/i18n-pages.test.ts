@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
-import { fmtNumber, fmtFixed, fmtBillions, intlLocale } from '../utils/format.ts'
+import { fmtNumber, fmtFixed, intlLocale } from '../utils/format.ts'
 import { formatValue } from '../utils/pipeline/values.ts'
 
 const PAGES = [
@@ -38,7 +38,6 @@ test('number formats follow the language', () => {
   assert.equal(fmtNumber(1234567.5, 'en', 2), '1,234,567.50')
   assert.equal(fmtNumber(1234567.5, 'es', 2), '1.234.567,50')
   assert.equal(fmtFixed(3.14159, 'es', 2), '3,14')
-  assert.equal(fmtBillions(2_500_000_000, 'es', 1), 'US$2,5B')
 })
 
 test('formatValue keeps en-US by default (stored text) and localizes only when asked', () => {
@@ -50,7 +49,6 @@ test('number helpers return a dash for missing or non-finite values', () => {
   for (const bad of [null, undefined, NaN, Infinity, -Infinity]) {
     assert.equal(fmtNumber(bad, 'en', 2), '—')
     assert.equal(fmtFixed(bad, 'es', 2), '—')
-    assert.equal(fmtBillions(bad, 'es', 1), '—')
   }
   assert.equal(fmtFixed(0, 'en', 2), '0.00')
 })

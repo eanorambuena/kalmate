@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { memoryKv } from '../utils/auth/kv.ts'
 import { aiQuotaKey, consumeAiQuota, secondsUntilUtcMidnight, utcDay } from '../utils/billing/aiQuota.ts'
-import { PLAN_LIMITS, canSaveAnother, limitsFor } from '../utils/billing/plans.ts'
+import { PLAN_LIMITS, limitsFor } from '../utils/billing/plans.ts'
 import { pipelineErrorStatus } from '../server/utils/pipelineStatus.ts'
 import { ENGINE_ERRORS } from '../utils/pipeline/errors.ts'
 import en from '../i18n/locales/en/engine.ts'
@@ -18,12 +18,6 @@ describe('plan limits', () => {
     assert.deepEqual(PLAN_LIMITS.free, { aiPerDay: 5, savedPipelines: 3 })
     assert.deepEqual(PLAN_LIMITS.pro, { aiPerDay: 100, savedPipelines: null })
     assert.equal(limitsFor('nope' as any), PLAN_LIMITS.free)
-  })
-
-  it('canSaveAnother caps Free at 3 and never caps Pro', () => {
-    assert.equal(canSaveAnother('free', 2), true)
-    assert.equal(canSaveAnother('free', 3), false)
-    assert.equal(canSaveAnother('pro', 10_000), true)
   })
 })
 
