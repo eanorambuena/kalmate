@@ -237,6 +237,7 @@ describe('screener data bounds and caching', () => {
     const queries: string[] = []
     const svc = createServices({ upstream: {
       search: (async (q: string) => { queries.push(q); return [{ symbol: 'NRMA', quoteType: 'EQUITY' }] }) as any,
+      quote: (async (symbol: string) => quote(symbol)) as any,
       quotes: (async (symbols: string[]) => symbols.map(s => quote(s))) as any,
     } })
     await svc.screenerResult({ q: '  Normal Case Query ' })
