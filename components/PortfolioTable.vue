@@ -2,6 +2,7 @@
 const { t, locale } = useI18n()
 import type { PortfolioHolding, QuoteData } from '../utils/types'
 import { fmtNumber } from '~/utils/format'
+import { portfolioTotals } from '~/utils/portfolio'
 import { useToast } from '../composables/useToast'
 import { useCurrency } from '~/composables/useCurrency'
 
@@ -75,26 +76,7 @@ function currencyOf(symbol: string): string | null {
   return quotes.value[symbol]?.currency ?? null
 }
 
-/**
- * Portfolio totals, one per quote currency. Kalmate does not convert between currencies, so adding
- * CLP and USD positions into one figure would be meaningless.
- */
-const summaries = computed(() => {
-  const groups = new Map<string, { currency: string | null; totalValue: number; totalCost: number }>()
-  for (const h of holdings.value) {
-    const q = quotes.value[h.symbol]
-    if (!q) continue
-    const currency = q.currency ?? null
-    const key = currency ?? ''
-    const g = groups.get(key) ?? { currency, totalValue: 0, totalCost: 0 }
-    g.totalValue += h.shares * q.regularMarketPrice
-    g.totalCost += h.shares * h.avgPrice
-    groups.set(key, g)
-  }
-  return [...groups.values()]
-    .filter(g => g.totalCost > 0)
-    .map(g => ({ ...g, pnl: g.totalValue - g.totalCost, pnlPercent: ((g.totalValue - g.totalCost) / g.totalCost) * 100 }))
-})
+const summaries = computed(() => portfolioTotals(holdings.value, quotes.value))
 
 const deletingId = ref<string | null>(null)
 

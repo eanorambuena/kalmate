@@ -1,5 +1,3 @@
-import { intlLocale } from './format.ts'
-
 export interface HoldingLike { symbol: string; shares: number; avgPrice: number }
 export interface QuoteLike { regularMarketPrice?: number | null; currency?: string | null }
 
@@ -14,7 +12,7 @@ export interface CurrencyTotal {
 }
 
 /**
- * Portfolio totals grouped by quote currency. Amounts in different currencies are
+ * Portfolio totals grouped by quote currency, in the order the holdings introduce them. Amounts in different currencies are
  * never added together: without an FX conversion a USD and a CLP total cannot be summed.
  * The average price is taken to be in the quote's currency.
  */
@@ -32,23 +30,9 @@ export function portfolioTotals(holdings: HoldingLike[], quotes: Record<string, 
   }
   const out: CurrencyTotal[] = []
   for (const [currency, g] of groups) {
-    if (g.totalCost === 0) continue
+    if (g.totalCost <= 0) continue
     const pnl = g.totalValue - g.totalCost
     out.push({ currency, ...g, pnl, pnlPercent: (pnl / g.totalCost) * 100 })
   }
-  return out.sort((x, y) => (x.currency ?? '~').localeCompare(y.currency ?? '~'))
-}
-
-/** Formats an amount in the quote's own currency (CLP has no decimals). */
-export function fmtMoney(v: number, currency: string, code?: string, signed = false): string {
-  const digits = currency === 'CLP' ? 0 : 2
-  try {
-    return v.toLocaleString(intlLocale(code), {
-      style: 'currency', currency, currencyDisplay: 'code',
-      minimumFractionDigits: digits, maximumFractionDigits: digits,
-      signDisplay: signed ? 'exceptZero' : 'auto',
-    })
-  } catch {
-    return (signed && v > 0 ? '+' : '') + v.toFixed(digits) + ' ' + currency
-  }
+  return out
 }

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { portfolioTotals, fmtMoney } from '../utils/portfolio.ts'
+import { portfolioTotals } from '../utils/portfolio.ts'
 
 describe('portfolioTotals', () => {
   const holdings = [
@@ -17,7 +17,7 @@ describe('portfolioTotals', () => {
 
   it('never adds USD and CLP amounts together', () => {
     const t = portfolioTotals(holdings, quotes)
-    assert.deepEqual(t.map(g => g.currency), ['CLP', 'USD'])
+    assert.deepEqual(t.map(g => g.currency), ['USD', 'CLP'])
     const usd = t.find(g => g.currency === 'USD')!
     assert.equal(usd.totalValue, 2600)
     assert.equal(usd.totalCost, 2300)
@@ -30,13 +30,5 @@ describe('portfolioTotals', () => {
 
   it('skips holdings without a quote', () => {
     assert.deepEqual(portfolioTotals([{ symbol: 'X', shares: 1, avgPrice: 1 }], {}), [])
-  })
-})
-
-describe('fmtMoney', () => {
-  it('uses no decimals for CLP and two for USD', () => {
-    assert.equal(fmtMoney(1234.56, 'CLP', 'en').replace(/\s/g, ' '), 'CLP 1,235')
-    assert.equal(fmtMoney(1234.5, 'USD', 'en').replace(/\s/g, ' '), 'USD 1,234.50')
-    assert.match(fmtMoney(5, 'USD', 'en', true), /^\+/)
   })
 })
