@@ -3,6 +3,7 @@ import type { QuoteData, HistoryData } from '~/utils/types'
 import KalmanAnalysis from '../../../components/KalmanAnalysis.vue'
 import { useCurrency } from '~/composables/useCurrency'
 import { isValidSymbol } from '~/utils/symbolPattern'
+import { DOLLAR_SYMBOLS } from '~/utils/dollar'
 import { fmtNumber, fmtFixed, fmtDate, fmtCompactAmount, currencySymbol } from '~/utils/format'
 const { formatPrice, formatChange } = useCurrency()
 const { locale, t } = useI18n()
@@ -213,6 +214,7 @@ const fundamentalMetrics = computed(() => {
 
     <div class="relative -mt-6 rounded-t-[1.75rem] bg-panel px-5 pb-12 pt-6 xl:px-12 xl:pb-16 xl:pt-8">
       <div class="mx-auto max-w-[84rem]">
+        <ClientOnly><DollarCard v-if="quote && DOLLAR_SYMBOLS.includes(symbol.toUpperCase())" :key="symbol" :symbol="symbol.toUpperCase()" :price="quote.regularMarketPrice" /></ClientOnly>
         <section :aria-label="$t('stock.chartSection')">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-xl font-extrabold text-ink">{{ $t('stock.candles') }}</h2>

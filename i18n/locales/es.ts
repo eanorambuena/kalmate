@@ -35,6 +35,7 @@ import account from './es/account.ts'
 import billing from './es/billing.ts'
 import help from './es/help.ts'
 import tremor from './es/tremor.ts'
+import dollar from './es/dollar.ts'
 
 export default {
   common,
@@ -73,4 +74,5 @@ export default {
   billing,
   help,
   tremor,
+  dollar,
 }
