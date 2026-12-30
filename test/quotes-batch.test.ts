@@ -31,3 +31,12 @@ test('getQuotes retries once and throws when every quote fails', async () => {
     assert.equal(calls, 4)
   } finally { globalThis.fetch = real }
 })
+
+test('a quote keeps the requested symbol when Yahoo answers with an alias', async () => {
+  const real = globalThis.fetch
+  globalThis.fetch = (async () => new Response(JSON.stringify(chart('EUR=X')))) as any
+  try {
+    const [quote] = await getQuotes(['USDEUR=X'])
+    assert.equal(quote!.symbol, 'USDEUR=X')
+  } finally { globalThis.fetch = real }
+})

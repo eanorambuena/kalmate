@@ -51,7 +51,8 @@ export async function getQuote(symbol: string): Promise<QuoteData> {
   // Change is only meaningful against a real previous close; never invent 0 or -100%.
   const change = prev ? price - prev : undefined
   return {
-    symbol: meta.symbol,
+    // The caller matches rows by the symbol it asked for; Yahoo sometimes answers with an alias (USDEUR=X as EUR=X).
+    symbol: symbol.toUpperCase(),
     shortName: meta.shortName ?? meta.longName ?? meta.symbol,
     longName: meta.longName ?? meta.symbol,
     regularMarketPrice: price,
