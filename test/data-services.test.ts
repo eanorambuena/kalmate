@@ -49,6 +49,24 @@ describe('data services', () => {
   })
 })
 
+describe('closes', () => {
+  it('returns the daily closes of each symbol and leaves out the ones that fail', async () => {
+    const asked: string[] = []
+    const svc = createServices({ upstream: { history: (async (symbol: string, range: string, interval: string) => {
+      asked.push(`${symbol}:${range}:${interval}`)
+      if (symbol === 'BADX') throw new DataError(502, 'down')
+      return [{ close: 1 }, { close: 2 }]
+    }) as any } })
+    assert.deepEqual(await svc.closes(['CLSA', 'BADX', 'CLSA']), { CLSA: [1, 2] })
+    assert.deepEqual(asked, ['CLSA:3mo:1d', 'BADX:3mo:1d'])
+  })
+
+  it('fails when every symbol fails', async () => {
+    const svc = createServices({ upstream: { history: (async () => { throw new DataError(502, 'down') }) as any } })
+    await assert.rejects(svc.closes(['BADY']), (e: any) => e.status === 502)
+  })
+})
+
 describe('cached (store-agnostic)', () => {
   it('serves a stale entry when the fetcher fails', async () => {
     const store = memoryStore()

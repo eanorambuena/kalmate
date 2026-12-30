@@ -139,6 +139,10 @@ export async function mockApi(page: Page): Promise<MockApi> {
       if (symbols.some(s => api.failQuotes.has(s))) return json(route, { statusMessage: 'Not found' }, 404)
       return json(route, query.symbols ? symbols.map(quoteFor) : quoteFor(symbols[0]!))
     }
+    if (path === '/api/closes') {
+      const symbols = (query.symbols ?? '').split(',').filter(Boolean)
+      return json(route, Object.fromEntries(symbols.map(sym => [sym, historyFor(sym, '3mo').map(c => c.close)])))
+    }
     if (path === '/api/history') return json(route, historyFor(query.symbol ?? 'AAPL', query.range ?? '1mo', query.interval))
     // Pipelines run on the server. The mock runs the same server logic, with the fixture candles as market data.
     // The plan is the signed-in account's stored plan; signed out is Free.

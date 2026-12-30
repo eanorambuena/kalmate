@@ -44,6 +44,8 @@ export interface ScreenerResult {
 
 export interface Services {
   history(symbol: string, range: string, interval: string): Promise<any>
+  /** Daily closes of the last three months per symbol, oldest first. A symbol whose history fails is left out. */
+  closes(symbols: string[]): Promise<Record<string, number[]>>
   quotes(symbols: string[]): Promise<any>
   search(query: string): Promise<any>
   news(symbol?: string): Promise<any>
@@ -67,6 +69,10 @@ const defaultUpstream: Upstream = {
   splits: yahoo.getSplits,
   fetch: (...args) => globalThis.fetch(...args),
 }
+
+/** Histories fetched at once by `closes`, so Yahoo does not get a burst. */
+const CLOSES_BATCH = 6
+export const MAX_CLOSES_SYMBOLS = 12
 
 export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Upstream> } = {}): Services {
   const db = opts.db ?? null
@@ -171,6 +177,24 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
       const ttlMs = interval === '1d' ? 6 * 60 * MIN : 5 * MIN
       return cached(storeFor(ttlMs), `yahoo:history:${symbol}:${range}:${interval}`, { source: 'yahoo', ttlMs, maxBytes: 1_800_000 },
         () => up.history(symbol, range as any, interval as any))
+    },
+
+    async closes(symbols) {
+      const list = [...new Set(symbols)]
+      const out: Record<string, number[]> = {}
+      let failure: unknown
+      for (let i = 0; i < list.length; i += CLOSES_BATCH) {
+        await Promise.all(list.slice(i, i + CLOSES_BATCH).map(async (symbol) => {
+          try {
+            const bars: { close: number }[] = await self.history(symbol, '3mo', '1d')
+            out[symbol] = bars.map(b => b.close)
+          } catch (err) {
+            failure = err
+          }
+        }))
+      }
+      if (failure && Object.keys(out).length === 0) throw failure
+      return out
     },
 
     async quotes(symbols) {

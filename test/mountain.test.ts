@@ -26,6 +26,13 @@ describe('tremor', () => {
     assert.equal(tremorOf(zigzag(1))!.level, 'normal')
   })
 
+  it('uses the live move when the closes are older than the quote', () => {
+    const t = tremorOf(zigzag(0.1), -4)!
+    assert.equal(t.move, -4)
+    assert.equal(t.level, 'strong')
+    assert.equal(tremorOf(zigzag(0.1), null)!.level, 'quiet')
+  })
+
   it('has no answer without enough history or with a flat price', () => {
     assert.equal(tremorOf([100, 101, 102]), null)
     assert.equal(tremorOf(Array(40).fill(100)), null)

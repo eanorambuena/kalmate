@@ -5,6 +5,7 @@
 const PUBLIC_API_MAX_AGE: Record<string, number> = {
   '/api/quote': 15,
   '/api/history': 120,
+  '/api/closes': 900,
   '/api/search': 300,
   '/api/news': 120,
   '/api/kalman': 120,

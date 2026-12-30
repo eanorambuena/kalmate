@@ -39,13 +39,16 @@ export function tremorLevel(ratio: number): TremorLevel {
   return ratio < 2.5 ? 'moving' : 'strong'
 }
 
-/** The last session against the month before it, or null without enough history to compare. */
-export function tremorOf(closes: number[] | null | undefined): Tremor | null {
+/**
+ * The last session against the month before it, or null without enough history to compare.
+ * `today` is the live move in percent, for when the closes are older than the quote.
+ */
+export function tremorOf(closes: number[] | null | undefined, today?: number | null): Tremor | null {
   const moves = dailyMoves((closes ?? []).filter(isPrice))
   const before = moves.slice(0, -1).slice(-USUAL_DAYS)
   const usual = stdDev(before)
   if (before.length < MIN_USUAL_DAYS || !(usual > 0)) return null
-  const move = moves[moves.length - 1]!
+  const move = typeof today === 'number' && Number.isFinite(today) ? today : moves[moves.length - 1]!
   const ratio = Math.abs(move) / usual
   return { move, usual, ratio, level: tremorLevel(ratio) }
 }
