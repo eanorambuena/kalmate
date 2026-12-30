@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { useEngineError } from '../composables/useEngineError'
 import { safeRedirect } from '../composables/safeRedirect'
+import { sampleView } from '../utils/landingSample'
+import { Check } from '@lucide/vue'
 
 const { t } = useI18n()
 const route = useRoute()
 const { user, refresh, logout } = useAccount()
 const engineError = useEngineError()
 
+definePageMeta({ bleed: true })
 usePageSeo('login', { noindex: true })
+const view = sampleView('login', 63)
 
 const mode = ref<'login' | 'register'>(route.query.mode === 'register' ? 'register' : 'login')
 const username = ref('')
@@ -60,78 +64,45 @@ function toggleMode() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-sm px-1 py-6">
-    <h1 class="mb-4 text-lg font-bold text-ink" data-testid="account-heading">
-      {{ user ? $t('account.title') : mode === 'register' ? $t('account.registerHeading') : $t('account.loginHeading') }}
-    </h1>
+  <div class="grid min-h-[calc(100dvh-3.75rem)] xl:min-h-[calc(100dvh-4.5rem)] xl:grid-cols-[minmax(0,34rem)_1fr]">
+    <div class="px-5 pb-8 pt-3 sm:mx-auto sm:w-full sm:max-w-[30rem] xl:mx-0 xl:max-w-none xl:self-center xl:px-12 xl:py-12">
+      <h1 class="text-balance text-[1.875rem] font-extrabold leading-[1.1] tracking-[-0.025em] text-ink sm:text-4xl" data-testid="account-heading">
+        {{ user ? $t('account.title') : mode === 'register' ? $t('account.registerHeading') : $t('account.loginHeading') }}
+      </h1>
 
-    <div v-if="user" class="rounded-lg border border-line bg-panel p-5" data-testid="account-signed-in">
-      <p class="mb-4 text-sm text-soft">{{ $t('account.signedInAs', { name: user.username }) }}</p>
-      <div class="flex flex-wrap gap-2">
-        <NuxtLink to="/terminal/portfolio" class="rounded-md bg-primary px-3 py-2 text-sm font-bold text-onprimary hover:brightness-110">
-          {{ $t('nav.portfolio') }}
-        </NuxtLink>
-        <button type="button" class="rounded-md border border-line px-3 py-2 text-sm text-soft hover:text-ink" data-testid="account-signout" @click="signOut">
-          {{ $t('account.signOut') }}
-        </button>
+      <div v-if="user" data-testid="account-signed-in">
+        <p class="mt-2 text-lg text-soft">{{ $t('account.signedInAs', { name: user.username }) }}</p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <NuxtLink to="/terminal/portfolio" class="btn-primary">{{ $t('nav.portfolio') }}</NuxtLink>
+          <button type="button" class="btn-line" data-testid="account-signout" @click="signOut">{{ $t('account.signOut') }}</button>
+        </div>
       </div>
+
+      <form v-else novalidate @submit.prevent="submit">
+        <ul v-if="mode === 'register'" class="mt-3 space-y-1.5 text-base text-soft" data-testid="account-benefits">
+          <li v-for="k in ['free', 'noEmail', 'trial', 'sync']" :key="k" class="flex gap-2.5"><Check class="mt-0.5 h-5 w-5 flex-none text-up" :stroke-width="3" aria-hidden="true" />{{ $t(`account.benefits.${k}`) }}</li>
+        </ul>
+        <p v-else class="mt-2 text-base leading-relaxed text-soft">{{ $t('account.intro') }}</p>
+
+        <label for="account-username" class="mb-1 mt-5 block text-base font-semibold text-ink">{{ $t('account.username') }}</label>
+        <input id="account-username" v-model="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required aria-describedby="account-username-hint" class="field h-12 bg-panel">
+        <p id="account-username-hint" class="mt-1 text-sm text-mute">{{ $t('account.usernameHint') }}</p>
+
+        <label for="account-password" class="mb-1 mt-4 block text-base font-semibold text-ink">{{ $t('account.password') }}</label>
+        <input id="account-password" v-model="password" type="password" :autocomplete="mode === 'login' ? 'current-password' : 'new-password'" maxlength="128" required aria-describedby="account-password-hint" class="field h-12 bg-panel">
+        <p id="account-password-hint" class="mt-1 text-sm text-mute">{{ $t('account.passwordHint') }}</p>
+
+        <p v-if="error" role="alert" class="mt-3 text-base font-semibold text-down">{{ error }}</p>
+        <p v-if="notice" role="status" class="mt-3 text-base font-semibold text-up">{{ notice }}</p>
+
+        <button type="submit" :disabled="busy" class="btn-primary mt-5 w-full">{{ mode === 'login' ? $t('account.submitLogin') : $t('account.submitRegister') }}</button>
+        <button type="button" class="mt-1 min-h-[2.75rem] w-full text-base font-bold text-accent underline-offset-4 hover:underline" data-testid="account-mode" @click="toggleMode">{{ mode === 'login' ? $t('account.toRegister') : $t('account.toLogin') }}</button>
+        <p class="mt-2 text-sm text-mute">{{ $t('account.disclaimer') }}</p>
+      </form>
     </div>
-
-    <form v-else class="space-y-4 rounded-lg border border-line bg-panel p-5" @submit.prevent="submit" novalidate>
-      <ul v-if="mode === 'register'" class="space-y-1.5 text-xs text-soft" data-testid="account-benefits">
-        <li v-for="k in ['free', 'noEmail', 'trial', 'sync']" :key="k" class="flex gap-2">
-          <span class="text-up" aria-hidden="true">✓</span>{{ $t(`account.benefits.${k}`) }}
-        </li>
-      </ul>
-      <p v-else class="text-xs text-soft">{{ $t('account.intro') }}</p>
-
-      <div>
-        <label for="account-username" class="mb-1 block text-xs text-soft">{{ $t('account.username') }}</label>
-        <input
-          id="account-username"
-          v-model="username"
-          type="text"
-          autocomplete="username"
-          autocapitalize="none"
-          spellcheck="false"
-          maxlength="32"
-          required
-          :aria-describedby="'account-username-hint'"
-          class="w-full rounded-md border border-line bg-sky px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-        >
-        <p id="account-username-hint" class="mt-1 text-[11px] text-mute">{{ $t('account.usernameHint') }}</p>
-      </div>
-
-      <div>
-        <label for="account-password" class="mb-1 block text-xs text-soft">{{ $t('account.password') }}</label>
-        <input
-          id="account-password"
-          v-model="password"
-          type="password"
-          :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
-          maxlength="128"
-          required
-          :aria-describedby="'account-password-hint'"
-          class="w-full rounded-md border border-line bg-sky px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-        >
-        <p id="account-password-hint" class="mt-1 text-[11px] text-mute">{{ $t('account.passwordHint') }}</p>
-      </div>
-
-      <p v-if="error" role="alert" class="text-xs text-down">{{ error }}</p>
-      <p v-if="notice" role="status" class="text-xs text-accent">{{ notice }}</p>
-
-      <button
-        type="submit"
-        :disabled="busy"
-        class="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-onprimary hover:brightness-110 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-sky"
-      >
-        {{ mode === 'login' ? $t('account.submitLogin') : $t('account.submitRegister') }}
-      </button>
-
-      <button type="button" class="w-full text-center text-xs text-accent hover:underline" data-testid="account-mode" @click="toggleMode">
-        {{ mode === 'login' ? $t('account.toRegister') : $t('account.toLogin') }}
-      </button>
-      <p class="text-[11px] text-mute">{{ $t('account.disclaimer') }}</p>
-    </form>
+    <!-- The mountain fills whatever the form leaves: a strip on phones, the whole right side on wide screens. -->
+    <div class="paper flex min-h-[8rem] items-end overflow-hidden xl:rounded-tl-[2.5rem]">
+      <MountainChart class="h-full min-h-[8rem] w-full xl:h-[78%]" :prices="view.prices" :trend="view.trend" :ground="0.8" :top="0.06" :base="0.12" />
+    </div>
   </div>
 </template>
