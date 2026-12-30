@@ -1,35 +1,35 @@
 <template>
-  <div class="prose prose-invert max-w-none text-soft leading-relaxed space-y-4">
+  <div class="doc">
     <p class="text-lg">
-      A financial terminal aggregates real-time market data, analytics, and tools into a single interface. Professional terminals like Bloomberg Terminal cost <strong class="text-ink">over $24,000 per year</strong> per user.
+      A financial terminal aggregates real-time market data, analytics, and tools into a single interface. Professional terminals like Bloomberg Terminal cost <strong>over $24,000 per year</strong> per user.
     </p>
 
     <p>
-      Kalmate brings the same core capabilities — live quotes, charts, portfolio tracking, screening, and alerts — directly in your browser at <strong class="text-ink">zero cost</strong>, no sign-up required.
+      Kalmate brings the same core capabilities — live quotes, charts, portfolio tracking, screening, and alerts — directly in your browser at <strong>zero cost</strong>, no sign-up required.
     </p>
 
-    <div class="bg-panel border border-line rounded-xl p-6 my-8">
-      <p class="text-accent text-sm font-mono tracking-widest mb-3">COST COMPARISON</p>
-      <div class="grid grid-cols-2 gap-4 text-sm">
+    <div class="doc-box">
+      <p class="mb-3 text-lg font-extrabold text-ink">Cost comparison</p>
+      <div class="grid grid-cols-2 gap-4 text-base">
         <div class="bg-sky rounded-lg p-4 border border-line">
           <div class="text-mute mb-1">Bloomberg Terminal</div>
           <div class="text-ink text-2xl font-bold">$24,000</div>
-          <div class="text-mute text-xs">per year, per user</div>
+          <div class="text-[0.9375rem] text-mute">per year, per user</div>
         </div>
         <div class="bg-sky rounded-lg p-4 border border-accent/30">
           <div class="text-mute mb-1">Kalmate</div>
           <div class="text-accent text-2xl font-bold">$0</div>
-          <div class="text-mute text-xs">forever, unlimited users</div>
+          <div class="text-[0.9375rem] text-mute">forever, unlimited users</div>
         </div>
       </div>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">What Data Does Kalmate Cover?</h2>
+    <h2>What Data Does Kalmate Cover?</h2>
     <p>
-      Kalmate tracks <strong class="text-ink">29 key symbols</strong> across <strong class="text-ink">6 asset classes</strong> out of the box, with full search across thousands more via Yahoo Finance:
+      Kalmate tracks <strong>29 key symbols</strong> across <strong>6 asset classes</strong> out of the box, with full search across thousands more via Yahoo Finance:
     </p>
 
-    <div class="bg-panel border border-line rounded-xl p-6 my-6">
+    <div class="doc-box">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div>
           <h3 class="text-accent font-bold mb-2">Equities</h3>
@@ -58,60 +58,60 @@
       </div>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Try It Now: Watch AAPL Move in Real Time</h2>
+    <h2>Try It Now: Watch AAPL Move in Real Time</h2>
     <p>
-      Open <NuxtLink to="/terminal/stock/AAPL" class="text-up hover:underline">Kalmate's AAPL page</NuxtLink> right now. You'll see the current price, daily change, and a candlestick chart with 6 time ranges (1d to 1y). The price refreshes every <strong class="text-ink">30 seconds</strong>. Come back in a few minutes and watch it update.
+      Open <NuxtLink to="/terminal/stock/AAPL" class="text-up hover:underline">Kalmate's AAPL page</NuxtLink> right now. You'll see the current price, daily change, and a candlestick chart with 6 time ranges (1d to 1y). The price refreshes every <strong>30 seconds</strong>. Come back in a few minutes and watch it update.
     </p>
 
-    <div class="bg-sky border border-line rounded-xl p-4 my-6 font-mono text-xs">
+    <div class="doc-box text-base">
       <div class="text-mute mb-2">// Live data flow</div>
       <div class="text-soft">Kalmate → Yahoo Finance → Real-time quote → Your browser</div>
       <div class="text-mute mt-2">// Cache refresh cycle</div>
       <div class="text-soft">Quotes: 30s | History: 5min | News: 5min | Search: 10min</div>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Core Features, No Paywall</h2>
-    <ul class="list-disc pl-6 space-y-2">
-      <li><strong class="text-ink">Market Dashboard</strong> — 6 asset categories in a single-page view with real-time prices, change %, and color-coded movement</li>
-      <li><strong class="text-ink">Professional Charts</strong> — Candlestick + volume charts with 6 time ranges (1d/5d/1mo/3mo/6mo/1y)</li>
-      <li><strong class="text-ink">Stock Screener</strong> — Search and filter thousands of instruments with 5 presets: Top gainers, Top losers, Tech stocks, Dividend, Growth</li>
-      <li><strong class="text-ink">Portfolio Tracker</strong> — Add positions, track real-time P&amp;L, stored locally in your browser</li>
-      <li><strong class="text-ink">Price Alerts</strong> — Set above/below thresholds with 30-second polling and browser notifications</li>
-      <li><strong class="text-ink">Data Pipeline</strong> — Visual node editor with 21 node types across 3 categories: input, process, output</li>
+    <h2>Core Features, No Paywall</h2>
+    <ul>
+      <li><strong>Market Dashboard</strong> — 6 asset categories in a single-page view with real-time prices, change %, and color-coded movement</li>
+      <li><strong>Professional Charts</strong> — Candlestick + volume charts with 6 time ranges (1d/5d/1mo/3mo/6mo/1y)</li>
+      <li><strong>Stock Screener</strong> — Search and filter thousands of instruments with 5 presets: Top gainers, Top losers, Tech stocks, Dividend, Growth</li>
+      <li><strong>Portfolio Tracker</strong> — Add positions, track real-time P&amp;L, stored locally in your browser</li>
+      <li><strong>Price Alerts</strong> — Set above/below thresholds with 30-second polling and browser notifications</li>
+      <li><strong>Data Pipeline</strong> — Visual node editor with 21 node types across 3 categories: input, process, output</li>
     </ul>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">The Pipeline: Kalmate's Superpower</h2>
+    <h2>The Pipeline: Kalmate's Superpower</h2>
     <p>
-      Unlike traditional terminals, Kalmate includes a <NuxtLink to="/terminal/pipeline" class="text-accent hover:underline">visual data pipeline</NuxtLink> where you connect nodes to build custom analysis. Drag a <strong class="text-ink">Symbol</strong>, connect it to a <strong class="text-ink">Price Feed</strong>, then to a <strong class="text-ink">Kalman Filter</strong> and a <strong class="text-ink">Chart</strong>, no coding required.
+      Unlike traditional terminals, Kalmate includes a <NuxtLink to="/terminal/pipeline">visual data pipeline</NuxtLink> where you connect nodes to build custom analysis. Add a <strong>Symbol</strong>, connect it to a <strong>Price Feed</strong>, then to a <strong>Kalman Filter</strong> and a <strong>Chart</strong>, no coding required.
     </p>
     <p>
       20 node types are free, including SMA, EMA and RSI, and the Pro Forecast node adds price projections with an uncertainty band.
     </p>
 
-    <div class="bg-panel border border-line rounded-xl p-6 my-6">
-      <h3 class="text-accent text-sm font-mono tracking-widest mb-3">PIPELINE NODES</h3>
+    <div class="doc-box">
+      <h3 class="mb-3 text-lg font-extrabold text-ink">Pipeline nodes</h3>
       <div class="grid grid-cols-3 gap-3 text-xs">
-        <div class="bg-sky rounded-lg p-3 border border-accent/30">
+        <div class="rounded-xl bg-panel p-4">
           <div class="text-accent font-bold">Input</div>
           <div class="text-soft mt-1">Symbol, Price Feed, Number, Currency</div>
         </div>
-        <div class="bg-sky rounded-lg p-3 border border-accent/30">
+        <div class="rounded-xl bg-panel p-4">
           <div class="text-accent font-bold">Process</div>
           <div class="text-soft mt-1">Kalman Filter, Z-Score, Rebase to 100, Fundamentals, Fair Value, Compare to Reference, SMA, EMA, RSI, Forecast, Math, Weighted Average, News</div>
         </div>
-        <div class="bg-sky rounded-lg p-3 border border-accent/30">
+        <div class="rounded-xl bg-panel p-4">
           <div class="text-accent font-bold">Output</div>
           <div class="text-soft mt-1">Chart, Candle Chart, Display, Threshold check</div>
         </div>
       </div>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Open Source, Free Forever</h2>
+    <h2>Open Source, Free Forever</h2>
     <p>
-      Kalmate is <a href="https://github.com/eanorambuena/kalmate" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">open source on GitHub</a>. Built with Nuxt 4, Vue 3, and Tailwind CSS, deployed on Cloudflare Pages. No accounts, no API keys, no hidden fees.
+      Kalmate is <a href="https://github.com/eanorambuena/kalmate" target="_blank" rel="noopener noreferrer">open source on GitHub</a>. Built with Nuxt 4, Vue 3, and Tailwind CSS, deployed on Cloudflare Pages. No accounts, no API keys, no hidden fees.
     </p>
     <p>
-      Ready to explore? <NuxtLink to="/terminal" class="text-accent hover:underline">Launch the terminal</NuxtLink> and start tracking markets today.
+      Ready to explore? <NuxtLink to="/terminal">Launch the terminal</NuxtLink> and start tracking markets today.
     </p>
   </div>
 </template>

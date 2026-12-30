@@ -1,49 +1,41 @@
 <template>
-  <div class="min-h-screen bg-sky">
-    <Header />
+  <TextPage :title="$t(`blog.posts.${slug}.title`)" :title-id="`post-title-${slug}`" :scene="slug">
+    <template #above>
+      <p class="flex min-h-[2.75rem] flex-wrap items-center gap-x-3 text-[0.9375rem] text-mute">
+        <NuxtLink to="/blog" class="inline-flex min-h-[2.75rem] items-center font-bold text-accent underline-offset-4 hover:underline">{{ $t('blog.back') }}</NuxtLink>
+        <time :datetime="post?.date">{{ date }}</time>
+        <span>{{ $t(`blog.categories.${post?.category}`) }}</span>
+      </p>
+    </template>
 
-    <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-24">
-      <article class="blog-article text-[17px] leading-[1.75]" :aria-labelledby="`post-title-${slug}`">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute mb-4">
-          <NuxtLink to="/blog" class="hover:text-ink transition-colors">{{ $t('blog.back') }}</NuxtLink>
-          <span class="w-1 h-1 rounded-full bg-line" aria-hidden="true" />
-          <time :datetime="post?.date">{{ date }}</time>
-          <span class="w-1 h-1 rounded-full bg-line" aria-hidden="true" />
-          <span class="text-accent">{{ $t(`blog.categories.${post?.category}`) }}</span>
-        </div>
+    <article :aria-labelledby="`post-title-${slug}`">
+      <slot />
 
-        <h1 :id="`post-title-${slug}`" class="text-3xl sm:text-4xl md:text-5xl font-bold text-ink mb-6 leading-tight text-balance">{{ $t(`blog.posts.${slug}.title`) }}</h1>
+      <aside class="mt-14 overflow-hidden rounded-[1.5rem] bg-earth p-6 text-cream sm:p-8" data-testid="blog-cta" :aria-label="$t('blog.cta.title')">
+        <h2 class="text-2xl font-extrabold tracking-[-0.02em]">{{ $t('blog.cta.title') }}</h2>
+        <p class="mt-1.5 text-base text-dust">{{ $t('blog.cta.text') }}</p>
+        <NuxtLink to="/terminal/pipeline" class="btn-earth mt-4">{{ $t('blog.cta.pipeline') }}</NuxtLink>
+        <p class="mt-4 text-sm text-dust">{{ $t('blog.cta.disclaimer') }}</p>
+      </aside>
 
-        <slot />
-
-        <aside class="mt-12 rounded-2xl border border-accent/30 bg-panel p-6" data-testid="blog-cta" :aria-label="$t('blog.cta.title')">
-          <h2 class="text-ink text-xl font-bold mb-2">{{ $t('blog.cta.title') }}</h2>
-          <p class="text-soft text-sm mb-4">{{ $t('blog.cta.text') }}</p>
-          <div class="flex flex-wrap gap-3">
-            <NuxtLink to="/terminal/pipeline" class="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-bold text-onprimary hover:opacity-90">{{ $t('blog.cta.pipeline') }}</NuxtLink>
-            <NuxtLink to="/blog" class="inline-flex items-center rounded-lg border border-line px-4 py-2 text-sm text-soft hover:text-ink">{{ $t('blog.cta.more') }}</NuxtLink>
-          </div>
-          <p class="text-mute text-xs mt-4">{{ $t('blog.cta.disclaimer') }}</p>
-        </aside>
-
-        <nav v-if="related.length" :aria-label="$t('blog.related')" class="mt-16 pt-8 border-t border-line" data-testid="blog-related">
-          <h2 class="text-xl font-bold text-ink mb-4">{{ $t('blog.related') }}</h2>
-          <ul class="space-y-3">
-            <li v-for="r in related" :key="r.slug">
-              <NuxtLink :to="`/blog/${r.slug}`" class="text-accent hover:underline">{{ $t(`blog.posts.${r.slug}.title`) }}</NuxtLink>
-            </li>
-          </ul>
-          <NuxtLink to="/terminal/pipeline" class="inline-block mt-6 text-sm text-soft hover:text-ink">{{ $t('blog.tryPipeline') }}</NuxtLink>
-        </nav>
-      </article>
-    </main>
-
-    <AppFooter />
-  </div>
+      <nav v-if="related.length" :aria-label="$t('blog.related')" class="mt-12" data-testid="blog-related">
+        <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-ink">{{ $t('blog.related') }}</h2>
+        <ul class="mt-3">
+          <li v-for="r in related" :key="r.slug" class="border-t border-line">
+            <NuxtLink :to="`/blog/${r.slug}`" class="flex min-h-[4rem] items-center gap-4 py-2 text-lg font-bold leading-snug text-ink underline-offset-4 hover:underline">
+              <MountainChart class="h-11 w-16 flex-none overflow-hidden rounded-lg bg-raised" v-bind="sampleView(r.slug, 40)" mini />
+              {{ $t(`blog.posts.${r.slug}.title`) }}
+            </NuxtLink>
+          </li>
+        </ul>
+      </nav>
+    </article>
+  </TextPage>
 </template>
 
 <script setup lang="ts">
 import { blogPosts, formatBlogDate } from '~/utils/blog'
+import { sampleView } from '~/utils/landingSample'
 import { canonicalUrl, OG_IMAGE, SITE_URL } from '~/utils/seo'
 
 const props = defineProps<{ slug: string }>()
@@ -80,14 +72,3 @@ usePageSeo('blog', {
   extra: () => (post ? { meta: [{ key: 'article:published_time', property: 'article:published_time', content: post.date }] } : {}),
 })
 </script>
-
-<style scoped>
-/* Body copy at a comfortable size; headings keep the spacing the article bodies set. */
-.blog-article :deep(.prose) {
-  font-size: inherit;
-  line-height: inherit;
-}
-.blog-article :deep(h2) {
-  scroll-margin-top: 5rem;
-}
-</style>

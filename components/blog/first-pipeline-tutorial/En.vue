@@ -1,74 +1,74 @@
 <template>
-  <div class="prose prose-invert max-w-none text-soft leading-relaxed space-y-4">
+  <div class="doc">
     <p class="text-lg">
-      Kalmate's <NuxtLink to="/terminal/pipeline" class="text-accent hover:underline">Pipeline</NuxtLink> lets you build visual data workflows by connecting nodes, no code required. In this tutorial you'll build a pipeline that loads AAPL price history, smooths it with a Kalman Filter, and plots the result on a chart.
+      Kalmate's <NuxtLink to="/terminal/pipeline">Pipeline</NuxtLink> lets you build visual data workflows by connecting nodes, no code required. In this tutorial you'll build a pipeline that loads AAPL price history, smooths it with a Kalman Filter, and plots the result on a chart.
     </p>
 
-    <div class="bg-panel border border-line rounded-xl p-6 my-8">
-      <p class="text-accent text-sm font-mono tracking-widest mb-3">WHAT YOU'LL BUILD</p>
-      <div class="flex items-center gap-2 text-sm text-soft flex-wrap">
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Symbol</span>
+    <div class="doc-box">
+      <p class="mb-3 text-lg font-extrabold text-ink">What you'll build</p>
+      <div class="flex flex-wrap items-center gap-2 text-base">
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Symbol</span>
         <span class="text-mute">→</span>
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Price Feed</span>
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Price Feed</span>
         <span class="text-mute">→</span>
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Kalman Filter</span>
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Kalman Filter</span>
         <span class="text-mute">→</span>
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Chart</span>
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Chart</span>
       </div>
-      <p class="text-mute text-xs mt-3">Result: a price chart with the smoothed level drawn over the actual closes.</p>
+      <p class="mt-3 text-[0.9375rem] text-mute">Result: a price chart with the smoothed level drawn over the actual closes.</p>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 1: Open the Pipeline Editor</h2>
-    <p>Go to <NuxtLink to="/terminal/pipeline" class="text-accent hover:underline">/terminal/pipeline</NuxtLink>. You'll see a blank canvas and a palette of nodes grouped as Input, Process and Output.</p>
+    <h2>Step 1: Open the Pipeline Editor</h2>
+    <p>Go to <NuxtLink to="/terminal/pipeline">/terminal/pipeline</NuxtLink>. You'll see some examples and the list of nodes, grouped as Input, Process and Output. On a phone, the Node button opens the list.</p>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 2: Add a Symbol Node</h2>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Drag <strong class="text-ink">Symbol</strong> from the Input group onto the canvas.</li>
-      <li>Click the node and set its <strong>Ticker</strong> to <code class="bg-sky px-1.5 py-0.5 rounded text-accent font-mono">AAPL</code>.</li>
+    <h2>Step 2: Add a Symbol Node</h2>
+    <ol>
+      <li>Click <strong>Symbol</strong>, in the Input group, to add it.</li>
+      <li>Click the node and set its <strong>Ticker</strong> to <code>AAPL</code>.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 3: Add a Price Feed Node</h2>
+    <h2>Step 3: Add a Price Feed Node</h2>
     <p>Price Feed fetches the latest price and up to 5 years of daily history for the symbol. It has three outputs: Price, Price Series and Candle Series. This tutorial uses Price Series.</p>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Drag <strong class="text-ink">Price Feed</strong> onto the canvas, to the right of Symbol.</li>
+    <ol>
+      <li>Add <strong>Price Feed</strong>. It appears to the right of the last one.</li>
       <li>Connect Symbol's <strong>Symbol</strong> output to Price Feed's <strong>Symbol</strong> input.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 4: Add a Kalman Filter Node</h2>
+    <h2>Step 4: Add a Kalman Filter Node</h2>
     <p>The Kalman Filter estimates the underlying level of a noisy price series. Its deviation output shows how far the price sits from that level.</p>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Drag <strong class="text-ink">Kalman Filter</strong> onto the canvas, to the right of Price Feed.</li>
+    <ol>
+      <li>Add <strong>Kalman Filter</strong>. It appears to the right of the last one.</li>
       <li>Connect Price Feed's <strong>Price Series</strong> output to the Kalman Filter's input.</li>
-      <li>Keep <strong>Smoothing</strong> at <code class="bg-sky px-1.5 py-0.5 rounded text-accent font-mono">Balanced</code>. Responsive follows the price more closely; Smooth lags more and removes more noise.</li>
+      <li>Keep <strong>Smoothing</strong> at <code>Balanced</code>. Responsive follows the price more closely; Smooth lags more and removes more noise.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 5: Add a Chart</h2>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Drag <strong class="text-ink">Chart</strong> from the Output group onto the canvas.</li>
+    <h2>Step 5: Add a Chart</h2>
+    <ol>
+      <li>Click <strong>Chart</strong>, in the Output group, to add it.</li>
       <li>Connect Price Feed's <strong>Price Series</strong> output to the Chart's <strong>Main Series</strong> input.</li>
       <li>Connect the Kalman Filter's <strong>Smoothed</strong> output to <strong>Overlay A</strong>.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 6: Run the Pipeline</h2>
-    <p>Click the <strong class="text-accent">▶ Run</strong> button in the toolbar. Within seconds:</p>
-    <ul class="list-disc pl-6 space-y-2">
+    <h2>Step 6: See the result</h2>
+    <p>There is nothing to press: the pipeline runs by itself when you change something. Within seconds:</p>
+    <ul>
       <li>Price Feed loads the AAPL history.</li>
       <li>Kalman Filter outputs the smoothed level and the deviation from it.</li>
       <li>The Chart draws the price with the smoothed line over it.</li>
     </ul>
 
-    <div class="bg-panel border border-line rounded-xl p-6 my-8">
-      <h3 class="text-accent text-sm font-mono tracking-widest mb-3">TIP: Try the Smoothing Options</h3>
-      <p class="text-soft text-sm">Switch <strong class="text-ink">Smoothing</strong> between Responsive, Balanced and Smooth and watch how the overlay follows the price. The Smoothing preset sets how much noise the Kalman Filter expects, so there are no other noise settings to tune.</p>
+    <div class="doc-box">
+      <h3 class="mb-3 text-lg font-extrabold text-ink">Tip: Try the Smoothing Options</h3>
+      <p class="text-base text-soft">Switch <strong>Smoothing</strong> between Responsive, Balanced and Smooth and watch how the overlay follows the price. The Smoothing preset sets how much noise the Kalman Filter expects, so there are no other noise settings to tune.</p>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">What's Next?</h2>
-    <ul class="list-disc pl-6 space-y-2">
-      <li>Add a <strong class="text-ink">Z-Score</strong> node after Price Feed to see how far the price sits from its own recent average.</li>
-      <li>Swap <strong class="text-ink">Chart</strong> for <strong class="text-ink">Candle Chart</strong> to see open, high, low and close candles.</li>
-      <li>Add a <strong class="text-ink">Threshold check</strong> node to flag when a value crosses a threshold. It shows its state in the editor.</li>
-      <li>Read <NuxtLink to="/blog/advanced-pipeline-mean-reversion" class="text-accent hover:underline">Advanced Pipeline: Mean Reversion with Z-Score and RSI</NuxtLink>.</li>
-      <li>See <NuxtLink to="/blog/pipeline-nodes-reference" class="text-accent hover:underline">All 21 Pipeline Nodes Explained</NuxtLink>.</li>
+    <h2>What's Next?</h2>
+    <ul>
+      <li>Add a <strong>Z-Score</strong> node after Price Feed to see how far the price sits from its own recent average.</li>
+      <li>Swap <strong>Chart</strong> for <strong>Candle Chart</strong> to see open, high, low and close candles.</li>
+      <li>Add a <strong>Threshold check</strong> node to flag when a value crosses a threshold. It shows its state in the editor.</li>
+      <li>Read <NuxtLink to="/blog/advanced-pipeline-mean-reversion">Advanced Pipeline: Mean Reversion with Z-Score and RSI</NuxtLink>.</li>
+      <li>See <NuxtLink to="/blog/pipeline-nodes-reference">All 21 Pipeline Nodes Explained</NuxtLink>.</li>
     </ul>
   </div>
 </template>

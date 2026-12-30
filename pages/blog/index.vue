@@ -1,37 +1,21 @@
 <template>
-  <div class="min-h-screen bg-sky">
-    <Header />
-
-    <main class="max-w-4xl mx-auto px-6 pt-24 pb-24">
-      <h1 class="text-4xl md:text-5xl font-bold text-ink mb-4">{{ $t('blog.title') }}</h1>
-      <p class="text-mute text-lg mb-12">{{ $t('blog.tagline') }}</p>
-
-      <div class="space-y-8">
-        <article v-for="post in posts" :key="post.slug" class="bg-panel border border-line rounded-2xl p-8 hover:border-accent/30 transition-all">
-          <div class="flex items-center gap-3 text-xs text-mute mb-3">
-            <span>{{ formatBlogDate(post.date, locale) }}</span>
-            <span class="w-1 h-1 rounded-full bg-line" />
-            <span class="text-accent">{{ $t(`blog.categories.${post.category}`) }}</span>
-          </div>
-          <h2 class="text-2xl font-bold text-ink mb-3">
-            <NuxtLink :to="`/blog/${post.slug}`" class="hover:text-accent transition-colors">
-              {{ $t(`blog.posts.${post.slug}.title`) }}
-            </NuxtLink>
-          </h2>
-          <p class="text-soft leading-relaxed mb-4">{{ $t(`blog.posts.${post.slug}.excerpt`) }}</p>
-          <NuxtLink :to="`/blog/${post.slug}`" class="text-accent text-sm font-medium hover:underline">
-            {{ $t('blog.readMore') }}
-          </NuxtLink>
-        </article>
+  <TextPage :title="$t('blog.title')" :lead="$t('blog.tagline')" scene="blog">
+    <article v-for="post in posts" :key="post.slug" class="group relative border-t border-line py-6 first:border-t-0 first:pt-0 sm:flex sm:gap-6">
+      <MountainChart class="mb-3 h-28 w-full flex-none overflow-hidden rounded-2xl bg-raised sm:mb-0 sm:h-32 sm:w-48" v-bind="sampleView(post.slug)" mini :ground="0.72" />
+      <div>
+        <p class="text-[0.9375rem] text-mute">{{ formatBlogDate(post.date, locale) }} · {{ $t(`blog.categories.${post.category}`) }}</p>
+        <h2 class="mt-0.5 text-balance text-2xl font-extrabold leading-tight tracking-[-0.02em] text-ink">
+          <NuxtLink :to="`/blog/${post.slug}`" class="underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">{{ $t(`blog.posts.${post.slug}.title`) }}</NuxtLink>
+        </h2>
+        <p class="mt-1.5 text-base leading-relaxed text-soft">{{ $t(`blog.posts.${post.slug}.excerpt`) }}</p>
       </div>
-    </main>
-
-    <AppFooter />
-  </div>
+    </article>
+  </TextPage>
 </template>
 
 <script setup lang="ts">
 import { blogPosts, formatBlogDate, sortPostsByDateDesc } from '~/utils/blog'
+import { sampleView } from '~/utils/landingSample'
 import { canonicalUrl } from '~/utils/seo'
 
 definePageMeta({ layout: 'landing' })

@@ -44,7 +44,7 @@ export default {
     },
     "first-pipeline-tutorial": {
       "title": "Your First Pipeline: Symbol → Price Feed → Kalman Filter → Chart",
-      "excerpt": "A beginner tutorial: build a price-smoothing pipeline in about 5 minutes. Drag nodes, connect them and watch AAPL data flow through.",
+      "excerpt": "A beginner tutorial: build a price-smoothing pipeline in about 5 minutes. Add nodes, connect them and watch AAPL data flow through.",
       "metaTitle": "First Pipeline — Smooth a Price Chart with Kalman {'|'} Kalmate",
       "metaDescription": "Step-by-step tutorial: build your first Kalmate pipeline. Connect Symbol → Price Feed → Kalman Filter → Chart to smooth AAPL price history. No code required.",
       "keywords": "kalmate pipeline tutorial, kalman filter tutorial, visual data pipeline, node editor tutorial, aapl price chart, financial pipeline beginner"

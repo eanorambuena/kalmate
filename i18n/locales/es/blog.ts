@@ -44,7 +44,7 @@ export default {
     },
     "first-pipeline-tutorial": {
       "title": "Tu primer pipeline: Símbolo → Fuente de precios → Filtro de Kalman → Gráfico",
-      "excerpt": "Tutorial para principiantes: arma en unos 5 minutos un pipeline que suaviza el precio. Arrastra nodos, conéctalos y mira cómo fluyen los datos de AAPL.",
+      "excerpt": "Tutorial para principiantes: arma en unos 5 minutos un pipeline que suaviza el precio. Agrega nodos, conéctalos y mira cómo fluyen los datos de AAPL.",
       "metaTitle": "Tu primer pipeline — Suaviza precios con Kalman {'|'} Kalmate",
       "metaDescription": "Tutorial paso a paso: crea tu primer pipeline en Kalmate. Conecta Símbolo → Fuente de precios → Filtro de Kalman → Gráfico para suavizar el historial de precios de AAPL. Sin escribir código.",
       "keywords": "tutorial pipeline kalmate, tutorial filtro de kalman, pipeline de datos visual, tutorial editor de nodos, gráfico de precios aapl, pipeline financiero para principiantes"

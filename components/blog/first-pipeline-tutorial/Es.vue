@@ -1,74 +1,74 @@
 <template>
-  <div class="prose prose-invert max-w-none text-soft leading-relaxed space-y-4">
+  <div class="doc">
     <p class="text-lg">
-      El <NuxtLink to="/terminal/pipeline" class="text-accent hover:underline">Pipeline</NuxtLink> de Kalmate te permite crear flujos de datos visuales conectando nodos, sin escribir código. En este tutorial armarás un pipeline que carga el historial de precios de AAPL, lo suaviza con un Filtro de Kalman y muestra el resultado en un gráfico.
+      El <NuxtLink to="/terminal/pipeline">Pipeline</NuxtLink> de Kalmate te permite crear flujos de datos visuales conectando nodos, sin escribir código. En este tutorial armarás un pipeline que carga el historial de precios de AAPL, lo suaviza con un Filtro de Kalman y muestra el resultado en un gráfico.
     </p>
 
-    <div class="bg-panel border border-line rounded-xl p-6 my-8">
-      <p class="text-accent text-sm font-mono tracking-widest mb-3">LO QUE VAS A CONSTRUIR</p>
-      <div class="flex items-center gap-2 text-sm text-soft flex-wrap">
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Símbolo</span>
+    <div class="doc-box">
+      <p class="mb-3 text-lg font-extrabold text-ink">Lo que vas a construir</p>
+      <div class="flex flex-wrap items-center gap-2 text-base">
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Símbolo</span>
         <span class="text-mute">→</span>
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Fuente de precios</span>
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Fuente de precios</span>
         <span class="text-mute">→</span>
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Filtro de Kalman</span>
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Filtro de Kalman</span>
         <span class="text-mute">→</span>
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Gráfico</span>
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Gráfico</span>
       </div>
-      <p class="text-mute text-xs mt-3">Resultado: un gráfico de precios con el nivel suavizado dibujado sobre los cierres reales.</p>
+      <p class="mt-3 text-[0.9375rem] text-mute">Resultado: un gráfico de precios con el nivel suavizado dibujado sobre los cierres reales.</p>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Paso 1: Abre el editor de Pipeline</h2>
-    <p>Ve a <NuxtLink to="/terminal/pipeline" class="text-accent hover:underline">/terminal/pipeline</NuxtLink>. Verás un lienzo en blanco y una paleta de nodos agrupados en Entrada, Proceso y Salida.</p>
+    <h2>Paso 1: Abre el editor de Pipeline</h2>
+    <p>Ve a <NuxtLink to="/terminal/pipeline">/terminal/pipeline</NuxtLink>. Verás algunos ejemplos y la lista de nodos, agrupados en Entrada, Proceso y Salida. En el celular, la lista se abre con el botón Nodo.</p>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Paso 2: Agrega un nodo Símbolo</h2>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra <strong class="text-ink">Símbolo</strong> desde el grupo Entrada hasta el lienzo.</li>
-      <li>Haz clic en el nodo y define su <strong>Ticker</strong> como <code class="bg-sky px-1.5 py-0.5 rounded text-accent font-mono">AAPL</code>.</li>
+    <h2>Paso 2: Agrega un nodo Símbolo</h2>
+    <ol>
+      <li>Haz clic en <strong>Símbolo</strong>, en el grupo Entrada, para agregarlo.</li>
+      <li>Haz clic en el nodo y define su <strong>Ticker</strong> como <code>AAPL</code>.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Paso 3: Agrega un nodo Fuente de precios</h2>
+    <h2>Paso 3: Agrega un nodo Fuente de precios</h2>
     <p>La Fuente de precios obtiene el último precio y hasta 5 años de historial diario del símbolo. Tiene tres salidas: Precio, Serie de precios y Serie de velas. Este tutorial usa la Serie de precios.</p>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra <strong class="text-ink">Fuente de precios</strong> al lienzo, a la derecha de Símbolo.</li>
+    <ol>
+      <li>Agrega <strong>Fuente de precios</strong>. Aparece a la derecha del anterior.</li>
       <li>Conecta la salida <strong>Símbolo</strong> del nodo Símbolo con la entrada <strong>Símbolo</strong> de la Fuente de precios.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Paso 4: Agrega un nodo Filtro de Kalman</h2>
+    <h2>Paso 4: Agrega un nodo Filtro de Kalman</h2>
     <p>El Filtro de Kalman estima el nivel subyacente de una serie de precios con ruido. Su salida de desviación muestra qué tan lejos está el precio de ese nivel.</p>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra <strong class="text-ink">Filtro de Kalman</strong> al lienzo, a la derecha de la Fuente de precios.</li>
+    <ol>
+      <li>Agrega <strong>Filtro de Kalman</strong>. Aparece a la derecha del anterior.</li>
       <li>Conecta la salida <strong>Serie de precios</strong> de la Fuente de precios con la entrada del Filtro de Kalman.</li>
-      <li>Deja <strong>Suavizado</strong> en <code class="bg-sky px-1.5 py-0.5 rounded text-accent font-mono">Equilibrado</code>. Reactivo sigue al precio más de cerca; Suave se retrasa más y elimina más ruido.</li>
+      <li>Deja <strong>Suavizado</strong> en <code>Equilibrado</code>. Reactivo sigue al precio más de cerca; Suave se retrasa más y elimina más ruido.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Paso 5: Agrega un Gráfico</h2>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Arrastra <strong class="text-ink">Gráfico</strong> desde el grupo Salida hasta el lienzo.</li>
+    <h2>Paso 5: Agrega un Gráfico</h2>
+    <ol>
+      <li>Haz clic en <strong>Gráfico</strong>, en el grupo Salida, para agregarlo.</li>
       <li>Conecta la salida <strong>Serie de precios</strong> de la Fuente de precios con la entrada <strong>Serie principal</strong> del Gráfico.</li>
       <li>Conecta la salida <strong>Suavizado</strong> del Filtro de Kalman con <strong>Superposición A</strong>.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Paso 6: Ejecuta el pipeline</h2>
-    <p>Haz clic en el botón <strong class="text-accent">▶ Ejecutar</strong> de la barra de herramientas. En unos segundos:</p>
-    <ul class="list-disc pl-6 space-y-2">
+    <h2>Paso 6: Mira el resultado</h2>
+    <p>No hay que presionar nada: el pipeline se ejecuta solo cuando cambias algo. En unos segundos:</p>
+    <ul>
       <li>La Fuente de precios carga el historial de AAPL.</li>
       <li>El Filtro de Kalman entrega el nivel suavizado y la desviación respecto de él.</li>
       <li>El Gráfico dibuja el precio con la línea suavizada encima.</li>
     </ul>
 
-    <div class="bg-panel border border-line rounded-xl p-6 my-8">
-      <h3 class="text-accent text-sm font-mono tracking-widest mb-3">CONSEJO: prueba las opciones de suavizado</h3>
-      <p class="text-soft text-sm">Cambia <strong class="text-ink">Suavizado</strong> entre Reactivo, Equilibrado y Suave y observa cómo la superposición sigue al precio. El ajuste de Suavizado fija cuánto ruido espera el Filtro de Kalman, así que no hay otros parámetros de ruido que ajustar.</p>
+    <div class="doc-box">
+      <h3 class="mb-3 text-lg font-extrabold text-ink">Consejo: prueba las opciones de suavizado</h3>
+      <p class="text-base text-soft">Cambia <strong>Suavizado</strong> entre Reactivo, Equilibrado y Suave y observa cómo la superposición sigue al precio. El ajuste de Suavizado fija cuánto ruido espera el Filtro de Kalman, así que no hay otros parámetros de ruido que ajustar.</p>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">¿Qué sigue?</h2>
-    <ul class="list-disc pl-6 space-y-2">
-      <li>Agrega un nodo <strong class="text-ink">Z-Score</strong> después de la Fuente de precios para ver qué tan lejos está el precio de su propio promedio reciente.</li>
-      <li>Cambia <strong class="text-ink">Gráfico</strong> por <strong class="text-ink">Gráfico de velas</strong> para ver velas de apertura, máximo, mínimo y cierre.</li>
-      <li>Agrega un nodo <strong class="text-ink">Chequeo de umbral</strong> para marcar cuándo un valor cruza un umbral. Muestra su estado en el editor.</li>
-      <li>Lee <NuxtLink to="/blog/advanced-pipeline-mean-reversion" class="text-accent hover:underline">Pipeline avanzado: reversión a la media con Z-Score y RSI</NuxtLink>.</li>
-      <li>Consulta <NuxtLink to="/blog/pipeline-nodes-reference" class="text-accent hover:underline">Los 21 nodos del Pipeline explicados</NuxtLink>.</li>
+    <h2>¿Qué sigue?</h2>
+    <ul>
+      <li>Agrega un nodo <strong>Z-Score</strong> después de la Fuente de precios para ver qué tan lejos está el precio de su propio promedio reciente.</li>
+      <li>Cambia <strong>Gráfico</strong> por <strong>Gráfico de velas</strong> para ver velas de apertura, máximo, mínimo y cierre.</li>
+      <li>Agrega un nodo <strong>Chequeo de umbral</strong> para marcar cuándo un valor cruza un umbral. Muestra su estado en el editor.</li>
+      <li>Lee <NuxtLink to="/blog/advanced-pipeline-mean-reversion">Pipeline avanzado: reversión a la media con Z-Score y RSI</NuxtLink>.</li>
+      <li>Consulta <NuxtLink to="/blog/pipeline-nodes-reference">Los 21 nodos del Pipeline explicados</NuxtLink>.</li>
     </ul>
   </div>
 </template>

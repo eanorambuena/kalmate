@@ -1,81 +1,81 @@
 <template>
-  <div class="prose prose-invert max-w-none text-soft leading-relaxed space-y-4">
+  <div class="doc">
     <p class="text-lg">
       In this advanced tutorial, you'll build a mean-reversion check for one asset. The Z-Score measures how far today's price sits from its own recent average, RSI measures momentum, and a Threshold check node reports when the Z-Score drops below your threshold.
     </p>
 
-    <div class="bg-panel border border-line rounded-xl p-6 my-8">
-      <p class="text-accent text-sm font-mono tracking-widest mb-3">PIPELINE FLOW</p>
-      <div class="flex items-center gap-2 text-sm text-soft flex-wrap">
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Symbol</span>
+    <div class="doc-box">
+      <p class="mb-3 text-lg font-extrabold text-ink">Pipeline flow</p>
+      <div class="flex flex-wrap items-center gap-2 text-base">
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Symbol</span>
         <span class="text-mute">→</span>
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Price Feed</span>
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Price Feed</span>
         <span class="text-mute">→</span>
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Z-Score</span>
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Z-Score</span>
         <span class="text-mute">→</span>
-        <span class="bg-accent/20 border border-accent/30 px-3 py-1 rounded">Threshold check</span>
+        <span class="rounded-xl bg-panel px-3.5 py-2 font-bold text-ink">Threshold check</span>
       </div>
-      <p class="text-mute text-xs mt-3">RSI and Chart nodes sit beside the Z-Score to show momentum and the price history.</p>
+      <p class="mt-3 text-[0.9375rem] text-mute">RSI and Chart nodes sit beside the Z-Score to show momentum and the price history.</p>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">What Is Mean Reversion?</h2>
+    <h2>What Is Mean Reversion?</h2>
     <p>Mean reversion assumes that prices tend to return toward their average over time. A Z-Score below -2 means the price is unusually low against its own recent history; above +2 means unusually high. RSI below 30 is read as oversold, above 70 as overbought. Neither is a guarantee: the pipeline only shows where the asset stands.</p>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 1: Add Symbol and Price Feed</h2>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Open <NuxtLink to="/terminal/pipeline" class="text-accent hover:underline">/terminal/pipeline</NuxtLink>.</li>
-      <li>Drag a <strong class="text-ink">Symbol</strong> node onto the canvas and set its ticker to <code class="bg-sky px-1.5 py-0.5 rounded text-accent font-mono">AAPL</code>.</li>
-      <li>Drag a <strong class="text-ink">Price Feed</strong> node and connect Symbol's output to its input.</li>
+    <h2>Step 1: Add Symbol and Price Feed</h2>
+    <ol>
+      <li>Open <NuxtLink to="/terminal/pipeline">/terminal/pipeline</NuxtLink>.</li>
+      <li>Add a <strong>Symbol</strong> node and set its ticker to <code>AAPL</code>.</li>
+      <li>Add a <strong>Price Feed</strong> node and connect Symbol's output to its input.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 2: Add Z-Score</h2>
+    <h2>Step 2: Add Z-Score</h2>
     <p>The Z-Score compares the log price with its rolling mean and standard deviation over the window.</p>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Drag a <strong class="text-ink">Z-Score</strong> node onto the canvas.</li>
+    <ol>
+      <li>Add a <strong>Z-Score</strong> node.</li>
       <li>Connect Price Feed's <strong>Price Series</strong> output to Z-Score's input.</li>
-      <li>Keep the <strong>Window</strong> at <code class="bg-sky px-1.5 py-0.5 rounded text-accent font-mono">252</code> days (about one trading year).</li>
+      <li>Keep the <strong>Window</strong> at <code>252</code> days (about one trading year).</li>
     </ol>
 
-    <div class="bg-sky border border-line rounded-xl p-4 my-6 font-mono text-xs">
+    <div class="doc-box text-base">
       <div class="text-mute mb-2">// Z-Score (window N)</div>
       <div class="text-soft">z = (log price - rolling mean of log price) / rolling std dev</div>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 3: Add RSI and a Chart</h2>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Drag an <strong class="text-ink">RSI</strong> (free node) onto the canvas and connect Price Feed's Price Series to it.</li>
-      <li>Keep <strong>Period</strong> at <code class="bg-sky px-1.5 py-0.5 rounded text-accent font-mono">14</code> (the standard).</li>
-      <li>Drag a <strong class="text-ink">Chart</strong> node. Connect Price Feed's Price Series to <strong>Main Series</strong>.</li>
+    <h2>Step 3: Add RSI and a Chart</h2>
+    <ol>
+      <li>Add an <strong>RSI</strong> (free node) and connect Price Feed's Price Series to it.</li>
+      <li>Keep <strong>Period</strong> at <code>14</code> (the standard).</li>
+      <li>Add a <strong>Chart</strong> node. Connect Price Feed's Price Series to <strong>Main Series</strong>.</li>
       <li>Connect the RSI node's <strong>RSI Series</strong> output to an overlay. The chart draws it in a panel below the price.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 4: Add a Threshold check</h2>
-    <ol class="list-decimal pl-6 space-y-2">
-      <li>Drag a <strong class="text-ink">Threshold check</strong> node onto the canvas.</li>
+    <h2>Step 4: Add a Threshold check</h2>
+    <ol>
+      <li>Add a <strong>Threshold check</strong> node.</li>
       <li>Connect Z-Score's <strong>Z-Score</strong> output (the latest value) to the Threshold check's <strong>Value</strong> input.</li>
-      <li>Set <strong>Trigger when</strong> to <code class="bg-sky px-1.5 py-0.5 rounded text-accent font-mono">Below threshold</code> and <strong>Threshold</strong> to <code class="bg-sky px-1.5 py-0.5 rounded text-accent font-mono">-2</code>.</li>
+      <li>Set <strong>Trigger when</strong> to <code>Below threshold</code> and <strong>Threshold</strong> to <code>-2</code>.</li>
     </ol>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Step 5: Run and Read the Result</h2>
-    <ol class="list-decimal pl-6 space-y-2">
+    <h2>Step 5: Run and Read the Result</h2>
+    <ol>
       <li>Click <strong class="text-accent">▶ Run</strong>.</li>
       <li>The Z-Score node shows the latest value. The Threshold check shows <strong>Triggered</strong> when the value is below -2, and <strong>Watching</strong> otherwise.</li>
       <li>The Threshold check only reports the state inside the editor. It does not send notifications, so check the pipeline when you want an update.</li>
     </ol>
 
-    <div class="bg-panel border border-line rounded-xl p-6 my-8">
-      <h3 class="text-accent text-sm font-mono tracking-widest mb-3">TIP: Check the Forecast Before Reading Too Much Into a Deviation</h3>
-      <p class="text-soft text-sm">Add a <strong class="text-ink">Forecast</strong> node to the Price Series and connect its Forecast output to the chart. The Skill vs No Change output shows how the chosen model did against the "no change" forecast on this asset's own past. If skill is near zero, the model has no edge here.</p>
+    <div class="doc-box">
+      <h3 class="mb-3 text-lg font-extrabold text-ink">Tip: Check the Forecast Before Reading Too Much Into a Deviation</h3>
+      <p class="text-base text-soft">Add a <strong>Forecast</strong> node to the Price Series and connect its Forecast output to the chart. The Skill vs No Change output shows how the chosen model did against the "no change" forecast on this asset's own past. If skill is near zero, the model has no edge here.</p>
     </div>
 
-    <h2 class="text-2xl font-bold text-ink mt-8 mb-4">Tuning Your Strategy</h2>
-    <ul class="list-disc pl-6 space-y-2">
-      <li><strong class="text-ink">Shorten the Z-Score window</strong> (e.g., 60) to react to shorter swings, at the cost of more noise.</li>
-      <li><strong class="text-ink">Combine signals</strong> with a Weighted Average node: connect RSI and Z-Score to its inputs and display the result. RSI runs from 0 to 100 and the Z-Score usually from about -3 to +3, so put them on a common scale first (for example (RSI - 50) / 10 with Math nodes) or RSI will dominate the average.</li>
-      <li><strong class="text-ink">Compare with a reference</strong> using Compare to Reference, for example against a fair value or a target price, to label the price as Undervalued or Overvalued within a tolerance band.</li>
+    <h2>Tuning Your Strategy</h2>
+    <ul>
+      <li><strong>Shorten the Z-Score window</strong> (e.g., 60) to react to shorter swings, at the cost of more noise.</li>
+      <li><strong>Combine signals</strong> with a Weighted Average node: connect RSI and Z-Score to its inputs and display the result. RSI runs from 0 to 100 and the Z-Score usually from about -3 to +3, so put them on a common scale first (for example (RSI - 50) / 10 with Math nodes) or RSI will dominate the average.</li>
+      <li><strong>Compare with a reference</strong> using Compare to Reference, for example against a fair value or a target price, to label the price as Undervalued or Overvalued within a tolerance band.</li>
     </ul>
 
-    <div class="bg-sky border border-line rounded-xl p-4 my-6 font-mono text-xs">
+    <div class="doc-box text-base">
       <div class="text-mute mb-2">// Pipeline nodes used in this tutorial</div>
       <div class="text-soft">[</div>
       <div class="text-soft ml-4">{ "type": "symbolInput", "data": { "symbol": "AAPL" } },</div>
@@ -88,7 +88,7 @@
     </div>
 
     <p class="mt-8">
-      Check the complete <NuxtLink to="/blog/pipeline-nodes-reference" class="text-accent hover:underline">Pipeline Node Reference</NuxtLink> for all 21 node types.
+      Check the complete <NuxtLink to="/blog/pipeline-nodes-reference">Pipeline Node Reference</NuxtLink> for all 21 node types.
     </p>
   </div>
 </template>
