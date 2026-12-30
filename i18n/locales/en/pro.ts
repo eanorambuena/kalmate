@@ -5,7 +5,7 @@ export default {
   "activate": "See Pro plans",
   "unlock": "Unlock",
   "f": {
-    "forecast": "Forecast node — price projection with an uncertainty band and an accuracy check",
+    "forecast": "Forecast node: price projection with an uncertainty band and an accuracy check",
     "templates": "Advanced templates built on the Forecast node",
     "ai": "AI pipeline generation: {pro} a day (Free: {free})",
     "saved": "Unlimited saved pipelines (Free: {free})"

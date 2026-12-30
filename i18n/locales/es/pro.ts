@@ -5,7 +5,7 @@ export default {
   "activate": "Ver planes Pro",
   "unlock": "Desbloquea",
   "f": {
-    "forecast": "Nodo Pronóstico — proyección del precio con banda de incertidumbre y control de precisión",
+    "forecast": "Nodo Pronóstico: proyección del precio con banda de incertidumbre y control de precisión",
     "templates": "Plantillas avanzadas basadas en el nodo Pronóstico",
     "ai": "Generación de pipelines con IA: {pro} al día (Gratis: {free})",
     "saved": "Pipelines guardados ilimitados (Gratis: {free})"
