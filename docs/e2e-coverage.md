@@ -278,7 +278,7 @@ Behaviour assertions do not belong in `visual.spec.ts`, and screenshots do not b
 | `visual.market.mobile` | `e2e/visual.spec.ts` | market overview |
 | `visual.stock.mobile` | `e2e/visual.spec.ts` | stock page |
 | `visual.screener.mobile` | `e2e/visual.spec.ts` | screener |
-| `visual.pipeline.mobile` | `e2e/visual.spec.ts` | pipeline editor with a template and its chart |
+| `visual.pipeline.mobile` | `e2e/visual.spec.ts` | pipeline as a list of steps with its chart |
 | `visual.pricing-signed-out.mobile` | `e2e/visual.spec.ts` | pricing for a signed-out visitor |
 | `visual.pricing-free.mobile` | `e2e/visual.spec.ts` | pricing signed in on Free |
 | `visual.pricing-pro.mobile` | `e2e/visual.spec.ts` | pricing signed in on Pro |
@@ -302,7 +302,5 @@ for what a real provider needs.
 
 - Cold dev server: `e2e/support/global-setup.ts` visits every route twice (API mocked) before the first test, and
   `open()`/`settle()` wait for network idle, a mounted Vue app and `isHydrating === false` before any interaction.
-- Fonts: visual tests inject the bundled DejaVu Sans / Sans Mono (`e2e/fixtures/fonts`, free license in
-  `LICENSE-DejaVu.txt`) for every element, and register them under the name the chart canvas asks for, so the
-  baselines do not depend on the machine's fonts.
+- Fonts: the app serves its own typefaces (`public/fonts`), so the baselines do not depend on the machine's fonts.
 - Waiting: no fixed sleeps in the visual spec; waits are state based (`expect.poll`, locators, `document.fonts`).

@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
 import { test, expect, open } from './support/fixtures'
 import type { MockApi } from './support/mock'
-import { forceBundledFonts } from './support/fonts'
 
 const STYLE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'support', 'visual.css')
 const NOW = '2026-12-04T12:00:00Z'
@@ -16,7 +15,6 @@ const PHONE = { width: 390, height: 844 }
 test.beforeEach(async ({ page }) => {
   // Frozen wall clock: relative times ("2h ago") and "Updated ..." labels never change between runs.
   await page.clock.setFixedTime(new Date(NOW))
-  await forceBundledFonts(page)
 })
 
 /** Time-dependent or live regions are painted over so they cannot cause diffs. */
@@ -29,8 +27,8 @@ function masks(page: Page) {
 
 async function snap(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready)
-  // The bundled faces must be the ones actually painted, never a system fallback.
-  await expect.poll(() => page.evaluate(() => document.fonts.check('12px "E2E Sans"') && document.fonts.check('12px "E2E Mono"'))).toBe(true)
+  // The app serves its own fonts, so a baseline never depends on what the machine has installed.
+  await expect.poll(() => page.evaluate(() => document.fonts.check('12px "Red Hat Text"'))).toBe(true)
   await expect(page).toHaveScreenshot(`${name}.png`, {
     stylePath: STYLE,
     mask: masks(page),
@@ -161,8 +159,11 @@ test.describe('phone 390', () => {
     await snap(page, 'screener-mobile')
   })
 
-  test('visual.pipeline.mobile: pipeline editor with a template and its chart', async ({ page }) => {
-    await pipelineWithTemplate(page)
+  test('visual.pipeline.mobile: pipeline as a list of steps with its chart', async ({ page }) => {
+    await open(page, '/terminal/pipeline')
+    await page.getByTestId('template-price-and-trend').click()
+    await expect(page.getByTestId('pipeline-step')).toHaveCount(4)
+    await settleChart(page)
     await snap(page, 'pipeline-mobile')
   })
 
