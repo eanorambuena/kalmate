@@ -1,9 +1,9 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
-const { color } = useTheme()
-import { fmtFixed, fmtPrice } from '~/utils/format'
+import { Workflow } from '@lucide/vue'
+import { fmtDate, fmtFixed, fmtPrice, fmtSigned } from '~/utils/format'
+import { tremorOf } from '~/utils/tremor'
 const engineError = useEngineError()
-import PipelineChart, { type ChartLine } from './pipeline/PipelineChart.vue'
 
 interface KalmanData {
   symbol: string
@@ -26,11 +26,19 @@ interface KalmanData {
 
 const STEPS = 15
 
-const props = defineProps<{
-  symbol: string
-}>()
+/** Sessions shown per horizon; the analysis always runs over the whole year. */
+const HORIZONS = { '1mo': 22, '3mo': 64, '6mo': 127, '1y': Infinity } as const
+type Horizon = keyof typeof HORIZONS
+const HORIZON_KEYS = Object.keys(HORIZONS) as Horizon[]
+const FLAT = Array.from({ length: 8 }, () => 1)
 
-const { data, pending, error, refresh } = await useAsyncData(
+const props = withDefaults(defineProps<{
+  symbol: string
+  /** Live move of the day in percent, from the quote. */
+  changePercent?: number | null
+}>(), { changePercent: null })
+
+const { data, error, refresh } = await useAsyncData(
   () => `kalman-${props.symbol}`,
   () => $fetch<KalmanData>('/api/kalman', { query: { symbol: props.symbol, range: '1y', predict: STEPS } }),
   { default: () => null as KalmanData | null, server: false, lazy: true }
@@ -44,50 +52,50 @@ const errorText = computed(() => {
     || t('kalman.loadFailed')
 })
 
-/** Median spacing of the last points, so forecast steps land on trading days. */
-function stepMs(ts: number[]): number {
-  const gaps = ts.slice(-30).slice(1).map((t, i) => t - ts.slice(-30)[i]!).sort((a, b) => a - b)
-  return (gaps[Math.floor(gaps.length / 2)] ?? 86_400) * 1000
-}
+const ready = computed(() => (data.value && !data.value.error && data.value.prices?.length ? data.value : null))
+const horizon = ref<Horizon>('3mo')
+const active = ref<number | null>(null)
+watch([horizon, () => props.symbol], () => { active.value = null })
 
-const lines = computed<ChartLine[]>(() => {
-  const d = data.value
-  if (!d || d.error || !d.prices?.length) return []
-  const ms = d.timestamps.map(t => t * 1000)
-  const out: ChartLine[] = [
-    { key: 'price', label: t('kalman.price'), unit: 'price', color: color('mute'), points: d.prices.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
-    { key: 'trend', label: t('kalman.trend'), unit: 'price', color: color('s2'), points: d.smoothed.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
-  ]
-  if (d.predicted.length) {
-    const last = ms[ms.length - 1]!
-    const lastPrice = d.prices[d.prices.length - 1]!
-    const step = stepMs(d.timestamps)
-    out.push({
-      key: 'forecast',
-      label: t('kalman.band'),
-      unit: 'price',
-      color: color('s3'),
-      points: [
-        { timestamp: last, value: lastPrice, lower: lastPrice, upper: lastPrice },
-        ...d.predicted.map((v, i) => ({ timestamp: last + (i + 1) * step, value: v, lower: d.lower[i], upper: d.upper[i] })),
-      ],
-    })
+/** The part of the year on screen. */
+const view = computed(() => {
+  const d = ready.value
+  if (!d) return null
+  const from = Math.max(0, d.prices.length - HORIZONS[horizon.value])
+  return {
+    prices: d.prices.slice(from),
+    trend: d.smoothed.slice(from),
+    timestamps: d.timestamps.slice(from),
+    forecast: d.predicted.length ? { predicted: d.predicted, lower: d.lower, upper: d.upper } : null,
   }
-  return out
+})
+
+const tremor = computed(() => tremorOf(ready.value?.prices, props.changePercent))
+
+/** "1.6% above its trend, and today moved as usual": the whole analysis in one sentence. */
+const statement = computed(() => {
+  const d = ready.value
+  if (!d?.position || d.deviationPct == null) return ''
+  const text = t(`kalman.statement.${d.position}`, { pct: fmtFixed(Math.abs(d.deviationPct) * 100, locale.value, 1) })
+  return tremor.value ? `${text} ${t(`kalman.statement.${tremor.value.level}`)}` : `${text}.`
+})
+
+/** The day under the pointer or the arrow keys. */
+const picked = computed(() => {
+  const v = view.value
+  const i = active.value
+  if (!v || i === null || v.prices[i] === undefined) return null
+  return {
+    date: fmtDate(v.timestamps[i]! * 1000, locale.value, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+    price: formatPrice(v.prices[i]),
+    trend: formatPrice(v.trend[i]),
+    move: i > 0 ? `${fmtSigned((v.prices[i]! / v.prices[i - 1]! - 1) * 100, locale.value, 2)}%` : '',
+  }
 })
 
 function formatPrice(v: number | null | undefined): string {
   return fmtPrice(v, locale.value, data.value?.currency)
 }
-
-function pct(v: number | null | undefined, digits = 1): string {
-  return v != null && Number.isFinite(v) ? `${v > 0 ? '+' : ''}${fmtFixed(v * 100, locale.value, digits)}%` : '-'
-}
-
-const positionLabel = computed(() => {
-  const p = data.value?.position
-  return p === 'above' ? t('kalman.above') : p === 'below' ? t('kalman.below') : '-'
-})
 
 const skillText = computed(() => {
   const b = data.value?.backtest
@@ -100,58 +108,79 @@ const skillText = computed(() => {
 </script>
 
 <template>
-  <div v-if="pending" role="status" :aria-label="$t('common.loading')" class="bg-panel border border-line rounded-xl p-5">
-    <div class="flex items-center gap-3 mb-4">
-      <div class="w-32 h-4 bg-line rounded animate-pulse" />
-      <div class="w-20 h-4 bg-line rounded animate-pulse" />
-    </div>
-    <div class="h-64 bg-line rounded animate-pulse" />
-  </div>
-
-  <div v-else-if="error || data?.error" role="alert" class="bg-panel border border-line rounded-xl p-5 text-mute text-sm">
-    <h3 class="text-ink font-bold text-base mb-1">{{ $t('kalman.title') }}</h3>
-    {{ errorText }}
-    <button type="button" class="ml-2 underline text-accent hover:text-ink" @click="refresh()">{{ $t('common.retry') }}</button>
-  </div>
-
-  <div v-else-if="data" class="bg-panel border border-line rounded-xl p-3 sm:p-5">
-    <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
-      <div>
-        <h3 class="text-ink font-bold text-base">{{ $t('kalman.title') }}</h3>
-        <p class="text-mute text-xs font-mono">{{ symbol }} · {{ $t('kalman.subtitle') }}</p>
-        <p class="mt-1 max-w-prose text-soft text-xs" data-testid="kalman-plain">{{ $t('kalman.plain') }}</p>
+  <div>
+    <div class="mx-auto max-w-[90rem] px-5 xl:px-12">
+      <p v-if="ready" class="max-w-[24ch] text-balance font-display text-2xl font-extrabold leading-[1.15] tracking-[-0.02em] text-ink sm:text-3xl sm:leading-[1.15] xl:text-[2.75rem] xl:leading-[1.1]" data-testid="kalman-statement">{{ statement }}</p>
+      <div v-else-if="!error && !data?.error" role="status" :aria-label="$t('common.loading')" class="space-y-2">
+        <div class="skeleton h-7 w-72 max-w-full xl:h-11 xl:w-[36rem]" />
+        <div class="skeleton h-7 w-56 max-w-full xl:h-11 xl:w-[28rem]" />
       </div>
-      <div class="flex items-center gap-4 text-xs">
-        <div class="text-center">
-          <p class="text-mute">{{ $t('kalman.price') }}</p>
-          <p class="text-ink font-bold">{{ formatPrice(data.lastPrice) }}</p>
-        </div>
-        <div class="text-center">
-          <p class="text-mute">{{ $t('kalman.forecastD', { n: STEPS }) }}</p>
-          <p class="text-ink font-bold">{{ formatPrice(data.predictedPrice) }}</p>
-        </div>
-        <div class="text-center">
-          <p class="text-mute">{{ $t('kalman.vsTrend') }}</p>
-          <p class="font-bold" :class="data.position === 'above' ? 'text-warn' : 'text-accent'">
-            {{ positionLabel }} <span class="font-mono font-normal">{{ pct(data.deviationPct) }}</span>
+      <div v-else role="alert" class="max-w-prose rounded-2xl border border-line bg-panel px-4 py-3 text-base text-soft">
+        <h2 class="font-bold text-ink">{{ $t('kalman.title') }}</h2>
+        {{ errorText }}
+        <button type="button" class="ml-1 min-h-[2.75rem] font-bold text-accent underline underline-offset-4" @click="refresh()">{{ $t('common.retry') }}</button>
+      </div>
+
+      <div v-if="ready" class="mt-3 flex gap-1.5 xl:mt-4" role="group" :aria-label="$t('kalman.horizonAria')">
+        <button
+          v-for="h in HORIZON_KEYS"
+          :key="h"
+          type="button"
+          class="min-h-[2.75rem] flex-1 rounded-xl px-4 text-[0.9375rem] font-bold transition-colors sm:flex-none"
+          :class="horizon === h ? 'bg-primary text-onprimary' : 'bg-panel text-ink hover:bg-raised'"
+          :aria-pressed="horizon === h"
+          :data-testid="`horizon-${h}`"
+          @click="horizon = h"
+        >
+          {{ $t(`stock.ranges.${h}.short`) }}<span class="sr-only"> ({{ $t(`stock.ranges.${h}.long`) }})</span>
+        </button>
+      </div>
+    </div>
+
+    <MountainChart
+      v-if="!error"
+      v-model:active="active"
+      class="h-[17rem] sm:h-[22rem] xl:h-[26rem]"
+      :class="view ? '' : 'opacity-60'"
+      :prices="view?.prices ?? FLAT"
+      :trend="view?.trend ?? FLAT"
+      :forecast="view?.forecast ?? null"
+      :label="view ? $t('kalman.chartAria', { symbol }) : ''"
+      :interactive="Boolean(view)"
+      :ground="0.76"
+      :top="view ? 0.05 : 0.45"
+      :base="0.17"
+    >
+      <template v-if="view">
+        <span class="pointer-events-none absolute bottom-[29%] left-5 text-sm font-bold text-cream xl:left-12 xl:text-base">{{ $t('kalman.trendAt', { price: formatPrice(picked ? view.trend[active!] : view.trend[view.trend.length - 1]) }) }}</span>
+        <span v-if="view.forecast" class="pointer-events-none absolute bottom-[29%] right-3 text-right text-sm font-bold text-cream xl:right-12 xl:text-base">{{ $t('kalman.inDays', { n: STEPS, price: formatPrice(ready!.predictedPrice) }) }}</span>
+        <p v-if="picked" class="pointer-events-none absolute left-5 top-1 rounded-xl bg-primary px-3 py-1.5 text-sm text-onprimary xl:left-12" data-testid="mountain-day">
+          {{ picked.date }} <strong class="tabular-nums">{{ picked.price }}</strong> <span v-if="picked.move" class="tabular-nums">{{ picked.move }}</span>
+        </p>
+      </template>
+    </MountainChart>
+    <p class="sr-only" aria-live="polite">{{ picked ? $t('kalman.dayAria', { date: picked.date, price: picked.price, trend: picked.trend, move: picked.move || '-' }) : '' }}</p>
+
+    <div class="bg-earth text-cream" :class="error ? 'mt-6 pt-6' : 'pt-3'">
+      <div class="mx-auto grid max-w-[90rem] gap-x-14 gap-y-6 px-5 pb-12 xl:grid-cols-[20rem_minmax(0,1.3fr)_minmax(0,1fr)] xl:px-12 xl:pb-14">
+        <div v-if="tremor" class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 xl:block">
+          <p class="leading-tight xl:mb-5">
+            <span class="block font-display text-2xl font-extrabold xl:text-[2rem]">{{ $t('tremor.times', { times: fmtFixed(tremor.ratio, locale, 1) }) }}</span>
+            <span class="text-sm text-dust xl:text-base">{{ $t('tremor.usualToday') }}</span>
           </p>
+          <TremorScale :ratio="tremor.ratio" :level="tremor.level" />
+        </div>
+        <div :class="tremor ? '' : 'xl:col-span-2'"><slot name="stats" /></div>
+        <div v-if="ready" class="text-[0.9375rem] text-dust">
+          <h2 class="text-lg font-bold text-cream">{{ $t('kalman.title') }}</h2>
+          <p class="text-sm">{{ symbol }} · {{ $t('kalman.subtitle') }}</p>
+          <p class="mt-2 text-pretty" data-testid="kalman-plain">{{ $t('kalman.plain') }}</p>
+          <p class="mt-2 text-pretty">{{ skillText }} {{ $t('kalman.disclaimer') }}</p>
+          <NuxtLink to="/terminal/pipeline" class="mt-1 inline-flex min-h-[2.75rem] items-center gap-2.5 text-base font-bold text-glow underline-offset-4 hover:underline" data-testid="kalman-open-pipeline">
+            <Workflow class="h-5 w-5" aria-hidden="true" />{{ $t('kalman.openPipeline') }}
+          </NuxtLink>
         </div>
       </div>
     </div>
-
-    <PipelineChart
-      v-if="lines.length"
-      :lines="lines"
-      height="clamp(240px, 60vw, 320px)"
-      size="page"
-      :currency="data.currency ?? null"
-      initial-horizon="6M"
-      :aria-label="$t('kalman.chartAria', { symbol })"
-    />
-
-    <p class="mt-3 text-[11px] text-mute">{{ skillText }}</p>
-    <p class="mt-1 text-[10px] text-mute">{{ $t('kalman.disclaimer') }}</p>
-    <NuxtLink to="/terminal/pipeline" class="mt-3 inline-block text-xs text-accent hover:text-ink hover:underline" data-testid="kalman-open-pipeline">{{ $t('kalman.openPipeline') }}</NuxtLink>
-    <HelpHint topic="kalman" />
   </div>
 </template>

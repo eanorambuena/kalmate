@@ -44,5 +44,6 @@ export default {
   "equity": "Patrimonio de accionistas",
   "shares": "Acciones en circulación",
   "coverage": "Cobertura de datos",
-  "news": "Noticias de {symbol}"
+  "news": "Noticias de {symbol}",
+  "candles": "Velas y volumen"
 }

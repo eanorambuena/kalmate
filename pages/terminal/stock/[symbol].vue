@@ -4,7 +4,7 @@ import KalmanAnalysis from '../../../components/KalmanAnalysis.vue'
 import { useCurrency } from '~/composables/useCurrency'
 import { isValidSymbol } from '~/utils/symbolPattern'
 import { fmtNumber, fmtFixed, fmtDate, fmtCompactAmount, currencySymbol } from '~/utils/format'
-const { formatPrice, formatChange, formatChangePercent } = useCurrency()
+const { formatPrice, formatChange } = useCurrency()
 const { locale, t } = useI18n()
 const { isPro } = usePlan()
 
@@ -12,6 +12,7 @@ const route = useRoute()
 /** Reactive: navigating from one stock to another (e.g. via search) reuses this page instance. */
 const symbol = computed(() => String(route.params.symbol ?? ''))
 const validSymbol = computed(() => isValidSymbol(symbol.value))
+definePageMeta({ bleed: true })
 usePageSeo('stock', {
   params: { symbol: symbol.value.toUpperCase() },
   breadcrumbs: [{ name: 'seo.breadcrumbs.terminal', path: '/terminal' }, { name: symbol.value.toUpperCase(), path: `/terminal/stock/${encodeURIComponent(symbol.value)}` }],
@@ -125,11 +126,6 @@ const loading = computed(() => validSymbol.value && quoteState.value === 'loadin
 const unavailable = computed(() => !validSymbol.value || quoteState.value === 'notFound')
 
 const ccy = computed(() => quote.value?.currency ?? null)
-const changeClass = computed(() => {
-  const c = quote.value?.regularMarketChange
-  return c == null ? 'text-mute' : c >= 0 ? 'text-up' : 'text-down'
-})
-
 const quoteStats = computed(() => {
   const q = quote.value
   if (!q) return []
@@ -170,115 +166,110 @@ const fundamentalMetrics = computed(() => {
 </script>
 
 <template>
-  <div v-if="unavailable" class="text-center py-20">
-    <h1 class="text-down font-bold mb-2 text-base">{{ $t('stock.unavailable') }}</h1>
-    <p class="text-soft text-xs mb-4">{{ $t('stock.unavailableBody', { symbol }) }}</p>
-    <p class="text-mute text-xs mb-4">{{ $t('stock.searchHint') }}</p>
-    <NuxtLink to="/terminal" class="text-accent hover:underline text-sm font-sans">{{ $t('common.backToTerminal') }}</NuxtLink>
+  <div v-if="unavailable" class="mx-auto max-w-xl px-5 py-20">
+    <h1 class="text-3xl font-extrabold text-ink">{{ $t('stock.unavailable') }}</h1>
+    <p class="mt-3 text-base text-soft">{{ $t('stock.unavailableBody', { symbol }) }}</p>
+    <p class="mt-1 text-base text-soft">{{ $t('stock.searchHint') }}</p>
+    <NuxtLink to="/terminal" class="btn-primary mt-6">{{ $t('common.backToTerminal') }}</NuxtLink>
   </div>
-  <div v-else-if="loading" role="status" class="text-center text-soft py-20 text-sm animate-pulse-slow">
-    <h1 class="sr-only">{{ symbol }}</h1>
-    {{ $t('stock.loading') }}
-  </div>
-  <template v-else>
-    <section v-if="quote" class="bg-panel border border-line rounded p-4 mb-4" :aria-labelledby="'stock-heading'">
-      <div class="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <h1 id="stock-heading" class="text-2xl font-bold font-mono text-accent">{{ symbol }}</h1>
-          <div v-if="quote.shortName" class="text-sm text-soft font-sans">{{ quote.shortName }}</div>
-          <div class="text-[10px] text-mute font-sans mt-0.5" data-testid="stock-quote-meta">
+  <div v-else>
+    <div class="paper">
+      <section class="mx-auto flex max-w-[90rem] items-start justify-between gap-4 px-5 pb-3 pt-1 xl:px-12 xl:pt-3" aria-labelledby="stock-heading">
+        <div class="min-w-0">
+          <h1 id="stock-heading" class="text-2xl font-extrabold leading-tight text-ink xl:text-[1.75rem]">{{ symbol }}</h1>
+          <p v-if="quote?.shortName" class="truncate text-base font-semibold text-soft">{{ quote.shortName }}</p>
+          <p v-if="quote" class="text-sm text-mute" data-testid="stock-quote-meta">
             <span v-if="quote.exchangeName">{{ quote.exchangeName }} · </span>{{ ccy ? $t('stock.pricesIn', { currency: ccy }) : $t('stock.currencyUnknown') }}
+          </p>
+          <div v-else-if="quoteState === 'failed'" role="alert" class="mt-1 max-w-prose text-base text-soft" data-testid="stock-quote-error">
+            {{ $t('stock.quoteFailed') }}
+            <button type="button" class="min-h-[2.75rem] font-bold text-accent underline underline-offset-4" @click="fetchQuote()">{{ $t('common.retry') }}</button>
           </div>
+          <p v-else role="status" class="text-sm text-mute">{{ $t('stock.loading') }}</p>
         </div>
-        <div class="text-right" aria-live="polite" aria-atomic="true">
-          <div class="text-3xl font-bold font-mono">
+        <div v-if="quote" class="flex-none text-right" aria-live="polite" aria-atomic="true">
+          <div class="font-display text-[2rem] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-4xl xl:text-6xl">
             <span class="sr-only">{{ $t('stock.currentPrice') }}: </span>{{ formatPrice(quote.regularMarketPrice, ccy) }}
           </div>
-          <div class="text-sm font-mono" :class="changeClass">
-            <span class="sr-only">{{ $t('stock.change') }}: </span>{{ formatChange(quote.regularMarketChange, ccy) }}
-            ({{ formatChangePercent(quote.regularMarketChangePercent) }})
+          <div class="mt-1.5 text-base xl:text-lg">
+            <span class="sr-only">{{ $t('stock.change') }}: </span><ChangeText :value="quote.regularMarketChangePercent" />
+            <span class="ml-1.5 text-[0.9375rem] tabular-nums text-mute">{{ formatChange(quote.regularMarketChange, ccy) }}</span>
           </div>
         </div>
-      </div>
-
-      <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 text-xs">
-        <div v-for="s in quoteStats" :key="s.key" class="flex gap-1">
-          <dt class="text-soft font-sans">{{ s.label }}:</dt>
-          <dd class="text-ink font-mono">{{ s.value }}</dd>
-        </div>
-      </dl>
-      <HelpHint topic="quote" />
-    </section>
-    <section v-else class="bg-panel border border-line rounded p-4 mb-4" aria-labelledby="stock-heading">
-      <h1 id="stock-heading" class="text-2xl font-bold font-mono text-accent">{{ symbol }}</h1>
-      <div v-if="quoteState === 'failed'" role="alert" class="text-mute text-xs mt-2" data-testid="stock-quote-error">
-        {{ $t('stock.quoteFailed') }}
-        <button type="button" class="ml-2 underline text-accent hover:text-ink" @click="fetchQuote()">{{ $t('common.retry') }}</button>
-      </div>
-      <div v-else role="status" class="text-mute text-xs mt-2">{{ $t('stock.loading') }}</div>
-    </section>
-
-    <section class="bg-panel border border-line rounded p-4" :aria-label="$t('stock.chartSection')">
-      <div class="flex flex-wrap items-center gap-2 mb-4" role="group" :aria-label="$t('stock.rangeAria')">
-        <button
-          v-for="r in RANGES"
-          :key="r"
-          type="button"
-          class="px-2 py-1 min-w-[2.25rem] min-h-[1.75rem] text-xs rounded transition-colors font-sans"
-          :class="range === r
-            ? 'bg-primary text-onprimary font-bold'
-            : 'bg-raised text-soft hover:text-ink'"
-          :aria-pressed="range === r"
-          @click="range = r"
-        >
-          {{ $t(`stock.ranges.${r}.short`) }}<span class="sr-only"> ({{ $t(`stock.ranges.${r}.long`) }})</span>
-        </button>
-      </div>
-      <div v-if="historyState === 'failed'" role="alert" class="h-[364px] sm:h-[434px] flex flex-col items-center justify-center gap-2 text-soft text-sm" data-testid="stock-history-error">
-        {{ $t('stock.historyFailed') }}
-        <button type="button" class="underline text-accent hover:text-ink text-xs" @click="fetchHistory()">{{ $t('common.retry') }}</button>
-      </div>
-      <div v-else-if="history.length > 0" :aria-busy="historyState === 'loading'">
-        <ClientOnly><StockChart :data="history" :currency="quote?.currency ?? null" /><template #fallback><div class="h-[364px] sm:h-[434px]" /></template></ClientOnly>
-      </div>
-      <div v-else-if="historyState === 'loading'" role="status" class="h-[364px] sm:h-[434px] flex items-center justify-center text-soft text-sm animate-pulse-slow">
-        {{ $t('common.loading') }}
-      </div>
-      <div v-else class="h-[364px] sm:h-[434px] flex items-center justify-center text-soft text-sm">
-        {{ $t('stock.noChart') }}
-      </div>
-    </section>
-
-    <div class="mt-4">
-      <KalmanAnalysis :symbol="symbol" />
-      <p v-if="!isPro" class="mt-2 text-[11px] text-mute font-sans" data-testid="stock-pro-hint">
-        {{ $t('stock.proHint') }}
-        <NuxtLink to="/terminal/pricing" class="text-accent hover:underline">{{ $t('stock.proHintLink') }}</NuxtLink>
-      </p>
-    </div>
-
-    <div class="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
-      <section
-        v-if="fundamentals"
-        class="bg-panel border border-line rounded p-4"
-        data-testid="stock-fundamentals"
-        :aria-label="$t('stock.fundamentalsAria')"
-      >
-        <h2 class="text-xs tracking-wider text-soft font-sans mb-1">{{ $t('stock.fundamentals') }}</h2>
-        <p class="text-[10px] text-mute font-sans mb-3">
-          {{ $t('stock.fundamentalsAsOf', { date: fmtDate(fundamentals.asOf + 'T12:00:00', locale) }) }}.
-          {{ $t('stock.fundamentalsNote') }}
-        </p>
-        <HelpHint topic="fundamentals" />
-        <dl class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
-          <div v-for="m in fundamentalMetrics" :key="m.key">
-            <dt class="text-soft font-sans">{{ m.label }}</dt>
-            <dd class="text-ink font-mono">{{ m.value }}</dd>
-          </div>
-        </dl>
       </section>
 
-      <NewsFeed :key="symbol" :symbol="symbol" :title="$t('stock.news', { symbol })" />
+      <KalmanAnalysis :symbol="symbol" :change-percent="quote?.regularMarketChangePercent ?? null">
+        <template #stats>
+          <dl v-if="quote" class="grid grid-cols-2 gap-x-6 sm:grid-cols-4">
+            <div v-for="s in quoteStats" :key="s.key" class="flex items-baseline justify-between gap-2 border-t border-earth-seam py-2 sm:block xl:py-3">
+              <dt class="text-sm text-dust">{{ s.label }}</dt>
+              <dd class="text-[0.9375rem] font-bold tabular-nums xl:text-lg">{{ s.value }}</dd>
+            </div>
+          </dl>
+          <HelpHint topic="kalman" earth />
+          <HelpHint v-if="quote" topic="quote" earth />
+        </template>
+      </KalmanAnalysis>
     </div>
-  </template>
+
+    <div class="relative -mt-6 rounded-t-[1.75rem] bg-panel px-5 pb-12 pt-6 xl:px-12 xl:pb-16 xl:pt-8">
+      <div class="mx-auto max-w-[84rem]">
+        <section :aria-label="$t('stock.chartSection')">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-extrabold text-ink">{{ $t('stock.candles') }}</h2>
+            <div class="flex w-full gap-1.5 sm:w-auto" role="group" :aria-label="$t('stock.rangeAria')">
+              <button
+                v-for="r in RANGES"
+                :key="r"
+                type="button"
+                class="min-h-[2.75rem] flex-1 rounded-xl px-2 text-[0.9375rem] font-bold transition-colors sm:flex-none sm:px-3.5"
+                :class="range === r ? 'bg-primary text-onprimary' : 'bg-raised text-ink hover:bg-line'"
+                :aria-pressed="range === r"
+                @click="range = r"
+              >
+                {{ $t(`stock.ranges.${r}.short`) }}<span class="sr-only"> ({{ $t(`stock.ranges.${r}.long`) }})</span>
+              </button>
+            </div>
+          </div>
+          <div v-if="historyState === 'failed'" role="alert" class="flex h-[364px] flex-col items-center justify-center gap-2 text-base text-soft sm:h-[434px]" data-testid="stock-history-error">
+            {{ $t('stock.historyFailed') }}
+            <button type="button" class="min-h-[2.75rem] font-bold text-accent underline underline-offset-4" @click="fetchHistory()">{{ $t('common.retry') }}</button>
+          </div>
+          <div v-else-if="history.length > 0" :aria-busy="historyState === 'loading'">
+            <ClientOnly><StockChart :data="history" :currency="quote?.currency ?? null" /><template #fallback><div class="h-[364px] sm:h-[434px]" /></template></ClientOnly>
+          </div>
+          <div v-else-if="historyState === 'loading'" role="status" class="flex h-[364px] items-center justify-center text-base text-soft sm:h-[434px]">
+            {{ $t('common.loading') }}
+          </div>
+          <div v-else class="flex h-[364px] items-center justify-center text-base text-soft sm:h-[434px]">
+            {{ $t('stock.noChart') }}
+          </div>
+          <p v-if="!isPro" class="mt-3 text-[0.9375rem] text-mute" data-testid="stock-pro-hint">
+            {{ $t('stock.proHint') }}
+            <NuxtLink to="/terminal/pricing" class="font-bold text-accent underline-offset-4 hover:underline">{{ $t('stock.proHintLink') }}</NuxtLink>
+          </p>
+        </section>
+
+        <div class="mt-12 grid gap-x-16 gap-y-10 xl:grid-cols-2">
+          <section v-if="fundamentals" data-testid="stock-fundamentals" :aria-label="$t('stock.fundamentalsAria')">
+            <h2 class="pb-2 text-xl font-extrabold text-ink">{{ $t('stock.fundamentals') }}</h2>
+            <dl>
+              <div v-for="m in fundamentalMetrics" :key="m.key" class="flex min-h-[3rem] items-center justify-between gap-4 border-t border-line">
+                <dt class="text-base text-ink">{{ m.label }}</dt>
+                <dd class="text-base font-bold tabular-nums text-ink">{{ m.value }}</dd>
+              </div>
+            </dl>
+            <p class="mt-2 text-sm text-mute">
+              {{ $t('stock.fundamentalsAsOf', { date: fmtDate(fundamentals.asOf + 'T12:00:00', locale) }) }}.
+              {{ $t('stock.fundamentalsNote') }}
+            </p>
+            <HelpHint topic="fundamentals" />
+          </section>
+
+          <!-- server:false data: render only on the client so SSR and hydration markup match. -->
+          <ClientOnly><NewsFeed :key="symbol" :symbol="symbol" :title="$t('stock.news', { symbol })" /></ClientOnly>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>

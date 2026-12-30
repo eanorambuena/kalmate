@@ -44,5 +44,6 @@ export default {
   "equity": "Shareholders' equity",
   "shares": "Shares outstanding",
   "coverage": "Data coverage",
-  "news": "News for {symbol}"
+  "news": "News for {symbol}",
+  "candles": "Candles and volume"
 }

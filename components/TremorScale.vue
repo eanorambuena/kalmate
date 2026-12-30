@@ -11,7 +11,7 @@
       <span
         v-for="(start, name) in STARTS" :key="name"
         class="absolute whitespace-nowrap"
-        :class="name === level ? 'font-bold text-cream' : 'text-dust'"
+        :class="name === level ? 'font-bold text-cream' : name === 'quiet' ? 'hidden text-dust sm:inline' : 'text-dust'"
         :style="{ left: `${(start / FULL) * 100}%` }"
       >{{ $t(`tremor.level.${name}`) }}</span>
     </div>
