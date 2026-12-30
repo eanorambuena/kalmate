@@ -57,39 +57,36 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div>
-    <div class="text-xs text-soft mb-2 tracking-wider font-sans flex items-center gap-2" aria-live="polite">
+  <section :aria-label="$t('news.aria')">
+    <h2 class="flex items-center gap-2 pb-2 text-xl font-extrabold text-ink" aria-live="polite">
       <span>{{ title || $t('news.title') }}</span>
-      <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" :aria-label="$t('common.loading')" />
+      <span v-if="pending" class="h-2 w-2 animate-pulse rounded-full bg-accent" :aria-label="$t('common.loading')" role="img" />
+    </h2>
+    <div v-if="pending && news.length === 0" :aria-label="$t('common.loading')" role="status">
+      <div v-for="i in 5" :key="i" class="border-t border-line py-4">
+        <div class="skeleton mb-2 h-4 w-full" />
+        <div class="skeleton h-3 w-24" />
+      </div>
     </div>
-    <div class="bg-panel border border-line rounded-xl overflow-hidden card-hover" :aria-label="$t('news.aria')">
-      <div v-if="pending && news.length === 0" class="divide-y divide-line" :aria-label="$t('common.loading')">
-        <div v-for="i in 5" :key="i" class="px-3 py-3">
-          <div class="skeleton h-4 w-full mb-2" />
-          <div class="skeleton h-4 w-3/4 mb-2" />
-          <div class="skeleton h-3 w-24" />
-        </div>
-      </div>
-      <div v-else-if="news.length === 0" class="text-center text-mute py-10 text-sm">
-        {{ $t('news.none') }}
-      </div>
-      <div v-else class="divide-y divide-line">
+    <p v-else-if="news.length === 0" class="border-t border-line py-6 text-base text-mute">
+      {{ $t('news.none') }}
+    </p>
+    <ul v-else>
+      <li v-for="item in news" :key="item.link" class="border-t border-line">
         <a
-          v-for="(item, i) in news"
-          :key="item.link"
           :href="item.link"
           target="_blank"
           rel="noopener noreferrer"
-          class="block px-3 py-2.5 hover:bg-raised transition-colors"
+          class="group block py-3.5"
           :aria-label="$t('news.itemAria', { title: item.title, publisher: item.publisher || $t('news.unknown') })"
         >
-          <div class="text-sm text-ink line-clamp-2 font-sans leading-snug">{{ item.title }}</div>
-          <div class="flex items-center gap-2 mt-1">
-            <span v-if="item.publisher" class="text-accent text-[10px] font-sans font-medium">{{ item.publisher }}</span>
-            <span class="text-mute text-[10px] font-sans">{{ timeAgo(item.publishedDate) }}</span>
-          </div>
+          <span class="line-clamp-2 text-base font-semibold leading-snug text-ink underline-offset-4 group-hover:underline">{{ item.title }}</span>
+          <span class="mt-0.5 block text-sm text-mute">
+            <span v-if="item.publisher" class="font-semibold text-accent">{{ item.publisher }}</span>
+            {{ timeAgo(item.publishedDate) }}
+          </span>
         </a>
-      </div>
-    </div>
-  </div>
+      </li>
+    </ul>
+  </section>
 </template>

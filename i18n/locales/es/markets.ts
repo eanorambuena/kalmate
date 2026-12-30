@@ -22,5 +22,12 @@ export default {
   "indicesTitle": "Índices de mercado",
   "indicesAria": "Índices de mercado",
   "up": "sube",
-  "down": "baja"
+  "down": "baja",
+  "today": {
+    "quiet": "Hoy casi no tiembla",
+    "normal": "Hoy tiembla lo normal",
+    "moving": "Hoy tiembla más de lo normal",
+    "strong": "Hoy tiembla fuerte"
+  },
+  "mountainAria": "{name}, últimas semanas: precio, tendencia y movimiento de cada día"
 }

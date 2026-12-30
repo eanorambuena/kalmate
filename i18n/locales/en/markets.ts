@@ -22,5 +22,12 @@ export default {
   "indicesTitle": "Market indices",
   "indicesAria": "Market indices",
   "up": "up",
-  "down": "down"
+  "down": "down",
+  "today": {
+    "quiet": "Barely a tremor today",
+    "normal": "A normal tremor today",
+    "moving": "A bigger tremor than usual today",
+    "strong": "A strong tremor today"
+  },
+  "mountainAria": "{name}, last weeks: price, trend and each day's move"
 }

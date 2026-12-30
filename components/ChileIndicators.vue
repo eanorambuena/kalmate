@@ -24,18 +24,6 @@ const FORMAT_CONFIG: Record<string, { decimals: number; suffix?: string }> = {
   tasa_desempleo: { decimals: 2, suffix: '%' },
 }
 
-const ICONS: Record<string, string> = {
-  uf: 'UF',
-  dolar: '$',
-  euro: '€',
-  utm: 'UTM',
-  ipc: 'IPC',
-  tpm: 'TPM',
-  libra_cobre: 'Cu',
-  imacec: 'IM',
-  tasa_desempleo: 'DE',
-}
-
 const { data, pending, error, refresh } = await useAsyncData<ChileIndicator[]>(
   'indicadores-chile',
   () => $fetch<ChileIndicator[]>('/api/indicadores-chile'),
@@ -81,44 +69,34 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="bg-panel border border-line rounded-xl p-3 card-hover">
-    <h2 class="text-xs text-soft mb-3 tracking-wider font-sans font-normal flex items-center gap-2">
+  <section>
+    <h2 class="flex items-center gap-2 pb-2 text-xl font-extrabold text-ink">
       <span>{{ $t('chile.title') }}</span>
-      <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" aria-hidden="true" />
+      <span v-if="pending" class="h-2 w-2 animate-pulse rounded-full bg-accent" aria-hidden="true" />
       <span v-if="pending" class="sr-only">{{ $t('common.updating') }}</span>
-      <span class="text-mute text-[10px] ml-auto font-normal">{{ $t('chile.source', { source: 'mindicador.cl' }) }}</span>
     </h2>
-    <div v-if="error" role="alert" class="text-soft text-xs py-4 text-center">
+    <div v-if="error" role="alert" class="border-t border-line py-4 text-base text-soft">
       {{ $t('chile.loadFailed') }}
-      <button type="button" class="ml-2 underline text-accent hover:text-ink disabled:opacity-50" :disabled="pending" @click="refresh()">{{ $t('common.retry') }}</button>
+      <button type="button" class="ml-1 min-h-[2.75rem] font-bold text-accent underline underline-offset-4 disabled:opacity-50" :disabled="pending" @click="refresh()">{{ $t('common.retry') }}</button>
     </div>
-    <div v-else-if="pending && indicators.length === 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3" role="status" :aria-label="$t('common.loading')">
-      <div v-for="i in 8" :key="i" class="rounded-lg p-3 bg-raised">
-        <div class="skeleton h-3 w-12 mb-2" />
-        <div class="skeleton h-6 w-20 mb-1" />
-        <div class="skeleton h-3 w-16" />
+    <div v-else-if="pending && indicators.length === 0" role="status" :aria-label="$t('common.loading')">
+      <div v-for="i in 8" :key="i" class="flex h-12 items-center justify-between border-t border-line">
+        <div class="skeleton h-4 w-32" />
+        <div class="skeleton h-4 w-20" />
       </div>
     </div>
-    <div v-else-if="indicators.length === 0" role="status" class="text-mute text-xs py-4 text-center">
+    <p v-else-if="indicators.length === 0" role="status" class="border-t border-line py-4 text-base text-mute">
       {{ $t('chile.none') }}
-    </div>
-    <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-      <div
-        v-for="ind in indicators"
-        :key="ind.codigo"
-        class="rounded-lg p-3 transition-all duration-200 hover:bg-raised hover:scale-[1.02] active:scale-[0.98]"
-      >
-        <div class="flex items-center gap-2 mb-1">
-          <span class="text-[10px] font-mono font-bold bg-raised text-ink px-1.5 py-0.5 rounded">{{ ICONS[ind.codigo] || ind.codigo }}</span>
-          <span class="text-xs text-soft font-sans font-medium truncate">{{ indicatorName(ind) }}</span>
-        </div>
-        <div class="text-lg font-mono font-bold mt-1 tracking-tight text-ink">
-          {{ formatVal(ind) }}
-        </div>
-        <div class="text-[10px] text-mute font-sans mt-0.5">
-          {{ formatDate(ind.fecha) }}
-        </div>
+    </p>
+    <dl v-else>
+      <div v-for="ind in indicators" :key="ind.codigo" class="flex min-h-[3rem] items-center justify-between gap-4 border-t border-line py-1.5">
+        <dt class="text-base text-ink">
+          {{ indicatorName(ind) }}
+          <span class="block text-[0.8125rem] leading-tight text-mute">{{ formatDate(ind.fecha) }}</span>
+        </dt>
+        <dd class="text-base font-bold tabular-nums text-ink">{{ formatVal(ind) }}</dd>
       </div>
-    </div>
-  </div>
+    </dl>
+    <p class="mt-2 text-[0.8125rem] text-mute">{{ $t('chile.source', { source: 'mindicador.cl' }) }}</p>
+  </section>
 </template>

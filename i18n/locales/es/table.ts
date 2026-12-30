@@ -5,5 +5,7 @@ export default {
   "price": "Precio",
   "change": "Var.",
   "volume": "Volumen",
-  "mktCap": "Cap. burs."
+  "mktCap": "Cap. burs.",
+  "lastMonth": "Último mes",
+  "today": "Hoy"
 }

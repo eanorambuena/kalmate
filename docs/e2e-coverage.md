@@ -51,7 +51,7 @@ English UI text, because the suite runs in English.
 
 | Flow | Owning spec | What the test proves |
 | --- | --- | --- |
-| `market.overview` | `e2e/market.spec.ts` | indices, category tables, Chile indicators and news render from quotes |
+| `market.overview` | `e2e/market.spec.ts` | the index mountain, category tables, Chile indicators and news render from quotes |
 | `market.chile-retry` | `e2e/market.spec.ts` | a failed Chile indicators load offers a retry that recovers |
 | `market.open-stock` | `e2e/market.spec.ts` | clicking a ticker in a market table opens its stock page |
 | `market.hydration-en` | `e2e/market.spec.ts` | the terminal hydrates in English without mismatch warnings |
