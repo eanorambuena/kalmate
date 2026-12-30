@@ -1,5 +1,5 @@
 # Kalmate
-> Free Bloomberg-style financial terminal with real-time market data.
+> Free financial terminal that draws each price as a mountain: the slope is the trend, and the tremor below it is how much the price moved each day.
 
 https://kalmate.pages.dev
 
@@ -8,8 +8,10 @@ Kalmate is a free financial terminal that provides real-time market data for equ
 
 ## Key pages
 - Landing page: https://kalmate.pages.dev/
-- Console: https://kalmate.pages.dev/console
-- Documentation: https://kalmate.pages.dev/console/stock/AAPL
+- Market: https://kalmate.pages.dev/terminal
+- A stock: https://kalmate.pages.dev/terminal/stock/AAPL
+- Pipeline: https://kalmate.pages.dev/terminal/pipeline
+- Blog: https://kalmate.pages.dev/blog
 
 ## Features
 - Market Dashboard: Real-time quotes for 6 market categories
@@ -20,4 +22,4 @@ Kalmate is a free financial terminal that provides real-time market data for equ
 - Financial News: Integrated news feed per instrument
 
 ## Tech
-Built with Nuxt 3, Vue 3, TypeScript, Tailwind CSS, TradingView Lightweight Charts, Yahoo Finance API, Cloudflare Pages.
+Built with Nuxt 4, Vue 3, TypeScript, Tailwind CSS, TradingView Lightweight Charts, Yahoo Finance API, Cloudflare Pages.
