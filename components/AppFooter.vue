@@ -47,34 +47,21 @@
   </footer>
 
   <Modal v-model="showFintualModal">
-    <div class="bg-panel border border-line rounded-2xl p-8 max-w-md w-full shadow-2xl">
-      <button type="button" class="absolute right-2 top-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-lg text-ink hover:bg-ink/5" :aria-label="$t('common.close')" @click="showFintualModal = false">✕</button>
-      <div class="text-center">
-        <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4 bg-accent/10 text-accent">{{ $t('footer.fintualMark') }}</div>
-        <h3 class="text-ink font-bold text-lg mb-3">{{ $t('footer.fintualLabel') }}</h3>
-        <p class="text-soft text-sm leading-relaxed mb-4">
-          <i18n-t keypath="footer.fintual.builtBy" tag="span"><template #name><strong class="text-ink">{{ author }}</strong></template></i18n-t>
-        </p>
-        <p class="text-soft text-sm leading-relaxed mb-6">
-          {{ $t('footer.fintual.body') }}
-        </p>
-        <a
-          :href="m.fintual.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-primary"
-          @click="showFintualModal = false"
-        >
-          {{ $t('footer.fintual.go', { name: 'Fintual' }) }}
-        </a>
-      </div>
+    <div class="w-[calc(100vw-2rem)] max-w-md rounded-[1.75rem] bg-panel p-5 sm:p-7" role="dialog" aria-modal="true" :aria-label="$t('footer.fintualLabel')">
+      <button type="button" class="icon-btn absolute right-3 top-3" :aria-label="$t('common.close')" @click="showFintualModal = false"><X class="h-5 w-5" aria-hidden="true" /></button>
+      <h2 class="pr-10 text-2xl font-extrabold leading-tight tracking-[-0.02em] text-ink">{{ $t('footer.fintualLabel') }}</h2>
+      <p class="mt-3 text-base leading-relaxed text-soft">
+        <i18n-t keypath="footer.fintual.builtBy" tag="span"><template #name><strong class="text-ink">{{ author }}</strong></template></i18n-t>
+      </p>
+      <p class="mt-2 text-base leading-relaxed text-soft">{{ $t('footer.fintual.body') }}</p>
+      <a :href="m.fintual.url" target="_blank" rel="noopener noreferrer" class="btn-primary mt-5 w-full" @click="showFintualModal = false">{{ $t('footer.fintual.go', { name: 'Fintual' }) }}</a>
     </div>
   </Modal>
 </template>
 
 <script setup lang="ts">
 import { CONTACT_EMAIL } from '~/utils/constants'
-import { Heart } from '@lucide/vue'
+import { Heart, X } from '@lucide/vue'
 import Modal from './Modal.vue'
 import { monetization as m } from '../utils/monetization'
 

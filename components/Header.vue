@@ -13,7 +13,7 @@
           :aria-current="isActive(link.to) ? 'page' : undefined"
         >
           {{ $t(link.label) }}
-          <span class="hidden min-[1800px]:inline text-[11px] font-medium opacity-60" aria-hidden="true">[{{ link.key }}]</span>
+          <span class="hidden min-[1800px]:inline text-sm font-medium opacity-60" aria-hidden="true">[{{ link.key }}]</span>
         </NuxtLink>
       </nav>
       <div class="hidden w-56 xl:block 2xl:w-72">

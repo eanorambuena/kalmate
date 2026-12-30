@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
   <div class="flex flex-col gap-1.5" data-testid="stock-chart">
     <div class="flex flex-col-reverse sm:flex-row sm:items-start gap-1.5 sm:gap-2">
       <!-- Fixed height so hovering never shifts the layout; wraps to two lines on phones. -->
-      <div class="flex-1 min-w-0 min-h-[2.5rem] sm:min-h-[1.25rem] flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[11px] sm:text-xs font-mono tabular-nums" data-testid="stock-chart-legend" aria-hidden="true">
+      <div class="flex-1 min-w-0 min-h-[2.5rem] sm:min-h-[1.25rem] flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[0.8125rem] sm:text-sm tabular-nums" data-testid="stock-chart-legend" aria-hidden="true">
         <template v-if="legend">
           <span class="text-soft font-sans">{{ legend.date }}</span>
           <span><span class="text-mute">{{ $t('chart.open') }}</span> <span class="text-ink">{{ legend.open }}</span></span>
@@ -245,9 +245,9 @@ onBeforeUnmount(() => {
         </template>
       </div>
       <div class="flex items-center justify-end gap-1 flex-none">
-        <button type="button" class="w-8 h-8 sm:w-7 sm:h-7 rounded bg-raised text-soft hover:text-ink text-base leading-none" :title="$t('chart.zoomOut')" :aria-label="$t('chart.zoomOut')" @click="zoom(1.5)">−</button>
-        <button type="button" class="w-8 h-8 sm:w-7 sm:h-7 rounded bg-raised text-soft hover:text-ink text-base leading-none" :title="$t('chart.zoomIn')" :aria-label="$t('chart.zoomIn')" @click="zoom(1 / 1.5)">+</button>
-        <button type="button" class="h-8 sm:h-7 px-2 rounded bg-raised text-soft hover:text-ink text-xs" :title="$t('chart.resetTitle')" data-testid="stock-chart-reset" @click="fit">{{ $t('chart.reset') }}</button>
+        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-xl bg-raised text-xl leading-none text-ink hover:bg-line sm:h-9 sm:w-9" :title="$t('chart.zoomOut')" :aria-label="$t('chart.zoomOut')" @click="zoom(1.5)">−</button>
+        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-xl bg-raised text-xl leading-none text-ink hover:bg-line sm:h-9 sm:w-9" :title="$t('chart.zoomIn')" :aria-label="$t('chart.zoomIn')" @click="zoom(1 / 1.5)">+</button>
+        <button type="button" class="h-11 rounded-xl bg-raised px-3 text-sm font-semibold text-ink hover:bg-line sm:h-9" :title="$t('chart.resetTitle')" data-testid="stock-chart-reset" @click="fit">{{ $t('chart.reset') }}</button>
       </div>
     </div>
     <div

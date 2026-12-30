@@ -8,25 +8,26 @@
       :aria-label="title"
       @click.self="emit('close')"
     >
-      <div class="w-full max-w-6xl h-[85vh] bg-panel border border-line rounded-xl p-3 sm:p-4 flex flex-col gap-2">
+      <div class="flex h-[88dvh] w-full max-w-6xl flex-col gap-2 rounded-[1.5rem] bg-panel p-4 sm:p-6">
         <div class="flex items-center gap-2">
-          <h2 class="text-ink text-sm font-semibold truncate flex-1">{{ title }}</h2>
-          <span class="hidden sm:inline text-[10px] text-mute">{{ $t('chart.help') }}</span>
+          <h2 class="flex-1 truncate text-xl font-extrabold text-ink">{{ title }}</h2>
+          <span class="hidden text-sm text-mute lg:inline">{{ $t('chart.help') }}</span>
           <button
             ref="closeBtn"
             type="button"
-            class="w-7 h-7 flex items-center justify-center rounded text-mute hover:text-ink hover:bg-raised text-lg leading-none"
+            class="icon-btn"
             :aria-label="$t('common.close')"
             @click="emit('close')"
-          >×</button>
+          ><X class="h-5 w-5" aria-hidden="true" /></button>
         </div>
-        <PipelineChart :lines="lines" :candles="candles" height="calc(85vh - 100px)" :initial-horizon="initialHorizon" :aria-label="title" size="full" />
+        <PipelineChart :lines="lines" :candles="candles" height="calc(88dvh - 150px)" :initial-horizon="initialHorizon" :aria-label="title" size="full" />
       </div>
     </div>
   </Teleport>
 </template>
 
 <script setup lang="ts">
+import { X } from '@lucide/vue'
 import { ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import PipelineChart, { type ChartLine } from './PipelineChart.vue'
 
