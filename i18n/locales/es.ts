@@ -7,6 +7,7 @@ import footer from './es/footer.ts'
 import landing from './es/landing.ts'
 import about from './es/about.ts'
 import contact from './es/contact.ts'
+import connect from './es/connect.ts'
 import alerts from './es/alerts.ts'
 import pipeline from './es/pipeline.ts'
 import pricing from './es/pricing.ts'
@@ -46,6 +47,7 @@ export default {
   landing,
   about,
   contact,
+  connect,
   alerts,
   pipeline,
   pricing,

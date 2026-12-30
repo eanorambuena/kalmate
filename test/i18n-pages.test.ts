@@ -8,7 +8,7 @@ import { fmtNumber, fmtFixed, intlLocale } from '../utils/format.ts'
 import { formatValue } from '../utils/pipeline/values.ts'
 
 const PAGES = [
-  'pages/index.vue', 'pages/about.vue', 'pages/contact.vue', 'pages/privacy.vue', 'pages/terms.vue', 'pages/disclaimer.vue',
+  'pages/index.vue', 'pages/about.vue', 'pages/contact.vue', 'pages/conectar-claude.vue', 'pages/privacy.vue', 'pages/terms.vue', 'pages/disclaimer.vue',
   'pages/terminal/index.vue', 'pages/terminal/alerts.vue', 'pages/terminal/portfolio.vue', 'pages/terminal/pricing.vue',
   'pages/terminal/screener.vue',
 ]

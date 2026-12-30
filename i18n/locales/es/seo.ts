@@ -79,6 +79,11 @@ export default {
     "description": "¿Tienes una pregunta, un comentario o un error que reportar? Escríbenos a a25.eanorambuena{'@'}gmail.com o abre un issue en GitHub. Solemos responder en pocos días.",
     "keywords": "contacto kalmate, soporte kalmate, github kalmate"
   },
+  "connect": {
+    "title": "Conecta Kalmate a Claude {'|'} Kalmate",
+    "description": "Instrucciones para agregar Kalmate como conector personalizado en Claude y consultar precios, tendencias y balances.",
+    "keywords": "kalmate claude, conector mcp kalmate, mcp finanzas"
+  },
   "privacy": {
     "title": "Política de privacidad — Cookies, cuentas y datos {'|'} Kalmate",
     "description": "Cómo maneja Kalmate las cookies, las cuentas, el almacenamiento local, Google AdSense y otros servicios de terceros, y qué opciones tienes sobre tus datos.",

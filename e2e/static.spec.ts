@@ -30,3 +30,12 @@ test('static.disclaimer: the Disclaimer page renders and carries the not-advice 
   await expect(page.getByRole('heading', { level: 1, name: 'Disclaimer' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
 })
+
+test('static.connect: the Claude connector page shows the address and copies it', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await open(page, '/conectar-claude')
+  await expect(page.getByRole('heading', { level: 1, name: 'Connect Kalmate to Claude' })).toBeVisible()
+  await expect(page.getByTestId('mcp-url')).toHaveText('https://kalmate.pages.dev/mcp')
+  await page.getByRole('button', { name: 'Copy' }).click()
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+})

@@ -217,6 +217,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | --- | --- | --- |
 | `static.about` | `e2e/static.spec.ts` | the About page renders its story and sections |
 | `static.contact` | `e2e/static.spec.ts` | the Contact page lists the email and GitHub channels |
+| `static.connect` | `e2e/static.spec.ts` | the Claude connector page shows the address and copies it |
 | `static.terms` | `e2e/static.spec.ts` | the Terms of Service page renders its numbered sections |
 | `static.privacy` | `e2e/static.spec.ts` | the Privacy Policy page renders |
 | `static.disclaimer` | `e2e/static.spec.ts` | the Disclaimer page renders and carries the not-advice notice |

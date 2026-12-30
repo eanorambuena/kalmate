@@ -83,6 +83,7 @@ const groups = [
       { to: '/about', label: 'footer.about' },
       { to: '/contact', label: 'footer.contact' },
       { to: '/blog', label: 'footer.blog' },
+      { to: '/conectar-claude', label: 'footer.connect' },
     ],
   },
   {

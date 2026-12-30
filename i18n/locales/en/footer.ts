@@ -6,6 +6,7 @@ export default {
   "terminal": "Terminal",
   "about": "About",
   "contact": "Contact",
+  "connect": "Connect to Claude",
   "blog": "Blog",
   "legal": "Legal",
   "privacy": "Privacy Policy",
