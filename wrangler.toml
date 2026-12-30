@@ -5,3 +5,15 @@ pages_build_output_dir = ".output/public"
 
 [vars]
 # GROQ_API_KEY set in Cloudflare Dashboard (Settings > Environment Variables)
+
+# Production storage. The ids are not secrets; keeping them here means a deploy never drops the bindings,
+# even when the CI token cannot read KV or D1. scripts/provision.mjs does not repeat a binding listed here.
+[[kv_namespaces]]
+binding = "KALMATE_KV"
+id = "ecbfd0b511c84dd9aae13917c7027be3"
+
+[[d1_databases]]
+binding = "TICKERS_DB"
+database_name = "kalmate-tickers"
+database_id = "088cf052-fc0f-44cd-ac9f-43509f24b355"
+migrations_dir = "migrations"

@@ -39,6 +39,14 @@ describe('provisioning helpers', () => {
     assert.match(once, /binding = "KALMATE_KV"\nid = "k"/)
   })
 
+  it('does not repeat a binding the committed file already declares', () => {
+    const committed = readFileSync('wrangler.toml', 'utf8')
+    const out = renderWranglerToml(committed, { kvId: 'k', d1Name: 'kalmate-tickers', d1Id: 'd' })
+    assert.equal(out.match(/binding = "KALMATE_KV"/g)?.length, 1)
+    assert.equal(out.match(/binding = "TICKERS_DB"/g)?.length, 1)
+    assert.doesNotMatch(out, /id = "k"/)
+  })
+
   it('the provisioning script only uses flags that wrangler accepts', () => {
     const src = readFileSync('scripts/provision.mjs', 'utf8')
     assert.doesNotMatch(src, /'kv', 'namespace', 'list', '--json'/)

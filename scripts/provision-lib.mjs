@@ -41,12 +41,19 @@ export function isPermissionError(message) {
   return /Authentication error|code: 10000|not authorized|permission/i.test(message)
 }
 
+/** True when the TOML text already declares a binding with that name (comments do not count). */
+export function declaresBinding(toml, name) {
+  return new RegExp(`^\\s*binding\\s*=\\s*["']${name}["']`, 'm').test(toml)
+}
+
 /** Appends resolved bindings to the committed wrangler.toml, replacing any previous rendered block. */
 export function renderWranglerToml(base, { kvId, d1Name, d1Id }) {
   const marker = '# --- provisioned bindings (generated in CI, do not commit) ---'
   const clean = base.split(marker)[0].trimEnd()
   const blocks = []
-  if (kvId) blocks.push(`[[kv_namespaces]]\nbinding = "KALMATE_KV"\nid = "${kvId}"`)
-  if (d1Id) blocks.push(`[[d1_databases]]\nbinding = "TICKERS_DB"\ndatabase_name = "${d1Name}"\ndatabase_id = "${d1Id}"\nmigrations_dir = "migrations"`)
-  return `${clean}\n\n${marker}\n${blocks.join('\n\n')}${blocks.length ? '\n' : ''}`
+  // A binding committed in the file wins: wrangler rejects the same binding name twice.
+  if (kvId && !declaresBinding(clean, 'KALMATE_KV')) blocks.push(`[[kv_namespaces]]\nbinding = "KALMATE_KV"\nid = "${kvId}"`)
+  if (d1Id && !declaresBinding(clean, 'TICKERS_DB')) blocks.push(`[[d1_databases]]\nbinding = "TICKERS_DB"\ndatabase_name = "${d1Name}"\ndatabase_id = "${d1Id}"\nmigrations_dir = "migrations"`)
+  if (!blocks.length) return `${clean}\n`
+  return `${clean}\n\n${marker}\n${blocks.join('\n\n')}\n`
 }

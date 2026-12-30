@@ -122,8 +122,8 @@ Responses:
 
 ## Storage
 
-- **D1 is required in production.** Billing uses the `TICKERS_DB` binding (declared by `scripts/provision-lib.mjs`,
-  migrations applied on deploy). Every state change is one statement or one atomic batch, so it holds across
+- **D1 is required in production.** Billing uses the `TICKERS_DB` binding (declared in `wrangler.toml`; CI applies
+  migrations on deploy only when its token has `D1: Edit`, otherwise apply them by hand). Every state change is one statement or one atomic batch, so it holds across
   isolates.
 - Without D1, billing answers 503 unless `BILLING_ENV` is `test` or `dev`. The KV fallback (`KALMATE_KV`) is not
   atomic: each operation is a read then a write, and only the in-process lock applies. So KV is used for tests and
