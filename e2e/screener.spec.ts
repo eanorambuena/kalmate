@@ -90,14 +90,18 @@ test('screener.open-stock: a result row links to its stock page', async ({ page 
   await expect(page).toHaveURL(/\/terminal\/stock\/MSFT$/)
 })
 
-test('screener.mobile: the table scrolls inside its box and the page does not overflow', async ({ page }) => {
+test('screener.mobile: on a phone each stock is a two-line row that fits the screen, and the filters open on demand', async ({ page, api }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, '/terminal/screener')
-  await expect(page.getByRole('link', { name: 'NVDA' })).toBeVisible()
+  const row = page.getByRole('row', { name: /NVDA/ })
+  await expect(row).toBeVisible()
+  await expect(row).toContainText('%')
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(0)
-  const scrollable = await page.locator('table').evaluate(t => t.parentElement!.scrollWidth > t.parentElement!.clientWidth)
-  expect(scrollable).toBe(true)
+  await expect(page.locator('#scr-max')).toBeHidden()
+  await page.getByTestId('screener-filters-toggle').click()
+  await page.locator('#scr-max').fill('250')
+  await expect.poll(() => api.callsTo('/api/screener').at(-1)!.query.maxPrice).toBe('250')
 })
 
 test('screener.clear: clearing the search box stays empty and the URL keeps the empty query', async ({ page, api }) => {

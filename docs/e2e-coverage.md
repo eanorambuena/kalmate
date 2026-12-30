@@ -101,7 +101,7 @@ English UI text, because the suite runs in English.
 | `screener.url-reset` | `e2e/screener.spec.ts` | removing a filter chip or resetting clears the matching URL params |
 | `screener.sort` | `e2e/screener.spec.ts` | a column header sorts the request and sets aria-sort |
 | `screener.empty` | `e2e/screener.spec.ts` | no matches shows the empty state with a hint and a reset action |
-| `screener.mobile` | `e2e/screener.spec.ts` | at phone width the page does not overflow and the table scrolls in its box |
+| `screener.mobile` | `e2e/screener.spec.ts` | on a phone each stock is a two-line row that fits the screen, and the filters open on demand |
 | `screener.clear` | `e2e/screener.spec.ts` | clearing the search box stays empty and the URL keeps an empty q |
 | `screener.whitespace` | `e2e/screener.spec.ts` | a trailing space stays in the input and does not trigger a new request |
 

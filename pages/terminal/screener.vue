@@ -3,12 +3,14 @@ import { canonicalUrl } from '../../utils/seo'
 import { useCurrency } from '~/composables/useCurrency'
 import { fmtNumber, fmtCompactAmount, fmtCurrencyCode, intlLocale } from '~/utils/format'
 import { toMajorCurrency } from '~/utils/currencyMinorUnits'
-const { formatChange, formatChangePercent } = useCurrency()
+import { Search, SlidersHorizontal, X } from '@lucide/vue'
+const { formatChange } = useCurrency()
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
 const canonical = canonicalUrl('/terminal/screener')
+definePageMeta({ bleed: true })
 usePageSeo('screener', { canonical })
 
 interface QuoteItem {
@@ -320,264 +322,148 @@ function priceText(item: QuoteItem): string {
   return fmtNumber(major.value, locale.value, 2)
 }
 
-function signClass(v: number | null | undefined): string {
-  if (v == null || !Number.isFinite(v)) return 'text-soft'
-  return v >= 0 ? 'text-up' : 'text-down'
-}
+const resultCountText = computed(() => (loading.value || failed.value
+  ? ''
+  : t('screener.count', {
+      count: results.value.length,
+      by: t(`screener.opt.${sortOptId(applied.sortBy)}`).toLocaleLowerCase(locale.value),
+      order: t(applied.dir === 'asc' ? 'screener.asc' : 'screener.desc').toLocaleLowerCase(locale.value),
+    })))
 
-function openStock(symbol: string) {
-  navigateTo(`/terminal/stock/${symbol}`)
-}
-
-const resultCountText = computed(() => (loading.value || failed.value ? '' : t('screener.count', { count: results.value.length })))
+/** Phones hide the price range and order until asked, so the results start near the top. */
+const showFilters = ref(Boolean(initialForm.min || initialForm.max))
+/** Columns a phone has no room for; its rows fold name and change under the symbol and the price. */
+const wideOnly = (label: string) => (label === 'table.symbol' || label === 'table.price' ? '' : 'hidden md:table-cell')
 </script>
 
 <template>
-  <div class="font-sans">
-    <h1 class="text-xs text-soft mb-1 tracking-wider font-normal">{{ $t('nav.screener') }}</h1>
-    <p class="text-xs text-mute mb-3 max-w-2xl">{{ $t('screener.intro') }}</p>
+  <div class="flex min-h-[calc(100dvh-8.25rem)] flex-col xl:min-h-[calc(100dvh-4.5rem)]">
+    <div class="mx-auto w-full max-w-[90rem] px-5 pb-3 pt-1 xl:px-12 xl:pt-4">
+      <h1 class="text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-ink md:text-[2.5rem]">{{ $t('nav.screener') }}</h1>
+      <p class="mt-1 hidden max-w-[70ch] text-base text-soft md:block">{{ $t('screener.intro') }}</p>
 
-    <!-- Presets -->
-    <div class="flex flex-wrap gap-2 mb-4" role="group" :aria-label="$t('screener.presetsAria')">
-      <button
-        v-for="p in PRESETS"
-        :key="p.id"
-        type="button"
-        class="px-2 py-1 rounded text-xs transition-colors font-sans focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-        :class="activePreset(p) ? 'bg-primary text-onprimary' : 'bg-raised text-soft hover:bg-line'"
-        :aria-pressed="activePreset(p) ? 'true' : 'false'"
-        :title="$t(`screener.presetHint.${p.id}`)"
-        @click="applyPreset(p)"
-      >
-        {{ $t(`screener.presets.${p.id}`) }}
-      </button>
+      <form class="mt-2 md:mt-4" role="search" :aria-label="$t('screener.filtersAria')" @submit.prevent="commit">
+        <div class="md:flex md:items-end md:gap-3">
+          <div class="relative md:w-80">
+            <label for="scr-query" class="sr-only md:not-sr-only md:mb-1 md:block md:text-[0.9375rem] md:text-soft">{{ $t('screener.search') }}</label>
+            <Search class="pointer-events-none absolute bottom-3 left-3.5 h-5 w-5 text-mute" aria-hidden="true" />
+            <input id="scr-query" v-model="form.q" type="text" enterkeyhint="search" :placeholder="$t('screener.placeholder')" class="field bg-panel pl-11">
+          </div>
+          <div id="scr-filters" class="mt-3 grid-cols-2 gap-3 md:mt-0 md:flex md:items-end" :class="showFilters ? 'grid' : 'hidden'">
+            <div class="md:w-28">
+              <label for="scr-min" class="mb-1 block text-[0.9375rem] text-soft">{{ $t('screener.minPrice') }}</label>
+              <input id="scr-min" v-model="form.min" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" :aria-invalid="rangeError ? 'true' : 'false'" :aria-describedby="rangeError ? 'scr-range-error' : undefined" class="field bg-panel">
+            </div>
+            <div class="md:w-28">
+              <label for="scr-max" class="mb-1 block text-[0.9375rem] text-soft">{{ $t('screener.maxPrice') }}</label>
+              <input id="scr-max" v-model="form.max" type="number" inputmode="decimal" min="0" step="0.01" placeholder="9999" :aria-invalid="rangeError ? 'true' : 'false'" :aria-describedby="rangeError ? 'scr-range-error' : undefined" class="field bg-panel">
+            </div>
+            <div class="md:w-40">
+              <label for="scr-sort" class="mb-1 block text-[0.9375rem] text-soft">{{ $t('screener.sortBy') }}</label>
+              <select id="scr-sort" v-model="form.sortBy" class="field bg-panel">
+                <option v-for="key in SORT_KEYS" :key="key" :value="key">{{ $t(`screener.opt.${sortOptId(key)}`) }}</option>
+              </select>
+            </div>
+            <div class="md:w-48">
+              <label for="scr-dir" class="mb-1 block text-[0.9375rem] text-soft">{{ $t('screener.order') }}</label>
+              <select id="scr-dir" v-model="form.dir" class="field bg-panel">
+                <option value="desc">{{ $t('screener.desc') }}</option>
+                <option value="asc">{{ $t('screener.asc') }}</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary min-h-[2.75rem]">{{ $t('screener.run') }}</button>
+            <button type="button" class="min-h-[2.75rem] rounded-xl px-2 text-[0.9375rem] font-semibold text-soft hover:text-ink" @click="resetFilters">{{ $t('screener.reset') }}</button>
+          </div>
+        </div>
+        <p v-if="rangeError" id="scr-range-error" class="mt-2 text-base font-semibold text-down" role="alert">{{ rangeError }}</p>
+      </form>
+
+      <div class="mt-3 grid grid-cols-3 gap-2 md:mt-4 md:flex md:flex-wrap" role="group" :aria-label="$t('screener.presetsAria')">
+        <button
+          v-for="p in PRESETS"
+          :key="p.id"
+          type="button"
+          class="min-h-[2.75rem] rounded-xl border px-1.5 text-sm font-bold leading-tight transition-colors md:px-4 md:text-[0.9375rem]"
+          :class="activePreset(p) ? 'border-primary bg-primary text-onprimary' : 'border-line bg-panel text-ink hover:border-mute'"
+          :aria-pressed="activePreset(p) ? 'true' : 'false'"
+          :title="$t(`screener.presetHint.${p.id}`)"
+          @click="applyPreset(p)"
+        >
+          {{ $t(`screener.presets.${p.id}`) }}
+        </button>
+      </div>
+
+      <ul v-if="activeChips.length" class="mt-3 flex flex-wrap gap-2" :aria-label="$t('screener.activeFilters')">
+        <li v-for="c in activeChips" :key="c.id">
+          <button type="button" class="flex min-h-[2.25rem] items-center gap-1.5 rounded-lg bg-raised pl-3 pr-2 text-sm text-ink hover:bg-line" :aria-label="$t('screener.chip.remove', { label: c.label })" @click="removeChip(c.id)">
+            {{ c.label }}<X class="h-4 w-4 text-mute" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
+
+      <div class="mt-2 flex min-h-[2.75rem] items-center justify-between gap-3 md:mt-3">
+        <p class="text-[0.9375rem] leading-snug text-soft" role="status" aria-live="polite">{{ loading ? $t('common.loading') : resultCountText }}</p>
+        <button type="button" class="flex min-h-[2.75rem] flex-none items-center gap-2 text-base font-bold text-accent md:hidden" :aria-expanded="showFilters" aria-controls="scr-filters" data-testid="screener-filters-toggle" @click="showFilters = !showFilters">
+          <SlidersHorizontal class="h-5 w-5" aria-hidden="true" />{{ $t('screener.filters') }}
+        </button>
+      </div>
     </div>
 
-    <!-- Filters -->
-    <form
-      class="bg-panel border border-line rounded p-3 mb-3"
-      role="search"
-      :aria-label="$t('screener.filtersAria')"
-      @submit.prevent="commit"
-    >
-      <div class="flex flex-wrap gap-3 items-end">
-        <div class="w-full sm:w-auto">
-          <label for="scr-query" class="text-soft text-[10px] mb-1 block">{{ $t('screener.search') }}</label>
-          <input
-            id="scr-query"
-            v-model="form.q"
-            type="text"
-            :placeholder="$t('screener.placeholder')"
-            class="bg-raised border border-line rounded px-2 py-1 text-sm w-full sm:w-48 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          />
+    <div class="flex-1 rounded-t-[1.75rem] bg-panel px-5 pb-10 pt-2 xl:px-12 xl:pt-4">
+      <div class="mx-auto max-w-[84rem]">
+        <div v-if="failed" class="py-10 text-base text-soft" role="alert">
+          <p>{{ $t('screener.error') }}</p>
+          <button type="button" class="btn-line mt-3" @click="load(applied)">{{ $t('screener.retry') }}</button>
         </div>
-        <div>
-          <label for="scr-min" class="text-soft text-[10px] mb-1 block">{{ $t('screener.minPrice') }}</label>
-          <input
-            id="scr-min"
-            v-model="form.min"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="0.01"
-            placeholder="0"
-            :aria-invalid="rangeError ? 'true' : 'false'"
-            :aria-describedby="rangeError ? 'scr-range-error' : undefined"
-            class="bg-raised border border-line rounded px-2 py-1 text-sm w-24 text-ink tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          />
+
+        <div v-else-if="loading && !results.length" role="status" aria-busy="true" :aria-label="$t('screener.loading')">
+          <div v-for="i in 8" :key="i" class="flex h-[3.5rem] items-center justify-between gap-6 border-b border-line"><div class="skeleton h-5 w-32" /><div class="skeleton h-5 w-24" /></div>
         </div>
-        <div>
-          <label for="scr-max" class="text-soft text-[10px] mb-1 block">{{ $t('screener.maxPrice') }}</label>
-          <input
-            id="scr-max"
-            v-model="form.max"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="0.01"
-            placeholder="9999"
-            :aria-invalid="rangeError ? 'true' : 'false'"
-            :aria-describedby="rangeError ? 'scr-range-error' : undefined"
-            class="bg-raised border border-line rounded px-2 py-1 text-sm w-24 text-ink tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          />
+
+        <!-- Nothing is fetched until the price range is valid. -->
+        <p v-else-if="rangeError && !results.length" class="py-10 text-base text-soft">{{ $t('screener.rangeHint') }}</p>
+
+        <div v-else-if="!results.length" class="py-10 text-base text-soft">
+          <p class="text-xl font-extrabold text-ink">{{ $t('screener.empty') }}</p>
+          <p class="mt-1">{{ $t('screener.emptyHint') }}</p>
+          <button type="button" class="btn-line mt-4" @click="resetFilters">{{ $t('screener.reset') }}</button>
         </div>
-        <div>
-          <label for="scr-sort" class="text-soft text-[10px] mb-1 block">{{ $t('screener.sortBy') }}</label>
-          <select
-            id="scr-sort"
-            v-model="form.sortBy"
-            class="bg-raised border border-line rounded px-2 py-1 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <option value="regularMarketChangePercent">{{ $t('screener.opt.changePct') }}</option>
-            <option value="regularMarketChange">{{ $t('screener.opt.change') }}</option>
-            <option value="regularMarketPrice">{{ $t('screener.opt.price') }}</option>
-            <option value="marketCap">{{ $t('screener.opt.mktCap') }}</option>
-            <option value="regularMarketVolume">{{ $t('screener.opt.volume') }}</option>
-          </select>
-        </div>
-        <div>
-          <label for="scr-dir" class="text-soft text-[10px] mb-1 block">{{ $t('screener.order') }}</label>
-          <select
-            id="scr-dir"
-            v-model="form.dir"
-            class="bg-raised border border-line rounded px-2 py-1 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <option value="desc">{{ $t('screener.desc') }}</option>
-            <option value="asc">{{ $t('screener.asc') }}</option>
-          </select>
-        </div>
-        <div class="flex gap-2">
-          <button
-            type="submit"
-            class="bg-primary text-onprimary px-3 py-1 rounded text-sm font-bold hover:opacity-90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-          >
-            {{ $t('screener.run') }}
-          </button>
-          <button
-            type="button"
-            class="bg-raised text-soft px-3 py-1 rounded text-sm hover:bg-line transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            @click="resetFilters"
-          >
-            {{ $t('screener.reset') }}
-          </button>
-        </div>
-      </div>
-      <p v-if="rangeError" id="scr-range-error" class="text-down text-xs mt-2" role="alert">{{ rangeError }}</p>
-    </form>
 
-    <!-- Active filter chips -->
-    <ul v-if="activeChips.length" class="flex flex-wrap gap-2 mb-3" :aria-label="$t('screener.activeFilters')">
-      <li v-for="c in activeChips" :key="c.id">
-        <span class="inline-flex items-center gap-1 bg-raised border border-line rounded-full pl-2 pr-1 py-0.5 text-xs text-soft">
-          {{ c.label }}
-          <button
-            type="button"
-            class="w-5 h-5 rounded-full hover:bg-line text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            :aria-label="$t('screener.chip.remove', { label: c.label })"
-            @click="removeChip(c.id)"
-          >×</button>
-        </span>
-      </li>
-    </ul>
-
-    <p class="sr-only" role="status" aria-live="polite">{{ resultCountText }}</p>
-
-    <!-- Results -->
-    <div class="bg-panel border border-line rounded overflow-hidden">
-      <!-- Error -->
-      <div v-if="failed" class="text-center py-8 px-4 text-xs text-soft" role="alert">
-        <p class="mb-3">{{ $t('screener.error') }}</p>
-        <button
-          type="button"
-          class="bg-raised text-ink px-3 py-1 rounded hover:bg-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          @click="load(applied)"
-        >
-          {{ $t('screener.retry') }}
-        </button>
-      </div>
-
-      <!-- Loading skeleton (first load only) -->
-      <div v-else-if="loading && !results.length" class="p-3 space-y-2" role="status" aria-busy="true" :aria-label="$t('screener.loading')">
-        <div v-for="i in 6" :key="i" class="h-6 rounded bg-raised animate-pulse" />
-      </div>
-
-      <!-- Waiting for a valid price range (nothing is fetched until then) -->
-      <div v-else-if="rangeError && !results.length" class="text-center py-8 px-4 text-xs text-soft">
-        <p>{{ $t('screener.rangeHint') }}</p>
-      </div>
-
-      <!-- Empty -->
-      <div v-else-if="!results.length" class="text-center py-8 px-4 text-xs text-soft">
-        <p>{{ $t('screener.empty') }}</p>
-        <p class="text-mute mt-1">{{ $t('screener.emptyHint') }}</p>
-        <button
-          type="button"
-          class="mt-3 bg-raised text-ink px-3 py-1 rounded hover:bg-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          @click="resetFilters"
-        >
-          {{ $t('screener.reset') }}
-        </button>
-      </div>
-
-      <!-- Table -->
-      <template v-else>
-        <p v-if="partialCount" class="text-warn text-xs px-3 py-2 border-b border-line" role="note">
-          {{ $t('screener.partial', { count: partialCount }) }}
-        </p>
-        <div
-          class="overflow-auto max-h-[70vh] transition-opacity"
-          :class="loading ? 'opacity-60' : ''"
-          :aria-busy="loading ? 'true' : 'false'"
-        >
-          <table class="w-full text-sm min-w-[640px]">
+        <template v-else>
+          <p v-if="partialCount" class="border-b border-line py-2 text-[0.9375rem] text-warn" role="note">{{ $t('screener.partial', { count: partialCount }) }}</p>
+          <table class="w-full text-ink transition-opacity" :class="loading ? 'opacity-60' : ''" :aria-busy="loading ? 'true' : 'false'">
             <caption class="sr-only">{{ $t('screener.tableCaption') }}</caption>
-            <thead class="sticky top-0 z-10 bg-panel">
-              <tr class="border-b border-line text-soft text-xs">
-                <th
-                  v-for="col in COLUMNS"
-                  :key="col.label"
-                  scope="col"
-                  class="px-3 py-2 font-normal whitespace-nowrap"
-                  :class="[
-                    col.align === 'right' ? 'text-right' : 'text-left',
-                    col.label === 'table.symbol' ? 'sticky left-0 bg-panel z-20' : '',
-                  ]"
-                  :aria-sort="ariaSort(col.key)"
-                >
-                  <button
-                    v-if="col.key"
-                    type="button"
-                    class="inline-flex items-center gap-1 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded"
-                    :class="col.align === 'right' ? 'flex-row-reverse' : ''"
-                    @click="toggleSort(col.key)"
-                  >
-                    {{ $t(col.label) }}
-                    <span aria-hidden="true" class="text-[10px] w-2">{{ sortIndicator(col.key) }}</span>
+            <thead class="sr-only md:not-sr-only">
+              <tr class="text-sm text-mute">
+                <th v-for="col in COLUMNS" :key="col.label" scope="col" class="pb-2 pr-4 align-bottom font-medium last:pr-0" :class="[col.align === 'right' ? 'text-right' : 'text-left', wideOnly(col.label)]" :aria-sort="ariaSort(col.key)">
+                  <button v-if="col.key" type="button" class="inline-flex min-h-[1.75rem] items-center gap-1 rounded font-bold hover:text-ink" :class="[col.align === 'right' ? 'flex-row-reverse' : '', applied.sortBy === col.key ? 'text-ink' : '']" @click="toggleSort(col.key)">
+                    {{ $t(col.label) }}<span aria-hidden="true" class="text-xs">{{ sortIndicator(col.key) }}</span>
                   </button>
                   <template v-else>{{ $t(col.label) }}</template>
-                  <span v-if="HINTS[col.label]" class="block text-[10px] font-normal normal-case text-mute" :class="col.align === 'right' ? 'text-right' : ''">{{ $t(HINTS[col.label]!) }}</span>
+                  <span v-if="HINTS[col.label]" class="block text-[0.8125rem] font-normal">{{ $t(HINTS[col.label]!) }}</span>
                 </th>
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="item in results"
-                :key="item.symbol"
-                class="border-b border-line hover:bg-raised cursor-pointer"
-                @click="openStock(item.symbol)"
-              >
-                <td class="px-3 py-2 sticky left-0 bg-panel z-[5]">
-                  <NuxtLink
-                    :to="`/terminal/stock/${item.symbol}`"
-                    class="text-accent font-mono font-bold hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded"
-                    @click.stop
-                  >
-                    {{ item.symbol }}
-                  </NuxtLink>
+              <tr v-for="item in results" :key="item.symbol" class="group relative h-[3.5rem] border-b border-line last:border-b-0 hover:bg-raised/60 md:border-b-0 md:border-t">
+                <td class="min-w-0 py-1.5 pr-4">
+                  <NuxtLink :to="`/terminal/stock/${item.symbol}`" class="text-[1.0625rem] font-bold after:absolute after:inset-0 after:content-[''] group-hover:underline">{{ item.symbol }}</NuxtLink>
+                  <span class="block max-w-[11rem] truncate text-[0.875rem] leading-tight text-mute md:hidden">{{ item.shortName ?? '' }}</span>
                 </td>
-                <td class="px-3 py-2 text-soft text-xs max-w-[200px] truncate">
-                  {{ item.shortName ?? '—' }}
+                <td class="hidden max-w-[16rem] truncate pr-4 text-[0.9375rem] text-soft md:table-cell">{{ item.shortName ?? '—' }}</td>
+                <td class="whitespace-nowrap py-1.5 text-right tabular-nums md:pr-4">
+                  <span class="text-[1.0625rem] font-semibold">{{ priceText(item) }}</span>
+                  <span class="block text-[0.875rem] leading-tight md:hidden"><span class="mr-2 text-mute">{{ changeText(item) }}</span><ChangeText :value="item.regularMarketChangePercent" /></span>
                 </td>
-                <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                  {{ priceText(item) }}
-                </td>
-                <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap" :class="signClass(item.regularMarketChange)">
-                  {{ changeText(item) }}
-                </td>
-                <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap" :class="signClass(item.regularMarketChangePercent)">
-                  {{ formatChangePercent(item.regularMarketChangePercent) }}
-                </td>
-                <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-soft">
-                  {{ item.regularMarketVolume != null ? fmtNumber(item.regularMarketVolume, locale) : '—' }}
-                </td>
-                <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-soft">
-                  {{ item.marketCap ? fmtCompactAmount(item.marketCap, locale, item.currency, 1) : '—' }}
-                </td>
+                <td class="hidden whitespace-nowrap pr-4 text-right text-[0.9375rem] tabular-nums text-soft md:table-cell">{{ changeText(item) }}</td>
+                <td class="hidden pr-4 text-right text-[0.9375rem] md:table-cell"><ChangeText :value="item.regularMarketChangePercent" /></td>
+                <td class="hidden whitespace-nowrap pr-4 text-right text-[0.9375rem] tabular-nums text-soft md:table-cell">{{ item.regularMarketVolume != null ? fmtNumber(item.regularMarketVolume, locale) : '—' }}</td>
+                <td class="hidden whitespace-nowrap text-right text-[0.9375rem] tabular-nums text-soft md:table-cell">{{ item.marketCap ? fmtCompactAmount(item.marketCap, locale, item.currency, 1) : '—' }}</td>
               </tr>
             </tbody>
           </table>
-        </div>
-      </template>
+        </template>
+      </div>
     </div>
   </div>
 </template>

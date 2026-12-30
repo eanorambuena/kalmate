@@ -8,13 +8,14 @@ export default {
   },
   "reset": "Reset filters",
   "loading": "Loading screener results",
-  "intro": "Filter listed stocks by name or theme, price range and sort order. Pick a preset to start, or set your own filters. The URL keeps your filters, so you can share or bookmark the screen.",
+  "intro": "Filter listed stocks by name or theme, price range and sort order. Start with a button or set your own filters. The page link keeps the search, so you can share it.",
   "empty": "No stocks match these filters.",
   "emptyHint": "Try a wider price range, a broader search or fewer filters.",
   "error": "Could not load results. Check your connection and try again.",
   "retry": "Retry",
   "partial": "{count} rows are missing price data and show a dash.",
-  "count": "{count} results",
+  "count": "{count} results, by {by}, {order}",
+  "filters": "Filters",
   "tableCaption": "Screener results",
   "rangeError": "Min price must be lower than max price.",
   "rangeHint": "Fix the price range to see results.",
@@ -26,7 +27,7 @@ export default {
     "gainers": "Top gainers",
     "losers": "Top losers",
     "tech": "Tech stocks",
-    "dividend": "Highest dividend yield"
+    "dividend": "Dividend payers"
   },
   "presetHint": {
     "largeCaps": "Sorted by market capitalization, highest first",
