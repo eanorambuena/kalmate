@@ -1,4 +1,10 @@
 export default {
+  "phrase": {
+    "quiet": "barely moving",
+    "normal": "a normal move",
+    "moving": "moving more than usual",
+    "strong": "moving much more than usual"
+  },
   "level": {
     "quiet": "Quiet",
     "normal": "Normal",

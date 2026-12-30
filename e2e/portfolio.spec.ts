@@ -5,9 +5,9 @@ const seed = [
   { id: 'h-seed-2', symbol: 'MSFT', shares: 5, avgPrice: 200, createdAt: '2026-01-01T00:00:00Z' },
 ]
 
-test('portfolio.empty: with no holdings the table invites adding one', async ({ page }) => {
+test('portfolio.empty: with no holdings the page invites adding one', async ({ page }) => {
   await open(page, '/terminal/portfolio')
-  await expect(page.getByText('No positions yet. Add a holding above to track its value and P&L.')).toBeVisible()
+  await expect(page.getByText('No positions yet. Add one to track its value and your gain or loss.')).toBeVisible()
 })
 
 test('portfolio.summary: holdings show live price, P&L per row and the portfolio summary', async ({ page, api }) => {
@@ -15,7 +15,8 @@ test('portfolio.summary: holdings show live price, P&L per row and the portfolio
   await open(page, '/terminal/portfolio')
   const row = page.getByRole('row', { name: /AAPL/ })
   await expect(row).toBeVisible()
-  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Total' }).first()).toBeVisible()
+  await expect(page.getByTestId('portfolio-total')).toContainText('$')
+  await expect(page.getByRole('img', { name: /Value of your current positions/ })).toBeVisible()
   await expect(page.getByText('...')).toHaveCount(0)
 })
 
@@ -43,7 +44,7 @@ test('portfolio.remove: deleting a position asks to confirm, then removes it', a
   await open(page, '/terminal/portfolio')
   const row = page.getByRole('row', { name: /AAPL/ })
   await row.getByTitle('Delete').click()
-  await row.getByRole('button', { name: 'Del', exact: false }).first().click()
+  await row.getByRole('button', { name: 'Confirm: delete AAPL' }).click()
   await expect(page.getByText('Position deleted')).toBeVisible()
   await expect(page.getByRole('row', { name: /AAPL/ })).toHaveCount(0)
   expect(api.portfolio.map(h => h.symbol)).toEqual(['MSFT'])
@@ -62,4 +63,11 @@ test('portfolio.example: the empty state explains an example and can fill it int
   await page.getByTestId('portfolio-fill-example').click()
   await expect(page.locator('#pos-symbol')).toHaveValue('AAPL')
   expect(api.portfolio).toHaveLength(0)
+})
+
+test('portfolio.signed-out: without an account the page shows an example and links to sign in', async ({ page, api }) => {
+  api.user = null
+  await open(page, '/terminal/portfolio')
+  await expect(page.getByTestId('sign-in-prompt')).toContainText('10 Apple shares bought at $150')
+  await expect(page.getByRole('link', { name: 'Sign in or create an account' })).toHaveAttribute('href', '/login?next=/terminal/portfolio')
 })

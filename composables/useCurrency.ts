@@ -17,10 +17,16 @@ export function useCurrency() {
     return fmtSigned(value, locale.value, priceDecimals(currency))
   }
 
+  /** An amount with its sign and currency, e.g. +US$90,70. */
+  function formatSignedPrice(value: number | undefined | null, currency?: string | null): string {
+    if (value == null || isNaN(value)) return '-'
+    return (value > 0 ? '+' : value < 0 ? '-' : '') + formatPrice(Math.abs(value), currency)
+  }
+
   function formatChangePercent(value: number | undefined | null): string {
     if (value == null || isNaN(value)) return '-'
     return fmtSigned(value, locale.value, 2) + '%'
   }
 
-  return { formatPrice, formatChange, formatChangePercent }
+  return { formatPrice, formatChange, formatSignedPrice, formatChangePercent }
 }

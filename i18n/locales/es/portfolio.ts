@@ -1,4 +1,17 @@
 export default {
+  "sharesCount": "{n} acción | {n} acciones",
+  "lastMonths": "Últimos 3 meses",
+  "bought": "{shares} a {price}",
+  "positions": "Posiciones",
+  "historyNote": "Dibujo: lo que habrían valido estas mismas posiciones cada día de los últimos 3 meses.",
+  "historyAria": "Valor de tus posiciones actuales en los últimos 3 meses",
+  "today": "Hoy: {value}, {tremor}.",
+  "loss": "Pérdida de {value}",
+  "gain": "Ganancia de {value}",
+  "exampleHolding": "10 acciones de Apple compradas a {price}",
+  "heroIntro": "Ve cuánto valen hoy tus posiciones y tu ganancia o pérdida.",
+  "heroTitle": "Tu portafolio, sin planillas",
+  "title": "Tu portafolio",
   "add": "Agregar posición",
   "summary": "Resumen del portafolio",
   "total": "Valor total",
@@ -6,9 +19,9 @@ export default {
   "shares": "Cantidad",
   "sharesU": "Cantidad",
   "avgPrice": "Precio promedio",
-  "avg": "Precio prom.",
-  "pnl": "G/P",
-  "current": "Actual",
+  "avg": "Compra",
+  "pnl": "Ganancia o pérdida",
+  "current": "Hoy",
   "value": "Valor",
   "added": "{symbol} agregado",
   "loadFailed": "No se pudieron cargar tus posiciones.",
@@ -24,5 +37,5 @@ export default {
   "addBtn": "Agregar",
   "exampleText": "Ejemplo: si compraste 10 acciones de AAPL a USD 150 cada una, ingresa AAPL, 10 y 150. Kalmate muestra cuánto valen hoy y tu ganancia o pérdida.",
   "exampleButton": "Completar con este ejemplo",
-  "empty": "Aún no tienes posiciones. Agrega una arriba para seguir su valor y tus ganancias o pérdidas."
+  "empty": "Aún no tienes posiciones. Agrega una para seguir su valor y tus ganancias o pérdidas."
 }

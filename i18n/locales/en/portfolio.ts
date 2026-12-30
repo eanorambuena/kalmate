@@ -1,4 +1,17 @@
 export default {
+  "sharesCount": "{n} share | {n} shares",
+  "lastMonths": "Last 3 months",
+  "bought": "{shares} at {price}",
+  "positions": "Positions",
+  "historyNote": "Drawing: what these same positions would have been worth on each of the last 3 months' days.",
+  "historyAria": "Value of your current positions over the last 3 months",
+  "today": "Today: {value}, {tremor}.",
+  "loss": "Loss of {value}",
+  "gain": "Gain of {value}",
+  "exampleHolding": "10 Apple shares bought at {price}",
+  "heroIntro": "See what your positions are worth today and your gain or loss.",
+  "heroTitle": "Your portfolio, no spreadsheets",
+  "title": "Your portfolio",
   "add": "Add position",
   "summary": "Portfolio summary",
   "total": "Total Value",
@@ -6,9 +19,9 @@ export default {
   "shares": "Shares",
   "sharesU": "Shares",
   "avgPrice": "Average price",
-  "avg": "Avg price",
-  "pnl": "P&L",
-  "current": "Current",
+  "avg": "Bought at",
+  "pnl": "Gain or loss",
+  "current": "Today",
   "value": "Value",
   "added": "{symbol} added",
   "loadFailed": "Your positions could not be loaded.",
@@ -24,5 +37,5 @@ export default {
   "addBtn": "Add",
   "exampleText": "Example: if you bought 10 shares of AAPL at USD 150 each, enter AAPL, 10 and 150. Kalmate then shows what they are worth today and your gain or loss.",
   "exampleButton": "Fill in this example",
-  "empty": "No positions yet. Add a holding above to track its value and P&L."
+  "empty": "No positions yet. Add one to track its value and your gain or loss."
 }

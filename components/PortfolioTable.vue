@@ -2,24 +2,23 @@
 const { t, locale } = useI18n()
 import type { PortfolioHolding, QuoteData } from '../utils/types'
 import { fmtNumber } from '~/utils/format'
-import { portfolioTotals } from '~/utils/portfolio'
+import { localTrendFilter } from '~/utils/kalman'
+import { portfolioHistory, portfolioTotals, type CurrencyTotal } from '~/utils/portfolio'
+import { tremorOf } from '~/utils/tremor'
+import { X } from '@lucide/vue'
 import { useToast } from '../composables/useToast'
 import { useCurrency } from '~/composables/useCurrency'
 
 const { add: addToast } = useToast()
-const { formatPrice, formatChange, formatChangePercent } = useCurrency()
+const { formatPrice, formatChange, formatSignedPrice } = useCurrency()
 
 const holdings = ref<PortfolioHolding[]>([])
 const quotes = ref<Record<string, QuoteData>>({})
 const newSymbol = ref('')
 const newShares = ref('')
 const newAvgPrice = ref('')
-const searchResults = ref<any[]>([])
-const searching = ref(false)
-const showSearch = ref(false)
 const loading = ref(true)
 const loadFailed = ref(false)
-let searchTimer: ReturnType<typeof setTimeout>
 
 async function fetchPortfolio() {
   try {
@@ -117,29 +116,6 @@ onMounted(() => {
 
 watch(holdings, () => { fetchQuotes() }, { deep: true })
 
-watch(newSymbol, (val) => {
-  clearTimeout(searchTimer)
-  if (val.length < 1) {
-    searchResults.value = []
-    showSearch.value = false
-    return
-  }
-  searching.value = true
-  searchTimer = setTimeout(async () => {
-    try {
-      const data = await $fetch(`/api/search?q=${encodeURIComponent(val)}`)
-      searchResults.value = (data as any[]).slice(0, 8)
-      showSearch.value = true
-    } catch (e) {
-      console.error(e)
-      searchResults.value = []
-      showSearch.value = true
-    } finally {
-      searching.value = false
-    }
-  }, 300)
-})
-
 /** Prefills the form with a sample position so a new user sees what each field means. Nothing is saved until Add. */
 function fillExample() {
   newSymbol.value = 'AAPL'
@@ -148,197 +124,127 @@ function fillExample() {
   if (import.meta.client) document.getElementById('pos-symbol')?.focus()
 }
 
-function selectSearchResult(symbol: string) {
-  newSymbol.value = symbol
-  searchResults.value = []
-  showSearch.value = false
-}
+// ---- Hero: the total as a mountain ----
+
+const symbols = computed(() => holdings.value.map(h => h.symbol))
+const closes = useCloses(symbols)
+/** The currency that holds the most value leads; the others follow as lines below it. */
+const main = computed(() => [...summaries.value].sort((a, b) => b.totalValue - a.totalValue)[0] ?? null)
+const others = computed(() => summaries.value.filter(s => s !== main.value))
+const worth = computed(() => (main.value ? portfolioHistory(holdings.value, quotes.value, closes.value, main.value.currency) : null))
+const tremor = computed(() => tremorOf(worth.value))
+const todayChange = computed(() => (worth.value ? worth.value[worth.value.length - 1]! - worth.value[worth.value.length - 2]! : 0))
+const minis = computed(() => Object.fromEntries(Object.entries(closes.value).map(([symbol, list]) => [symbol, { prices: list.slice(-22), trend: localTrendFilter(list).smoothed.slice(-22) }])))
+
+const amount = (sum: CurrencyTotal) => t(sum.pnl >= 0 ? 'portfolio.gain' : 'portfolio.loss', { value: formatPrice(Math.abs(sum.pnl), sum.currency) })
 </script>
 
 <template>
-  <div>
-    <div class="bg-panel border border-line rounded-xl p-4 mb-4 card-hover">
-      <h2 class="text-xs text-soft mb-1 tracking-wider font-sans font-normal" id="add-position-label">{{ $t('portfolio.add') }}</h2>
-      <p class="text-[10px] text-mute font-sans mb-3">{{ $t('portfolio.currencyNote') }}</p>
-      <form class="flex flex-wrap gap-2" aria-labelledby="add-position-label" novalidate @submit.prevent="addHolding">
-        <div class="relative">
-          <label for="pos-symbol" class="sr-only">{{ $t('table.symbol') }}</label>
-          <input
-            id="pos-symbol"
-            v-model="newSymbol"
-            :placeholder="$t('table.symbol')"
-            class="bg-raised border border-line rounded-lg px-3 py-1.5 text-sm w-28 text-ink uppercase placeholder-mute focus:border-accent focus:outline-none transition-colors"
-          />
-          <div
-            v-if="showSearch && newSymbol.length > 0"
-            class="absolute top-full left-0 mt-1 bg-raised border border-line rounded-lg shadow-xl z-50 min-w-[240px] overflow-hidden"
-          >
-            <div v-if="searching" class="text-center text-soft py-2 text-xs">{{ $t('search.searching') }}</div>
-            <button
-              v-for="r in searchResults"
-              :key="r.symbol"
-              type="button"
-              class="w-full text-left px-3 py-2 hover:bg-line border-b border-line last:border-0 transition-colors"
-              @mousedown="selectSearchResult(r.symbol)"
-            >
-              <span class="text-accent font-mono text-sm">{{ r.symbol }}</span>
-              <span class="text-soft text-xs ml-2 font-sans">{{ r.exchange }}</span>
-              <div v-if="r.shortname || r.longname" class="text-soft text-xs truncate font-sans">{{ r.shortname || r.longname }}</div>
-            </button>
-          </div>
+  <div class="bg-earth">
+    <div class="paper">
+      <section class="mx-auto max-w-[90rem] px-5 pb-4 pt-1 xl:px-12 xl:pt-4" :aria-label="$t('portfolio.summary')" aria-live="polite">
+        <h1 class="text-2xl font-extrabold tracking-[-0.02em] text-ink xl:text-[1.75rem]">{{ $t('portfolio.title') }}</h1>
+        <div v-if="loading" role="status" :aria-label="$t('common.loading')" class="mt-2 space-y-2">
+          <div class="skeleton h-11 w-64 max-w-full xl:h-16 xl:w-96" />
+          <div class="skeleton h-5 w-40" />
         </div>
-        <label for="pos-shares" class="sr-only">{{ $t('portfolio.shares') }}</label>
-        <input
-          id="pos-shares"
-          v-model="newShares"
-          :placeholder="$t('portfolio.sharesU')"
-          type="number"
-          min="0"
-          step="any"
-          inputmode="decimal"
-          class="bg-raised border border-line rounded-lg px-3 py-1.5 text-sm w-24 text-ink placeholder-mute focus:border-accent focus:outline-none transition-colors"
-        />
-        <label for="pos-price" class="sr-only">{{ $t('portfolio.avgPrice') }}</label>
-        <input
-          id="pos-price"
-          v-model="newAvgPrice"
-          :placeholder="$t('portfolio.avg')"
-          type="number"
-          min="0"
-          step="any"
-          inputmode="decimal"
-          class="bg-raised border border-line rounded-lg px-3 py-1.5 text-sm w-32 text-ink placeholder-mute focus:border-accent focus:outline-none transition-colors"
-        />
-        <button
-          type="submit"
-          class="bg-primary text-onprimary px-4 py-1.5 rounded-lg text-sm font-bold hover:opacity-90 hover:shadow-lg hover:shadow-accent/20 active:scale-95 transition-all duration-200 font-sans"
-        >
-          {{ $t('portfolio.addBtn') }}
-        </button>
-      </form>
-    </div>
-
-    <div v-if="loadFailed && !loading" role="alert" class="bg-panel border border-down/40 rounded-xl p-3 mb-3 text-xs text-soft flex flex-wrap items-center gap-2" data-testid="portfolio-load-error">
-      {{ $t('portfolio.loadFailed') }}
-      <button type="button" class="underline text-accent hover:text-ink" @click="loading = true; fetchPortfolio()">{{ $t('common.retry') }}</button>
-    </div>
-
-    <!-- Skeleton -->
-    <div v-if="loading" role="status" :aria-label="$t('common.loading')" class="bg-panel border border-line rounded-xl overflow-hidden">
-      <div class="p-4 space-y-3">
-        <div class="skeleton h-4 w-40 mb-4" />
-        <div v-for="i in 3" :key="i" class="flex items-center gap-3">
-          <div class="skeleton h-4 w-16" />
-          <div class="skeleton h-4 w-12" />
-          <div class="skeleton h-4 w-20" />
-          <div class="skeleton h-4 w-20" />
-          <div class="skeleton h-4 w-24" />
-          <div class="skeleton h-4 w-20" />
+        <div v-else-if="loadFailed" role="alert" class="mt-2 text-base text-soft" data-testid="portfolio-load-error">
+          {{ $t('portfolio.loadFailed') }}
+          <button type="button" class="min-h-[2.75rem] font-bold text-accent underline underline-offset-4" @click="loading = true; fetchPortfolio()">{{ $t('common.retry') }}</button>
         </div>
-      </div>
+        <template v-else-if="main">
+          <p class="mt-1 flex flex-wrap items-baseline gap-x-3">
+            <strong class="text-[2.375rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink sm:text-6xl xl:text-7xl" data-testid="portfolio-total"><span class="sr-only">{{ $t('portfolio.total') }}: </span>{{ formatPrice(main.totalValue, main.currency) }}</strong>
+            <ChangeText class="text-lg xl:text-2xl" :value="main.pnlPercent" />
+          </p>
+          <p class="mt-1 text-base text-soft xl:text-lg">{{ amount(main) }}</p>
+          <p v-for="sum in others" :key="sum.currency ?? ''" class="mt-1 text-base text-ink">
+            <strong class="tabular-nums">{{ formatPrice(sum.totalValue, sum.currency) }}</strong>
+            <span class="text-soft"> {{ sum.currency ? $t('portfolio.inCurrency', { currency: sum.currency }) : $t('portfolio.unknownCurrency') }}. {{ amount(sum) }}.</span>
+          </p>
+        </template>
+        <p v-else class="mt-1 max-w-[46ch] text-base text-soft xl:text-lg">{{ $t(holdings.length ? 'common.loading' : 'portfolio.heroIntro') }}</p>
+      </section>
+      <MountainChart v-if="worth" class="h-52 sm:h-64 xl:h-80" :prices="worth" :label="$t('portfolio.historyAria')" :ground="0.76" :top="0.06" :base="0.16" />
+    </div>
+    <div v-if="worth && tremor" class="mx-auto max-w-[90rem] px-5 pb-10 pt-2 text-cream xl:px-12">
+      <p class="text-base xl:text-lg">{{ $t('portfolio.today', { value: formatSignedPrice(todayChange, main?.currency), tremor: $t(`tremor.phrase.${tremor.level}`) }) }}</p>
+      <p class="mt-0.5 text-[0.8125rem] text-dust">{{ $t('portfolio.historyNote') }}</p>
     </div>
 
-    <!-- Summary: one row per quote currency -->
-    <section v-else-if="holdings.length > 0" class="bg-panel border border-line rounded-xl p-4 mb-3 card-hover" aria-live="polite" aria-labelledby="portfolio-summary-label">
-      <h2 id="portfolio-summary-label" class="text-xs text-soft mb-3 tracking-wider font-sans font-normal">{{ $t('portfolio.summary') }}</h2>
-      <div v-if="summaries.length === 0" class="text-xs text-mute font-sans" role="status">{{ $t('common.loading') }}</div>
-      <div v-for="sum in summaries" :key="sum.currency ?? ''" class="mb-2 last:mb-0">
-        <div v-if="summaries.length > 1" class="text-[10px] text-mute font-sans mb-1">{{ sum.currency ? $t('portfolio.inCurrency', { currency: sum.currency }) : $t('portfolio.unknownCurrency') }}</div>
-        <dl class="grid grid-cols-3 gap-4 text-center">
-          <div class="bg-raised rounded-lg p-3">
-            <dt class="text-[10px] text-mute font-sans uppercase tracking-wider">{{ $t('portfolio.total') }}</dt>
-            <dd class="text-lg font-mono font-bold mt-1 animate-count-up">{{ formatPrice(sum.totalValue, sum.currency) }}</dd>
+    <div class="relative rounded-t-[1.75rem] bg-panel px-5 pb-12 pt-6 xl:px-12 xl:pb-16 xl:pt-8" :class="worth ? '-mt-6' : 'min-h-[60dvh]'">
+      <div class="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 xl:grid-cols-[1fr_24rem]">
+        <section v-if="loading || holdings.length" aria-labelledby="positions-label" class="min-w-0">
+          <h2 id="positions-label" class="pb-2 text-xl font-extrabold text-ink">{{ $t('portfolio.positions') }}</h2>
+          <div v-if="loading" role="status" :aria-label="$t('common.loading')">
+            <div v-for="i in 3" :key="i" class="flex h-16 items-center justify-between gap-6 border-t border-line"><div class="skeleton h-5 w-28" /><div class="skeleton h-5 w-24" /></div>
           </div>
-          <div class="bg-raised rounded-lg p-3">
-            <dt class="text-[10px] text-mute font-sans uppercase tracking-wider">{{ $t('portfolio.pnl') }}</dt>
-            <dd class="text-lg font-mono font-bold mt-1" :class="sum.pnl >= 0 ? 'text-up' : 'text-down'">{{ formatPrice(sum.pnl, sum.currency) }}</dd>
-          </div>
-          <div class="bg-raised rounded-lg p-3">
-            <dt class="text-[10px] text-mute font-sans uppercase tracking-wider">{{ $t('portfolio.return') }}</dt>
-            <dd class="text-lg font-mono font-bold mt-1" :class="sum.pnlPercent >= 0 ? 'text-up' : 'text-down'">{{ formatChangePercent(sum.pnlPercent) }}</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
+          <table v-else class="w-full text-ink">
+            <thead class="sr-only sm:not-sr-only">
+              <tr class="text-sm text-mute">
+                <th scope="col" class="pb-2 pr-4 text-left font-medium">{{ $t('table.symbol') }}</th>
+                <th scope="col" class="pb-2 pr-4 text-left font-medium">{{ $t('table.lastMonth') }}</th>
+                <th scope="col" class="hidden pb-2 pr-4 text-right font-medium sm:table-cell">{{ $t('portfolio.avg') }}</th>
+                <th scope="col" class="hidden pb-2 pr-4 text-right font-medium sm:table-cell">{{ $t('portfolio.current') }}</th>
+                <th scope="col" class="hidden pb-2 pr-4 text-right font-medium sm:table-cell">{{ $t('portfolio.pnl') }}</th>
+                <th scope="col" class="pb-2 text-right font-medium">{{ $t('portfolio.value') }}</th>
+                <th scope="col" class="pb-2"><span class="sr-only">{{ $t('portfolio.actions') }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="h in holdings" :key="h.id" class="h-16 border-t border-line">
+                <th scope="row" class="pr-3 text-left font-normal">
+                  <NuxtLink :to="`/terminal/stock/${h.symbol}`" class="text-[1.0625rem] font-bold underline-offset-4 hover:underline">{{ h.symbol }}</NuxtLink>
+                  <span class="block text-[0.8125rem] leading-tight tabular-nums text-mute"><span class="sm:hidden">{{ $t('portfolio.bought', { shares: fmtNumber(h.shares, locale, 0, 6), price: formatPrice(h.avgPrice, currencyOf(h.symbol)) }) }}</span><span class="hidden sm:inline">{{ $t('portfolio.sharesCount', { n: fmtNumber(h.shares, locale, 0, 6) }, h.shares) }}</span></span>
+                </th>
+                <td class="w-16 pr-3 sm:w-[24%] sm:pr-4"><MountainChart v-if="minis[h.symbol]" class="h-9 overflow-hidden rounded-lg bg-raised" :prices="minis[h.symbol]!.prices" :trend="minis[h.symbol]!.trend" mini /></td>
+                <td class="hidden pr-4 text-right text-[0.9375rem] tabular-nums text-soft sm:table-cell">{{ formatPrice(h.avgPrice, currencyOf(h.symbol)) }}</td>
+                <td class="hidden pr-4 text-right text-[0.9375rem] tabular-nums text-soft sm:table-cell">{{ quotes[h.symbol] ? formatPrice(quotes[h.symbol]!.regularMarketPrice, currencyOf(h.symbol)) : '...' }}</td>
+                <td class="hidden pr-4 text-right text-[0.9375rem] sm:table-cell">
+                  <template v-if="calcPnL(h)"><ChangeText :value="calcPnL(h)!.pnlPercent" /><span class="block text-[0.8125rem] leading-tight tabular-nums text-mute">{{ formatChange(calcPnL(h)!.pnl, currencyOf(h.symbol)) }}</span></template>
+                </td>
+                <td class="text-right tabular-nums">
+                  <template v-if="calcPnL(h)">
+                    <span class="text-base font-bold">{{ formatPrice(calcPnL(h)!.currentValue, currencyOf(h.symbol)) }}</span>
+                    <span class="block text-[0.8125rem] leading-tight sm:hidden"><ChangeText :value="calcPnL(h)!.pnlPercent" /></span>
+                  </template>
+                  <template v-else>...</template>
+                </td>
+                <td class="w-11 pl-1 text-right">
+                  <button v-if="deletingId !== h.id" type="button" class="icon-btn ml-auto text-mute hover:text-down" :title="$t('common.delete')" :aria-label="$t('portfolio.deleteOne', { symbol: h.symbol })" @click="confirmDelete(h.id)"><X class="h-5 w-5" aria-hidden="true" /></button>
+                  <span v-else class="flex flex-col items-end">
+                    <button type="button" class="min-h-[2rem] px-1 text-[0.9375rem] font-bold text-down" :aria-label="$t('portfolio.confirmDelete', { symbol: h.symbol })" @click="deleteHolding(h.id)">{{ $t('common.del') }}</button>
+                    <button type="button" class="min-h-[2rem] px-1 text-[0.9375rem] font-semibold text-soft" @click="cancelDelete">{{ $t('common.cancel') }}</button>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <div v-else-if="!loadFailed" class="max-w-prose">
+          <h2 class="text-xl font-extrabold text-ink">{{ $t('portfolio.empty') }}</h2>
+          <p class="mt-2 text-base leading-relaxed text-soft" data-testid="portfolio-example">{{ $t('portfolio.exampleText') }}</p>
+          <button type="button" class="btn-line mt-4" data-testid="portfolio-fill-example" @click="fillExample">{{ $t('portfolio.exampleButton') }}</button>
+        </div>
 
-    <div class="bg-panel border border-line relative rounded-xl overflow-x-auto card-hover">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-line text-soft text-xs">
-            <th scope="col" class="text-left px-3 py-2.5 font-sans">{{ $t('table.symbol') }}</th>
-            <th scope="col" class="text-right px-3 py-2.5 font-sans">{{ $t('portfolio.sharesU') }}</th>
-            <th scope="col" class="text-right px-3 py-2.5 font-sans">{{ $t('portfolio.avg') }}</th>
-            <th scope="col" class="text-right px-3 py-2.5 font-sans">{{ $t('portfolio.current') }}</th>
-            <th scope="col" class="text-right px-3 py-2.5 font-sans">{{ $t('portfolio.pnl') }}</th>
-            <th scope="col" class="text-right px-3 py-2.5 font-sans">{{ $t('portfolio.value') }}</th>
-            <th scope="col" class="text-right px-3 py-2.5"><span class="sr-only">{{ $t('portfolio.actions') }}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="holdings.length === 0">
-            <td colspan="7" class="text-center text-soft py-12 text-xs font-sans">
-              <p>{{ $t('portfolio.empty') }}</p>
-              <p class="mt-2 text-mute" data-testid="portfolio-example">{{ $t('portfolio.exampleText') }}</p>
-              <button
-                type="button"
-                class="mt-3 rounded-md border border-line px-3 py-1.5 text-soft hover:border-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                data-testid="portfolio-fill-example"
-                @click="fillExample"
-              >
-                {{ $t('portfolio.exampleButton') }}
-              </button>
-            </td>
-          </tr>
-          <tr
-            v-for="(h, i) in holdings"
-            :key="h.id"
-            class="border-b border-line hover:bg-raised transition-colors duration-150"
-          >
-            <th scope="row" class="px-3 py-2.5 text-left font-mono font-bold">
-              <NuxtLink :to="`/terminal/stock/${h.symbol}`" class="text-accent hover:underline">{{ h.symbol }}</NuxtLink>
-            </th>
-            <td class="px-3 py-2.5 text-right font-mono">{{ fmtNumber(h.shares, locale, 0, 6) }}</td>
-            <td class="px-3 py-2.5 text-right font-mono">{{ formatPrice(h.avgPrice, currencyOf(h.symbol)) }}</td>
-            <td class="px-3 py-2.5 text-right font-mono font-medium">
-              <span v-if="quotes[h.symbol]" class="animate-count-up" :style="{ animationDelay: `${i * 50}ms` }">
-                {{ formatPrice(quotes[h.symbol]!.regularMarketPrice, currencyOf(h.symbol)) }}
-              </span>
-              <span v-else class="text-mute">...</span>
-            </td>
-            <td
-              class="px-3 py-2.5 text-right font-mono font-medium"
-              :class="calcPnL(h) ? (calcPnL(h)!.pnl >= 0 ? 'text-up' : 'text-down') : ''"
-            >
-              <span v-if="calcPnL(h)" class="animate-count-up" :style="{ animationDelay: `${i * 50}ms` }">
-                {{ formatChange(calcPnL(h)!.pnl, currencyOf(h.symbol)) }} ({{ formatChangePercent(calcPnL(h)!.pnlPercent) }})
-              </span>
-              <span v-else class="text-mute">...</span>
-            </td>
-            <td class="px-3 py-2.5 text-right font-mono font-medium">
-              <span v-if="calcPnL(h)" class="animate-count-up" :style="{ animationDelay: `${i * 50}ms` }">
-                {{ formatPrice(calcPnL(h)!.currentValue, currencyOf(h.symbol)) }}
-              </span>
-              <span v-else class="text-mute">...</span>
-            </td>
-            <td class="px-3 py-2.5 text-right">
-              <button
-                v-if="deletingId !== h.id"
-                type="button"
-                class="text-mute hover:text-down text-xs transition-colors px-2 py-1"
-                :title="$t('common.delete')"
-                :aria-label="$t('portfolio.deleteOne', { symbol: h.symbol })"
-                @click="confirmDelete(h.id)"
-              >
-                <span aria-hidden="true">✕</span>
-              </button>
-              <span v-else class="flex justify-end gap-1 text-xs">
-                <button type="button" class="text-down font-bold px-2 py-1 hover:text-down transition-colors" :aria-label="$t('portfolio.confirmDelete', { symbol: h.symbol })" @click="deleteHolding(h.id)">{{ $t('common.del') }}</button>
-                <button type="button" class="text-mute hover:text-soft px-2 py-1 transition-colors" :aria-label="$t('common.cancel')" @click="cancelDelete">&times;</button>
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+        <section>
+          <h2 id="add-position-label" class="text-xl font-extrabold text-ink">{{ $t('portfolio.add') }}</h2>
+          <form class="mt-3 grid grid-cols-2 gap-3" aria-labelledby="add-position-label" novalidate @submit.prevent="addHolding">
+            <SymbolField id="pos-symbol" v-model="newSymbol" class="col-span-2" />
+            <div>
+              <label for="pos-shares" class="mb-1 block text-[0.9375rem] text-soft">{{ $t('portfolio.shares') }}</label>
+              <input id="pos-shares" v-model="newShares" type="number" min="0" step="any" inputmode="decimal" placeholder="10" class="field">
+            </div>
+            <div>
+              <label for="pos-price" class="mb-1 block text-[0.9375rem] text-soft">{{ $t('portfolio.avgPrice') }}</label>
+              <input id="pos-price" v-model="newAvgPrice" type="number" min="0" step="any" inputmode="decimal" placeholder="150" class="field">
+            </div>
+            <button type="submit" class="btn-primary col-span-2">{{ $t('portfolio.addBtn') }}</button>
+          </form>
+          <p class="mt-2 text-sm text-mute">{{ $t('portfolio.currencyNote') }}</p>
+          <HelpHint class="mt-2" topic="portfolio" />
+        </section>
+      </div>
     </div>
   </div>
 </template>

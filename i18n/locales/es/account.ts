@@ -1,4 +1,5 @@
 export default {
+  "example": "Ejemplo",
   "signIn": "Iniciar sesión",
   "signUp": "Crear cuenta",
   "signOut": "Cerrar sesión",

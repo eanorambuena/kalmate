@@ -1,4 +1,5 @@
 export default {
+  "example": "Example",
   "signIn": "Sign in",
   "signUp": "Create account",
   "signOut": "Sign out",
