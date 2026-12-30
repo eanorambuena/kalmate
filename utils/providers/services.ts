@@ -110,7 +110,7 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
     const cik = stored?.cik ?? await cikFor(ticker)
     if (!cik) throw new DataError(404, `No SEC filer for ${ticker} (US-listed companies only)`)
     if (!stored) await saveTicker(db, { symbol: ticker, cik, source: SEC_CIKS[ticker] ? 'sec-map' : 'sec-tickers' })
-    const facts = await cached(durable, `sec:facts:${cik}`, { source: 'sec', ttlMs: WEEK_MS }, async () => {
+    const facts = await cached(durable, `sec:facts:v2:${cik}`, { source: 'sec', ttlMs: WEEK_MS }, async () => {
       const res = await up.fetch(`https://data.sec.gov/api/xbrl/companyfacts/CIK${cik}.json`, { headers: SEC_HEADERS })
       if (!res.ok) throw new DataError(502, `SEC facts HTTP ${res.status}`)
       return reduceCompanyFacts(await res.json() as CompanyFacts)

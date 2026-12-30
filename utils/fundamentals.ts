@@ -45,7 +45,8 @@ const CONCEPTS = {
   equity: ['StockholdersEquity'],
   shares: ['WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfSharesOutstandingBasic'],
   operatingCashFlow: ['NetCashProvidedByUsedInOperatingActivities'],
-  capex: ['PaymentsToAcquirePropertyPlantAndEquipment'],
+  // Companies move between tags over time (NVIDIA now reports capex as productive assets).
+  capex: ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets'],
 } as const
 
 const DAY = 86_400_000
@@ -54,15 +55,24 @@ function days(a: string, b: string): number {
   return (Date.parse(b) - Date.parse(a)) / DAY
 }
 
-function factsFor(cf: CompanyFacts, concepts: readonly string[]): XbrlFact[] {
+/**
+ * Facts, known at `asOf`, of the concept the company was using then: the one with the most recent period.
+ * An abandoned tag keeps its old facts in SEC data, so "first with any data" would return stale values.
+ * On a tie the earlier concept in the list wins.
+ */
+function factsFor(cf: CompanyFacts, concepts: readonly string[], asOf: string): XbrlFact[] {
   const gaap = cf.facts?.['us-gaap'] ?? {}
+  let best: XbrlFact[] = []
+  let bestEnd = ''
   for (const c of concepts) {
-    const units = gaap[c]?.units
-    if (!units) continue
-    const all = Object.values(units).flat()
-    if (all.length) return all
+    const known = knownBy(Object.values(gaap[c]?.units ?? {}).flat(), asOf)
+    const end = known.reduce((max, f) => (f.end > max ? f.end : max), '')
+    if (end > bestEnd) {
+      best = known
+      bestEnd = end
+    }
   }
-  return []
+  return best
 }
 
 /** Facts published on or before `asOf`, the only ones usable at that date. */
@@ -149,12 +159,12 @@ function latestPoint(known: XbrlFact[]): number | null {
 
 /** Builds what was publicly known about a company at `asOf` (YYYY-MM-DD). */
 export function snapshotAt(cf: CompanyFacts, asOf: string, splits: StockSplit[] = []): FundamentalsSnapshot {
-  const netIncome = ttmFlow(knownBy(factsFor(cf, CONCEPTS.netIncome), asOf))
-  const eps = ttmFlow(adjustForSplits(knownBy(factsFor(cf, CONCEPTS.eps), asOf), 'perShare', splits))
-  const equity = latestPoint(knownBy(factsFor(cf, CONCEPTS.equity), asOf))
-  const shares = latestPoint(adjustForSplits(knownBy(factsFor(cf, CONCEPTS.shares), asOf), 'count', splits))
-  const ocf = ttmFlow(knownBy(factsFor(cf, CONCEPTS.operatingCashFlow), asOf))
-  const capexRaw = ttmFlow(knownBy(factsFor(cf, CONCEPTS.capex), asOf))
+  const netIncome = ttmFlow(factsFor(cf, CONCEPTS.netIncome, asOf))
+  const eps = ttmFlow(adjustForSplits(factsFor(cf, CONCEPTS.eps, asOf), 'perShare', splits))
+  const equity = latestPoint(factsFor(cf, CONCEPTS.equity, asOf))
+  const shares = latestPoint(adjustForSplits(factsFor(cf, CONCEPTS.shares, asOf), 'count', splits))
+  const ocf = ttmFlow(factsFor(cf, CONCEPTS.operatingCashFlow, asOf))
+  const capexRaw = ttmFlow(factsFor(cf, CONCEPTS.capex, asOf))
   // Capex is reported as a positive payment in XBRL; subtract its magnitude.
   const capex = capexRaw === null ? null : Math.abs(capexRaw)
   const fcf = ocf !== null && capex !== null ? ocf - capex : null

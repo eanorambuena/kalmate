@@ -180,3 +180,19 @@ describe('free cash flow per share and quarter ends', () => {
     assert.deepEqual(quarterEnds(2, '2025-06-30'), ['2024-12-31', '2025-03-31'])
   })
 })
+
+describe('concept changes', () => {
+  it('uses the newest capex tag instead of an abandoned one', () => {
+    const year = (y: number, val: number) => ({ start: `${y}-01-01`, end: `${y}-12-31`, val, form: '10-K', filed: `${y + 1}-02-01` })
+    const moved: CompanyFacts = { facts: { 'us-gaap': {
+      NetCashProvidedByUsedInOperatingActivities: { units: { USD: [year(2024, 100)] } },
+      PaymentsToAcquirePropertyPlantAndEquipment: { units: { USD: [year(2019, 2)] } },
+      PaymentsToAcquireProductiveAssets: { units: { USD: [year(2024, 30)] } },
+    } } }
+    const at = snapshotAt(moved, '2025-03-01')
+    assert.equal(at.capex, 30)
+    assert.equal(at.freeCashFlow, 70)
+    // Before the newer tag was published, the older one is what was known.
+    assert.equal(snapshotAt(moved, '2020-03-01').capex, 2)
+  })
+})
