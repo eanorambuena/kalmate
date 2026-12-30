@@ -175,7 +175,7 @@ export function createServices(opts: { db?: D1Like | null, upstream?: Partial<Up
   const self: Services = {
     history(symbol, range, interval) {
       const ttlMs = interval === '1d' ? 6 * 60 * MIN : 5 * MIN
-      return cached(storeFor(ttlMs), `yahoo:history:${symbol}:${range}:${interval}`, { source: 'yahoo', ttlMs, maxBytes: 1_800_000 },
+      return cached(storeFor(ttlMs), `yahoo:history:${symbol}:${range}:${interval}${symbol.endsWith('=X') ? ':clean' : ''}`, { source: 'yahoo', ttlMs, maxBytes: 1_800_000 },
         () => up.history(symbol, range as any, interval as any))
     },
 
