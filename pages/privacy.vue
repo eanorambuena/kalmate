@@ -1,71 +1,25 @@
 <template>
-  <TextPage :title="$t('legal.privacy.title')" scene="privacy">
+  <TextPage :title="$t('legal.privacy.title')" :lead="$t('legal.privacy.lead')" scene="privacy">
     <div class="doc">
-      <p class="text-base text-mute">{{ $t('legal.updated') }}</p>
+      <p class="text-base text-mute">{{ $t('legal.privacy.updated') }}</p>
 
-      <section>
-        <h2>{{ $t('legal.privacy.s1.h') }}</h2>
-        <p>{{ $t('legal.privacy.s1.p1') }}</p>
-        <p>{{ $t('legal.privacy.s1.p2') }}</p>
-      </section>
-
-      <section>
-        <h2>{{ $t('legal.privacy.s2.h') }}</h2>
-        <p>{{ $t('legal.privacy.s2.intro') }}</p>
-        <ul>
-          <li><strong>{{ $t('legal.privacy.s2.adsLabel') }}</strong> {{ $t('legal.privacy.s2.ads') }}</li>
-          <li><strong>{{ $t('legal.privacy.s2.analyticsLabel') }}</strong> {{ $t('legal.privacy.s2.analytics') }}</li>
-          <li><strong>{{ $t('legal.privacy.s2.funcLabel') }}</strong> {{ $t('legal.privacy.s2.func') }}</li>
+      <section v-for="s in sections" :key="s.key">
+        <h2>{{ $t(`legal.privacy.${s.key}.h`) }}</h2>
+        <p v-for="p in s.before" :key="p"><PrivacyText :path="`legal.privacy.${s.key}.${p}`" /></p>
+        <ul v-if="s.items">
+          <li v-for="item in s.items" :key="item.key">
+            <strong>{{ item.brand ?? $t(`legal.privacy.${s.key}.${item.key}.b`) }}:</strong>
+            {{ $t(`legal.privacy.${s.key}.${item.key}.t`) }}
+          </li>
         </ul>
-      </section>
-
-      <section>
-        <h2>{{ $t('legal.privacy.s3.h') }}</h2>
-        <p>{{ $t('legal.privacy.s3.p1') }}</p>
-        <p>
-          <i18n-t keypath="legal.privacy.s3.p2" scope="global"><template #link><a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">{{ $t('legal.privacy.s3.link') }}</a></template></i18n-t>
-        </p>
-        <p>{{ $t('legal.privacy.s3.p3') }}</p>
-      </section>
-
-      <section>
-        <h2>{{ $t('legal.privacy.s4.h') }}</h2>
-        <p>{{ $t('legal.privacy.s4.intro') }}</p>
-        <ul>
-          <li v-for="s in services" :key="s.name"><strong>{{ s.name }}</strong> — {{ $t('legal.privacy.s4.' + s.key) }}</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>{{ $t('legal.privacy.s5.h') }}</h2>
-        <p>{{ $t('legal.privacy.s5.p1') }}</p>
-      </section>
-
-      <section>
-        <h2>{{ $t('legal.privacy.s6.h') }}</h2>
-        <p>{{ $t('legal.privacy.s6.p1') }}</p>
-      </section>
-
-      <section>
-        <h2>{{ $t('legal.privacy.s7.h') }}</h2>
-        <p>
-          <i18n-t keypath="legal.privacy.s7.p1" scope="global"><template #email><a :href="`mailto:${email}`">{{ email }}</a></template></i18n-t>
-        </p>
+        <p v-for="p in s.after" :key="p"><PrivacyText :path="`legal.privacy.${s.key}.${p}`" /></p>
       </section>
     </div>
   </TextPage>
 </template>
 
 <script setup lang="ts">
-import { CONTACT_EMAIL } from '~/utils/constants'
+import { PRIVACY_SECTIONS as sections } from '~/utils/privacy'
 definePageMeta({ layout: 'landing' })
-
-const email = CONTACT_EMAIL
-const services = [
-  { name: 'Yahoo Finance', key: 'yahoo' },
-  { name: 'TradingView', key: 'tradingview' },
-  { name: 'Google AdSense', key: 'adsense' },
-  { name: 'Cloudflare Pages', key: 'cloudflare' },
-]
 usePageSeo('privacy')
 </script>

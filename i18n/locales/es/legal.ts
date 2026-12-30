@@ -2,47 +2,119 @@ export default {
   "updated": "Última actualización: junio de 2026",
   "privacy": {
     "title": "Política de Privacidad",
-    "s1": {
-      "h": "1. Información que recopilamos",
-      "p1": "Kalmate no requiere registro ni cuentas de usuario. No recopilamos información personal como nombres, correos electrónicos o datos de pago.",
-      "p2": "Podemos recopilar datos de uso anónimos a través de servicios de terceros para mejorar nuestro servicio."
+    "updated": "Última actualización: 30 de diciembre de 2026",
+    "lead": "Puedes usar Kalmate sin cuenta. Si creas una, guardamos solo lo necesario para que funcione, y nunca vemos los datos de tu tarjeta.",
+    "who": {
+      "h": "1. Quién responde por tus datos",
+      "p1": "Kalmate es un proyecto de Emmanuel Norambuena, en Chile. Para cualquier tema de privacidad, escribe a {email}."
     },
-    "s2": {
-      "h": "2. Cookies",
-      "intro": "Kalmate usa cookies y tecnologías similares con los siguientes fines:",
-      "adsLabel": "Publicidad:",
-      "ads": "Google AdSense usa cookies para mostrar anuncios personalizados según tu actividad de navegación.",
-      "analyticsLabel": "Analítica:",
-      "analytics": "Podemos usar servicios de analítica para entender cómo interactúan los usuarios con el sitio.",
-      "funcLabel": "Funcionales:",
-      "func": "Se usa el almacenamiento local para guardar los datos de tu portafolio (se guardan en tu navegador, no en nuestros servidores)."
+    "account": {
+      "h": "2. Qué guardamos si creas una cuenta",
+      "p1": "La cuenta es opcional. No pedimos tu nombre real ni tu correo para crearla. En nuestro servidor guardamos:",
+      "login": {
+        "b": "Tu acceso",
+        "t": "tu nombre de usuario, la fecha en que creaste la cuenta y tu contraseña cifrada de forma que nadie puede leerla, tampoco nosotros."
+      },
+      "portfolio": {
+        "b": "Tu portafolio y tus alertas",
+        "t": "los símbolos, cantidades, precios y notas que agregas, y los precios que quieres vigilar."
+      },
+      "plan": {
+        "b": "Tu plan",
+        "t": "si tienes Gratis, Pro o la prueba de 14 días, y hasta cuándo."
+      },
+      "p2": "Usamos estos datos solo para darte el servicio que pediste. Tu portafolio y tus alertas se muestran únicamente en tu cuenta."
     },
-    "s3": {
-      "h": "3. Google AdSense",
-      "p1": "Usamos Google AdSense para mostrar anuncios. Google usa cookies para mostrar anuncios según las visitas de los usuarios a este sitio y a otros sitios web.",
-      "p2": "Puedes desactivar la publicidad personalizada visitando {link}.",
-      "link": "la Configuración de anuncios de Google",
-      "p3": "Como proveedor externo, Google usa cookies para mostrar anuncios en nuestro sitio. El uso de la cookie DART permite a Google mostrar anuncios según tus visitas a este sitio y a otros sitios de Internet."
+    "payments": {
+      "h": "3. Pagos del plan Pro",
+      "p1": "El pago se hace en la página de Flow o de PayPal. El número de tu tarjeta y los datos de tu banco nunca pasan por Kalmate. Guardamos la referencia del pago o de la suscripción, su estado y sus fechas, para activar y desactivar Pro.",
+      "flow": {
+        "t": "necesita tu correo para el pago. Se lo enviamos en ese momento y no lo guardamos."
+      },
+      "paypal": {
+        "t": "recibe un identificador interno de tu cuenta de Kalmate, para saber a quién corresponde la suscripción."
+      }
     },
-    "s4": {
-      "h": "4. Servicios de terceros",
-      "intro": "Kalmate se integra con los siguientes servicios de terceros:",
-      "yahoo": "datos de mercado (pueden tener retraso)",
-      "tradingview": "gráficos y análisis técnico",
-      "adsense": "publicidad",
-      "cloudflare": "alojamiento y CDN"
+    "ai": {
+      "h": "4. Generar pipelines con IA",
+      "p1": "Cuando describes un pipeline para que la IA lo arme, enviamos ese texto a Groq, el proveedor que lo procesa. No le enviamos tu usuario, tu portafolio ni tus alertas. Aun así, evita escribir datos personales ahí.",
+      "p2": "Para aplicar el límite diario contamos cuántas veces usas la IA, con tu cuenta o, si no tienes, con tu dirección IP."
     },
-    "s5": {
-      "h": "5. Almacenamiento de datos",
-      "p1": "Las posiciones del portafolio, las alertas y las configuraciones de pipeline se guardan localmente en tu navegador mediante localStorage. No transmitimos ni almacenamos estos datos en nuestros servidores."
+    "browser": {
+      "h": "5. Cookies y datos en tu navegador",
+      "p1": "Kalmate usa estas cookies y datos locales para funcionar:",
+      "session": {
+        "b": "Sesión",
+        "t": "una cookie que te mantiene conectado hasta 30 días o hasta que cierres sesión."
+      },
+      "settings": {
+        "b": "Preferencias",
+        "t": "cookies que recuerdan por un año tu idioma y si prefieres el tema de día o de noche."
+      },
+      "pipelines": {
+        "b": "Tus pipelines",
+        "t": "se guardan solo en tu navegador. Al ejecutar uno, lo enviamos al servidor para calcular el resultado y no lo guardamos."
+      },
+      "p2": "Si borras los datos del sitio en tu navegador, también borras los pipelines guardados. Los avisos de tus alertas aparecen solo si das permiso al navegador."
     },
-    "s6": {
-      "h": "6. Tus derechos",
-      "p1": "Según tu jurisdicción, puedes tener derecho a acceder a tus datos, corregirlos, eliminarlos o portarlos. Como no almacenamos datos personales en nuestros servidores, la mayoría de estos derechos se gestionan desde la configuración de tu navegador."
+    "ads": {
+      "h": "6. Publicidad de Google",
+      "p1": "Las páginas fuera de la terminal, como la portada y el blog, pueden mostrar anuncios de Google AdSense. Google y otros proveedores usan cookies para mostrar anuncios según tus visitas anteriores a este y a otros sitios.",
+      "p2": "Las cookies de publicidad permiten a Google y a sus socios mostrarte anuncios según tus visitas a Kalmate y a otros sitios de Internet.",
+      "p3": "Puedes desactivar los anuncios personalizados en {adSettings}, o los de otros proveedores en {adChoices}. No entregamos a Google tu usuario, tu portafolio ni tus alertas.",
+      "settings": "la configuración de anuncios de Google"
     },
-    "s7": {
-      "h": "7. Contacto",
-      "p1": "Si tienes preguntas sobre esta Política de Privacidad, escríbenos a: {email}"
+    "usage": {
+      "h": "7. Uso del sitio",
+      "p1": "Contamos cuántas veces al día se ven los planes, se elige Pro y un pago se inicia, se completa, falla o se cancela. Son totales, sin usuario ni dirección IP.",
+      "p2": "Tu dirección IP también se usa por unos minutos para frenar abusos, como intentar adivinar contraseñas. Cloudflare, donde está alojado el sitio, la recibe en cada visita y nos muestra estadísticas en conjunto."
+    },
+    "providers": {
+      "h": "8. Con quién compartimos datos",
+      "p1": "Solo con los servicios que hacen funcionar Kalmate:",
+      "cloudflare": {
+        "t": "aloja el sitio y guarda los datos de las cuentas."
+      },
+      "groq": {
+        "t": "procesa el texto que escribes para la IA."
+      },
+      "pay": {
+        "t": "procesan los pagos del plan Pro."
+      },
+      "google": {
+        "t": "muestra los anuncios."
+      },
+      "p2": "Estas empresas pueden procesar datos fuera de tu país, por ejemplo en Estados Unidos, según sus propias políticas. No vendemos los datos de tu cuenta, tu portafolio ni tus alertas.",
+      "p3": "Los precios y noticias vienen de Yahoo Finance, y otros datos de la SEC y mindicador.cl. Los pide nuestro servidor, sin decirles quién eres."
+    },
+    "keep": {
+      "h": "9. Cuánto tiempo los guardamos",
+      "account": {
+        "b": "Cuenta, portafolio y alertas",
+        "t": "mientras tengas la cuenta. Puedes borrar posiciones y alertas cuando quieras."
+      },
+      "session": {
+        "b": "Sesión",
+        "t": "hasta 30 días."
+      },
+      "counters": {
+        "b": "Contadores",
+        "t": "el de la IA se borra al terminar el día, y los totales de uso, a los 13 meses."
+      },
+      "payments": {
+        "b": "Registro de pagos",
+        "t": "mientras tengas la cuenta y, después, el tiempo que exija la ley."
+      }
+    },
+    "rights": {
+      "h": "10. Tus derechos",
+      "p1": "Puedes pedirnos ver tus datos, corregirlos, borrarlos, llevarte una copia u oponerte a que los usemos. También puedes pedir que eliminemos tu cuenta completa.",
+      "p2": "Escribe a {email} con tu nombre de usuario. Como no guardamos tu correo, te pediremos demostrar que la cuenta es tuya antes de hacer cambios.",
+      "p3": "Si no quedas conforme con la respuesta, puedes reclamar ante la autoridad de protección de datos de tu país."
+    },
+    "changes": {
+      "h": "11. Cambios a esta política",
+      "p1": "Si cambiamos cómo usamos tus datos, actualizaremos esta página y su fecha. Si tienes preguntas, escribe a {email}."
     }
   },
   "terms": {

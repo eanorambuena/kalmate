@@ -2,47 +2,119 @@ export default {
   "updated": "Last updated: June 2026",
   "privacy": {
     "title": "Privacy Policy",
-    "s1": {
-      "h": "1. Information we collect",
-      "p1": "Kalmate does not require user registration or accounts. We do not collect personal information such as names, email addresses, or payment data.",
-      "p2": "We may collect anonymous usage data through third-party services to improve our service."
+    "updated": "Last updated: December 30, 2026",
+    "lead": "You can use Kalmate without an account. If you create one, we store only what it needs to work, and we never see your card details.",
+    "who": {
+      "h": "1. Who is responsible for your data",
+      "p1": "Kalmate is a project by Emmanuel Norambuena, in Chile. For anything about privacy, write to {email}."
     },
-    "s2": {
-      "h": "2. Cookies",
-      "intro": "Kalmate uses cookies and similar technologies for the following purposes:",
-      "adsLabel": "Advertising:",
-      "ads": "Google AdSense uses cookies to serve personalized ads based on your browsing activity.",
-      "analyticsLabel": "Analytics:",
-      "analytics": "We may use analytics services to understand how users interact with the site.",
-      "funcLabel": "Functional:",
-      "func": "Local storage is used to save your portfolio data (stored locally in your browser, not on our servers)."
+    "account": {
+      "h": "2. What we store if you create an account",
+      "p1": "An account is optional. We do not ask for your real name or your email to create it. On our server we store:",
+      "login": {
+        "b": "Your sign-in",
+        "t": "your username, the date you created the account, and your password, scrambled so that nobody can read it, including us."
+      },
+      "portfolio": {
+        "b": "Your portfolio and alerts",
+        "t": "the symbols, amounts, prices and notes you add, and the prices you want to watch."
+      },
+      "plan": {
+        "b": "Your plan",
+        "t": "whether you have Free, Pro or the 14-day trial, and until when."
+      },
+      "p2": "We use this data only to give you the service you asked for. Your portfolio and alerts are shown only in your account."
     },
-    "s3": {
-      "h": "3. Google AdSense",
-      "p1": "We use Google AdSense to display advertisements. Google uses cookies to serve ads based on users' visits to this site and other websites.",
-      "p2": "You can opt out of personalized advertising by visiting {link}.",
-      "link": "Google Ads Settings",
-      "p3": "As a third-party vendor, Google uses cookies to serve ads on our site. Google's use of the DART cookie enables it to serve ads based on your visits to this site and other sites on the Internet."
+    "payments": {
+      "h": "3. Pro plan payments",
+      "p1": "You pay on the Flow or PayPal page. Your card number and bank details never pass through Kalmate. We store the payment or subscription reference, its status and its dates, to turn Pro on and off.",
+      "flow": {
+        "t": "needs your email for the payment. We send it at that moment and do not store it."
+      },
+      "paypal": {
+        "t": "receives an internal identifier of your Kalmate account, to know whose subscription it is."
+      }
     },
-    "s4": {
-      "h": "4. Third-party services",
-      "intro": "Kalmate integrates with the following third-party services:",
-      "yahoo": "market data (may be delayed)",
-      "tradingview": "charts and technical analysis",
-      "adsense": "advertising",
-      "cloudflare": "hosting and CDN"
+    "ai": {
+      "h": "4. Generating pipelines with AI",
+      "p1": "When you describe a pipeline for the AI to build, we send that text to Groq, the provider that processes it. We do not send your username, your portfolio or your alerts. Even so, avoid writing personal data there.",
+      "p2": "To apply the daily limit we count how many times you use the AI, by your account or, if you have none, by your IP address."
     },
-    "s5": {
-      "h": "5. Data storage",
-      "p1": "Portfolio positions, alerts, and pipeline configurations are stored locally in your browser using localStorage. We do not transmit or store this data on our servers."
+    "browser": {
+      "h": "5. Cookies and data in your browser",
+      "p1": "Kalmate uses these cookies and local data to work:",
+      "session": {
+        "b": "Session",
+        "t": "a cookie that keeps you signed in for up to 30 days or until you sign out."
+      },
+      "settings": {
+        "b": "Preferences",
+        "t": "cookies that remember your language and your day or night theme for one year."
+      },
+      "pipelines": {
+        "b": "Your pipelines",
+        "t": "they are saved only in your browser. When you run one, we send it to the server to compute the result and do not store it."
+      },
+      "p2": "If you clear the site data in your browser, you also delete your saved pipelines. Notifications for your alerts appear only if you give the browser permission."
     },
-    "s6": {
-      "h": "6. Your rights",
-      "p1": "Depending on your jurisdiction, you may have the right to access, correct, delete, or port your data. Since we do not store personal data on our servers, most of these rights are managed through your browser settings."
+    "ads": {
+      "h": "6. Google advertising",
+      "p1": "Pages outside the terminal, such as the home page and the blog, may show ads from Google AdSense. Google and other vendors use cookies to show ads based on your earlier visits to this and other websites.",
+      "p2": "Advertising cookies let Google and its partners show you ads based on your visits to Kalmate and other sites on the Internet.",
+      "p3": "You can turn off personalized ads in {adSettings}, or those of other vendors at {adChoices}. We do not give Google your username, your portfolio or your alerts.",
+      "settings": "Google's ad settings"
     },
-    "s7": {
-      "h": "7. Contact",
-      "p1": "If you have questions about this Privacy Policy, contact us at: {email}"
+    "usage": {
+      "h": "7. Use of the site",
+      "p1": "We count how many times a day the plans are viewed, Pro is chosen, and a payment is started, completed, failed or canceled. These are totals, with no username or IP address.",
+      "p2": "Your IP address is also used for a few minutes to stop abuse, such as guessing passwords. Cloudflare, which hosts the site, receives it on every visit and shows us combined statistics."
+    },
+    "providers": {
+      "h": "8. Who we share data with",
+      "p1": "Only with the services that make Kalmate work:",
+      "cloudflare": {
+        "t": "hosts the site and stores account data."
+      },
+      "groq": {
+        "t": "processes the text you write for the AI."
+      },
+      "pay": {
+        "t": "process Pro plan payments."
+      },
+      "google": {
+        "t": "shows the ads."
+      },
+      "p2": "These companies may process data outside your country, for example in the United States, under their own policies. We do not sell your account data, your portfolio or your alerts.",
+      "p3": "Prices and news come from Yahoo Finance, and other data from the SEC and mindicador.cl. Our server requests them without telling them who you are."
+    },
+    "keep": {
+      "h": "9. How long we keep it",
+      "account": {
+        "b": "Account, portfolio and alerts",
+        "t": "while you have the account. You can delete positions and alerts at any time."
+      },
+      "session": {
+        "b": "Session",
+        "t": "up to 30 days."
+      },
+      "counters": {
+        "b": "Counters",
+        "t": "the AI one is deleted when the day ends, and usage totals after 13 months."
+      },
+      "payments": {
+        "b": "Payment records",
+        "t": "while you have the account and, after that, for as long as the law requires."
+      }
+    },
+    "rights": {
+      "h": "10. Your rights",
+      "p1": "You can ask us to show you your data, correct it, delete it, give you a copy, or stop using it. You can also ask us to delete your whole account.",
+      "p2": "Write to {email} with your username. Since we do not store your email, we will ask you to prove that the account is yours before making changes.",
+      "p3": "If you are not satisfied with the answer, you can complain to the data protection authority of your country."
+    },
+    "changes": {
+      "h": "11. Changes to this policy",
+      "p1": "If we change how we use your data, we will update this page and its date. If you have questions, write to {email}."
     }
   },
   "terms": {

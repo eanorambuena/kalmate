@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import en from '../i18n/locales/en.ts'
 import es from '../i18n/locales/es.ts'
+import { PRIVACY_SECTIONS } from '../utils/privacy.ts'
 import { fmtNumber, fmtFixed, intlLocale } from '../utils/format.ts'
 import { formatValue } from '../utils/pipeline/values.ts'
 
@@ -26,10 +27,15 @@ test('every page sets its SEO through usePageSeo with title, description and key
 
 test('legal pages have every section in all languages', () => {
   for (const msgs of [en, es] as any[]) {
-    assert.ok(msgs.legal.privacy.s7.p1.includes('{email}'))
+    assert.ok(msgs.legal.privacy.rights.p2.includes('{email}'))
     assert.ok(msgs.legal.terms.s8.p1.includes('{email}'))
     assert.ok(msgs.legal.disclaimer.s7.p1.includes('{email}'))
-    assert.ok(msgs.legal.privacy.s3.p2.includes('{link}'))
+    assert.ok(msgs.legal.privacy.ads.p3.includes('{adSettings}'))
+    for (const { key, before = [], items = [], after = [] } of PRIVACY_SECTIONS) {
+      const section = msgs.legal.privacy[key]
+      for (const text of ['h', ...before, ...after]) assert.ok(section[text], `privacy.${key}.${text}`)
+      for (const item of items) assert.ok(section[item.key].t && (item.brand || section[item.key].b), `privacy.${key}.${item.key}`)
+    }
   }
 })
 
