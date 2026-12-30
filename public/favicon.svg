@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#0a0a0a"/>
-  <text x="16" y="23" font-family="monospace" font-weight="bold" font-size="20" fill="#00c853" text-anchor="middle">K</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><clipPath id="c"><rect width="48" height="48" rx="13"/></clipPath><g clip-path="url(#c)"><rect width="48" height="48" fill="#F6CDBD"/><path d="M-1 30L10 19L17 25L30 8L49 27V49H-1Z" fill="#D67B45"/><path d="M-1 33H49V49H-1Z" fill="#552611"/><path d="M-1 33H13L17.5 26.5L22.5 42L28 18L32.5 37L35.5 33H49" fill="none" stroke="#FBEDE6" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
