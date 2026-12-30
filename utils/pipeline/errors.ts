@@ -90,6 +90,8 @@ export const ENGINE_ERRORS = {
   usernameInvalid: 'Username must be 3-32 characters: a-z, 0-9, _, . or -',
   passwordInvalid: 'Password must be 8-128 characters',
   usernameTaken: 'That username is taken',
+  googleTaken: 'That Google account is already used by another Kalmate account, or this account already has one',
+  googleFailed: 'Google sign-in failed. Reload the page and try again.',
   authRateLimited: 'Too many attempts. Try again in a few minutes.',
   holdingNotFound: 'Position not found',
   alertNotFound: 'Alert not found',

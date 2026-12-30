@@ -42,13 +42,18 @@ async function submit() {
     const endpoint = mode.value === 'login' ? '/api/auth/login' : '/api/auth/register'
     await $fetch(endpoint, { method: 'POST', body: { username: username.value, password: password.value } })
     password.value = ''
-    await refresh()
-    await navigateTo(safeNext())
+    await signedIn()
   } catch (err) {
     error.value = messageFrom(err)
   } finally {
     busy.value = false
   }
+}
+
+async function signedIn() {
+  error.value = ''
+  await refresh()
+  await navigateTo(safeNext())
 }
 
 async function signOut() {
@@ -71,6 +76,8 @@ function toggleMode() {
 
       <div v-if="user" data-testid="account-signed-in">
         <p class="mt-2 text-lg text-soft">{{ $t('account.signedInAs', { name: user.username }) }}</p>
+        <GoogleSignIn link class="mt-5" @done="error = ''" @error="error = $event" />
+        <p v-if="error" role="alert" class="mt-3 text-base font-semibold text-down">{{ error }}</p>
         <div class="mt-5 flex flex-wrap gap-2">
           <NuxtLink to="/terminal/portfolio" class="btn-primary">{{ $t('nav.portfolio') }}</NuxtLink>
           <button type="button" class="btn-line" data-testid="account-signout" @click="signOut">{{ $t('account.signOut') }}</button>
@@ -82,6 +89,8 @@ function toggleMode() {
           <li v-for="k in ['free', 'noEmail', 'trial', 'sync']" :key="k" class="flex gap-2.5"><Check class="mt-0.5 h-5 w-5 flex-none text-up" :stroke-width="3" aria-hidden="true" />{{ $t(`account.benefits.${k}`) }}</li>
         </ul>
         <p v-else class="mt-2 text-base leading-relaxed text-soft">{{ $t('account.intro') }}</p>
+
+        <GoogleSignIn class="mt-5" @done="signedIn" @error="error = $event" />
 
         <label for="account-username" class="mb-1 mt-5 block text-base font-semibold text-ink">{{ $t('account.username') }}</label>
         <input id="account-username" v-model="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required aria-describedby="account-username-hint" class="field h-12 bg-panel">

@@ -24,6 +24,9 @@ export default {
   "planManagedNote": "Your plan is kept on your account, so changes made in this browser do not apply while you are signed in.",
   "loginHeading": "Sign in to Kalmate",
   "registerHeading": "Create your free account",
+  "or": "or",
+  "googleConnect": "Connect Google to sign in with one tap.",
+  "googleLinked": "You can also sign in with Google.",
   "benefits": {
     "free": "Free plan with no time limit",
     "noEmail": "Only a username and password. No email or card",

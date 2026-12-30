@@ -23,6 +23,10 @@ export interface UserStore {
   insert(user: StoredUser): Promise<boolean>
   byUsername(username: string): Promise<StoredUser | null>
   byId(id: string): Promise<StoredUser | null>
+  byGoogleSub(sub: string): Promise<StoredUser | null>
+  hasGoogle(id: string): Promise<boolean>
+  /** False when that Google account belongs to someone else or this account already has one. */
+  linkGoogle(id: string, sub: string): Promise<boolean>
   /** False when no account has that id. */
   setPlan(id: string, plan: PlanId, proUntil?: number | null): Promise<boolean>
 }
@@ -39,6 +43,14 @@ export function userKey(username: string): string {
 
 export function accountIndexKey(userId: string): string {
   return `account:${userId}`
+}
+
+export function googleSubKey(sub: string): string {
+  return `google:${sub}`
+}
+
+export function googleUserKey(userId: string): string {
+  return `google-user:${userId}`
 }
 
 interface D1Statement {
@@ -86,6 +98,23 @@ export function d1UserStore(db: D1Users): UserStore {
     async byId(id) {
       return fromRow(await db.prepare(`${SELECT}id = ?`).bind(id).first<Row>())
     },
+    async byGoogleSub(sub) {
+      const sql = 'SELECT u.id, u.username, u.salt, u.hash, u.iterations, u.plan, u.created_at, u.pro_until FROM users u JOIN google_accounts g ON g.user_id = u.id WHERE g.sub = ?'
+      return fromRow(await db.prepare(sql).bind(sub).first<Row>())
+    },
+    async hasGoogle(id) {
+      return Boolean(await db.prepare('SELECT sub FROM google_accounts WHERE user_id = ?').bind(id).first())
+    },
+    async linkGoogle(id, sub) {
+      try {
+        await db.prepare('INSERT INTO google_accounts (sub, user_id, created_at) VALUES (?, ?, ?)')
+          .bind(sub, id, new Date().toISOString()).run()
+        return true
+      } catch (err) {
+        if (/UNIQUE|PRIMARY KEY/i.test(String((err as Error)?.message ?? err))) return false
+        throw err
+      }
+    },
     async setPlan(id, plan, proUntil = null) {
       const existing = await db.prepare(`${SELECT}id = ?`).bind(id).first<Row>()
       if (!existing) return false
@@ -116,6 +145,19 @@ export function kvUserStore(kv: KvLike): UserStore {
     },
     byUsername: load,
     byId,
+    async byGoogleSub(sub) {
+      const id = await kv.get(googleSubKey(sub))
+      return id ? byId(id) : null
+    },
+    async hasGoogle(id) {
+      return Boolean(await kv.get(googleUserKey(id)))
+    },
+    async linkGoogle(id, sub) {
+      if (await kv.get(googleSubKey(sub)) || await kv.get(googleUserKey(id))) return false
+      await kv.put(googleSubKey(sub), id)
+      await kv.put(googleUserKey(id), sub)
+      return true
+    },
     async setPlan(id, plan, proUntil = null) {
       const user = await byId(id)
       if (!user) return false

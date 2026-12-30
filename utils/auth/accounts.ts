@@ -25,7 +25,7 @@ export interface SessionRecord {
   expires: number
 }
 
-export type AuthErrorCode = 'usernameInvalid' | 'passwordInvalid' | 'usernameTaken' | 'invalidCredentials'
+export type AuthErrorCode = 'usernameInvalid' | 'passwordInvalid' | 'usernameTaken' | 'invalidCredentials' | 'googleTaken'
 
 export class AuthError extends Error {
   code: AuthErrorCode
@@ -78,13 +78,54 @@ export async function authenticate(db: AccountDb, rawUsername: unknown, rawPassw
   let username: string | null = null
   try { username = normalizeUsername(rawUsername) } catch { username = null }
   const user = username ? await db.users.byUsername(username) : null
-  if (!user) {
+  // An account made with Google has no password: it fails like an unknown name.
+  if (!user || !user.hash) {
     await hashPassword(password || 'x')
     throw new AuthError('invalidCredentials')
   }
   const ok = await verifyPassword(password, user)
   if (!ok) throw new AuthError('invalidCredentials')
   return { id: user.id, username: user.username }
+}
+
+/** A valid username from the part of the email before the @, or `user` when nothing usable is left. */
+export function usernameFromEmail(email: string | null): string {
+  const base = (email?.split('@')[0] ?? '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 26)
+  return base.length >= 3 ? base : 'user'
+}
+
+/**
+ * The account of a verified Google identity, creating one on first use. Accounts are matched only by
+ * Google's account id, never by username or email, so signing in with Google cannot take over a
+ * password account. The new account has no password.
+ */
+export async function signInWithGoogle(
+  db: AccountDb,
+  identity: { sub: string; email: string | null },
+  now = new Date(),
+  suffix: () => string = () => randomToken(6).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4),
+): Promise<{ user: AccountUser; created: boolean }> {
+  const existing = await db.users.byGoogleSub(identity.sub)
+  if (existing) return { user: { id: existing.id, username: existing.username }, created: false }
+  const base = usernameFromEmail(identity.email)
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const username = attempt === 0 && base !== 'user' ? base : `${base}-${suffix()}`
+    const user: StoredUser = { id: crypto.randomUUID(), username, salt: '', hash: '', iterations: 0, createdAt: now.toISOString(), plan: 'free' }
+    if (!await db.users.insert(user)) continue
+    if (await db.users.linkGoogle(user.id, identity.sub)) return { user: { id: user.id, username }, created: true }
+    // Another request linked this Google account first: use that one.
+    const winner = await db.users.byGoogleSub(identity.sub)
+    if (winner) return { user: { id: winner.id, username: winner.username }, created: false }
+    break
+  }
+  throw new AuthError('usernameTaken')
+}
+
+/** Adds Google sign-in to the signed-in account. Linking the same Google account again is fine. */
+export async function linkGoogle(db: AccountDb, account: AccountUser, sub: string): Promise<void> {
+  const owner = await db.users.byGoogleSub(sub)
+  if (owner?.id === account.id) return
+  if (owner || !await db.users.linkGoogle(account.id, sub)) throw new AuthError('googleTaken')
 }
 
 /** Creates a session and returns the raw token for the cookie. Only its SHA-256 is stored. */

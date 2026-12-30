@@ -15,7 +15,7 @@ export async function requireUser(event: any): Promise<AccountUser> {
   return user
 }
 
-function isHttpsRequest(event: any): boolean {
+export function isHttpsRequest(event: any): boolean {
   const proto = event.node?.req?.headers?.['x-forwarded-proto'] ?? event.headers?.get?.('x-forwarded-proto')
   if (proto) return String(proto).split(',')[0]!.trim() === 'https'
   return String(event.node?.req?.socket?.encrypted ?? false) === 'true'

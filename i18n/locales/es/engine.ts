@@ -88,6 +88,8 @@ export default {
   "usernameInvalid": "El usuario debe tener 3-32 caracteres: a-z, 0-9, _, . o -",
   "passwordInvalid": "La contraseña debe tener entre 8 y 128 caracteres",
   "usernameTaken": "Ese usuario ya existe",
+  "googleTaken": "Esa cuenta de Google ya está en otra cuenta de Kalmate, o esta cuenta ya tiene una",
+  "googleFailed": "No se pudo entrar con Google. Recarga la página e inténtalo de nuevo.",
   "authRateLimited": "Demasiados intentos. Vuelve a intentarlo en unos minutos.",
   "holdingNotFound": "Posición no encontrada",
   "alertNotFound": "Alerta no encontrada",
