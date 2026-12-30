@@ -2,6 +2,7 @@
 // Where the payment provider sends the buyer when they back out of checkout. Nothing is changed here.
 const { t } = useI18n()
 
+definePageMeta({ bleed: true })
 useHead({
   title: () => `${t('billing.cancelTitle')} | Kalmate`,
   meta: [{ name: 'robots', content: 'noindex' }],
@@ -9,9 +10,9 @@ useHead({
 </script>
 
 <template>
-  <div class="mx-auto max-w-md px-4 py-16 text-center" data-testid="billing-cancel">
-    <h1 class="mb-3 text-lg font-bold text-ink">{{ $t('billing.cancelTitle') }}</h1>
-    <p class="mb-6 text-sm text-soft">{{ $t('billing.cancelBody') }}</p>
-    <NuxtLink to="/terminal/pricing" class="text-sm text-accent hover:underline">{{ $t('billing.backPricing') }}</NuxtLink>
-  </div>
+  <NoticePage scene="billing" data-testid="billing-cancel">
+    <h1 class="max-w-[20ch] text-balance text-[2.125rem] font-extrabold leading-[1.08] tracking-[-0.025em] text-ink sm:text-5xl xl:text-6xl">{{ $t('billing.cancelTitle') }}</h1>
+    <p class="mt-3 max-w-[48ch] text-lg text-soft xl:text-xl">{{ $t('billing.cancelBody') }}</p>
+    <NuxtLink to="/terminal/pricing" class="btn-primary mt-5">{{ $t('billing.backPricing') }}</NuxtLink>
+  </NoticePage>
 </template>

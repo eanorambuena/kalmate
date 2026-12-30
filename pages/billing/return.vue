@@ -7,6 +7,7 @@ const MAX_MS = 60000
 const { t } = useI18n()
 const account = useAccount()
 
+definePageMeta({ bleed: true })
 useHead({
   title: () => `${t('billing.returnTitle')} | Kalmate`,
   meta: [{ name: 'robots', content: 'noindex' }],
@@ -54,47 +55,28 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-md px-4 py-16 text-center" data-testid="billing-return">
+  <NoticePage scene="billing" data-testid="billing-return">
     <!-- One live region that stays in the DOM; only its content changes between phases, so screen readers announce each update. -->
     <div role="status" aria-live="polite" data-testid="return-status">
       <template v-if="phase === 'checking'">
-        <h1 class="mb-3 text-lg font-bold text-ink" data-testid="return-checking">
-          {{ $t('billing.returnTitle') }}
-        </h1>
-        <p class="text-sm text-soft">{{ $t('billing.returnBody') }}</p>
+        <h1 class="max-w-[20ch] text-balance text-[2.125rem] font-extrabold leading-[1.08] tracking-[-0.025em] text-ink sm:text-5xl xl:text-6xl" data-testid="return-checking">{{ $t('billing.returnTitle') }}</h1>
+        <p class="mt-3 max-w-[48ch] text-lg text-soft xl:text-xl">{{ $t('billing.returnBody') }}</p>
       </template>
-
       <template v-else-if="phase === 'pro'">
-        <h1 class="mb-3 text-lg font-bold text-accent" data-testid="return-success">
-          {{ $t('billing.successTitle') }}
-        </h1>
-        <p class="mb-6 text-sm text-soft">{{ $t('billing.successBody') }}</p>
-        <NuxtLink
-          to="/terminal"
-          class="inline-block rounded-md bg-primary px-4 py-2 text-sm font-bold text-onprimary hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          {{ $t('billing.goTerminal') }}
-        </NuxtLink>
+        <h1 class="max-w-[20ch] text-balance text-[2.125rem] font-extrabold leading-[1.08] tracking-[-0.025em] text-ink sm:text-5xl xl:text-6xl" data-testid="return-success">{{ $t('billing.successTitle') }}</h1>
+        <p class="mt-3 max-w-[48ch] text-lg text-soft xl:text-xl">{{ $t('billing.successBody') }}</p>
+        <NuxtLink to="/terminal" class="btn-primary mt-5">{{ $t('billing.goTerminal') }}</NuxtLink>
       </template>
-
       <template v-else-if="phase === 'timeout'">
-        <h1 class="mb-3 text-lg font-bold text-warn" data-testid="return-timeout">
-          {{ $t('billing.timeoutTitle') }}
-        </h1>
-        <p class="mb-6 text-sm text-soft">{{ $t('billing.timeoutBody') }}</p>
-        <NuxtLink to="/terminal" class="text-sm text-accent hover:underline">{{ $t('billing.goTerminal') }}</NuxtLink>
+        <h1 class="max-w-[20ch] text-balance text-[2.125rem] font-extrabold leading-[1.08] tracking-[-0.025em] text-ink sm:text-5xl xl:text-6xl" data-testid="return-timeout">{{ $t('billing.timeoutTitle') }}</h1>
+        <p class="mt-3 max-w-[48ch] text-lg text-soft xl:text-xl">{{ $t('billing.timeoutBody') }}</p>
+        <NuxtLink to="/terminal" class="btn-primary mt-5">{{ $t('billing.goTerminal') }}</NuxtLink>
       </template>
-
       <template v-else>
-        <h1 class="mb-3 text-lg font-bold text-ink" data-testid="return-signed-out">{{ $t('billing.signedOutTitle') }}</h1>
-        <p class="mb-6 text-sm text-soft">{{ $t('billing.signedOutBody') }}</p>
-        <NuxtLink
-          :to="{ path: '/login', query: { redirect: '/terminal/pricing' } }"
-          class="inline-block rounded-md bg-primary px-4 py-2 text-sm font-bold text-onprimary hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          {{ $t('billing.signIn') }}
-        </NuxtLink>
+        <h1 class="max-w-[20ch] text-balance text-[2.125rem] font-extrabold leading-[1.08] tracking-[-0.025em] text-ink sm:text-5xl xl:text-6xl" data-testid="return-signed-out">{{ $t('billing.signedOutTitle') }}</h1>
+        <p class="mt-3 max-w-[48ch] text-lg text-soft xl:text-xl">{{ $t('billing.signedOutBody') }}</p>
+        <NuxtLink :to="{ path: '/login', query: { redirect: '/terminal/pricing' } }" class="btn-primary mt-5">{{ $t('billing.signIn') }}</NuxtLink>
       </template>
     </div>
-  </div>
+  </NoticePage>
 </template>
