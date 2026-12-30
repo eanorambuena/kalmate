@@ -180,6 +180,7 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `pipeline.saver-keyboard` | `e2e/pipeline.spec.ts` | the saved-pipeline row buttons are reachable with Tab and visible on focus |
 | `pipeline.undo` | `e2e/pipeline.spec.ts` | Ctrl+Z restores a node removed with Backspace |
 | `pipeline.i18n-legend` | `e2e/pipeline.spec.ts` | in Spanish the chart legend names the rebased output |
+| `pipeline.reload-framed` | `e2e/pipeline.spec.ts` | a saved pipeline is shown whole after a reload |
 | `pipeline.canvas-controls` | `e2e/pipeline.spec.ts` | zoom, fit, lock and tutorial buttons have accessible names |
 | `pipeline.saver-download` | `e2e/pipeline.spec.ts` | a saved pipeline downloads as a .pipeline.json file |
 

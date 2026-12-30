@@ -168,7 +168,7 @@ const SAVE_DELAY_MS = 300
 // Vue Flow types node components as NodeProps-typed; these SFCs take the same props at runtime.
 const nodeTypes = markRaw({ custom: CustomNode, chart: ChartNode, candle: ChartNode }) as unknown as NodeTypesObject
 const edgeTypes = markRaw({ default: SignalEdge }) as unknown as EdgeTypesObject
-const { fitView, zoomIn, zoomOut } = useVueFlow()
+const { fitView, zoomIn, zoomOut, onNodesInitialized, onPaneReady, dimensions } = useVueFlow()
 const interactive = ref(true)
 
 const emit = defineEmits<{ help: [] }>()
@@ -222,9 +222,20 @@ onMounted(() => {
 onBeforeUnmount(() => wideQuery?.removeEventListener('change', syncWide))
 
 /** Shows the whole graph. The list needs no framing, so this does nothing there. */
-function frame(duration = 0) {
-  if (onCanvas.value) fitView({ padding: 0.12, maxZoom: 1.1, duration })
+async function frame(duration = 0): Promise<boolean> {
+  return onCanvas.value && await fitView({ padding: 0.12, maxZoom: 1.1, duration })
 }
+
+/** A loaded graph is framed once both the canvas and its nodes have been measured, in whichever order that happens. */
+let framePending = false
+async function framePendingGraph() {
+  if (!framePending || !dimensions.value.width) return
+  await nextTick()
+  if (await frame()) framePending = false
+}
+onNodesInitialized(framePendingGraph)
+onPaneReady(framePendingGraph)
+watch(dimensions, framePendingGraph)
 
 interface Tool { id: string; label: string; icon: Component; active: boolean; run: () => void }
 /** Less used actions: icons on wide screens, a menu on phones. */
@@ -579,6 +590,7 @@ function loadGraph(saved: any) {
     ariaLabel: t('editor.nodeAria', { name: nt.displayLabel(n.data?.label ?? n.id) }),
   }))
   edges.value = m.edges
+  framePending = true
   nodeCounter = m.counter
   autorun.value = m.autorun
   source.value = { template: textOrNothing(saved?.source?.template), name: textOrNothing(saved?.source?.name) }

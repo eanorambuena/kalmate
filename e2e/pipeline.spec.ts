@@ -175,6 +175,23 @@ test('pipeline.clear-all: Clear All asks for confirmation and empties the canvas
   await expect(page.getByTestId('template-price-and-trend')).toBeVisible()
 })
 
+test('pipeline.reload-framed: a saved pipeline is shown whole after a reload', async ({ page }) => {
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('template-price-and-trend').click()
+  await expect(page.locator('.vue-flow__node')).toHaveCount(4)
+  await page.waitForFunction(() => Object.values(localStorage).some(v => v.includes('chartOutput')))
+  await page.reload()
+  await expect(page.locator('.vue-flow__node')).toHaveCount(4)
+  const inside = () => page.evaluate(() => {
+    const pane = document.querySelector('.vue-flow')!.getBoundingClientRect()
+    return [...document.querySelectorAll('.vue-flow__node')].every((node) => {
+      const box = node.getBoundingClientRect()
+      return box.left >= pane.left && box.right <= pane.right && box.top >= pane.top && box.bottom <= pane.bottom
+    })
+  })
+  await expect.poll(inside).toBe(true)
+})
+
 test('pipeline.autosave: the canvas survives a reload', async ({ page }) => {
   await open(page, '/terminal/pipeline')
   await loadTemplate(page, 'price-and-trend')
