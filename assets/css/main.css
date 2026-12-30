@@ -168,6 +168,18 @@ body {
   .icon-btn-on, .icon-btn-on:hover { @apply bg-primary text-onprimary; }
   .field { @apply block h-11 w-full rounded-xl border-2 border-line bg-sky px-3 text-base font-semibold text-ink outline-none transition-colors placeholder:font-normal placeholder:text-mute focus:border-accent; }
   .node-card { @apply relative cursor-grab rounded-[1.125rem] border border-line bg-panel p-4 active:cursor-grabbing; }
+  /* Text to read: legal pages, about and the blog. */
+  .doc { @apply text-[1.0625rem] leading-[1.7] text-soft; }
+  .doc > * + *, .doc section > * + * { @apply mt-4; }
+  .doc h2 { @apply text-balance text-2xl font-extrabold leading-tight tracking-[-0.02em] text-ink; }
+  .doc > h2, .doc > section + section { @apply mt-10; }
+  .doc h2 + * { @apply mt-3; }
+  .doc strong { @apply font-bold text-ink; }
+  .doc a { @apply font-semibold text-accent underline underline-offset-4; }
+  .doc ul:not([class]) { @apply list-disc space-y-2 pl-5; }
+  .doc ol:not([class]) { @apply list-decimal space-y-2 pl-5; }
+  .doc code { @apply rounded-md bg-raised px-1.5 py-0.5 text-[0.9375rem] font-semibold text-ink; }
+  .doc-box { @apply rounded-2xl bg-sky p-5; }
   .card { @apply rounded-2xl border border-line bg-panel; }
 }
 

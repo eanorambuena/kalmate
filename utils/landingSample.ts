@@ -1,3 +1,5 @@
+import { localTrendFilter } from './kalman.ts'
+
 /**
  * One year of Apple daily closes in USD (Yahoo Finance), kept in the bundle so the landing page draws
  * a real mountain on first paint without asking the server.
@@ -33,4 +35,14 @@ export const SAMPLE = {
     358.54, 354.00, 351.19, 350.95, 346.85, 345.87, 349.46, 354.05, 352.27, 341.43,
     338.65, 332.67, 327.68, 326.57, 328.73, 337.76, 342.01, 341.54, 342.43, 345.67,
   ],
+}
+
+const VIEW_DAYS = 70
+
+/** A stretch of the sample with its trend. The same name always gives the same stretch, so each page keeps its own mountain. */
+export function sampleView(name: string, days = VIEW_DAYS): { prices: number[]; trend: number[] } {
+  const last = SAMPLE.prices.length - days
+  const seed = [...name].reduce((sum, c, i) => sum + c.charCodeAt(0) * (i + 7), 0)
+  const start = name ? seed % (last + 1) : last
+  return { prices: SAMPLE.prices.slice(start, start + days), trend: localTrendFilter(SAMPLE.prices).smoothed.slice(start, start + days) }
 }
