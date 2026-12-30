@@ -14,7 +14,11 @@ export function newUser() {
 
 export async function open(page: Page, path: string) {
   await page.goto(path)
-  await page.waitForFunction(() => !!(document.querySelector('#__nuxt') as any)?.__vue_app__)
+  // Clicks and typing before hydration ends are lost, so wait for it to finish, not only for the app to mount.
+  await page.waitForFunction(() => {
+    const nuxt = (window as any).useNuxtApp?.()
+    return !!(document.querySelector('#__nuxt') as any)?.__vue_app__ && (nuxt ? nuxt.isHydrating === false : document.readyState === 'complete')
+  })
 }
 
 /** Registers through the real login page and waits for the redirect target. */
