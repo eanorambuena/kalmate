@@ -123,7 +123,7 @@ function selectSymbol(symbol: string) {
       aria-autocomplete="list"
       :aria-controls="listboxId"
       :aria-activedescendant="activeId"
-      class="w-full bg-[#1a1a1a] border border-[#333] rounded px-3 py-1.5 text-sm text-white placeholder-[#888] focus:outline-none focus:border-[#00c853] font-sans"
+      class="w-full bg-raised border border-line rounded px-3 py-1.5 text-sm text-ink placeholder-mute focus:outline-none focus:border-accent font-sans"
       @focus="onFocus"
       @blur="onBlur"
       @keydown="onKeydown"
@@ -133,12 +133,12 @@ function selectSymbol(symbol: string) {
       :id="listboxId"
       role="listbox"
       :aria-label="$t('search.results')"
-      class="absolute top-full left-0 right-0 mt-1 bg-[#1a1a1a] border border-[#333] rounded shadow-xl z-50 max-h-80 overflow-y-auto"
+      class="absolute top-full left-0 right-0 mt-1 bg-raised border border-line rounded shadow-xl z-50 max-h-80 overflow-y-auto"
     >
-      <div v-if="searching" class="text-center text-[#ccc] py-3 text-xs" aria-live="polite">
+      <div v-if="searching" class="text-center text-soft py-3 text-xs" aria-live="polite">
         {{ $t('search.searching') }}
       </div>
-      <div v-else-if="noResults" class="text-center text-[#ccc] py-3 text-xs" aria-live="polite">
+      <div v-else-if="noResults" class="text-center text-soft py-3 text-xs" aria-live="polite">
         {{ $t('search.noResults', { query }) }}
       </div>
       <div
@@ -148,16 +148,16 @@ function selectSymbol(symbol: string) {
         role="option"
         :aria-selected="i === activeIndex"
         :aria-label="$t('search.resultAria', { symbol: r.symbol, name: r.shortname || r.longname || '', exchange: r.exchange || '' })"
-        class="w-full text-left px-3 py-2 cursor-pointer border-b border-[#222] last:border-0"
-        :class="i === activeIndex ? 'bg-[#2a2a2a] ring-1 ring-inset ring-[#00c853]' : 'hover:bg-[#2a2a2a]'"
+        class="w-full text-left px-3 py-2 cursor-pointer border-b border-line last:border-0"
+        :class="i === activeIndex ? 'bg-line ring-1 ring-inset ring-accent' : 'hover:bg-line'"
         @mousedown.prevent="selectSymbol(r.symbol)"
         @mousemove="activeIndex = i"
       >
         <div class="flex items-center justify-between">
-          <span class="text-[#00c853] font-mono text-sm">{{ r.symbol }}</span>
-          <span class="text-[#ccc] text-xs font-sans">{{ r.exchange }}</span>
+          <span class="text-accent font-mono text-sm">{{ r.symbol }}</span>
+          <span class="text-soft text-xs font-sans">{{ r.exchange }}</span>
         </div>
-        <div v-if="r.shortname || r.longname" class="text-[#bbb] text-xs truncate font-sans">
+        <div v-if="r.shortname || r.longname" class="text-soft text-xs truncate font-sans">
           {{ r.shortname || r.longname }}
         </div>
       </div>

@@ -21,22 +21,22 @@ export default defineNuxtPlugin(() => {
       overlay.setAttribute('aria-modal', 'true')
       overlay.setAttribute('aria-label', t('common.shortcuts.title'))
       overlay.innerHTML = `
-        <div class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.7)">
-          <div class="bg-[#111] border border-[#333] rounded p-6 max-w-sm w-full mx-4">
-            <div class="text-[#aaa] text-xs mb-4 tracking-wider">${t('common.shortcuts.title')}</div>
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-deep/70">
+          <div class="rounded-2xl border border-line bg-panel p-6 max-w-sm w-full mx-4">
+            <div class="mb-4 font-display text-lg font-extrabold text-ink">${t('common.shortcuts.title')}</div>
             <div class="space-y-2 text-sm">
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.market')}</span><span class="text-[#00c853] font-mono">1</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.portfolio')}</span><span class="text-[#00c853] font-mono">2</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.alerts')}</span><span class="text-[#00c853] font-mono">3</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.screener')}</span><span class="text-[#00c853] font-mono">4</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.pipeline')}</span><span class="text-[#00c853] font-mono">5</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.pricing')}</span><span class="text-[#00c853] font-mono">6</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.blog')}</span><span class="text-[#00c853] font-mono">7</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.search')}</span><span class="text-[#00c853] font-mono">${t('common.shortcuts.searchKeys')}</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.reload')}</span><span class="text-[#00c853] font-mono">r</span></div>
-              <div class="flex justify-between"><span class="text-[#bbb]">${t('common.shortcuts.help')}</span><span class="text-[#00c853] font-mono">?</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.market')}</span><span class="text-accent font-mono">1</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.portfolio')}</span><span class="text-accent font-mono">2</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.alerts')}</span><span class="text-accent font-mono">3</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.screener')}</span><span class="text-accent font-mono">4</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.pipeline')}</span><span class="text-accent font-mono">5</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.pricing')}</span><span class="text-accent font-mono">6</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.blog')}</span><span class="text-accent font-mono">7</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.search')}</span><span class="text-accent font-mono">${t('common.shortcuts.searchKeys')}</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.reload')}</span><span class="text-accent font-mono">r</span></div>
+              <div class="flex justify-between"><span class="text-soft">${t('common.shortcuts.help')}</span><span class="text-accent font-mono">?</span></div>
             </div>
-            <div class="text-[#555] text-xs mt-4 text-center">${t('common.shortcuts.close')}</div>
+            <div class="text-mute text-xs mt-4 text-center">${t('common.shortcuts.close')}</div>
           </div>
         </div>
       `
@@ -44,7 +44,7 @@ export default defineNuxtPlugin(() => {
         if (e.target === overlay.firstChild || e.target === overlay) overlay.remove()
       })
       document.body.appendChild(overlay)
-      const first = overlay.querySelector('div[class*="bg-\\[\\#111\\]"]')
+      const first = overlay.querySelector('.bg-panel')
       if (first) (first as HTMLElement).focus()
       return
     }

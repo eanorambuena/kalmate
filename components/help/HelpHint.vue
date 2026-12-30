@@ -26,19 +26,19 @@ const terms = computed(() => {
 
 <template>
   <details class="text-xs font-sans my-2 max-w-3xl" :data-testid="`help-${topic}`">
-    <summary class="cursor-pointer text-[#8ab4ff] hover:text-white select-none rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]">
+    <summary class="cursor-pointer text-accent hover:text-ink select-none rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
       {{ t(`help.${topic}.summary`) }}
     </summary>
-    <div class="mt-2 p-3 bg-[#0d1117] border border-[#2a2f3a] rounded text-[#ccc] leading-relaxed">
+    <div class="mt-2 p-3 bg-sky border border-line rounded text-soft leading-relaxed">
       <p>{{ t(`help.${topic}.body`) }}</p>
       <dl v-if="terms.length" class="mt-2 space-y-1">
         <div v-for="x in terms" :key="x.term">
-          <dt class="inline font-semibold text-white">{{ x.term }}</dt>
+          <dt class="inline font-semibold text-ink">{{ x.term }}</dt>
           <dd class="inline"> — {{ x.def }}</dd>
         </div>
       </dl>
-      <NuxtLink v-if="post" :to="`/blog/${post}`" class="mt-2 inline-block text-[#8ab4ff] hover:text-white underline" :data-testid="`help-${topic}-post`">{{ t('help.readPost') }}</NuxtLink>
-      <p class="mt-2 text-[10px] text-[#999]">{{ t('help.notAdvice') }}</p>
+      <NuxtLink v-if="post" :to="`/blog/${post}`" class="mt-2 inline-block text-accent hover:text-ink underline" :data-testid="`help-${topic}-post`">{{ t('help.readPost') }}</NuxtLink>
+      <p class="mt-2 text-[10px] text-mute">{{ t('help.notAdvice') }}</p>
     </div>
   </details>
 </template>

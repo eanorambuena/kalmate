@@ -35,16 +35,16 @@ main#main-content:has(> .pipeline-page) {
     </div>
     <template #fallback>
       <div class="max-w-3xl mx-auto px-6 py-24 text-center">
-        <h1 class="text-3xl font-bold text-white mb-4">{{ $t('pipeline.fallback.title') }}</h1>
-        <p class="text-[#ccc] mb-6">{{ $t('pipeline.fallback.body') }}</p>
-        <div class="flex flex-wrap justify-center gap-2 text-sm text-[#888]">
-          <span class="bg-[#111] px-3 py-1 rounded">{{ nt.label('symbolInput') }}</span>
-          <span class="text-[#555]">→</span>
-          <span class="bg-[#111] px-3 py-1 rounded">{{ nt.label('kalmanFilter') }}</span>
-          <span class="text-[#555]">→</span>
-          <span class="bg-[#111] px-3 py-1 rounded">{{ nt.label('chartOutput') }}</span>
+        <h1 class="text-3xl font-bold text-ink mb-4">{{ $t('pipeline.fallback.title') }}</h1>
+        <p class="text-soft mb-6">{{ $t('pipeline.fallback.body') }}</p>
+        <div class="flex flex-wrap justify-center gap-2 text-sm text-mute">
+          <span class="bg-panel px-3 py-1 rounded">{{ nt.label('symbolInput') }}</span>
+          <span class="text-mute">→</span>
+          <span class="bg-panel px-3 py-1 rounded">{{ nt.label('kalmanFilter') }}</span>
+          <span class="text-mute">→</span>
+          <span class="bg-panel px-3 py-1 rounded">{{ nt.label('chartOutput') }}</span>
         </div>
-        <p class="text-[#888] text-xs mt-6">{{ $t('pipeline.fallback.loading') }}</p>
+        <p class="text-mute text-xs mt-6">{{ $t('pipeline.fallback.loading') }}</p>
       </div>
     </template>
   </ClientOnly>

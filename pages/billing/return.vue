@@ -58,39 +58,39 @@ onBeforeUnmount(() => {
     <!-- One live region that stays in the DOM; only its content changes between phases, so screen readers announce each update. -->
     <div role="status" aria-live="polite" data-testid="return-status">
       <template v-if="phase === 'checking'">
-        <h1 class="mb-3 text-lg font-bold text-white" data-testid="return-checking">
+        <h1 class="mb-3 text-lg font-bold text-ink" data-testid="return-checking">
           {{ $t('billing.returnTitle') }}
         </h1>
-        <p class="text-sm text-[#ccc]">{{ $t('billing.returnBody') }}</p>
+        <p class="text-sm text-soft">{{ $t('billing.returnBody') }}</p>
       </template>
 
       <template v-else-if="phase === 'pro'">
-        <h1 class="mb-3 text-lg font-bold text-[#00c853]" data-testid="return-success">
+        <h1 class="mb-3 text-lg font-bold text-accent" data-testid="return-success">
           {{ $t('billing.successTitle') }}
         </h1>
-        <p class="mb-6 text-sm text-[#ccc]">{{ $t('billing.successBody') }}</p>
+        <p class="mb-6 text-sm text-soft">{{ $t('billing.successBody') }}</p>
         <NuxtLink
           to="/terminal"
-          class="inline-block rounded-md bg-[#00c853] px-4 py-2 text-sm font-bold text-black hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00c853]"
+          class="inline-block rounded-md bg-primary px-4 py-2 text-sm font-bold text-onprimary hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {{ $t('billing.goTerminal') }}
         </NuxtLink>
       </template>
 
       <template v-else-if="phase === 'timeout'">
-        <h1 class="mb-3 text-lg font-bold text-[#ffab00]" data-testid="return-timeout">
+        <h1 class="mb-3 text-lg font-bold text-warn" data-testid="return-timeout">
           {{ $t('billing.timeoutTitle') }}
         </h1>
-        <p class="mb-6 text-sm text-[#ccc]">{{ $t('billing.timeoutBody') }}</p>
-        <NuxtLink to="/terminal" class="text-sm text-[#2979ff] hover:underline">{{ $t('billing.goTerminal') }}</NuxtLink>
+        <p class="mb-6 text-sm text-soft">{{ $t('billing.timeoutBody') }}</p>
+        <NuxtLink to="/terminal" class="text-sm text-accent hover:underline">{{ $t('billing.goTerminal') }}</NuxtLink>
       </template>
 
       <template v-else>
-        <h1 class="mb-3 text-lg font-bold text-white" data-testid="return-signed-out">{{ $t('billing.signedOutTitle') }}</h1>
-        <p class="mb-6 text-sm text-[#ccc]">{{ $t('billing.signedOutBody') }}</p>
+        <h1 class="mb-3 text-lg font-bold text-ink" data-testid="return-signed-out">{{ $t('billing.signedOutTitle') }}</h1>
+        <p class="mb-6 text-sm text-soft">{{ $t('billing.signedOutBody') }}</p>
         <NuxtLink
           :to="{ path: '/login', query: { redirect: '/terminal/pricing' } }"
-          class="inline-block rounded-md bg-[#00c853] px-4 py-2 text-sm font-bold text-black hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00c853]"
+          class="inline-block rounded-md bg-primary px-4 py-2 text-sm font-bold text-onprimary hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {{ $t('billing.signIn') }}
         </NuxtLink>

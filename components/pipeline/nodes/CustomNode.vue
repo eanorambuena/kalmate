@@ -1,11 +1,11 @@
 <template>
   <div
-    class="group relative bg-[#111] border border-[#333] rounded-xl p-3 w-[220px] cursor-grab active:cursor-grabbing"
+    class="group relative bg-panel border border-line rounded-xl p-3 w-[220px] cursor-grab active:cursor-grabbing"
     :style="{ borderLeft: '3px solid ' + color }"
   >
     <button
       type="button"
-      class="nodrag absolute top-1.5 right-1.5 z-10 w-4 h-4 flex items-center justify-center rounded text-[#888] hover:text-white hover:bg-[#333] text-xs leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+      class="nodrag absolute top-1.5 right-1.5 z-10 w-4 h-4 flex items-center justify-center rounded text-mute hover:text-ink hover:bg-line text-xs leading-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
       :title="$t('node.remove')"
       :aria-label="$t('node.remove')"
       @click.stop="removeSelf"
@@ -13,32 +13,32 @@
 
     <div class="flex items-center gap-2 mb-1 pr-5">
       <div class="w-2 h-2 rounded-full flex-shrink-0" :style="{ backgroundColor: color }" />
-      <span class="text-[10px] font-bold text-[#bbb] uppercase tracking-wider">{{ $t('editor.groups.' + def.category) }}</span>
+      <span class="text-[10px] font-bold text-soft uppercase tracking-wider">{{ $t('editor.groups.' + def.category) }}</span>
       <span
         v-if="def.pro"
-        class="ml-auto bg-[#ff69b4] text-black text-[8px] font-bold px-1 py-px rounded leading-tight"
+        class="ml-auto bg-primary text-onprimary text-[8px] font-bold px-1 py-px rounded leading-tight"
       >{{ $t('pro.badge') }}</span>
     </div>
 
-    <p v-if="!editing" class="nodrag text-white text-xs font-medium mb-0.5 cursor-pointer hover:text-[#00c853] truncate" :title="label" @click="startEdit">{{ label }}</p>
+    <p v-if="!editing" class="nodrag text-ink text-xs font-medium mb-0.5 cursor-pointer hover:text-accent truncate" :title="label" @click="startEdit">{{ label }}</p>
     <input
       v-else
       ref="inputEl"
       v-model="editLabel"
-      class="nodrag bg-[#1a1a1a] border border-[#444] rounded px-1 py-0.5 text-xs text-white w-full mb-0.5 outline-none"
+      class="nodrag bg-raised border border-line rounded px-1 py-0.5 text-xs text-ink w-full mb-0.5 outline-none"
       @blur="saveLabel"
       @keydown.enter="saveLabel"
       @keydown.escape="cancelLabel"
     />
-    <p class="text-[#bbb] text-[10px] mb-2 line-clamp-2 leading-snug">{{ nt.description(def.type) }}</p>
+    <p class="text-soft text-[10px] mb-2 line-clamp-2 leading-snug">{{ nt.description(def.type) }}</p>
 
     <!-- Parameters defined by the node definition -->
     <div v-for="p in def.params ?? []" :key="p.key" class="mb-2">
-      <label class="block text-[9px] text-[#888] mb-0.5">{{ nt.field(def.type, p.key) }}</label>
+      <label class="block text-[9px] text-mute mb-0.5">{{ nt.field(def.type, p.key) }}</label>
       <select
         v-if="p.kind === 'select'"
         v-model="data[p.key]"
-        class="nodrag w-full bg-[#222] border border-[#444] rounded px-1.5 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853] cursor-pointer"
+        class="nodrag w-full bg-raised border border-line rounded px-1.5 py-1 text-ink text-[10px] font-mono outline-none focus:border-accent cursor-pointer"
       >
         <option v-for="o in p.options ?? []" :key="o.value" :value="o.value">{{ nt.option(def.type, o.value, o.label) }}</option>
       </select>
@@ -49,54 +49,54 @@
         :min="p.min"
         :max="p.max"
         :step="p.step ?? 'any'"
-        class="nodrag w-full bg-[#222] border border-[#444] rounded px-2 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853]"
+        class="nodrag w-full bg-raised border border-line rounded px-2 py-1 text-ink text-[10px] font-mono outline-none focus:border-accent"
       />
       <input
         v-else-if="p.kind === 'date'"
         v-model="data[p.key]"
         type="date"
-        class="nodrag w-full bg-[#222] border border-[#444] rounded px-2 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853] color-scheme-dark"
+        class="nodrag w-full bg-raised border border-line rounded px-2 py-1 text-ink text-[10px] font-mono outline-none focus:border-accent"
       />
       <input
         v-else
         v-model="data[p.key]"
         type="text"
         :placeholder="p.placeholder"
-        class="nodrag w-full bg-[#222] border border-[#444] rounded px-2 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853]"
+        class="nodrag w-full bg-raised border border-line rounded px-2 py-1 text-ink text-[10px] font-mono outline-none focus:border-accent"
       />
     </div>
 
     <!-- Currency pair: from and to -->
     <div v-if="def.type === 'currencyInput'" class="mb-2 space-y-1.5">
       <div class="flex items-center gap-1">
-        <span class="text-[9px] text-[#bbb] w-6">{{ $t('node.from') }}</span>
+        <span class="text-[9px] text-soft w-6">{{ $t('node.from') }}</span>
         <select
           v-model="data.from"
-          class="nodrag flex-1 bg-[#222] border border-[#444] rounded px-1.5 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853] cursor-pointer"
+          class="nodrag flex-1 bg-raised border border-line rounded px-1.5 py-1 text-ink text-[10px] font-mono outline-none focus:border-accent cursor-pointer"
         >
           <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.code }} · {{ nt.currencyName(c.code) }}</option>
         </select>
       </div>
       <div class="flex items-center gap-1">
-        <span class="text-[9px] text-[#bbb] w-6">{{ $t('node.to') }}</span>
+        <span class="text-[9px] text-soft w-6">{{ $t('node.to') }}</span>
         <select
           v-model="data.to"
-          class="nodrag flex-1 bg-[#222] border border-[#444] rounded px-1.5 py-1 text-white text-[10px] font-mono outline-none focus:border-[#00c853] cursor-pointer"
+          class="nodrag flex-1 bg-raised border border-line rounded px-1.5 py-1 text-ink text-[10px] font-mono outline-none focus:border-accent cursor-pointer"
         >
           <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.code }} · {{ nt.currencyName(c.code) }}</option>
         </select>
       </div>
-      <p class="text-[#bbb] text-[9px] text-center">{{ data.from }}{{ data.to }}=X</p>
+      <p class="text-soft text-[9px] text-center">{{ data.from }}{{ data.to }}=X</p>
     </div>
 
     <!-- Result -->
     <div class="mb-1.5 min-h-[28px] flex flex-col items-center justify-center text-center gap-1">
-      <p v-if="result?.error" class="text-[#ff1744] text-[10px] leading-snug line-clamp-2 break-words">{{ engineError(result) }}</p>
+      <p v-if="result?.error" class="text-down text-[10px] leading-snug line-clamp-2 break-words">{{ engineError(result) }}</p>
       <p v-else-if="headline" class="font-mono text-sm font-bold" :class="headline.cls">{{ headline.text }}</p>
       <span
         v-if="alert"
         class="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded border"
-        :class="alert.triggered ? 'bg-[#ff1744]/15 text-[#ff1744] border-[#ff1744]/40' : 'bg-[#1a1a1a] text-[#888] border-[#333]'"
+        :class="alert.triggered ? 'bg-down/15 text-down border-down/40' : 'bg-raised text-mute border-line'"
       >{{ alert.triggered ? $t('node.triggered') : $t('node.watching') }}</span>
     </div>
 
@@ -116,9 +116,9 @@
       <div class="flex flex-col gap-1 min-w-0">
         <template v-if="def.type === 'portfolioInput'">
           <div v-for="(weight, idx) in data.weights" :key="'in-' + idx" class="flex items-center gap-1 relative pl-3">
-            <Handle type="target" :position="Position.Left" :id="`in${idx}`" class="w-2 h-2 !bg-[#2979ff] !border-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
-            <Handle type="source" :position="Position.Left" :id="`left:in${idx}`" class="w-2 h-2 !bg-[#2979ff] !border-0 !opacity-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
-            <span class="text-[9px] text-[#bbb] w-7 flex-shrink-0">{{ $t('node.inShort', { n: Number(idx) + 1 }) }}</span>
+            <Handle type="target" :position="Position.Left" :id="`in${idx}`" class="w-2 h-2 !bg-primary !border-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
+            <Handle type="source" :position="Position.Left" :id="`left:in${idx}`" class="w-2 h-2 !bg-primary !border-0 !opacity-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
+            <span class="text-[9px] text-soft w-7 flex-shrink-0">{{ $t('node.inShort', { n: Number(idx) + 1 }) }}</span>
             <input
               v-model.number="data.weights[idx]"
               type="number"
@@ -126,28 +126,28 @@
               min="0"
               :title="$t('node.weightOf', { n: Number(idx) + 1 })"
               :aria-label="$t('node.weightOf', { n: Number(idx) + 1 })"
-              class="nodrag w-12 bg-[#222] border border-[#444] rounded px-1.5 py-0.5 text-white text-[10px] font-mono outline-none focus:border-[#00c853]"
+              class="nodrag w-12 bg-raised border border-line rounded px-1.5 py-0.5 text-ink text-[10px] font-mono outline-none focus:border-accent"
             />
           </div>
           <button
             type="button"
-            class="nodrag text-[9px] text-[#888] hover:text-[#00c853] text-left pl-3"
+            class="nodrag text-[9px] text-mute hover:text-accent text-left pl-3"
             @click="addWeight"
           >+ {{ $t('node.addInput') }}</button>
         </template>
         <template v-else>
           <div v-for="(inp, i) in def.inputs" :key="'in-' + i" class="flex items-center gap-1 relative pl-3">
-            <Handle type="target" :position="Position.Left" :id="inp.id" class="w-2 h-2 !bg-[#2979ff] !border-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
-            <Handle type="source" :position="Position.Left" :id="'left:' + inp.id" class="w-2 h-2 !bg-[#2979ff] !border-0 !opacity-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
-            <span class="text-[9px] text-[#bbb]">{{ nt.input(def.type, inp.id, inp.label) }}</span>
+            <Handle type="target" :position="Position.Left" :id="inp.id" class="w-2 h-2 !bg-primary !border-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
+            <Handle type="source" :position="Position.Left" :id="'left:' + inp.id" class="w-2 h-2 !bg-primary !border-0 !opacity-0" :style="{ position: 'absolute', left: '0px', top: '50%' }" />
+            <span class="text-[9px] text-soft">{{ nt.input(def.type, inp.id, inp.label) }}</span>
           </div>
         </template>
       </div>
       <div class="flex flex-col gap-1 items-end flex-shrink-0">
         <div v-for="(out, i) in def.outputs" :key="'out-' + i" class="flex items-center gap-1 relative pr-3">
-          <span class="text-[9px] text-[#bbb]">{{ nt.output(def.type, out.id, out.label) }}</span>
-          <Handle type="source" :position="Position.Right" :id="out.id" class="w-2 h-2 !bg-[#00c853] !border-0" :style="{ position: 'absolute', right: '0px', top: '50%' }" />
-          <Handle type="target" :position="Position.Right" :id="'right:' + out.id" class="w-2 h-2 !bg-[#00c853] !border-0 !opacity-0" :style="{ position: 'absolute', right: '0px', top: '50%' }" />
+          <span class="text-[9px] text-soft">{{ nt.output(def.type, out.id, out.label) }}</span>
+          <Handle type="source" :position="Position.Right" :id="out.id" class="w-2 h-2 !bg-accent !border-0" :style="{ position: 'absolute', right: '0px', top: '50%' }" />
+          <Handle type="target" :position="Position.Right" :id="'right:' + out.id" class="w-2 h-2 !bg-accent !border-0 !opacity-0" :style="{ position: 'absolute', right: '0px', top: '50%' }" />
         </div>
       </div>
     </div>
@@ -178,16 +178,16 @@ const label = computed(() => nt.displayLabel(props.data.label || def.value.label
 const color = computed(() => def.value.color)
 const result = computed<any>(() => props.data?.result)
 
-type Tone = 'text-white' | 'text-[#00c853]' | 'text-[#ff1744]'
-const GREEN = 'text-[#00c853]'
-const RED = 'text-[#ff1744]'
+type Tone = 'text-ink' | 'text-up' | 'text-down'
+const GREEN = 'text-up'
+const RED = 'text-down'
 
 /** Percent values are green when positive and red when negative. */
 function toneFor(unit: string | undefined, raw: unknown): Tone {
-  if (unit !== 'percent' || typeof raw !== 'number' || !Number.isFinite(raw)) return 'text-white'
+  if (unit !== 'percent' || typeof raw !== 'number' || !Number.isFinite(raw)) return 'text-ink'
   if (raw > 0) return GREEN
   if (raw < 0) return RED
-  return 'text-white'
+  return 'text-ink'
 }
 
 const headline = computed<{ text: string; cls: string } | null>(() => {
@@ -199,7 +199,7 @@ const headline = computed<{ text: string; cls: string } | null>(() => {
     return { text: shown, cls: toneFor(r.unit, r.value) }
   }
   if (def.value.type === 'alertOutput') {
-    return r.value == null ? null : { text: formatValue(r.value), cls: 'text-white' }
+    return r.value == null ? null : { text: formatValue(r.value), cls: 'text-ink' }
   }
   const p = def.value.primary
   if (!p || !(p.key in r)) return null
@@ -226,20 +226,20 @@ const extras = computed<Line[]>(() => {
         const p = r.verdictParams ?? {}
         out.push({
           text: t(`node.verdict.${r.verdictCode}`, { ...p, pct: fmtFixed(p.pct, locale.value, 1) }),
-          cls: (r.verdictCode === 'beat' ? GREEN : 'text-[#ffab00]') + ' line-clamp-2',
+          cls: (r.verdictCode === 'beat' ? GREEN : 'text-warn') + ' line-clamp-2',
         })
       }
       if (typeof r.n === 'number' && r.n >= 4 && typeof r.hitRate === 'number') {
-        out.push({ text: t('node.hitRate', { pct: Math.round(r.hitRate * 100), n: r.n }), cls: 'text-[#888]' })
+        out.push({ text: t('node.hitRate', { pct: Math.round(r.hitRate * 100), n: r.n }), cls: 'text-mute' })
       }
       return out
     }
     case 'newsOutput':
       return (Array.isArray(r.headlines) ? r.headlines : [])
         .slice(0, 3)
-        .map((h: string) => ({ text: h, cls: 'text-[#bbb] truncate' }))
+        .map((h: string) => ({ text: h, cls: 'text-soft truncate' }))
     case 'compareReference':
-      return r.labelCode ? [{ text: t(`node.reference.${r.labelCode}`), cls: 'text-[#bbb] truncate' }] : []
+      return r.labelCode ? [{ text: t(`node.reference.${r.labelCode}`), cls: 'text-soft truncate' }] : []
     case 'fairValue': {
       const parts: string[] = []
       if (r.fairValue != null) parts.push(t('node.fairValue', { v: formatValue(r.fairValue, 'price') }))
@@ -247,11 +247,11 @@ const extras = computed<Line[]>(() => {
         const v = formatValue(r.pe, 'ratio')
         parts.push(r.medianPe != null ? t('node.peVsMedian', { v, m: formatValue(r.medianPe, 'ratio') }) : t('node.pe', { v }))
       }
-      return parts.length ? [{ text: parts.join(' · '), cls: 'text-[#bbb] line-clamp-2' }] : []
+      return parts.length ? [{ text: parts.join(' · '), cls: 'text-soft line-clamp-2' }] : []
     }
     case 'kalmanFilter':
-      if (r.signal === 1) return [{ text: t('kalman.below'), cls: 'text-[#bbb]' }]
-      if (r.signal === -1) return [{ text: t('kalman.above'), cls: 'text-[#bbb]' }]
+      if (r.signal === 1) return [{ text: t('kalman.below'), cls: 'text-soft' }]
+      if (r.signal === -1) return [{ text: t('kalman.above'), cls: 'text-soft' }]
       return []
     default:
       return []
@@ -294,8 +294,3 @@ if (def.value.type === 'portfolioInput' && !Array.isArray(props.data.weights)) {
 }
 </script>
 
-<style scoped>
-.color-scheme-dark {
-  color-scheme: dark;
-}
-</style>

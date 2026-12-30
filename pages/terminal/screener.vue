@@ -321,8 +321,8 @@ function priceText(item: QuoteItem): string {
 }
 
 function signClass(v: number | null | undefined): string {
-  if (v == null || !Number.isFinite(v)) return 'text-[#ccc]'
-  return v >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'
+  if (v == null || !Number.isFinite(v)) return 'text-soft'
+  return v >= 0 ? 'text-up' : 'text-down'
 }
 
 function openStock(symbol: string) {
@@ -334,8 +334,8 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
 
 <template>
   <div class="font-sans">
-    <h1 class="text-xs text-[#ccc] mb-1 tracking-wider font-normal">{{ $t('nav.screener') }}</h1>
-    <p class="text-xs text-[#999] mb-3 max-w-2xl">{{ $t('screener.intro') }}</p>
+    <h1 class="text-xs text-soft mb-1 tracking-wider font-normal">{{ $t('nav.screener') }}</h1>
+    <p class="text-xs text-mute mb-3 max-w-2xl">{{ $t('screener.intro') }}</p>
 
     <!-- Presets -->
     <div class="flex flex-wrap gap-2 mb-4" role="group" :aria-label="$t('screener.presetsAria')">
@@ -343,8 +343,8 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
         v-for="p in PRESETS"
         :key="p.id"
         type="button"
-        class="px-2 py-1 rounded text-xs transition-colors font-sans focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
-        :class="activePreset(p) ? 'bg-[#2979ff] text-white' : 'bg-[#1a1a1a] text-[#bbb] hover:bg-[#333]'"
+        class="px-2 py-1 rounded text-xs transition-colors font-sans focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        :class="activePreset(p) ? 'bg-primary text-onprimary' : 'bg-raised text-soft hover:bg-line'"
         :aria-pressed="activePreset(p) ? 'true' : 'false'"
         :title="$t(`screener.presetHint.${p.id}`)"
         @click="applyPreset(p)"
@@ -355,24 +355,24 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
 
     <!-- Filters -->
     <form
-      class="bg-[#111] border border-[#333] rounded p-3 mb-3"
+      class="bg-panel border border-line rounded p-3 mb-3"
       role="search"
       :aria-label="$t('screener.filtersAria')"
       @submit.prevent="commit"
     >
       <div class="flex flex-wrap gap-3 items-end">
         <div class="w-full sm:w-auto">
-          <label for="scr-query" class="text-[#ccc] text-[10px] mb-1 block">{{ $t('screener.search') }}</label>
+          <label for="scr-query" class="text-soft text-[10px] mb-1 block">{{ $t('screener.search') }}</label>
           <input
             id="scr-query"
             v-model="form.q"
             type="text"
             :placeholder="$t('screener.placeholder')"
-            class="bg-[#1a1a1a] border border-[#333] rounded px-2 py-1 text-sm w-full sm:w-48 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
+            class="bg-raised border border-line rounded px-2 py-1 text-sm w-full sm:w-48 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           />
         </div>
         <div>
-          <label for="scr-min" class="text-[#ccc] text-[10px] mb-1 block">{{ $t('screener.minPrice') }}</label>
+          <label for="scr-min" class="text-soft text-[10px] mb-1 block">{{ $t('screener.minPrice') }}</label>
           <input
             id="scr-min"
             v-model="form.min"
@@ -383,11 +383,11 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
             placeholder="0"
             :aria-invalid="rangeError ? 'true' : 'false'"
             :aria-describedby="rangeError ? 'scr-range-error' : undefined"
-            class="bg-[#1a1a1a] border border-[#333] rounded px-2 py-1 text-sm w-24 text-white tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
+            class="bg-raised border border-line rounded px-2 py-1 text-sm w-24 text-ink tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           />
         </div>
         <div>
-          <label for="scr-max" class="text-[#ccc] text-[10px] mb-1 block">{{ $t('screener.maxPrice') }}</label>
+          <label for="scr-max" class="text-soft text-[10px] mb-1 block">{{ $t('screener.maxPrice') }}</label>
           <input
             id="scr-max"
             v-model="form.max"
@@ -398,15 +398,15 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
             placeholder="9999"
             :aria-invalid="rangeError ? 'true' : 'false'"
             :aria-describedby="rangeError ? 'scr-range-error' : undefined"
-            class="bg-[#1a1a1a] border border-[#333] rounded px-2 py-1 text-sm w-24 text-white tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
+            class="bg-raised border border-line rounded px-2 py-1 text-sm w-24 text-ink tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           />
         </div>
         <div>
-          <label for="scr-sort" class="text-[#ccc] text-[10px] mb-1 block">{{ $t('screener.sortBy') }}</label>
+          <label for="scr-sort" class="text-soft text-[10px] mb-1 block">{{ $t('screener.sortBy') }}</label>
           <select
             id="scr-sort"
             v-model="form.sortBy"
-            class="bg-[#1a1a1a] border border-[#333] rounded px-2 py-1 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
+            class="bg-raised border border-line rounded px-2 py-1 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <option value="regularMarketChangePercent">{{ $t('screener.opt.changePct') }}</option>
             <option value="regularMarketChange">{{ $t('screener.opt.change') }}</option>
@@ -416,11 +416,11 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
           </select>
         </div>
         <div>
-          <label for="scr-dir" class="text-[#ccc] text-[10px] mb-1 block">{{ $t('screener.order') }}</label>
+          <label for="scr-dir" class="text-soft text-[10px] mb-1 block">{{ $t('screener.order') }}</label>
           <select
             id="scr-dir"
             v-model="form.dir"
-            class="bg-[#1a1a1a] border border-[#333] rounded px-2 py-1 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
+            class="bg-raised border border-line rounded px-2 py-1 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <option value="desc">{{ $t('screener.desc') }}</option>
             <option value="asc">{{ $t('screener.asc') }}</option>
@@ -429,30 +429,30 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
         <div class="flex gap-2">
           <button
             type="submit"
-            class="bg-[#2979ff] text-white px-3 py-1 rounded text-sm font-bold hover:bg-[#448aff] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            class="bg-primary text-onprimary px-3 py-1 rounded text-sm font-bold hover:opacity-90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           >
             {{ $t('screener.run') }}
           </button>
           <button
             type="button"
-            class="bg-[#1a1a1a] text-[#ccc] px-3 py-1 rounded text-sm hover:bg-[#333] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
+            class="bg-raised text-soft px-3 py-1 rounded text-sm hover:bg-line transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             @click="resetFilters"
           >
             {{ $t('screener.reset') }}
           </button>
         </div>
       </div>
-      <p v-if="rangeError" id="scr-range-error" class="text-[#ff1744] text-xs mt-2" role="alert">{{ rangeError }}</p>
+      <p v-if="rangeError" id="scr-range-error" class="text-down text-xs mt-2" role="alert">{{ rangeError }}</p>
     </form>
 
     <!-- Active filter chips -->
     <ul v-if="activeChips.length" class="flex flex-wrap gap-2 mb-3" :aria-label="$t('screener.activeFilters')">
       <li v-for="c in activeChips" :key="c.id">
-        <span class="inline-flex items-center gap-1 bg-[#1a1a1a] border border-[#333] rounded-full pl-2 pr-1 py-0.5 text-xs text-[#ccc]">
+        <span class="inline-flex items-center gap-1 bg-raised border border-line rounded-full pl-2 pr-1 py-0.5 text-xs text-soft">
           {{ c.label }}
           <button
             type="button"
-            class="w-5 h-5 rounded-full hover:bg-[#333] text-[#999] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
+            class="w-5 h-5 rounded-full hover:bg-line text-mute focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             :aria-label="$t('screener.chip.remove', { label: c.label })"
             @click="removeChip(c.id)"
           >×</button>
@@ -463,13 +463,13 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
     <p class="sr-only" role="status" aria-live="polite">{{ resultCountText }}</p>
 
     <!-- Results -->
-    <div class="bg-[#111] border border-[#333] rounded overflow-hidden">
+    <div class="bg-panel border border-line rounded overflow-hidden">
       <!-- Error -->
-      <div v-if="failed" class="text-center py-8 px-4 text-xs text-[#ccc]" role="alert">
+      <div v-if="failed" class="text-center py-8 px-4 text-xs text-soft" role="alert">
         <p class="mb-3">{{ $t('screener.error') }}</p>
         <button
           type="button"
-          class="bg-[#1a1a1a] text-white px-3 py-1 rounded hover:bg-[#333] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
+          class="bg-raised text-ink px-3 py-1 rounded hover:bg-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           @click="load(applied)"
         >
           {{ $t('screener.retry') }}
@@ -478,21 +478,21 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
 
       <!-- Loading skeleton (first load only) -->
       <div v-else-if="loading && !results.length" class="p-3 space-y-2" role="status" aria-busy="true" :aria-label="$t('screener.loading')">
-        <div v-for="i in 6" :key="i" class="h-6 rounded bg-[#1a1a1a] animate-pulse" />
+        <div v-for="i in 6" :key="i" class="h-6 rounded bg-raised animate-pulse" />
       </div>
 
       <!-- Waiting for a valid price range (nothing is fetched until then) -->
-      <div v-else-if="rangeError && !results.length" class="text-center py-8 px-4 text-xs text-[#ccc]">
+      <div v-else-if="rangeError && !results.length" class="text-center py-8 px-4 text-xs text-soft">
         <p>{{ $t('screener.rangeHint') }}</p>
       </div>
 
       <!-- Empty -->
-      <div v-else-if="!results.length" class="text-center py-8 px-4 text-xs text-[#ccc]">
+      <div v-else-if="!results.length" class="text-center py-8 px-4 text-xs text-soft">
         <p>{{ $t('screener.empty') }}</p>
-        <p class="text-[#999] mt-1">{{ $t('screener.emptyHint') }}</p>
+        <p class="text-mute mt-1">{{ $t('screener.emptyHint') }}</p>
         <button
           type="button"
-          class="mt-3 bg-[#1a1a1a] text-white px-3 py-1 rounded hover:bg-[#333] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff]"
+          class="mt-3 bg-raised text-ink px-3 py-1 rounded hover:bg-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           @click="resetFilters"
         >
           {{ $t('screener.reset') }}
@@ -501,7 +501,7 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
 
       <!-- Table -->
       <template v-else>
-        <p v-if="partialCount" class="text-[#ffb300] text-xs px-3 py-2 border-b border-[#333]" role="note">
+        <p v-if="partialCount" class="text-warn text-xs px-3 py-2 border-b border-line" role="note">
           {{ $t('screener.partial', { count: partialCount }) }}
         </p>
         <div
@@ -511,8 +511,8 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
         >
           <table class="w-full text-sm min-w-[640px]">
             <caption class="sr-only">{{ $t('screener.tableCaption') }}</caption>
-            <thead class="sticky top-0 z-10 bg-[#111]">
-              <tr class="border-b border-[#333] text-[#ccc] text-xs">
+            <thead class="sticky top-0 z-10 bg-panel">
+              <tr class="border-b border-line text-soft text-xs">
                 <th
                   v-for="col in COLUMNS"
                   :key="col.label"
@@ -520,14 +520,14 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
                   class="px-3 py-2 font-normal whitespace-nowrap"
                   :class="[
                     col.align === 'right' ? 'text-right' : 'text-left',
-                    col.label === 'table.symbol' ? 'sticky left-0 bg-[#111] z-20' : '',
+                    col.label === 'table.symbol' ? 'sticky left-0 bg-panel z-20' : '',
                   ]"
                   :aria-sort="ariaSort(col.key)"
                 >
                   <button
                     v-if="col.key"
                     type="button"
-                    class="inline-flex items-center gap-1 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff] rounded"
+                    class="inline-flex items-center gap-1 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded"
                     :class="col.align === 'right' ? 'flex-row-reverse' : ''"
                     @click="toggleSort(col.key)"
                   >
@@ -535,7 +535,7 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
                     <span aria-hidden="true" class="text-[10px] w-2">{{ sortIndicator(col.key) }}</span>
                   </button>
                   <template v-else>{{ $t(col.label) }}</template>
-                  <span v-if="HINTS[col.label]" class="block text-[10px] font-normal normal-case text-[#999]" :class="col.align === 'right' ? 'text-right' : ''">{{ $t(HINTS[col.label]!) }}</span>
+                  <span v-if="HINTS[col.label]" class="block text-[10px] font-normal normal-case text-mute" :class="col.align === 'right' ? 'text-right' : ''">{{ $t(HINTS[col.label]!) }}</span>
                 </th>
               </tr>
             </thead>
@@ -543,19 +543,19 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
               <tr
                 v-for="item in results"
                 :key="item.symbol"
-                class="border-b border-[#1a1a1a] hover:bg-[#1a1a1a] cursor-pointer"
+                class="border-b border-line hover:bg-raised cursor-pointer"
                 @click="openStock(item.symbol)"
               >
-                <td class="px-3 py-2 sticky left-0 bg-[#111] z-[5]">
+                <td class="px-3 py-2 sticky left-0 bg-panel z-[5]">
                   <NuxtLink
                     :to="`/terminal/stock/${item.symbol}`"
-                    class="text-[#00c853] font-mono font-bold hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2979ff] rounded"
+                    class="text-accent font-mono font-bold hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded"
                     @click.stop
                   >
                     {{ item.symbol }}
                   </NuxtLink>
                 </td>
-                <td class="px-3 py-2 text-[#bbb] text-xs max-w-[200px] truncate">
+                <td class="px-3 py-2 text-soft text-xs max-w-[200px] truncate">
                   {{ item.shortName ?? '—' }}
                 </td>
                 <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
@@ -567,10 +567,10 @@ const resultCountText = computed(() => (loading.value || failed.value ? '' : t('
                 <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap" :class="signClass(item.regularMarketChangePercent)">
                   {{ formatChangePercent(item.regularMarketChangePercent) }}
                 </td>
-                <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-[#ccc]">
+                <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-soft">
                   {{ item.regularMarketVolume != null ? fmtNumber(item.regularMarketVolume, locale) : '—' }}
                 </td>
-                <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-[#ccc]">
+                <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-soft">
                   {{ item.marketCap ? fmtCompactAmount(item.marketCap, locale, item.currency, 1) : '—' }}
                 </td>
               </tr>

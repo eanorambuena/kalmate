@@ -127,7 +127,7 @@ const unavailable = computed(() => !validSymbol.value || quoteState.value === 'n
 const ccy = computed(() => quote.value?.currency ?? null)
 const changeClass = computed(() => {
   const c = quote.value?.regularMarketChange
-  return c == null ? 'text-[#888]' : c >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'
+  return c == null ? 'text-mute' : c >= 0 ? 'text-up' : 'text-down'
 })
 
 const quoteStats = computed(() => {
@@ -171,22 +171,22 @@ const fundamentalMetrics = computed(() => {
 
 <template>
   <div v-if="unavailable" class="text-center py-20">
-    <h1 class="text-[#ff1744] font-bold mb-2 text-base">{{ $t('stock.unavailable') }}</h1>
-    <p class="text-[#ccc] text-xs mb-4">{{ $t('stock.unavailableBody', { symbol }) }}</p>
-    <p class="text-[#aaa] text-xs mb-4">{{ $t('stock.searchHint') }}</p>
-    <NuxtLink to="/terminal" class="text-[#00c853] hover:underline text-sm font-sans">{{ $t('common.backToTerminal') }}</NuxtLink>
+    <h1 class="text-down font-bold mb-2 text-base">{{ $t('stock.unavailable') }}</h1>
+    <p class="text-soft text-xs mb-4">{{ $t('stock.unavailableBody', { symbol }) }}</p>
+    <p class="text-mute text-xs mb-4">{{ $t('stock.searchHint') }}</p>
+    <NuxtLink to="/terminal" class="text-accent hover:underline text-sm font-sans">{{ $t('common.backToTerminal') }}</NuxtLink>
   </div>
-  <div v-else-if="loading" role="status" class="text-center text-[#ccc] py-20 text-sm animate-pulse-slow">
+  <div v-else-if="loading" role="status" class="text-center text-soft py-20 text-sm animate-pulse-slow">
     <h1 class="sr-only">{{ symbol }}</h1>
     {{ $t('stock.loading') }}
   </div>
   <template v-else>
-    <section v-if="quote" class="bg-[#111] border border-[#333] rounded p-4 mb-4" :aria-labelledby="'stock-heading'">
+    <section v-if="quote" class="bg-panel border border-line rounded p-4 mb-4" :aria-labelledby="'stock-heading'">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 id="stock-heading" class="text-2xl font-bold font-mono text-[#00c853]">{{ symbol }}</h1>
-          <div v-if="quote.shortName" class="text-sm text-[#bbb] font-sans">{{ quote.shortName }}</div>
-          <div class="text-[10px] text-[#888] font-sans mt-0.5" data-testid="stock-quote-meta">
+          <h1 id="stock-heading" class="text-2xl font-bold font-mono text-accent">{{ symbol }}</h1>
+          <div v-if="quote.shortName" class="text-sm text-soft font-sans">{{ quote.shortName }}</div>
+          <div class="text-[10px] text-mute font-sans mt-0.5" data-testid="stock-quote-meta">
             <span v-if="quote.exchangeName">{{ quote.exchangeName }} · </span>{{ ccy ? $t('stock.pricesIn', { currency: ccy }) : $t('stock.currencyUnknown') }}
           </div>
         </div>
@@ -203,22 +203,22 @@ const fundamentalMetrics = computed(() => {
 
       <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 text-xs">
         <div v-for="s in quoteStats" :key="s.key" class="flex gap-1">
-          <dt class="text-[#ccc] font-sans">{{ s.label }}:</dt>
-          <dd class="text-white font-mono">{{ s.value }}</dd>
+          <dt class="text-soft font-sans">{{ s.label }}:</dt>
+          <dd class="text-ink font-mono">{{ s.value }}</dd>
         </div>
       </dl>
       <HelpHint topic="quote" />
     </section>
-    <section v-else class="bg-[#111] border border-[#333] rounded p-4 mb-4" aria-labelledby="stock-heading">
-      <h1 id="stock-heading" class="text-2xl font-bold font-mono text-[#00c853]">{{ symbol }}</h1>
-      <div v-if="quoteState === 'failed'" role="alert" class="text-[#aaa] text-xs mt-2" data-testid="stock-quote-error">
+    <section v-else class="bg-panel border border-line rounded p-4 mb-4" aria-labelledby="stock-heading">
+      <h1 id="stock-heading" class="text-2xl font-bold font-mono text-accent">{{ symbol }}</h1>
+      <div v-if="quoteState === 'failed'" role="alert" class="text-mute text-xs mt-2" data-testid="stock-quote-error">
         {{ $t('stock.quoteFailed') }}
-        <button type="button" class="ml-2 underline text-[#2979ff] hover:text-white" @click="fetchQuote()">{{ $t('common.retry') }}</button>
+        <button type="button" class="ml-2 underline text-accent hover:text-ink" @click="fetchQuote()">{{ $t('common.retry') }}</button>
       </div>
-      <div v-else role="status" class="text-[#aaa] text-xs mt-2">{{ $t('stock.loading') }}</div>
+      <div v-else role="status" class="text-mute text-xs mt-2">{{ $t('stock.loading') }}</div>
     </section>
 
-    <section class="bg-[#111] border border-[#333] rounded p-4" :aria-label="$t('stock.chartSection')">
+    <section class="bg-panel border border-line rounded p-4" :aria-label="$t('stock.chartSection')">
       <div class="flex flex-wrap items-center gap-2 mb-4" role="group" :aria-label="$t('stock.rangeAria')">
         <button
           v-for="r in RANGES"
@@ -226,54 +226,54 @@ const fundamentalMetrics = computed(() => {
           type="button"
           class="px-2 py-1 min-w-[2.25rem] min-h-[1.75rem] text-xs rounded transition-colors font-sans"
           :class="range === r
-            ? 'bg-[#00c853] text-black font-bold'
-            : 'bg-[#1a1a1a] text-[#bbb] hover:text-white'"
+            ? 'bg-primary text-onprimary font-bold'
+            : 'bg-raised text-soft hover:text-ink'"
           :aria-pressed="range === r"
           @click="range = r"
         >
           {{ $t(`stock.ranges.${r}.short`) }}<span class="sr-only"> ({{ $t(`stock.ranges.${r}.long`) }})</span>
         </button>
       </div>
-      <div v-if="historyState === 'failed'" role="alert" class="h-[364px] sm:h-[434px] flex flex-col items-center justify-center gap-2 text-[#ccc] text-sm" data-testid="stock-history-error">
+      <div v-if="historyState === 'failed'" role="alert" class="h-[364px] sm:h-[434px] flex flex-col items-center justify-center gap-2 text-soft text-sm" data-testid="stock-history-error">
         {{ $t('stock.historyFailed') }}
-        <button type="button" class="underline text-[#2979ff] hover:text-white text-xs" @click="fetchHistory()">{{ $t('common.retry') }}</button>
+        <button type="button" class="underline text-accent hover:text-ink text-xs" @click="fetchHistory()">{{ $t('common.retry') }}</button>
       </div>
       <div v-else-if="history.length > 0" :aria-busy="historyState === 'loading'">
         <ClientOnly><StockChart :data="history" :currency="quote?.currency ?? null" /><template #fallback><div class="h-[364px] sm:h-[434px]" /></template></ClientOnly>
       </div>
-      <div v-else-if="historyState === 'loading'" role="status" class="h-[364px] sm:h-[434px] flex items-center justify-center text-[#ccc] text-sm animate-pulse-slow">
+      <div v-else-if="historyState === 'loading'" role="status" class="h-[364px] sm:h-[434px] flex items-center justify-center text-soft text-sm animate-pulse-slow">
         {{ $t('common.loading') }}
       </div>
-      <div v-else class="h-[364px] sm:h-[434px] flex items-center justify-center text-[#ccc] text-sm">
+      <div v-else class="h-[364px] sm:h-[434px] flex items-center justify-center text-soft text-sm">
         {{ $t('stock.noChart') }}
       </div>
     </section>
 
     <div class="mt-4">
       <KalmanAnalysis :symbol="symbol" />
-      <p v-if="!isPro" class="mt-2 text-[11px] text-[#888] font-sans" data-testid="stock-pro-hint">
+      <p v-if="!isPro" class="mt-2 text-[11px] text-mute font-sans" data-testid="stock-pro-hint">
         {{ $t('stock.proHint') }}
-        <NuxtLink to="/terminal/pricing" class="text-[#2979ff] hover:underline">{{ $t('stock.proHintLink') }}</NuxtLink>
+        <NuxtLink to="/terminal/pricing" class="text-accent hover:underline">{{ $t('stock.proHintLink') }}</NuxtLink>
       </p>
     </div>
 
     <div class="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
       <section
         v-if="fundamentals"
-        class="bg-[#111] border border-[#333] rounded p-4"
+        class="bg-panel border border-line rounded p-4"
         data-testid="stock-fundamentals"
         :aria-label="$t('stock.fundamentalsAria')"
       >
-        <h2 class="text-xs tracking-wider text-[#ccc] font-sans mb-1">{{ $t('stock.fundamentals') }}</h2>
-        <p class="text-[10px] text-[#888] font-sans mb-3">
+        <h2 class="text-xs tracking-wider text-soft font-sans mb-1">{{ $t('stock.fundamentals') }}</h2>
+        <p class="text-[10px] text-mute font-sans mb-3">
           {{ $t('stock.fundamentalsAsOf', { date: fmtDate(fundamentals.asOf + 'T12:00:00', locale) }) }}.
           {{ $t('stock.fundamentalsNote') }}
         </p>
         <HelpHint topic="fundamentals" />
         <dl class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
           <div v-for="m in fundamentalMetrics" :key="m.key">
-            <dt class="text-[#ccc] font-sans">{{ m.label }}</dt>
-            <dd class="text-white font-mono">{{ m.value }}</dd>
+            <dt class="text-soft font-sans">{{ m.label }}</dt>
+            <dd class="text-ink font-mono">{{ m.value }}</dd>
           </div>
         </dl>
       </section>

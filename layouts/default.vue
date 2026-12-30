@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen" style="background-color: var(--bg-primary); color: var(--text-primary);">
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-[#00c853] focus:text-black focus:rounded-lg focus:outline-none focus:font-bold focus:text-sm">
+  <div class="min-h-screen bg-sky text-ink">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary focus:text-onprimary focus:rounded-lg focus:outline-none focus:font-bold focus:text-sm">
       {{ $t('layout.skip') }}
     </a>
     <Header />

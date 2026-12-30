@@ -2,24 +2,24 @@
   <div class="h-[calc(100vh-120px)] w-full relative flex">
     <!-- Sidebar -->
     <div
-      class="w-52 flex-shrink-0 bg-[#0d0d0d] border-r border-[#222] overflow-y-auto z-20 flex-col md:flex md:static absolute inset-y-0 left-0"
+      class="w-52 flex-shrink-0 bg-panel border-r border-line overflow-y-auto z-20 flex-col md:flex md:static absolute inset-y-0 left-0"
       :class="showNodes ? 'flex' : 'hidden'"
     >
       <div class="p-2 space-y-3">
         <div class="relative">
-          <Search class="w-3 h-3 text-[#666] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search class="w-3 h-3 text-mute absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             v-model="query"
             data-testid="node-search"
             type="search"
             :placeholder="$t('editor.search')"
             :aria-label="$t('editor.search')"
-            class="w-full bg-[#161616] border border-[#2a2a2a] rounded pl-6 pr-2 py-1.5 text-[10px] text-white placeholder:text-[#666] outline-none focus:border-[#00c853]"
+            class="w-full bg-raised border border-line rounded pl-6 pr-2 py-1.5 text-[10px] text-ink placeholder:text-mute outline-none focus:border-accent"
           />
         </div>
 
         <div v-for="g in groups" :key="g.key">
-          <div class="flex items-center gap-1 px-1 mb-1 text-[10px] font-mono uppercase tracking-wider text-[#888]">
+          <div class="flex items-center gap-1 px-1 mb-1 text-[10px] font-mono uppercase tracking-wider text-mute">
             <Lock v-if="g.pro && !isProView" class="w-2.5 h-2.5" />
             <span>{{ g.title }}</span>
           </div>
@@ -38,35 +38,35 @@
               @focus="showTip(n, $event)"
               @blur="hideTip"
             >
-              <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :style="{ background: isLocked(n) ? '#444' : n.color }" />
+              <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :style="{ background: isLocked(n) ? 'rgb(var(--c-mute))' : n.color }" />
               {{ nt.label(n.type) }}
             </button>
           </div>
         </div>
 
-        <p v-if="groups.length === 0" class="px-1 text-[10px] text-[#666]">{{ $t('editor.noMatch', { query }) }}</p>
+        <p v-if="groups.length === 0" class="px-1 text-[10px] text-mute">{{ $t('editor.noMatch', { query }) }}</p>
       </div>
     </div>
 
     <div class="flex-1 relative">
       <!-- Toolbar -->
-      <div class="absolute top-2 right-2 left-2 md:left-auto z-10 flex flex-wrap justify-end items-center gap-1.5 bg-[#0d0d0d]/80 backdrop-blur-sm border border-[#222] rounded-lg px-2 py-1.5">
+      <div class="absolute top-2 right-2 left-2 md:left-auto z-10 flex flex-wrap justify-end items-center gap-1.5 bg-panel/80 backdrop-blur-sm border border-line rounded-lg px-2 py-1.5">
         <span
           v-if="nodes.length > 0"
           class="px-1.5 text-[10px] font-mono whitespace-nowrap"
           role="status"
           aria-live="polite"
         >
-          <span v-if="running" class="text-[#2979ff]">{{ $t('editor.running') }}</span>
-          <span v-else-if="lastRunAt" class="text-[#888]">{{ $t('editor.updated', { time: lastRunLabel }) }}</span>
-          <span v-if="errorCount > 0" data-testid="error-count" :data-count="errorCount" class="ml-1.5 text-[#ff1744]">{{ $t('editor.errors', { n: errorCount }, errorCount) }}</span>
+          <span v-if="running" class="text-accent">{{ $t('editor.running') }}</span>
+          <span v-else-if="lastRunAt" class="text-mute">{{ $t('editor.updated', { time: lastRunLabel }) }}</span>
+          <span v-if="errorCount > 0" data-testid="error-count" :data-count="errorCount" class="ml-1.5 text-down">{{ $t('editor.errors', { n: errorCount }, errorCount) }}</span>
         </span>
 
-        <div v-if="nodes.length > 0" class="w-px h-4 bg-[#333] mx-0.5" />
+        <div v-if="nodes.length > 0" class="w-px h-4 bg-line mx-0.5" />
 
         <button
           type="button"
-          class="md:hidden px-2 py-1 rounded text-[10px] font-bold bg-[#1a1a1a] text-[#bbb] hover:text-white"
+          class="md:hidden px-2 py-1 rounded text-[10px] font-bold bg-raised text-soft hover:text-ink"
           :aria-expanded="showNodes"
           data-testid="nodes-toggle"
           @click.stop="showNodes = !showNodes"
@@ -75,7 +75,7 @@
         </button>
         <button
           class="px-2 py-1 rounded text-[10px] font-bold transition-all"
-          :class="eraserMode ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-[#1a1a1a] text-[#bbb] hover:text-white border border-transparent'"
+          :class="eraserMode ? 'bg-down/15 text-down border border-down/40' : 'bg-raised text-soft hover:text-ink border border-transparent'"
           :aria-pressed="eraserMode"
           :title="$t('editor.eraser')"
           :aria-label="$t('editor.eraser')"
@@ -87,7 +87,7 @@
           v-if="nodes.length > 1"
           type="button"
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
-          :class="showConnect ? 'bg-[#00c853]/20 text-[#00c853] border border-[#00c853]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
+          :class="showConnect ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-raised text-soft border border-transparent hover:text-ink'"
           :aria-expanded="showConnect"
           aria-controls="keyboard-connect"
           :title="$t('editor.connectTitle')"
@@ -97,7 +97,7 @@
           <Link2 class="w-3 h-3 inline -mt-px" aria-hidden="true" /> {{ $t('editor.connect') }}
         </button>
         <button
-          class="px-2 py-1 bg-[#1a1a1a] text-[#bbb] text-[10px] font-bold rounded hover:text-white transition-colors border border-transparent"
+          class="px-2 py-1 bg-raised text-soft text-[10px] font-bold rounded hover:text-ink transition-colors border border-transparent"
           data-testid="clear-all"
           @click="confirmClear"
         >
@@ -105,7 +105,7 @@
         </button>
         <button
           type="button"
-          class="px-2 py-1 bg-[#1a1a1a] text-[#bbb] text-[10px] font-bold rounded hover:text-white transition-colors border border-transparent"
+          class="px-2 py-1 bg-raised text-soft text-[10px] font-bold rounded hover:text-ink transition-colors border border-transparent"
           :title="$t('editor.tutorial')"
           :aria-label="$t('editor.tutorial')"
           @click="$emit('help')"
@@ -113,11 +113,11 @@
           <span aria-hidden="true">?</span>
         </button>
 
-        <div class="w-px h-4 bg-[#333] mx-0.5" />
+        <div class="w-px h-4 bg-line mx-0.5" />
 
         <button
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
-          :class="autorun ? 'bg-[#00c853]/20 text-[#00c853] border border-[#00c853]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
+          :class="autorun ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-raised text-soft border border-transparent hover:text-ink'"
           :aria-pressed="autorun"
           data-testid="autorun"
           @click="autorun = !autorun"
@@ -125,12 +125,12 @@
           <component :is="autorun ? Pause : Play" class="w-3 h-3 inline -mt-px" />
           {{ $t('editor.auto') }}
         </button>
-        <span v-if="autorunStatus" class="text-[10px] text-[#bbb]" role="status" data-testid="autorun-status">
+        <span v-if="autorunStatus" class="text-[10px] text-soft" role="status" data-testid="autorun-status">
           {{ autorunStatus === 'retrying' ? $t('editor.autorunRetrying', { seconds: autorunSeconds }) : $t('editor.autorunPaused') }}
         </span>
         <button
           class="px-3 py-1 rounded text-[10px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          :class="autorun ? 'bg-[#222] text-[#bbb]' : 'bg-[#00c853] text-black hover:bg-[#00e863]'"
+          :class="autorun ? 'bg-raised text-soft' : 'bg-primary text-onprimary hover:opacity-90'"
           :disabled="nodes.length === 0 || running || autorun"
           data-testid="run"
           @click="runPipeline({ manual: true })"
@@ -138,11 +138,11 @@
           <Play class="w-3 h-3 inline -mt-px" /> {{ $t('editor.run') }}
         </button>
 
-        <div class="w-px h-4 bg-[#333] mx-0.5" />
+        <div class="w-px h-4 bg-line mx-0.5" />
 
         <button
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
-          :class="showAI ? 'bg-[#00c853]/20 text-[#00c853] border border-[#00c853]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
+          :class="showAI ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-raised text-soft border border-transparent hover:text-ink'"
           :title="$t('editor.generateTitle')"
           data-testid="ai-toggle"
           @click="showAI = !showAI"
@@ -152,7 +152,7 @@
         </button>
         <button
           class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
-          :class="showSaver ? 'bg-[#2979ff]/20 text-[#2979ff] border border-[#2979ff]/40' : 'bg-[#1a1a1a] text-[#bbb] border border-transparent hover:text-white'"
+          :class="showSaver ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-raised text-soft border border-transparent hover:text-ink'"
           :title="$t('editor.saveLoad')"
           :aria-label="$t('editor.saveLoad')"
           :aria-pressed="showSaver"
@@ -166,37 +166,37 @@
       <form
         v-if="showConnect && nodes.length > 1"
         id="keyboard-connect"
-        class="absolute top-14 right-2 left-2 md:left-auto md:w-80 z-20 bg-[#111] border border-[#333] rounded-lg p-3 space-y-2 shadow-xl"
+        class="absolute top-14 right-2 left-2 md:left-auto md:w-80 z-20 bg-panel border border-line rounded-lg p-3 space-y-2 shadow-xl"
         :aria-label="$t('editor.connectTitle')"
         data-testid="connect-panel"
         @submit.prevent="connectFromPanel"
         @keydown.esc="closeConnect"
       >
-        <label class="block text-[10px] text-[#bbb]">
+        <label class="block text-[10px] text-soft">
           {{ $t('editor.connectFrom') }}
           <select
             ref="connectFromEl"
             v-model="connectFrom"
             data-testid="connect-from"
-            class="mt-1 w-full bg-[#161616] border border-[#2a2a2a] rounded px-2 py-1.5 text-[11px] text-white outline-none focus:border-[#00c853]"
+            class="mt-1 w-full bg-raised border border-line rounded px-2 py-1.5 text-[11px] text-ink outline-none focus:border-accent"
           >
             <option v-for="p in ports.outputs" :key="portKey(p)" :value="portKey(p)">{{ portText(p, 'out') }}</option>
           </select>
         </label>
-        <label class="block text-[10px] text-[#bbb]">
+        <label class="block text-[10px] text-soft">
           {{ $t('editor.connectTo') }}
           <select
             v-model="connectTo"
             data-testid="connect-to"
-            class="mt-1 w-full bg-[#161616] border border-[#2a2a2a] rounded px-2 py-1.5 text-[11px] text-white outline-none focus:border-[#00c853]"
+            class="mt-1 w-full bg-raised border border-line rounded px-2 py-1.5 text-[11px] text-ink outline-none focus:border-accent"
           >
             <option v-for="p in ports.inputs" :key="portKey(p)" :value="portKey(p)">{{ portText(p, 'in') }}</option>
           </select>
         </label>
-        <p v-if="connectMessage" class="text-[10px]" :class="connectOk ? 'text-[#00c853]' : 'text-[#ff8a80]'" role="status" data-testid="connect-message">{{ connectMessage }}</p>
+        <p v-if="connectMessage" class="text-[10px]" :class="connectOk ? 'text-up' : 'text-down'" role="status" data-testid="connect-message">{{ connectMessage }}</p>
         <div class="flex justify-end gap-2">
-          <button type="button" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="closeConnect">{{ $t('common.close') }}</button>
-          <button type="submit" data-testid="connect-submit" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black">{{ $t('editor.connect') }}</button>
+          <button type="button" class="px-3 py-1.5 text-[11px] text-soft hover:text-ink" @click="closeConnect">{{ $t('common.close') }}</button>
+          <button type="submit" data-testid="connect-submit" class="px-3 py-1.5 text-[11px] font-bold rounded bg-primary text-onprimary">{{ $t('editor.connect') }}</button>
         </div>
       </form>
 
@@ -215,7 +215,7 @@
           :elements-selectable="interactive"
           @connect="onConnect"
         >
-          <Background :gap="20" pattern-color="#2a2a2a" />
+          <Background :gap="20" pattern-color="rgb(var(--c-line))" />
           <Panel position="bottom-right" class="vue-flow__controls" data-testid="canvas-controls">
             <button type="button" class="vue-flow__controls-button vue-flow__controls-zoomin" :aria-label="$t('editor.zoomIn')" :title="$t('editor.zoomIn')" @click="zoomIn()">
               <span aria-hidden="true">+</span>
@@ -245,41 +245,41 @@
         v-if="nodes.length === 0"
         class="absolute inset-0 z-[5] flex items-center justify-center px-4 pb-4 pt-28 md:pt-16 pointer-events-none"
       >
-        <div class="pointer-events-auto w-full max-w-md max-h-full overflow-y-auto bg-[#111] border border-[#333] rounded-2xl p-5 shadow-xl" role="region" :aria-label="$t('editor.emptyTitle')" data-testid="empty-state">
-          <h1 class="text-white text-base font-bold mb-1">{{ $t('editor.emptyTitle') }}</h1>
-          <p class="text-[#bbb] text-[11px] mb-4 leading-relaxed">{{ $t('editor.emptyIntro') }}</p>
+        <div class="pointer-events-auto w-full max-w-md max-h-full overflow-y-auto bg-panel border border-line rounded-2xl p-5 shadow-xl" role="region" :aria-label="$t('editor.emptyTitle')" data-testid="empty-state">
+          <h1 class="text-ink text-base font-bold mb-1">{{ $t('editor.emptyTitle') }}</h1>
+          <p class="text-soft text-[11px] mb-4 leading-relaxed">{{ $t('editor.emptyIntro') }}</p>
           <button
             type="button"
-            class="w-full mb-4 flex items-center justify-center gap-2 bg-[#00c853] hover:bg-[#00e863] text-black text-[11px] font-bold rounded-lg py-2.5 transition-colors"
+            class="w-full mb-4 flex items-center justify-center gap-2 bg-primary hover:opacity-90 text-onprimary text-[11px] font-bold rounded-lg py-2.5 transition-colors"
             @click.stop="showAI = true"
           >
             <Sparkles class="w-3.5 h-3.5" /> {{ $t('editor.describe') }}
           </button>
-          <h2 class="text-white text-sm font-bold mb-1">{{ $t('editor.orTemplate') }}</h2>
-          <p class="text-[#999] text-[10px] mb-4 leading-relaxed">{{ $t('editor.templateHint') }}</p>
+          <h2 class="text-ink text-sm font-bold mb-1">{{ $t('editor.orTemplate') }}</h2>
+          <p class="text-mute text-[10px] mb-4 leading-relaxed">{{ $t('editor.templateHint') }}</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               v-for="tpl in templates"
               :key="tpl.id"
               type="button"
-              class="text-left bg-[#161616] hover:bg-[#1c1c1c] border border-[#2a2a2a] hover:border-[#00c853]/50 rounded-lg p-3 transition-colors"
+              class="text-left bg-raised hover:bg-raised border border-line hover:border-accent/50 rounded-lg p-3 transition-colors"
               :data-testid="`template-${tpl.id}`"
               :data-locked="!templateAllowed(tpl.id) ? 'true' : undefined"
               @click="applyTemplate(tpl)"
             >
-              <span class="flex items-center gap-1.5 text-[11px] font-bold text-white">
+              <span class="flex items-center gap-1.5 text-[11px] font-bold text-ink">
                 {{ tplText(tpl, 'name') }}
-                <Lock v-if="!templateAllowed(tpl.id)" class="w-2.5 h-2.5 text-[#ff69b4]" :aria-label="$t('editor.pro')" />
-                <span v-if="tpl.pro" class="ml-auto text-[8px] font-bold text-[#ff69b4] bg-[#ff69b4]/10 px-1 rounded">{{ $t('pro.badge') }}</span>
+                <Lock v-if="!templateAllowed(tpl.id)" class="w-2.5 h-2.5 text-accent" :aria-label="$t('editor.pro')" />
+                <span v-if="tpl.pro" class="ml-auto text-[8px] font-bold text-accent bg-accent/10 px-1 rounded">{{ $t('pro.badge') }}</span>
               </span>
-              <span class="block text-[10px] text-[#999] leading-snug mt-1">{{ tplText(tpl, 'description') }}</span>
+              <span class="block text-[10px] text-mute leading-snug mt-1">{{ tplText(tpl, 'description') }}</span>
             </button>
           </div>
         </div>
       </div>
 
-      <div class="absolute bottom-3 left-3 z-10 hidden lg:flex items-center gap-2 text-[10px] text-[#bbb] font-mono bg-[#111]/80 border border-[#222] rounded-lg px-3 py-1.5">
-        <MousePointer2 class="w-3 h-3 text-[#00c853] flex-shrink-0" aria-hidden="true" />
+      <div class="absolute bottom-3 left-3 z-10 hidden lg:flex items-center gap-2 text-[10px] text-soft font-mono bg-panel/80 border border-line rounded-lg px-3 py-1.5">
+        <MousePointer2 class="w-3 h-3 text-accent flex-shrink-0" aria-hidden="true" />
         <span>{{ $t('editor.connectHint') }}</span>
       </div>
     </div>
@@ -288,28 +288,28 @@
 
     <div
       v-if="lockedNotice.length && showProModal"
-      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] bg-[#161616] border border-[#ff69b4]/40 text-[11px] text-[#ddd] rounded-lg px-3 py-2"
+      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] bg-raised border border-accent/40 text-[11px] text-soft rounded-lg px-3 py-2"
       role="status"
     >
       {{ $t('editor.proNotice', { nodes: lockedNotice.join(', ') }) }}
     </div>
 
-    <div v-if="pendingPlan" class="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="plan-mode-title">
-      <div class="w-full max-w-sm bg-[#111] border border-[#333] rounded-2xl p-5">
-        <h2 id="plan-mode-title" class="text-white text-sm font-bold mb-1">{{ $t('editor.hasNodes') }}</h2>
-        <p class="text-[#999] text-[11px] mb-4">{{ $t('editor.replaceHint') }}</p>
+    <div v-if="pendingPlan" class="fixed inset-0 z-[70] bg-deep/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="plan-mode-title">
+      <div class="w-full max-w-sm bg-panel border border-line rounded-2xl p-5">
+        <h2 id="plan-mode-title" class="text-ink text-sm font-bold mb-1">{{ $t('editor.hasNodes') }}</h2>
+        <p class="text-mute text-[11px] mb-4">{{ $t('editor.replaceHint') }}</p>
         <div class="flex flex-wrap gap-2 justify-end">
-          <button type="button" data-testid="plan-cancel" class="px-3 py-1.5 text-[11px] text-[#bbb] hover:text-white" @click="pendingPlan = null">{{ $t('common.cancel') }}</button>
-          <button type="button" data-testid="plan-add" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#1a1a1a] text-white border border-[#333]" @click="choosePlanMode('add')">{{ $t('editor.addNext') }}</button>
-          <button type="button" data-testid="plan-replace" class="px-3 py-1.5 text-[11px] font-bold rounded bg-[#00c853] text-black" @click="choosePlanMode('replace')">{{ $t('editor.replace') }}</button>
+          <button type="button" data-testid="plan-cancel" class="px-3 py-1.5 text-[11px] text-soft hover:text-ink" @click="pendingPlan = null">{{ $t('common.cancel') }}</button>
+          <button type="button" data-testid="plan-add" class="px-3 py-1.5 text-[11px] font-bold rounded bg-raised text-ink border border-line" @click="choosePlanMode('add')">{{ $t('editor.addNext') }}</button>
+          <button type="button" data-testid="plan-replace" class="px-3 py-1.5 text-[11px] font-bold rounded bg-primary text-onprimary" @click="choosePlanMode('replace')">{{ $t('editor.replace') }}</button>
         </div>
       </div>
     </div>
 
-    <div v-if="undoGraph" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-[#161616] border border-[#333] rounded-lg px-3 py-2 text-[11px] text-[#ddd]" role="status">
+    <div v-if="undoGraph" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-raised border border-line rounded-lg px-3 py-2 text-[11px] text-soft" role="status">
       {{ $t('editor.replaced') }}
-      <button type="button" data-testid="undo-replace" class="font-bold text-[#00c853] hover:underline" @click="undoReplace">{{ $t('editor.undo') }}</button>
-      <button type="button" class="text-[#888] hover:text-white" :aria-label="$t('editor.dismiss')" @click="undoGraph = null">×</button>
+      <button type="button" data-testid="undo-replace" class="font-bold text-accent hover:underline" @click="undoReplace">{{ $t('editor.undo') }}</button>
+      <button type="button" class="text-mute hover:text-ink" :aria-label="$t('editor.dismiss')" @click="undoGraph = null">×</button>
     </div>
     <PipelineAI v-model="showAI" @apply="requestPlan" />
     <PipelineSaver v-if="showSaver" :can-use-node="nodeAllowed" :max-saved="limitsFor(plan).savedPipelines" @load="onPipelineLoad" @locked="showLocked" @close="showSaver = false" />
@@ -321,28 +321,28 @@
         :style="{ left: tip.x + 'px', top: tip.y + 'px' }"
         role="tooltip"
       >
-        <div class="bg-[#161616] border border-[#333] rounded-lg p-3 shadow-xl">
-          <p class="text-white font-bold text-[11px] mb-1" :style="{ color: tip.def.color }">{{ nt.label(tip.def.type) }}</p>
-          <p class="text-[#bbb] text-[10px] leading-relaxed mb-2">{{ nt.description(tip.def.type) }}</p>
+        <div class="bg-raised border border-line rounded-lg p-3 shadow-xl">
+          <p class="text-ink font-bold text-[11px] mb-1" :style="{ color: tip.def.color }">{{ nt.label(tip.def.type) }}</p>
+          <p class="text-soft text-[10px] leading-relaxed mb-2">{{ nt.description(tip.def.type) }}</p>
 
           <div v-if="tip.def.inputs.length > 0" class="mb-1.5">
-            <p class="text-[9px] uppercase tracking-wider text-[#888] mb-1">{{ $t('editor.inputs') }}</p>
+            <p class="text-[9px] uppercase tracking-wider text-mute mb-1">{{ $t('editor.inputs') }}</p>
             <div class="space-y-1">
               <div v-for="inp in tip.def.inputs" :key="inp.id" class="flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#2979ff] flex-shrink-0" />
-                <span class="text-[10px] text-[#ccc]">{{ nt.input(tip.def.type, inp.id, inp.label) }}</span>
-                <span class="text-[9px] text-[#777] font-mono ml-auto">{{ portType(inp.type) }}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
+                <span class="text-[10px] text-soft">{{ nt.input(tip.def.type, inp.id, inp.label) }}</span>
+                <span class="text-[9px] text-mute font-mono ml-auto">{{ portType(inp.type) }}</span>
               </div>
             </div>
           </div>
 
           <div v-if="tip.def.outputs.length > 0">
-            <p class="text-[9px] uppercase tracking-wider text-[#888] mb-1">{{ $t('editor.outputs') }}</p>
+            <p class="text-[9px] uppercase tracking-wider text-mute mb-1">{{ $t('editor.outputs') }}</p>
             <div class="space-y-1">
               <div v-for="out in tip.def.outputs" :key="out.id" class="flex items-center gap-1.5">
-                <span class="text-[10px] text-[#ccc]">{{ nt.output(tip.def.type, out.id, out.label) }}</span>
-                <span class="text-[9px] text-[#777] font-mono ml-auto">{{ portType(out.type) }}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-[#ff69b4] flex-shrink-0" />
+                <span class="text-[10px] text-soft">{{ nt.output(tip.def.type, out.id, out.label) }}</span>
+                <span class="text-[9px] text-mute font-mono ml-auto">{{ portType(out.type) }}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
               </div>
             </div>
           </div>
@@ -458,8 +458,8 @@ const groups = computed(() => {
 const isLocked = (def: NodeDefinition) => !nodeAllowed(def.type)
 
 function buttonStyle(def: NodeDefinition) {
-  if (isLocked(def)) return { background: '#111', color: '#555', border: '1px solid #222' }
-  return { background: def.color + '15', color: def.color, border: '1px solid ' + def.color + '25' }
+  if (isLocked(def)) return { background: 'transparent', color: 'rgb(var(--c-mute))', border: '1px dashed rgb(var(--c-line))' }
+  return { background: `color-mix(in srgb, ${def.color} 9%, transparent)`, color: def.color, border: `1px solid color-mix(in srgb, ${def.color} 25%, transparent)` }
 }
 
 function showTip(node: any, event: MouseEvent | FocusEvent) {
@@ -1008,7 +1008,7 @@ function applyTemplate(t: PipelineTemplate) {
 @import '@vue-flow/controls/dist/style.css';
 
 .vue-flow {
-  background: #0a0a0a;
+  background: rgb(var(--c-sky));
 }
 .vue-flow__node {
   cursor: grab;
@@ -1018,25 +1018,26 @@ function applyTemplate(t: PipelineTemplate) {
 }
 /* Keyboard users see which node has focus (Tab to reach it, arrow keys to move it). */
 .vue-flow__node:focus-visible {
-  outline: 2px solid #00c853;
+  outline: 2px solid rgb(var(--c-ridge));
   outline-offset: 3px;
   border-radius: 10px;
 }
 .vue-flow__edge-path {
-  stroke: #555 !important;
+  stroke: rgb(var(--c-mute)) !important;
   stroke-width: 2 !important;
 }
 .vue-flow__connection-path {
-  stroke: #00c853 !important;
+  stroke: rgb(var(--c-ridge)) !important;
   stroke-width: 2 !important;
 }
 .vue-flow__controls-button {
-  background: #1a1a1a !important;
-  border-color: #333 !important;
-  fill: #888 !important;
+  background: rgb(var(--c-panel)) !important;
+  border-color: rgb(var(--c-line)) !important;
+  color: rgb(var(--c-ink)) !important;
+  fill: rgb(var(--c-ink)) !important;
 }
 .vue-flow__controls-button:hover {
-  background: #2a2a2a !important;
+  background: rgb(var(--c-raised)) !important;
 }
 .eraser-active,
 .eraser-active .vue-flow__pane {

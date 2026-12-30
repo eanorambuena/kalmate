@@ -81,41 +81,41 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-3 card-hover">
-    <h2 class="text-xs text-[#ccc] mb-3 tracking-wider font-sans font-normal flex items-center gap-2">
+  <div class="bg-panel border border-line rounded-xl p-3 card-hover">
+    <h2 class="text-xs text-soft mb-3 tracking-wider font-sans font-normal flex items-center gap-2">
       <span>{{ $t('chile.title') }}</span>
-      <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" aria-hidden="true" />
+      <span v-if="pending" class="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" aria-hidden="true" />
       <span v-if="pending" class="sr-only">{{ $t('common.updating') }}</span>
-      <span class="text-[#888] text-[10px] ml-auto font-normal">{{ $t('chile.source', { source: 'mindicador.cl' }) }}</span>
+      <span class="text-mute text-[10px] ml-auto font-normal">{{ $t('chile.source', { source: 'mindicador.cl' }) }}</span>
     </h2>
-    <div v-if="error" role="alert" class="text-[#bbb] text-xs py-4 text-center">
+    <div v-if="error" role="alert" class="text-soft text-xs py-4 text-center">
       {{ $t('chile.loadFailed') }}
-      <button type="button" class="ml-2 underline text-[#2979ff] hover:text-white disabled:opacity-50" :disabled="pending" @click="refresh()">{{ $t('common.retry') }}</button>
+      <button type="button" class="ml-2 underline text-accent hover:text-ink disabled:opacity-50" :disabled="pending" @click="refresh()">{{ $t('common.retry') }}</button>
     </div>
     <div v-else-if="pending && indicators.length === 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3" role="status" :aria-label="$t('common.loading')">
-      <div v-for="i in 8" :key="i" class="rounded-lg p-3 bg-[#1a1a1a]">
+      <div v-for="i in 8" :key="i" class="rounded-lg p-3 bg-raised">
         <div class="skeleton h-3 w-12 mb-2" />
         <div class="skeleton h-6 w-20 mb-1" />
         <div class="skeleton h-3 w-16" />
       </div>
     </div>
-    <div v-else-if="indicators.length === 0" role="status" class="text-[#888] text-xs py-4 text-center">
+    <div v-else-if="indicators.length === 0" role="status" class="text-mute text-xs py-4 text-center">
       {{ $t('chile.none') }}
     </div>
     <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
       <div
         v-for="ind in indicators"
         :key="ind.codigo"
-        class="rounded-lg p-3 transition-all duration-200 hover:bg-[#1a1a1a] hover:scale-[1.02] active:scale-[0.98]"
+        class="rounded-lg p-3 transition-all duration-200 hover:bg-raised hover:scale-[1.02] active:scale-[0.98]"
       >
         <div class="flex items-center gap-2 mb-1">
-          <span class="text-[10px] font-mono font-bold bg-[#0d47a1] text-white px-1.5 py-0.5 rounded">{{ ICONS[ind.codigo] || ind.codigo }}</span>
-          <span class="text-xs text-[#bbb] font-sans font-medium truncate">{{ indicatorName(ind) }}</span>
+          <span class="text-[10px] font-mono font-bold bg-raised text-ink px-1.5 py-0.5 rounded">{{ ICONS[ind.codigo] || ind.codigo }}</span>
+          <span class="text-xs text-soft font-sans font-medium truncate">{{ indicatorName(ind) }}</span>
         </div>
-        <div class="text-lg font-mono font-bold mt-1 tracking-tight text-white">
+        <div class="text-lg font-mono font-bold mt-1 tracking-tight text-ink">
           {{ formatVal(ind) }}
         </div>
-        <div class="text-[10px] text-[#666] font-sans mt-0.5">
+        <div class="text-[10px] text-mute font-sans mt-0.5">
           {{ formatDate(ind.fecha) }}
         </div>
       </div>

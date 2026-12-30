@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
+const { color } = useTheme()
 import { fmtFixed, fmtPrice } from '~/utils/format'
 const engineError = useEngineError()
 import PipelineChart, { type ChartLine } from './pipeline/PipelineChart.vue'
@@ -54,8 +55,8 @@ const lines = computed<ChartLine[]>(() => {
   if (!d || d.error || !d.prices?.length) return []
   const ms = d.timestamps.map(t => t * 1000)
   const out: ChartLine[] = [
-    { key: 'price', label: t('kalman.price'), unit: 'price', color: '#9e9e9e', points: d.prices.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
-    { key: 'trend', label: t('kalman.trend'), unit: 'price', color: '#00c853', points: d.smoothed.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
+    { key: 'price', label: t('kalman.price'), unit: 'price', color: color('mute'), points: d.prices.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
+    { key: 'trend', label: t('kalman.trend'), unit: 'price', color: color('s2'), points: d.smoothed.map((v, i) => ({ timestamp: ms[i]!, value: v })) },
   ]
   if (d.predicted.length) {
     const last = ms[ms.length - 1]!
@@ -65,7 +66,7 @@ const lines = computed<ChartLine[]>(() => {
       key: 'forecast',
       label: t('kalman.band'),
       unit: 'price',
-      color: '#2979ff',
+      color: color('s3'),
       points: [
         { timestamp: last, value: lastPrice, lower: lastPrice, upper: lastPrice },
         ...d.predicted.map((v, i) => ({ timestamp: last + (i + 1) * step, value: v, lower: d.lower[i], upper: d.upper[i] })),
@@ -99,39 +100,39 @@ const skillText = computed(() => {
 </script>
 
 <template>
-  <div v-if="pending" role="status" :aria-label="$t('common.loading')" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5">
+  <div v-if="pending" role="status" :aria-label="$t('common.loading')" class="bg-panel border border-line rounded-xl p-5">
     <div class="flex items-center gap-3 mb-4">
-      <div class="w-32 h-4 bg-[#2a2a2a] rounded animate-pulse" />
-      <div class="w-20 h-4 bg-[#2a2a2a] rounded animate-pulse" />
+      <div class="w-32 h-4 bg-line rounded animate-pulse" />
+      <div class="w-20 h-4 bg-line rounded animate-pulse" />
     </div>
-    <div class="h-64 bg-[#2a2a2a] rounded animate-pulse" />
+    <div class="h-64 bg-line rounded animate-pulse" />
   </div>
 
-  <div v-else-if="error || data?.error" role="alert" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-5 text-[#aaa] text-sm">
-    <h3 class="text-white font-bold text-base mb-1">{{ $t('kalman.title') }}</h3>
+  <div v-else-if="error || data?.error" role="alert" class="bg-panel border border-line rounded-xl p-5 text-mute text-sm">
+    <h3 class="text-ink font-bold text-base mb-1">{{ $t('kalman.title') }}</h3>
     {{ errorText }}
-    <button type="button" class="ml-2 underline text-[#2979ff] hover:text-white" @click="refresh()">{{ $t('common.retry') }}</button>
+    <button type="button" class="ml-2 underline text-accent hover:text-ink" @click="refresh()">{{ $t('common.retry') }}</button>
   </div>
 
-  <div v-else-if="data" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-3 sm:p-5">
+  <div v-else-if="data" class="bg-panel border border-line rounded-xl p-3 sm:p-5">
     <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
       <div>
-        <h3 class="text-white font-bold text-base">{{ $t('kalman.title') }}</h3>
-        <p class="text-[#aaa] text-xs font-mono">{{ symbol }} · {{ $t('kalman.subtitle') }}</p>
-        <p class="mt-1 max-w-prose text-[#ccc] text-xs" data-testid="kalman-plain">{{ $t('kalman.plain') }}</p>
+        <h3 class="text-ink font-bold text-base">{{ $t('kalman.title') }}</h3>
+        <p class="text-mute text-xs font-mono">{{ symbol }} · {{ $t('kalman.subtitle') }}</p>
+        <p class="mt-1 max-w-prose text-soft text-xs" data-testid="kalman-plain">{{ $t('kalman.plain') }}</p>
       </div>
       <div class="flex items-center gap-4 text-xs">
         <div class="text-center">
-          <p class="text-[#aaa]">{{ $t('kalman.price') }}</p>
-          <p class="text-white font-bold">{{ formatPrice(data.lastPrice) }}</p>
+          <p class="text-mute">{{ $t('kalman.price') }}</p>
+          <p class="text-ink font-bold">{{ formatPrice(data.lastPrice) }}</p>
         </div>
         <div class="text-center">
-          <p class="text-[#aaa]">{{ $t('kalman.forecastD', { n: STEPS }) }}</p>
-          <p class="text-white font-bold">{{ formatPrice(data.predictedPrice) }}</p>
+          <p class="text-mute">{{ $t('kalman.forecastD', { n: STEPS }) }}</p>
+          <p class="text-ink font-bold">{{ formatPrice(data.predictedPrice) }}</p>
         </div>
         <div class="text-center">
-          <p class="text-[#aaa]">{{ $t('kalman.vsTrend') }}</p>
-          <p class="font-bold" :class="data.position === 'above' ? 'text-[#ffab40]' : 'text-[#40c4ff]'">
+          <p class="text-mute">{{ $t('kalman.vsTrend') }}</p>
+          <p class="font-bold" :class="data.position === 'above' ? 'text-warn' : 'text-accent'">
             {{ positionLabel }} <span class="font-mono font-normal">{{ pct(data.deviationPct) }}</span>
           </p>
         </div>
@@ -148,9 +149,9 @@ const skillText = computed(() => {
       :aria-label="$t('kalman.chartAria', { symbol })"
     />
 
-    <p class="mt-3 text-[11px] text-[#aaa]">{{ skillText }}</p>
-    <p class="mt-1 text-[10px] text-[#999]">{{ $t('kalman.disclaimer') }}</p>
-    <NuxtLink to="/terminal/pipeline" class="mt-3 inline-block text-xs text-[#2979ff] hover:text-white hover:underline" data-testid="kalman-open-pipeline">{{ $t('kalman.openPipeline') }}</NuxtLink>
+    <p class="mt-3 text-[11px] text-mute">{{ skillText }}</p>
+    <p class="mt-1 text-[10px] text-mute">{{ $t('kalman.disclaimer') }}</p>
+    <NuxtLink to="/terminal/pipeline" class="mt-3 inline-block text-xs text-accent hover:text-ink hover:underline" data-testid="kalman-open-pipeline">{{ $t('kalman.openPipeline') }}</NuxtLink>
     <HelpHint topic="kalman" />
   </div>
 </template>

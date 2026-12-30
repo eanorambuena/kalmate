@@ -1,6 +1,6 @@
 <template>
   <div v-if="showAd" class="w-full px-4 py-2">
-    <div class="ad-container text-center text-[#888] text-[10px]">
+    <div class="ad-container text-center text-mute text-[10px]">
       <ins ref="adSlot" class="adsbygoogle block w-full" :data-ad-client="publisherId" data-ad-format="auto" data-full-width-responsive="true" />
     </div>
   </div>

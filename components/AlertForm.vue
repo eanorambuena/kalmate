@@ -156,8 +156,8 @@ watch(() => props.refreshKey, () => {
 
 <template>
   <div>
-    <div class="bg-[#111] border border-[#2a2a2a] rounded-xl p-4 mb-4 card-hover">
-      <h2 class="text-xs text-[#ccc] mb-3 tracking-wider font-sans" id="create-alert-label">{{ $t('alerts.create') }}</h2>
+    <div class="bg-panel border border-line rounded-xl p-4 mb-4 card-hover">
+      <h2 class="text-xs text-soft mb-3 tracking-wider font-sans" id="create-alert-label">{{ $t('alerts.create') }}</h2>
       <div class="flex flex-wrap gap-2 items-center" role="form" aria-labelledby="create-alert-label">
         <div class="relative">
           <label for="alert-symbol" class="sr-only">{{ $t('table.symbol') }}</label>
@@ -165,27 +165,27 @@ watch(() => props.refreshKey, () => {
             id="alert-symbol"
             v-model="symbol"
             :placeholder="$t('table.symbol')"
-            class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm w-24 text-white uppercase placeholder-[#555] focus:border-[#2979ff] focus:outline-none transition-colors font-sans"
+            class="bg-raised border border-line rounded-lg px-3 py-1.5 text-sm w-24 text-ink uppercase placeholder-mute focus:border-accent focus:outline-none transition-colors font-sans"
           />
           <div class="mt-1">
-            <div v-if="loadingPrice" class="text-[#999] text-[10px] animate-pulse">{{ $t('alerts.loadingPrice') }}</div>
-            <div v-else-if="currentPrice" class="text-[#00c853] text-[10px] font-mono">{{ fmtPrice(currentPrice, locale, currentCurrency) }}</div>
+            <div v-if="loadingPrice" class="text-mute text-[10px] animate-pulse">{{ $t('alerts.loadingPrice') }}</div>
+            <div v-else-if="currentPrice" class="text-accent text-[10px] font-mono">{{ fmtPrice(currentPrice, locale, currentCurrency) }}</div>
           </div>
           <div
             v-if="showSearch && symbol.length > 0"
-            class="absolute top-full left-0 mt-8 bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg shadow-xl z-50 min-w-[240px] overflow-hidden"
+            class="absolute top-full left-0 mt-8 bg-raised border border-line rounded-lg shadow-xl z-50 min-w-[240px] overflow-hidden"
           >
-            <div v-if="searching" class="text-center text-[#ccc] py-2 text-xs">{{ $t('search.searching') }}</div>
+            <div v-if="searching" class="text-center text-soft py-2 text-xs">{{ $t('search.searching') }}</div>
             <button
               v-for="r in searchResults"
               :key="r.symbol"
               type="button"
-              class="w-full text-left px-3 py-2 hover:bg-[#2a2a2a] border-b border-[#222] last:border-0 transition-colors"
+              class="w-full text-left px-3 py-2 hover:bg-line border-b border-line last:border-0 transition-colors"
               @mousedown="selectSearchResult(r.symbol)"
             >
-              <span class="text-[#00c853] font-mono text-sm">{{ r.symbol }}</span>
-              <span class="text-[#ccc] text-xs ml-2 font-sans">{{ r.exchange }}</span>
-              <div v-if="r.shortname || r.longname" class="text-[#bbb] text-xs truncate font-sans">{{ r.shortname || r.longname }}</div>
+              <span class="text-accent font-mono text-sm">{{ r.symbol }}</span>
+              <span class="text-soft text-xs ml-2 font-sans">{{ r.exchange }}</span>
+              <div v-if="r.shortname || r.longname" class="text-soft text-xs truncate font-sans">{{ r.shortname || r.longname }}</div>
             </button>
           </div>
         </div>
@@ -193,7 +193,7 @@ watch(() => props.refreshKey, () => {
         <select
           id="alert-type"
           v-model="type"
-          class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm text-white focus:border-[#2979ff] focus:outline-none transition-colors font-sans"
+          class="bg-raised border border-line rounded-lg px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none transition-colors font-sans"
         >
           <option value="above">{{ $t('alerts.above') }}</option>
           <option value="below">{{ $t('alerts.below') }}</option>
@@ -207,10 +207,10 @@ watch(() => props.refreshKey, () => {
           :placeholder="$t('alerts.target')"
           type="number"
           step="0.01"
-          class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-sm w-24 text-white placeholder-[#555] focus:border-[#2979ff] focus:outline-none transition-colors font-sans"
+          class="bg-raised border border-line rounded-lg px-3 py-1.5 text-sm w-24 text-ink placeholder-mute focus:border-accent focus:outline-none transition-colors font-sans"
         />
         <button
-          class="bg-[#ffd600] text-black px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-[#ffe040] hover:shadow-lg hover:shadow-[#ffd600]/20 active:scale-95 transition-all duration-200 font-sans"
+          class="bg-warn text-onprimary px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-warn hover:shadow-lg hover:shadow-warn/20 active:scale-95 transition-all duration-200 font-sans"
           @click="addAlert"
         >
           {{ $t('alerts.createBtn') }}
@@ -220,7 +220,7 @@ watch(() => props.refreshKey, () => {
 
     <div class="space-y-2">
       <div v-if="loading" class="space-y-2">
-        <div v-for="i in 3" :key="i" class="bg-[#111] border border-[#2a2a2a] rounded-xl p-4">
+        <div v-for="i in 3" :key="i" class="bg-panel border border-line rounded-xl p-4">
           <div class="flex items-center gap-3">
             <div class="skeleton h-4 w-16" />
             <div class="skeleton h-4 w-24" />
@@ -228,37 +228,37 @@ watch(() => props.refreshKey, () => {
           </div>
         </div>
       </div>
-      <div v-else-if="alerts.length === 0" class="text-center text-[#888] py-12 text-sm bg-[#111] border border-[#2a2a2a] rounded-xl">
+      <div v-else-if="alerts.length === 0" class="text-center text-mute py-12 text-sm bg-panel border border-line rounded-xl">
         {{ $t('alerts.empty') }}
       </div>
       <div
         v-for="a in alerts"
         :key="a.id"
-        class="bg-[#111] border rounded-xl p-4 flex items-center justify-between transition-all duration-200 card-hover"
-        :class="a.triggered ? 'border-[#ffd600]' : 'border-[#2a2a2a]'"
+        class="bg-panel border rounded-xl p-4 flex items-center justify-between transition-all duration-200 card-hover"
+        :class="a.triggered ? 'border-warn' : 'border-line'"
       >
         <div class="flex items-center gap-3">
-          <span class="text-[#00c853] font-mono font-bold">{{ a.symbol }}</span>
+          <span class="text-accent font-mono font-bold">{{ a.symbol }}</span>
           <span
             class="text-sm font-mono font-medium"
-            :class="a.type === 'above' ? 'text-[#00c853]' : 'text-[#ff1744]'"
+            :class="a.type === 'above' ? 'text-up' : 'text-down'"
           >
             {{ a.type === 'above' ? '>' : '<' }} {{ fmtPrice(a.targetPrice, locale, inferCurrency(a.symbol) ?? 'USD') }}
           </span>
           <span
             v-if="a.triggered"
-            class="text-[#ffd600] text-[10px] font-bold animate-pulse px-2 py-0.5 rounded-full bg-[#ffd600]/10 font-sans"
+            class="text-warn text-[10px] font-bold animate-pulse px-2 py-0.5 rounded-full bg-warn/10 font-sans"
           >{{ $t('alerts.triggered') }}</span>
         </div>
         <div class="flex gap-1">
           <div v-if="a.triggered" class="flex gap-1">
             <button
-              class="text-[#2979ff] font-bold text-xs px-2 py-1 rounded hover:bg-[#2979ff]/10 transition-colors font-sans"
+              class="text-accent font-bold text-xs px-2 py-1 rounded hover:bg-accent/10 transition-colors font-sans"
               @click="rearmAlert(a.id)"
               :title="$t('alerts.rearmTitle')"
             >{{ $t('alerts.rearm') }}</button>
             <button
-              class="text-[#888] hover:text-[#ff1744] text-xs transition-colors px-1"
+              class="text-mute hover:text-down text-xs transition-colors px-1"
               type="button"
               @click="deleteAlert(a.id)"
               :title="$t('common.delete')"
@@ -268,13 +268,13 @@ watch(() => props.refreshKey, () => {
           <template v-else>
             <button
               v-if="deletingId !== a.id"
-              class="text-[#888] hover:text-[#ff1744] text-xs transition-colors px-1"
+              class="text-mute hover:text-down text-xs transition-colors px-1"
               @click="confirmDelete(a.id)"
               :title="$t('common.delete')"
             >✕</button>
             <span v-else class="flex gap-1 text-xs">
-              <button class="text-[#ff1744] font-bold px-1.5 hover:text-[#ff5252] transition-colors font-sans" @click="deleteAlert(a.id)">{{ $t('common.del') }}</button>
-              <button class="text-[#999] hover:text-[#ccc] px-1.5 transition-colors font-sans" :aria-label="$t('common.cancel')" @click="cancelDelete">&times;</button>
+              <button class="text-down font-bold px-1.5 hover:text-down transition-colors font-sans" @click="deleteAlert(a.id)">{{ $t('common.del') }}</button>
+              <button class="text-mute hover:text-soft px-1.5 transition-colors font-sans" :aria-label="$t('common.cancel')" @click="cancelDelete">&times;</button>
             </span>
           </template>
         </div>

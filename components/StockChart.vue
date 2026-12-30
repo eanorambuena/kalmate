@@ -31,8 +31,9 @@ let chart: IChartApi | null = null
 let candles: ISeriesApi<'Candlestick'> | null = null
 let volume: ISeriesApi<'Histogram'> | null = null
 
-const UP = '#00c853'
-const DOWN = '#ff5252'
+const FONT = "'Red Hat Text', system-ui, sans-serif"
+
+const { theme, color } = useTheme()
 
 /** Bars sorted by time with unique seconds; lightweight-charts rejects anything else. */
 const bars = computed(() => {
@@ -108,30 +109,47 @@ function onCrosshair(param: MouseEventParams<Time>) {
   active.value = i >= 0 ? i : null
 }
 
+/** Chart options that depend on the theme. */
+function themeOptions() {
+  return {
+    layout: { background: { type: ColorType.Solid, color: color('panel') }, textColor: color('mute') },
+    grid: { vertLines: { color: color('grid-fine') }, horzLines: { color: color('grid-bold') } },
+    rightPriceScale: { borderColor: color('line') },
+    timeScale: { borderColor: color('line') },
+  }
+}
+
+// Up bars are hollow and down bars filled, so direction does not depend on telling the colors apart.
+function candleColors() {
+  const up = color('up')
+  const down = color('down')
+  return { upColor: 'rgba(0,0,0,0)', borderUpColor: up, wickUpColor: up, downColor: down, borderDownColor: down, wickDownColor: down }
+}
+
 function init() {
   const el = container.value
   if (!el || chart) return
+  const themed = themeOptions()
   chart = createChart(el, {
     autoSize: true,
-    layout: { background: { type: ColorType.Solid, color: '#0a0a0a' }, textColor: '#a3a3a3', fontSize: 12, attributionLogo: false },
+    layout: { ...themed.layout, fontSize: 12, fontFamily: FONT, attributionLogo: false },
     localization: { locale: tag.value, priceFormatter: num },
-    grid: { vertLines: { color: '#161616' }, horzLines: { color: '#1c1c1c' } },
+    grid: themed.grid,
     crosshair: { mode: CrosshairMode.Normal },
-    rightPriceScale: { borderColor: '#2a2a2a', scaleMargins: { top: 0.08, bottom: 0.26 } },
-    timeScale: { borderColor: '#2a2a2a', rightOffset: 2, fixLeftEdge: true, fixRightEdge: true, minBarSpacing: 2 },
+    rightPriceScale: { ...themed.rightPriceScale, scaleMargins: { top: 0.08, bottom: 0.26 } },
+    timeScale: { ...themed.timeScale, rightOffset: 2, fixLeftEdge: true, fixRightEdge: true, minBarSpacing: 2 },
     // Vertical swipes and the mouse wheel scroll the page; horizontal drags pan, pinch and the buttons zoom.
     handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
     handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: true },
     kineticScroll: { touch: !reducedMotion(), mouse: false },
   })
-  // Up bars are hollow and down bars filled, so direction does not depend on telling red from green.
   candles = chart.addSeries(CandlestickSeries, {
-    upColor: 'rgba(0,0,0,0)', borderUpColor: UP, wickUpColor: UP,
-    downColor: DOWN, borderDownColor: DOWN, wickDownColor: DOWN,
+    ...candleColors(),
+    priceLineColor: color('ridge'),
     priceLineVisible: true, lastValueVisible: true,
   })
   volume = chart.addSeries(HistogramSeries, {
-    color: '#5c6b8a88', priceFormat: { type: 'volume' }, priceScaleId: 'volume',
+    color: color('mute', 0.35), priceFormat: { type: 'volume' }, priceScaleId: 'volume',
     lastValueVisible: false, priceLineVisible: false,
   })
   chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } })
@@ -190,6 +208,11 @@ function onKey(e: KeyboardEvent) {
   announced.value = legendText()
 }
 
+watch(theme, () => {
+  chart?.applyOptions(themeOptions())
+  candles?.applyOptions(candleColors())
+  volume?.applyOptions({ color: color('mute', 0.35) })
+})
 watch(bars, () => nextTick(setData))
 watch([locale, () => props.currency], () => setData())
 
@@ -210,26 +233,26 @@ onBeforeUnmount(() => {
       <!-- Fixed height so hovering never shifts the layout; wraps to two lines on phones. -->
       <div class="flex-1 min-w-0 min-h-[2.5rem] sm:min-h-[1.25rem] flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[11px] sm:text-xs font-mono tabular-nums" data-testid="stock-chart-legend" aria-hidden="true">
         <template v-if="legend">
-          <span class="text-[#bbb] font-sans">{{ legend.date }}</span>
-          <span><span class="text-[#888]">{{ $t('chart.open') }}</span> <span class="text-white">{{ legend.open }}</span></span>
-          <span><span class="text-[#888]">{{ $t('chart.high') }}</span> <span class="text-white">{{ legend.high }}</span></span>
-          <span><span class="text-[#888]">{{ $t('chart.low') }}</span> <span class="text-white">{{ legend.low }}</span></span>
-          <span><span class="text-[#888]">{{ $t('chart.close') }}</span> <span class="text-white">{{ legend.close }}</span></span>
-          <span><span class="text-[#888]">{{ $t('chart.volume') }}</span> <span class="text-[#ccc]">{{ legend.volume }}</span></span>
-          <span v-if="legend.change" data-testid="stock-chart-change" :class="legend.dir > 0 ? 'text-[#00e676]' : legend.dir < 0 ? 'text-[#ff6e6e]' : 'text-[#ccc]'">
+          <span class="text-soft font-sans">{{ legend.date }}</span>
+          <span><span class="text-mute">{{ $t('chart.open') }}</span> <span class="text-ink">{{ legend.open }}</span></span>
+          <span><span class="text-mute">{{ $t('chart.high') }}</span> <span class="text-ink">{{ legend.high }}</span></span>
+          <span><span class="text-mute">{{ $t('chart.low') }}</span> <span class="text-ink">{{ legend.low }}</span></span>
+          <span><span class="text-mute">{{ $t('chart.close') }}</span> <span class="text-ink">{{ legend.close }}</span></span>
+          <span><span class="text-mute">{{ $t('chart.volume') }}</span> <span class="text-soft">{{ legend.volume }}</span></span>
+          <span v-if="legend.change" data-testid="stock-chart-change" :class="legend.dir > 0 ? 'text-up' : legend.dir < 0 ? 'text-down' : 'text-soft'">
             {{ legend.dir > 0 ? '▲' : legend.dir < 0 ? '▼' : '■' }} {{ legend.change }}
           </span>
         </template>
       </div>
       <div class="flex items-center justify-end gap-1 flex-none">
-        <button type="button" class="w-8 h-8 sm:w-7 sm:h-7 rounded bg-[#1a1a1a] text-[#ccc] hover:text-white text-base leading-none" :title="$t('chart.zoomOut')" :aria-label="$t('chart.zoomOut')" @click="zoom(1.5)">−</button>
-        <button type="button" class="w-8 h-8 sm:w-7 sm:h-7 rounded bg-[#1a1a1a] text-[#ccc] hover:text-white text-base leading-none" :title="$t('chart.zoomIn')" :aria-label="$t('chart.zoomIn')" @click="zoom(1 / 1.5)">+</button>
-        <button type="button" class="h-8 sm:h-7 px-2 rounded bg-[#1a1a1a] text-[#ccc] hover:text-white text-xs" :title="$t('chart.resetTitle')" data-testid="stock-chart-reset" @click="fit">{{ $t('chart.reset') }}</button>
+        <button type="button" class="w-8 h-8 sm:w-7 sm:h-7 rounded bg-raised text-soft hover:text-ink text-base leading-none" :title="$t('chart.zoomOut')" :aria-label="$t('chart.zoomOut')" @click="zoom(1.5)">−</button>
+        <button type="button" class="w-8 h-8 sm:w-7 sm:h-7 rounded bg-raised text-soft hover:text-ink text-base leading-none" :title="$t('chart.zoomIn')" :aria-label="$t('chart.zoomIn')" @click="zoom(1 / 1.5)">+</button>
+        <button type="button" class="h-8 sm:h-7 px-2 rounded bg-raised text-soft hover:text-ink text-xs" :title="$t('chart.resetTitle')" data-testid="stock-chart-reset" @click="fit">{{ $t('chart.reset') }}</button>
       </div>
     </div>
     <div
       ref="container"
-      class="relative h-[280px] sm:h-[400px] rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2979ff]"
+      class="relative h-[280px] sm:h-[400px] rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       tabindex="0"
       role="group"
       aria-roledescription="chart"

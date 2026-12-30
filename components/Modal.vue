@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div v-if="modelValue" class="fixed inset-0 z-50 flex items-center justify-center">
-      <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="close" />
+      <div class="absolute inset-0 bg-deep/70 backdrop-blur-sm" @click="close" />
       <div class="relative">
         <slot />
       </div>

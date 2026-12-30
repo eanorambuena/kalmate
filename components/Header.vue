@@ -1,8 +1,8 @@
 <template>
-  <header role="banner" class="bg-[#111] border-b border-[#2a2a2a] px-4 py-2 flex items-center justify-between sticky top-0 z-50 backdrop-blur-xl bg-[#111]/95">
+  <header role="banner" class="bg-panel border-b border-line px-4 py-2 flex items-center justify-between sticky top-0 z-50 backdrop-blur-xl bg-panel/95">
     <div class="flex items-center gap-4 md:gap-6 min-w-0">
-      <NuxtLink to="/" class="text-[#00c853] font-bold text-lg tracking-wider shrink-0" :aria-label="$t('header.home')">
-        KALMATE<span class="text-[#ccc]" aria-hidden="true">⌘</span>
+      <NuxtLink to="/" class="text-accent font-bold text-lg tracking-wider shrink-0" :aria-label="$t('header.home')">
+        KALMATE<span class="text-soft" aria-hidden="true">⌘</span>
       </NuxtLink>
       <div class="hidden xl:block flex-1 min-w-[9rem] max-w-md">
         <SearchBar />
@@ -11,12 +11,12 @@
         <NuxtLink
           v-for="link in navLinks" :key="link.to"
           :to="link.to"
-          class="whitespace-nowrap px-1.5 xl:px-2 2xl:px-3 py-1.5 rounded-md text-[#ccc] hover:text-white hover:bg-white/5 transition-all duration-200 flex items-center gap-1.5"
-          :class="{ 'text-white bg-white/5': isActive(link.to) }"
+          class="whitespace-nowrap px-1.5 xl:px-2 2xl:px-3 py-1.5 rounded-md text-soft hover:text-ink hover:bg-ink/5 transition-all duration-200 flex items-center gap-1.5"
+          :class="{ 'text-ink bg-ink/5': isActive(link.to) }"
           :aria-current="isActive(link.to) ? 'page' : undefined"
         >
           {{ $t(link.label) }}
-          <span class="hidden min-[1800px]:inline text-[#ccc] text-[10px] font-mono" aria-hidden="true">[{{ link.key }}]</span>
+          <span class="hidden min-[1800px]:inline text-soft text-[10px] font-mono" aria-hidden="true">[{{ link.key }}]</span>
         </NuxtLink>
       </nav>
     </div>
@@ -24,11 +24,11 @@
       <div class="flex items-center gap-2 text-xs" data-testid="account-indicator">
         <!-- Narrow screens keep only the icon so the nav has room; the name and plan show from 2xl. -->
         <template v-if="account.user.value">
-          <span class="hidden 2xl:inline max-w-[8rem] truncate text-[#ccc]" :title="account.user.value.username">{{ account.user.value.username }}</span>
-          <span class="hidden 2xl:inline text-[10px] font-mono text-[#00c853]" data-testid="account-plan">{{ (account.user.value.plan ?? 'free').toUpperCase() }}</span>
+          <span class="hidden 2xl:inline max-w-[8rem] truncate text-soft" :title="account.user.value.username">{{ account.user.value.username }}</span>
+          <span class="hidden 2xl:inline text-[10px] font-mono text-accent" data-testid="account-plan">{{ (account.user.value.plan ?? 'free').toUpperCase() }}</span>
           <button
             type="button"
-            class="whitespace-nowrap rounded-md px-2 py-1 text-[#ccc] hover:bg-white/5 hover:text-white"
+            class="whitespace-nowrap rounded-md px-2 py-1 text-soft hover:bg-ink/5 hover:text-ink"
             :aria-label="$t('account.signOut')"
             :title="$t('account.signOut')"
             @click="account.logout()"
@@ -40,7 +40,7 @@
         <NuxtLink
           v-else
           to="/login"
-          class="whitespace-nowrap rounded-md px-2 py-1 text-[#00c853] hover:bg-white/5"
+          class="whitespace-nowrap rounded-md px-2 py-1 text-accent hover:bg-ink/5"
           :aria-label="$t('account.signIn')"
           :title="$t('account.signIn')"
         >
@@ -52,7 +52,7 @@
       <button
         ref="menuButton"
         type="button"
-        class="xl:hidden text-[#ccc] hover:text-white transition-colors p-2 -m-1"
+        class="xl:hidden text-soft hover:text-ink transition-colors p-2 -m-1"
         @click="mobileOpen = !mobileOpen"
         :aria-label="mobileOpen ? $t('header.closeMenu') : $t('header.openMenu')"
         :aria-expanded="mobileOpen"
@@ -69,7 +69,7 @@
         :href="monetization.githubSponsors.url"
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden 2xl:inline-flex items-center gap-1 text-[10px] text-[#ccc] hover:text-[#ff69b4] transition-colors"
+        class="hidden 2xl:inline-flex items-center gap-1 text-[10px] text-soft hover:text-accent transition-colors"
         :aria-label="$t('header.sponsorAria')"
       >
         <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m8 14.25-.345.666a.75.75 0 0 0 .69 0l-.345-.666Zm0 0 .345.666a.75.75 0 0 1-.69 0L8 14.25ZM4.268 2.47a3.72 3.72 0 0 0-3.31 1.34c-1.27 1.7-1 4.04.64 5.78l.02.02.02.02L8 14.25l6.37-4.62.02-.02.02-.02c1.64-1.74 1.91-4.08.64-5.78a3.72 3.72 0 0 0-3.31-1.34 4.9 4.9 0 0 0-3.3 1.73L8 4.69l-.44-.49a4.9 4.9 0 0 0-3.3-1.73h.02Z"/></svg>
@@ -79,17 +79,17 @@
   </header>
 
   <!-- Mobile search -->
-  <div class="xl:hidden px-4 py-2 bg-[#111] border-b border-[#2a2a2a]">
+  <div class="xl:hidden px-4 py-2 bg-panel border-b border-line">
     <SearchBar />
   </div>
 
   <!-- Mobile bottom nav -->
-  <nav class="xl:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#111]/95 backdrop-blur-xl border-t border-[#2a2a2a] flex justify-around py-1.5 safe-area-bottom" :aria-label="$t('header.mobileNav')">
+  <nav class="xl:hidden fixed bottom-0 left-0 right-0 z-50 bg-panel/95 backdrop-blur-xl border-t border-line flex justify-around py-1.5 safe-area-bottom" :aria-label="$t('header.mobileNav')">
     <NuxtLink
       v-for="link in primaryLinks" :key="link.to"
       :to="link.to"
       class="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 rounded-md transition-colors"
-      :class="isActive(link.to) ? 'text-[#00c853]' : 'text-[#999] hover:text-[#ccc]'"
+      :class="isActive(link.to) ? 'text-accent' : 'text-mute hover:text-soft'"
       :aria-current="isActive(link.to) ? 'page' : undefined"
     >
       <span class="text-lg" aria-hidden="true">{{ link.icon }}</span>
@@ -97,7 +97,7 @@
     </NuxtLink>
     <button
       type="button"
-      class="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 rounded-md transition-colors text-[#999] hover:text-[#ccc]"
+      class="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 rounded-md transition-colors text-mute hover:text-soft"
       :aria-expanded="mobileOpen"
       aria-controls="mobile-drawer"
       @click="mobileOpen = true"
@@ -121,12 +121,12 @@
       @keydown.esc="mobileOpen = false"
       @keydown.tab="trapFocus"
     >
-      <div class="absolute inset-0 bg-black/60" aria-hidden="true" />
-      <div class="absolute right-0 top-0 bottom-0 w-72 max-w-[85vw] overflow-y-auto bg-[#111] border-l border-[#2a2a2a] p-6" @click.stop>
+      <div class="absolute inset-0 bg-deep/60" aria-hidden="true" />
+      <div class="absolute right-0 top-0 bottom-0 w-72 max-w-[85vw] overflow-y-auto bg-panel border-l border-line p-6" @click.stop>
         <button
           ref="drawerClose"
           type="button"
-          class="absolute top-3 right-3 p-2 rounded-md text-[#ccc] hover:text-white hover:bg-white/5"
+          class="absolute top-3 right-3 p-2 rounded-md text-soft hover:text-ink hover:bg-ink/5"
           :aria-label="$t('header.closeMenu')"
           data-testid="drawer-close"
           @click="mobileOpen = false"
@@ -137,8 +137,8 @@
           <NuxtLink
             v-for="link in drawerLinks" :key="link.to"
             :to="link.to"
-            class="px-4 py-3 rounded-lg text-[#ccc] hover:bg-white/5 hover:text-white transition-colors flex items-center gap-3"
-            :class="isActive(link.to) ? 'text-white bg-white/5 border-l-2 border-[#00c853]' : ''"
+            class="px-4 py-3 rounded-lg text-soft hover:bg-ink/5 hover:text-ink transition-colors flex items-center gap-3"
+            :class="isActive(link.to) ? 'text-ink bg-ink/5 border-l-2 border-accent' : ''"
             :aria-current="isActive(link.to) ? 'page' : undefined"
             @click="mobileOpen = false"
           >

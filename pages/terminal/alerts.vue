@@ -29,26 +29,26 @@ watch(user, (current) => {
 </script>
 
 <template>
-  <div class="text-xs text-[#ccc] mb-3 flex items-center gap-2">
+  <div class="text-xs text-soft mb-3 flex items-center gap-2">
     <h1 class="font-sans font-normal text-xs">{{ $t('nav.alerts') }}</h1>
-    <span class="text-[#888] text-[10px] flex items-center gap-1" role="status">
-      <span :class="isPolling ? 'text-[#00c853]' : 'text-[#888]'" class="text-xs" aria-hidden="true">●</span>
+    <span class="text-mute text-[10px] flex items-center gap-1" role="status">
+      <span :class="isPolling ? 'text-up' : 'text-mute'" class="text-xs" aria-hidden="true">●</span>
       {{ isPolling ? $t('alerts.on') : $t('alerts.off') }}
     </span>
   </div>
-  <p class="text-xs text-[#bbb] mb-2 max-w-3xl" data-testid="alerts-tab-note">{{ $t('alerts.tabNote') }}</p>
+  <p class="text-xs text-soft mb-2 max-w-3xl" data-testid="alerts-tab-note">{{ $t('alerts.tabNote') }}</p>
   <div v-if="user" class="mb-3 flex flex-wrap items-center gap-2 text-xs" data-testid="alerts-notifications">
     <button
       v-if="permission === 'default'"
       type="button"
-      class="rounded-md border border-[#333] px-3 py-1.5 text-[#ccc] hover:border-[#00c853] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00c853]"
+      class="rounded-md border border-line px-3 py-1.5 text-soft hover:border-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
       data-testid="alerts-enable-notifications"
       @click="enableNotifications"
     >
       🔔 {{ $t('alerts.enableNotifications') }}
     </button>
-    <span v-else-if="permission === 'granted'" class="text-[#00c853]" role="status">{{ $t('alerts.notificationsOn') }}</span>
-    <span v-else-if="permission === 'denied'" class="text-[#bbb]" role="status">{{ $t('alerts.notificationsBlocked') }}</span>
+    <span v-else-if="permission === 'granted'" class="text-up" role="status">{{ $t('alerts.notificationsOn') }}</span>
+    <span v-else-if="permission === 'denied'" class="text-soft" role="status">{{ $t('alerts.notificationsBlocked') }}</span>
   </div>
   <HelpHint topic="alerts" />
   <AlertForm v-if="user" :refresh-key="refreshKey" />

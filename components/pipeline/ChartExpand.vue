@@ -2,20 +2,20 @@
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-3 sm:p-6"
+      class="fixed inset-0 z-[100] bg-deep/80 flex items-center justify-center p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       :aria-label="title"
       @click.self="emit('close')"
     >
-      <div class="w-full max-w-6xl h-[85vh] bg-[#0c0c0c] border border-[#2a2a2a] rounded-xl p-3 sm:p-4 flex flex-col gap-2">
+      <div class="w-full max-w-6xl h-[85vh] bg-panel border border-line rounded-xl p-3 sm:p-4 flex flex-col gap-2">
         <div class="flex items-center gap-2">
-          <h2 class="text-white text-sm font-semibold truncate flex-1">{{ title }}</h2>
-          <span class="hidden sm:inline text-[10px] text-[#666]">{{ $t('chart.help') }}</span>
+          <h2 class="text-ink text-sm font-semibold truncate flex-1">{{ title }}</h2>
+          <span class="hidden sm:inline text-[10px] text-mute">{{ $t('chart.help') }}</span>
           <button
             ref="closeBtn"
             type="button"
-            class="w-7 h-7 flex items-center justify-center rounded text-[#aaa] hover:text-white hover:bg-[#222] text-lg leading-none"
+            class="w-7 h-7 flex items-center justify-center rounded text-mute hover:text-ink hover:bg-raised text-lg leading-none"
             :aria-label="$t('common.close')"
             @click="emit('close')"
           >×</button>

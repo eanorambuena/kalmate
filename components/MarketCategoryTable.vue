@@ -44,12 +44,12 @@ function percentText(pct: number | null | undefined): string {
 
 <template>
   <div>
-    <h2 class="text-xs text-[#ccc] mb-2 tracking-wider font-sans font-normal flex items-center gap-2">
+    <h2 class="text-xs text-soft mb-2 tracking-wider font-sans font-normal flex items-center gap-2">
       <span>{{ $t(`markets.${title}`) }}</span>
-      <span v-if="loading" class="inline-block w-2 h-2 rounded-full bg-[#2979ff] animate-pulse" aria-hidden="true" />
+      <span v-if="loading" class="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" aria-hidden="true" />
       <span v-if="loading" class="sr-only">{{ $t('common.updating') }}</span>
     </h2>
-    <div v-if="loading && items.length === 0" role="status" class="bg-[#111] border border-[#2a2a2a] rounded-xl overflow-hidden" :aria-label="$t('common.loading')">
+    <div v-if="loading && items.length === 0" role="status" class="bg-panel border border-line rounded-xl overflow-hidden" :aria-label="$t('common.loading')">
       <div class="p-3 space-y-2">
         <div v-for="i in 4" :key="i" class="flex items-center gap-3">
           <div class="skeleton h-4 w-16" />
@@ -60,10 +60,10 @@ function percentText(pct: number | null | undefined): string {
         </div>
       </div>
     </div>
-    <div v-else class="bg-[#111] border border-[#2a2a2a] rounded-xl overflow-hidden card-hover">
+    <div v-else class="bg-panel border border-line rounded-xl overflow-hidden card-hover">
       <table class="w-full text-sm" :aria-label="$t('markets.quotesAria', { title: $t(`markets.${title}`) })">
         <thead>
-          <tr class="border-b border-[#2a2a2a] text-[#ccc] text-xs">
+          <tr class="border-b border-line text-soft text-xs">
             <th scope="col" class="text-left px-3 py-2.5 font-sans">{{ $t('table.symbol') }}</th>
             <th scope="col" class="text-left px-3 py-2.5 font-sans hidden sm:table-cell">{{ $t('table.name') }}</th>
             <th scope="col" class="text-right px-3 py-2.5 font-sans">{{ $t('table.price') }}</th>
@@ -75,31 +75,31 @@ function percentText(pct: number | null | undefined): string {
           <tr
             v-for="(item, i) in items"
             :key="item.symbol"
-            class="border-b border-[#1a1a1a] hover:bg-[#1a1a1a] transition-colors duration-150"
+            class="border-b border-line hover:bg-raised transition-colors duration-150"
             :style="{ animationDelay: `${i * 30}ms` }"
           >
             <td class="px-3 py-2.5">
               <NuxtLink
                 :to="`/terminal/stock/${item.symbol}`"
-                class="text-[#00c853] font-mono font-bold hover:underline hover:text-[#00e060] transition-colors"
+                class="text-accent font-mono font-bold hover:underline hover:text-accent transition-colors"
                 :aria-label="`${item.symbol} - ${instrumentName(item.symbol, item.name)}`"
               >
                 {{ item.symbol }}
               </NuxtLink>
             </td>
-            <td class="px-3 py-2.5 text-[#bbb] text-xs hidden sm:table-cell font-sans truncate max-w-[160px]">{{ instrumentName(item.symbol, item.name) }}</td>
+            <td class="px-3 py-2.5 text-soft text-xs hidden sm:table-cell font-sans truncate max-w-[160px]">{{ instrumentName(item.symbol, item.name) }}</td>
             <td class="px-3 py-2.5 text-right font-mono font-medium">
               {{ priceText(item.price, item.currency) }}
             </td>
             <td
               class="px-3 py-2.5 text-right font-mono font-medium"
-              :class="typeof item.change !== 'number' ? 'text-[#888]' : item.change >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
+              :class="typeof item.change !== 'number' ? 'text-mute' : item.change >= 0 ? 'text-up' : 'text-down'"
             >
               <span :class="{ 'animate-count-up': typeof item.change === 'number' }">{{ changeText(item.change, item.currency) }}</span>
             </td>
             <td
               class="px-3 py-2.5 text-right font-mono font-medium hidden sm:table-cell"
-              :class="typeof item.changePercent !== 'number' ? 'text-[#888]' : item.changePercent >= 0 ? 'text-[#00c853]' : 'text-[#ff1744]'"
+              :class="typeof item.changePercent !== 'number' ? 'text-mute' : item.changePercent >= 0 ? 'text-up' : 'text-down'"
             >
               {{ percentText(item.changePercent) }}
             </td>

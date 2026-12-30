@@ -146,53 +146,53 @@ const features = computed(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#0a0a0a] py-16 px-6">
+  <div class="min-h-screen bg-sky py-16 px-6">
     <div class="max-w-4xl mx-auto">
       <div class="text-center mb-12">
-        <p class="text-[#00c853] text-xs font-mono tracking-widest mb-3">{{ $t('nav.pricing') }}</p>
-        <h1 data-testid="pricing-title" class="text-4xl font-bold text-white mb-3">{{ $t('pricing.title') }}</h1>
-        <p class="text-[#aaa] text-sm">{{ $t('pricing.sub') }}</p>
+        <p class="text-accent text-xs font-mono tracking-widest mb-3">{{ $t('nav.pricing') }}</p>
+        <h1 data-testid="pricing-title" class="text-4xl font-bold text-ink mb-3">{{ $t('pricing.title') }}</h1>
+        <p class="text-mute text-sm">{{ $t('pricing.sub') }}</p>
       </div>
 
-      <p v-if="status === 'loading'" role="status" class="text-center text-sm text-[#aaa]" data-testid="pricing-loading">
+      <p v-if="status === 'loading'" role="status" class="text-center text-sm text-mute" data-testid="pricing-loading">
         {{ $t('pricing.loading') }}
       </p>
 
       <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
         <!-- Free -->
         <div
-          class="bg-[#111] border rounded-2xl p-8"
-          :class="status !== 'pro' ? 'border-[#00c853] ring-1 ring-[#00c853]/30' : 'border-[#222]'"
+          class="bg-panel border rounded-2xl p-8"
+          :class="status !== 'pro' ? 'border-accent ring-1 ring-accent/30' : 'border-line'"
           data-testid="plan-free"
           :data-current="status !== 'pro'"
         >
-          <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">{{ $t('pricing.free') }}</p>
-          <p class="text-4xl font-bold text-white mb-1">$0</p>
-          <p class="text-[#aaa] text-sm mb-6">{{ $t('pricing.freeNote') }}</p>
-          <p v-if="status !== 'pro'" class="text-sm font-bold text-[#00c853]">{{ $t('pricing.current') }}</p>
+          <p class="text-mute text-xs font-mono tracking-widest mb-2">{{ $t('pricing.free') }}</p>
+          <p class="text-4xl font-bold text-ink mb-1">$0</p>
+          <p class="text-mute text-sm mb-6">{{ $t('pricing.freeNote') }}</p>
+          <p v-if="status !== 'pro'" class="text-sm font-bold text-accent">{{ $t('pricing.current') }}</p>
         </div>
 
         <!-- Pro -->
         <div
-          class="bg-[#111] border rounded-2xl p-8 relative overflow-hidden"
-          :class="status === 'pro' ? 'border-[#ff69b4] ring-1 ring-[#ff69b4]/30' : 'border-[#222]'"
+          class="bg-panel border rounded-2xl p-8 relative overflow-hidden"
+          :class="status === 'pro' ? 'border-accent ring-1 ring-accent/30' : 'border-line'"
           data-testid="plan-pro"
           :data-current="status === 'pro'"
         >
-          <p class="text-[#aaa] text-xs font-mono tracking-widest mb-2">{{ PRO }}</p>
-          <p class="text-4xl font-bold text-white mb-1">{{ price }}</p>
-          <p class="text-[#aaa] text-sm mb-1">{{ $t('pricing.once') }}</p>
-          <p class="text-[#aaa] text-sm mb-2">{{ $t('pricing.unlock') }}</p>
-          <p v-if="trialDaysLeft" class="text-sm text-[#ffd700] mb-6" data-testid="trial-active">{{ $t('pricing.trialActive', { days: trialDaysLeft }) }}</p>
-          <p v-else-if="status === 'signedOut'" class="text-sm text-[#00c853] mb-6" data-testid="trial-note">{{ $t('pricing.trialNote') }}</p>
+          <p class="text-mute text-xs font-mono tracking-widest mb-2">{{ PRO }}</p>
+          <p class="text-4xl font-bold text-ink mb-1">{{ price }}</p>
+          <p class="text-mute text-sm mb-1">{{ $t('pricing.once') }}</p>
+          <p class="text-mute text-sm mb-2">{{ $t('pricing.unlock') }}</p>
+          <p v-if="trialDaysLeft" class="text-sm text-warn mb-6" data-testid="trial-active">{{ $t('pricing.trialActive', { days: trialDaysLeft }) }}</p>
+          <p v-else-if="status === 'signedOut'" class="text-sm text-accent mb-6" data-testid="trial-note">{{ $t('pricing.trialNote') }}</p>
           <div v-else class="mb-4" />
 
           <!-- Signed out: sign in first, then come back here. -->
           <template v-if="status === 'signedOut'">
-            <p class="text-xs text-[#ccc] mb-3">{{ $t('pricing.signInToUpgrade') }}</p>
+            <p class="text-xs text-soft mb-3">{{ $t('pricing.signInToUpgrade') }}</p>
             <NuxtLink
               :to="{ path: '/login', query: { redirect: PRICING_PATH } }"
-              class="block w-full py-2.5 rounded-lg text-sm font-bold text-center bg-[#ff69b4] text-black hover:bg-[#ff85c8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff69b4]"
+              class="block w-full py-2.5 rounded-lg text-sm font-bold text-center bg-primary text-onprimary hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               data-testid="get-pro-signin"
               @click="trackStep('get_pro_click')"
             >
@@ -203,7 +203,7 @@ const features = computed(() => {
           <!-- Signed in, free: pay with Flow (email required) or PayPal. -->
           <div v-else-if="status === 'free'" class="space-y-4" data-testid="pay-options">
             <form class="space-y-2" novalidate @submit.prevent="payWith('flow')">
-              <label for="flow-email" class="block text-xs text-[#ccc]">{{ $t('pricing.emailLabel') }}</label>
+              <label for="flow-email" class="block text-xs text-soft">{{ $t('pricing.emailLabel') }}</label>
               <input
                 id="flow-email"
                 ref="emailInput"
@@ -215,15 +215,15 @@ const features = computed(() => {
                 :disabled="busy"
                 :aria-invalid="emailError ? 'true' : 'false'"
                 :aria-describedby="emailError ? 'flow-email-error' : undefined"
-                class="w-full rounded-md border border-[#2a2a2a] bg-[#0a0a0a] px-3 py-2 text-sm text-white focus:border-[#00c853] focus:outline-none disabled:opacity-50"
+                class="w-full rounded-md border border-line bg-sky px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none disabled:opacity-50"
                 data-testid="flow-email"
               >
-              <p v-if="emailError" id="flow-email-error" role="alert" class="text-xs text-[#ff5252]">{{ emailError }}</p>
+              <p v-if="emailError" id="flow-email-error" role="alert" class="text-xs text-down">{{ emailError }}</p>
               <button
                 type="submit"
                 :disabled="busy"
                 :aria-busy="pending === 'flow' ? 'true' : 'false'"
-                class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#ff69b4] text-black hover:bg-[#ff85c8] disabled:opacity-50 disabled:cursor-not-allowed"
+                class="w-full py-2.5 rounded-lg text-sm font-bold bg-primary text-onprimary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="pay-flow"
               >
                 {{ pending === 'flow' ? $t('pricing.redirecting') : `${$t('pricing.payFlow')} · ${priceClp}` }}
@@ -233,19 +233,19 @@ const features = computed(() => {
               type="button"
               :disabled="busy"
               :aria-busy="pending === 'paypal' ? 'true' : 'false'"
-              class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#1a1a1a] text-white border border-[#333] hover:border-[#555] disabled:opacity-50 disabled:cursor-not-allowed"
+              class="w-full py-2.5 rounded-lg text-sm font-bold bg-raised text-ink border border-line hover:border-mute disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="pay-paypal"
               @click="payWith('paypal')"
             >
               {{ pending === 'paypal' ? $t('pricing.redirecting') : `${$t('pricing.payPaypal')} · ${priceUsd}` }}
             </button>
-            <p class="text-xs text-[#aaa]">{{ $t('pricing.flowNote') }}</p>
+            <p class="text-xs text-mute">{{ $t('pricing.flowNote') }}</p>
           </div>
 
           <!-- Signed in, Pro -->
           <div v-else>
             <span
-              class="inline-block rounded-full bg-[#ff69b4]/10 px-3 py-1 text-xs font-bold text-[#ff69b4]"
+              class="inline-block rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent"
               data-testid="pro-badge"
             >
               {{ $t('pricing.youArePro') }}
@@ -257,7 +257,7 @@ const features = computed(() => {
       <p
         v-if="failureText"
         role="alert"
-        class="max-w-2xl mx-auto mt-4 text-center text-xs text-[#ff5252]"
+        class="max-w-2xl mx-auto mt-4 text-center text-xs text-down"
         data-testid="billing-error"
       >
         {{ failureText }}
@@ -267,7 +267,7 @@ const features = computed(() => {
       <p
         v-if="cancelDone"
         role="status"
-        class="max-w-2xl mx-auto mt-8 text-xs text-[#00c853]"
+        class="max-w-2xl mx-auto mt-8 text-xs text-accent"
         ref="cancelDoneEl"
         tabindex="-1"
         data-testid="cancel-done"
@@ -278,17 +278,17 @@ const features = computed(() => {
       <!-- Manage (Pro only) -->
       <section
         v-if="status === 'pro'"
-        class="max-w-2xl mx-auto mt-8 bg-[#111] border border-[#222] rounded-2xl p-6"
+        class="max-w-2xl mx-auto mt-8 bg-panel border border-line rounded-2xl p-6"
         data-testid="manage-subscription"
         aria-labelledby="manage-heading"
       >
-        <h2 id="manage-heading" class="text-white font-bold text-sm mb-2">{{ $t('pricing.manage') }}</h2>
-        <p class="text-[#aaa] text-xs mb-4">{{ $t('pricing.manageNote') }}</p>
+        <h2 id="manage-heading" class="text-ink font-bold text-sm mb-2">{{ $t('pricing.manage') }}</h2>
+        <p class="text-mute text-xs mb-4">{{ $t('pricing.manageNote') }}</p>
 
         <div v-if="!cancelOpen">
           <button
             type="button"
-            class="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#ccc] hover:text-white hover:border-[#555] disabled:opacity-50"
+            class="rounded-lg border border-line px-4 py-2 text-sm text-soft hover:text-ink hover:border-mute disabled:opacity-50"
             :disabled="busy"
             ref="cancelOpenBtn"
             data-testid="cancel-open"
@@ -298,13 +298,13 @@ const features = computed(() => {
           </button>
         </div>
 
-        <div v-else class="rounded-lg border border-[#ff1744]/40 p-4" role="group" aria-labelledby="cancel-confirm-title">
-          <p id="cancel-confirm-title" ref="cancelConfirmTitle" tabindex="-1" class="text-sm font-bold text-white mb-1 focus:outline-none">{{ $t('pricing.cancelConfirmTitle') }}</p>
-          <p class="text-xs text-[#aaa] mb-4">{{ $t('pricing.cancelConfirmBody') }}</p>
+        <div v-else class="rounded-lg border border-down/40 p-4" role="group" aria-labelledby="cancel-confirm-title">
+          <p id="cancel-confirm-title" ref="cancelConfirmTitle" tabindex="-1" class="text-sm font-bold text-ink mb-1 focus:outline-none">{{ $t('pricing.cancelConfirmTitle') }}</p>
+          <p class="text-xs text-mute mb-4">{{ $t('pricing.cancelConfirmBody') }}</p>
           <div class="flex flex-wrap gap-2">
             <button
               type="button"
-              class="rounded-lg bg-[#ff1744] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+              class="rounded-lg bg-down px-4 py-2 text-sm font-bold text-onprimary disabled:opacity-50"
               :disabled="busy"
               :aria-busy="busy ? 'true' : 'false'"
               data-testid="cancel-confirm"
@@ -314,7 +314,7 @@ const features = computed(() => {
             </button>
             <button
               type="button"
-              class="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#ccc] hover:text-white disabled:opacity-50"
+              class="rounded-lg border border-line px-4 py-2 text-sm text-soft hover:text-ink disabled:opacity-50"
               :disabled="busy"
               @click="keepCancel"
             >
@@ -324,28 +324,28 @@ const features = computed(() => {
         </div>
       </section>
 
-      <div class="max-w-2xl mx-auto mt-10 bg-[#111] border border-[#222] rounded-2xl p-6">
-        <p class="text-white font-bold text-sm mb-4">{{ $t('pricing.comparison') }}</p>
+      <div class="max-w-2xl mx-auto mt-10 bg-panel border border-line rounded-2xl p-6">
+        <p class="text-ink font-bold text-sm mb-4">{{ $t('pricing.comparison') }}</p>
         <div class="space-y-3">
           <div v-for="f in features" :key="f.label" data-testid="pricing-row" class="flex items-center justify-between gap-3 text-sm">
-            <span class="text-[#ccc]">{{ f.label }}</span>
+            <span class="text-soft">{{ f.label }}</span>
             <div class="flex items-center gap-4 text-xs shrink-0">
-              <template v-for="col in ([['free', 'planFree', 'text-[#00c853]'], ['pro', 'planPro', 'text-[#ff69b4]']] as const)" :key="col[0]">
+              <template v-for="col in ([['free', 'planFree', 'text-accent'], ['pro', 'planPro', 'text-accent']] as const)" :key="col[0]">
                 <span v-if="typeof f[col[0]] === 'string'" :class="col[2]" class="font-mono" :aria-label="`${$t(`pricing.${col[1]}`)}: ${f[col[0]]}`">{{ f[col[0]] }}</span>
-                <span v-else :class="f[col[0]] ? col[2] : 'text-[#444]'" role="img" :aria-label="f[col[0]] ? $t('pricing.includedIn', { plan: $t(`pricing.${col[1]}`) }) : $t('pricing.notIncludedIn', { plan: $t(`pricing.${col[1]}`) })">{{ f[col[0]] ? '✓' : '—' }}</span>
+                <span v-else :class="f[col[0]] ? col[2] : 'text-mute'" role="img" :aria-label="f[col[0]] ? $t('pricing.includedIn', { plan: $t(`pricing.${col[1]}`) }) : $t('pricing.notIncludedIn', { plan: $t(`pricing.${col[1]}`) })">{{ f[col[0]] ? '✓' : '—' }}</span>
               </template>
             </div>
           </div>
         </div>
-        <div class="flex justify-end gap-4 text-[10px] text-[#aaa] mt-3 pt-3 border-t border-[#222]">
+        <div class="flex justify-end gap-4 text-[10px] text-mute mt-3 pt-3 border-t border-line">
           <span>{{ $t('pricing.free') }}</span>
           <span>{{ PRO }}</span>
         </div>
       </div>
 
-      <details class="max-w-2xl mx-auto mt-10 bg-[#111] border border-[#222] rounded-2xl p-6" data-testid="other-ways">
-        <summary class="cursor-pointer text-sm font-bold text-white">{{ $t('pricing.otherWays') }}</summary>
-        <p class="mt-3 mb-4 text-xs text-[#aaa]">{{ $t('pricing.otherNote') }}</p>
+      <details class="max-w-2xl mx-auto mt-10 bg-panel border border-line rounded-2xl p-6" data-testid="other-ways">
+        <summary class="cursor-pointer text-sm font-bold text-ink">{{ $t('pricing.otherWays') }}</summary>
+        <p class="mt-3 mb-4 text-xs text-mute">{{ $t('pricing.otherNote') }}</p>
         <ul class="space-y-4">
           <li v-for="m in otherMethods" :key="m.id" class="flex flex-col gap-1">
             <a
@@ -357,10 +357,10 @@ const features = computed(() => {
             >
               {{ m.name }}: {{ m.actionLabel }}
             </a>
-            <p class="text-xs text-[#aaa]">{{ m.desc }}</p>
+            <p class="text-xs text-mute">{{ m.desc }}</p>
             <template v-if="m.email">
-              <p class="text-xs text-[#aaa]">{{ $t('pricing.manual') }}</p>
-              <p class="font-mono text-xs text-white break-all">{{ m.email }}</p>
+              <p class="text-xs text-mute">{{ $t('pricing.manual') }}</p>
+              <p class="font-mono text-xs text-ink break-all">{{ m.email }}</p>
             </template>
             <img v-if="m.qr" :src="m.qr" :alt="$t('pricing.qrAlt')" class="w-32 h-32 rounded-lg">
           </li>

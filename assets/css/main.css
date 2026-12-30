@@ -2,21 +2,117 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Red Hat Display';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/red-hat-display-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Red Hat Display';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/red-hat-display-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Red Hat Text';
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/red-hat-text-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Red Hat Text';
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/red-hat-text-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Day: pale seismograph paper. RGB triples so Tailwind can apply opacity. */
 :root {
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #111;
-  --bg-tertiary: #1a1a1a;
-  --text-primary: #e0e0e0;
-  --text-secondary: #aaa;
-  --text-muted: #666;
-  --accent-green: #00c853;
-  --accent-red: #ff1744;
-  --accent-blue: #2979ff;
-  --accent-yellow: #ffd600;
-  --border-color: #2a2a2a;
-  --border-subtle: #1a1a1a;
-  --glow-green: 0 0 12px rgba(0, 200, 83, 0.15);
-  --glow-red: 0 0 12px rgba(255, 23, 68, 0.15);
+  color-scheme: light;
+  --c-sky: 252 239 235;
+  --c-panel: 255 250 248;
+  --c-raised: 248 228 221;
+  --c-line: 236 211 203;
+  --c-ink: 18 48 47;
+  --c-soft: 44 72 70;
+  --c-mute: 77 100 98;
+  --c-accent: 148 62 20;
+  --c-primary: 18 48 47;
+  --c-onprimary: 252 239 235;
+  --c-up: 10 103 93;
+  --c-down: 169 42 28;
+  --c-warn: 131 76 0;
+  --c-grid-fine: 248 225 219;
+  --c-grid-bold: 241 207 198;
+  --c-far: 240 196 176;
+  --c-ridge: 201 113 61;
+  --c-s1: 18 48 47;
+  --c-s2: 180 84 31;
+  --c-s3: 10 103 93;
+  --c-s4: 122 62 107;
+  --c-s5: 138 82 0;
+  --c-s6: 47 95 138;
+}
+
+/* Night: petrol sky. Applies when chosen, or when the system asks for dark and nothing was chosen. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='day']) {
+    color-scheme: dark;
+    --c-sky: 12 36 38;
+    --c-panel: 20 51 53;
+    --c-raised: 29 66 67;
+    --c-line: 43 78 77;
+    --c-ink: 242 239 233;
+    --c-soft: 214 222 218;
+    --c-mute: 175 195 191;
+    --c-accent: 255 199 158;
+    --c-primary: 242 239 233;
+    --c-onprimary: 12 36 38;
+    --c-up: 138 219 201;
+    --c-down: 255 177 131;
+    --c-warn: 255 210 122;
+    --c-grid-fine: 17 45 47;
+    --c-grid-bold: 25 57 59;
+    --c-far: 33 73 74;
+    --c-ridge: 255 199 158;
+    --c-s1: 242 239 233;
+    --c-s2: 255 177 131;
+    --c-s3: 138 219 201;
+    --c-s4: 227 179 214;
+    --c-s5: 255 210 122;
+    --c-s6: 163 203 238;
+  }
+}
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --c-sky: 12 36 38;
+  --c-panel: 20 51 53;
+  --c-raised: 29 66 67;
+  --c-line: 43 78 77;
+  --c-ink: 242 239 233;
+  --c-soft: 214 222 218;
+  --c-mute: 175 195 191;
+  --c-accent: 255 199 158;
+  --c-primary: 242 239 233;
+  --c-onprimary: 12 36 38;
+  --c-up: 138 219 201;
+  --c-down: 255 177 131;
+  --c-warn: 255 210 122;
+  --c-grid-fine: 17 45 47;
+  --c-grid-bold: 25 57 59;
+  --c-far: 33 73 74;
+  --c-ridge: 255 199 158;
+  --c-s1: 242 239 233;
+  --c-s2: 255 177 131;
+  --c-s3: 138 219 201;
+  --c-s4: 227 179 214;
+  --c-s5: 255 210 122;
+  --c-s6: 163 203 238;
 }
 
 * {
@@ -24,20 +120,57 @@
 }
 
 html {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Red Hat Text', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
+  background-color: rgb(var(--c-sky));
+  color: rgb(var(--c-ink));
   margin: 0;
   padding: 0;
 }
 
+@layer base {
+  h1, h2, h3 {
+    @apply font-display;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+}
+
+/* Pipeline node families: raw data, processing and output. */
+:root {
+  --node-input: rgb(var(--c-s2));
+  --node-process: rgb(var(--c-s3));
+  --node-output: rgb(var(--c-s4));
+}
+
+/* Seismograph paper behind the hero areas. */
+.paper {
+  background-color: rgb(var(--c-sky));
+  background-image:
+    linear-gradient(rgb(var(--c-grid-bold)) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--c-grid-bold)) 1px, transparent 1px),
+    linear-gradient(rgb(var(--c-grid-fine)) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--c-grid-fine)) 1px, transparent 1px);
+  background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-2xl px-5 text-center text-base font-bold no-underline transition-opacity hover:opacity-90 disabled:opacity-50;
+  }
+  .btn-primary { @apply btn bg-primary text-onprimary; }
+  .btn-line { @apply btn border-2 border-mute text-ink; }
+  .btn-earth { @apply btn bg-cream text-deep; }
+  .btn-earth-line { @apply btn border-2 border-[#C08D70] text-cream; }
+  .card { @apply rounded-2xl border border-line bg-panel; }
+}
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--bg-secondary); }
-::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #444; }
+::-webkit-scrollbar-track { background: rgb(var(--c-panel)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--c-line)); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--c-mute)); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -47,7 +180,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-green);
+  outline: 3px solid rgb(var(--c-ridge));
   outline-offset: 2px;
 }
 
@@ -64,21 +197,20 @@ body {
 @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 @keyframes count-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes slide-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes glow-pulse { 0%, 100% { box-shadow: 0 0 4px rgba(0, 200, 83, 0.1); } 50% { box-shadow: 0 0 16px rgba(0, 200, 83, 0.25); } }
 
 .animate-pulse-slow { animation: pulse 1.5s ease-in-out infinite; }
 .animate-count-up { animation: count-up 0.5s ease-out; }
 .animate-slide-up { animation: slide-up 0.3s ease-out; }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-secondary) 50%, var(--bg-tertiary) 75%);
+  background: linear-gradient(90deg, rgb(var(--c-raised)) 25%, rgb(var(--c-panel)) 50%, rgb(var(--c-raised)) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
   border-radius: 4px;
 }
 
 .skeleton-card {
-  @apply bg-[#1a1a1a] border border-[#2a2a2a] rounded;
+  @apply bg-raised border border-line rounded-xl;
   min-height: 60px;
 }
 
@@ -93,8 +225,7 @@ body {
 }
 
 .card-hover:hover {
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  border-color: rgb(var(--c-mute));
 }
 
 .page-enter-active,

@@ -1,57 +1,57 @@
 <template>
   <div v-if="open" data-testid="ai-panel" class="fixed z-30 pointer-events-none" :style="panelPos"
        role="dialog" aria-modal="false" :aria-label="$t('ai.title')" @keydown.esc.stop="close">
-    <div class="w-[min(24rem,calc(100vw-1rem))] max-h-[calc(100dvh-6rem)] bg-[#111] border border-[#333] rounded-2xl shadow-2xl pointer-events-auto flex flex-col overflow-hidden transition-shadow duration-200 hover:shadow-[0_0_30px_rgba(0,200,83,0.1)]"
+    <div class="w-[min(24rem,calc(100vw-1rem))] max-h-[calc(100dvh-6rem)] bg-panel border border-line rounded-2xl shadow-2xl pointer-events-auto flex flex-col overflow-hidden transition-shadow duration-200 hover:shadow-[0_0_30px_rgba(0,200,83,0.1)]"
          ref="panelRef">
       <div
-        class="flex items-center justify-between px-4 py-2.5 border-b border-[#222] cursor-grab active:cursor-grabbing select-none"
+        class="flex items-center justify-between px-4 py-2.5 border-b border-line cursor-grab active:cursor-grabbing select-none"
         @mousedown="startDrag"
       >
-        <span class="text-xs font-bold text-[#00c853] uppercase tracking-wider">{{ $t('ai.title') }}</span>
-        <button class="text-[#888] hover:text-white text-lg leading-none px-1.5 py-0.5 rounded-lg hover:bg-[#222] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00c853]" @click="close" :title="$t('common.close')" :aria-label="$t('common.close')"><span aria-hidden="true">✕</span></button>
+        <span class="text-xs font-bold text-accent uppercase tracking-wider">{{ $t('ai.title') }}</span>
+        <button class="text-mute hover:text-ink text-lg leading-none px-1.5 py-0.5 rounded-lg hover:bg-raised transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" @click="close" :title="$t('common.close')" :aria-label="$t('common.close')"><span aria-hidden="true">✕</span></button>
       </div>
 
       <div class="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-0" ref="messagesRef">
-        <div v-if="!conversation.length" class="text-[#aaa] text-xs text-center mt-6 leading-relaxed">
+        <div v-if="!conversation.length" class="text-mute text-xs text-center mt-6 leading-relaxed">
           <p>{{ $t('ai.intro') }}</p>
-          <p class="mt-2 text-[#999]">{{ $t('ai.tryOne') }}</p>
+          <p class="mt-2 text-mute">{{ $t('ai.tryOne') }}</p>
           <div class="mt-2 flex flex-wrap justify-center gap-2">
             <button v-for="ex in examples" :key="ex" type="button" data-testid="ai-example"
-                    class="text-left text-[11px] text-[#ccc] bg-[#1a1a1a] border border-[#333] rounded-full px-3 py-1.5 min-h-[32px] hover:border-[#00c853] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00c853]"
+                    class="text-left text-[11px] text-soft bg-raised border border-line rounded-full px-3 py-1.5 min-h-[32px] hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                     :disabled="generating" @click="useExample(ex)">{{ ex }}</button>
           </div>
-          <p class="mt-3 text-[10px] text-[#888]">{{ $t('ai.disclaimer') }}</p>
+          <p class="mt-3 text-[10px] text-mute">{{ $t('ai.disclaimer') }}</p>
         </div>
         <div v-for="(msg, i) in conversation" :key="i" class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
-          <div class="text-xs max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed break-words" :class="msg.role === 'user' ? 'bg-[#00c853]/20 text-white' : 'bg-[#222] text-[#ccc]'">
+          <div class="text-xs max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed break-words" :class="msg.role === 'user' ? 'bg-accent/20 text-ink' : 'bg-raised text-soft'">
             {{ msg.content }}
           </div>
         </div>
         <div v-if="generating" class="flex justify-start">
-          <div class="bg-[#222] rounded-2xl px-3.5 py-2 text-[#aaa] text-xs animate-pulse motion-reduce:animate-none">{{ $t('ai.generating') }}</div>
+          <div class="bg-raised rounded-2xl px-3.5 py-2 text-mute text-xs animate-pulse motion-reduce:animate-none">{{ $t('ai.generating') }}</div>
         </div>
       </div>
 
       <div role="status" aria-live="polite">
-        <div v-if="error" class="px-4 py-1.5 bg-[#ff1744]/10 border-t border-[#ff1744]/20 text-[#ff6b81] text-[11px]">
+        <div v-if="error" class="px-4 py-1.5 bg-down/10 border-t border-down/20 text-down text-[11px]">
           {{ error }}
         </div>
-        <div v-if="quotaReached" data-testid="ai-quota-reached" class="px-4 py-1.5 bg-[#ff69b4]/10 border-t border-[#ff69b4]/20 text-[#ffb3d9] text-[11px] leading-snug">
+        <div v-if="quotaReached" data-testid="ai-quota-reached" class="px-4 py-1.5 bg-accent/10 border-t border-accent/20 text-accent text-[11px] leading-snug">
           <template v-if="isPro">{{ $t('ai.quotaPro') }}</template>
           <template v-else>
             {{ $t('ai.quotaFree', { free: limits.free, pro: limits.pro }) }}
-            <NuxtLink to="/terminal/pricing" data-testid="ai-quota-pricing" class="underline underline-offset-2 font-bold text-white hover:text-[#ff69b4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff69b4]">{{ $t('ai.seePlans') }}</NuxtLink>
+            <NuxtLink to="/terminal/pricing" data-testid="ai-quota-pricing" class="underline underline-offset-2 font-bold text-ink hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">{{ $t('ai.seePlans') }}</NuxtLink>
           </template>
         </div>
-        <div v-if="rateLimitLeft > 0" data-testid="ai-rate-limited" class="px-4 py-1.5 bg-[#ffab00]/10 border-t border-[#ffab00]/20 text-[#ffcc66] text-[11px] leading-snug">
+        <div v-if="rateLimitLeft > 0" data-testid="ai-rate-limited" class="px-4 py-1.5 bg-warn/10 border-t border-warn/20 text-warn text-[11px] leading-snug">
           {{ $t('ai.rateLimitedFallback', { seconds: rateLimitLeft }) }}
         </div>
-        <div v-if="result && !generating" class="px-4 py-1.5 bg-[#00c853]/10 border-t border-[#00c853]/20 text-[#00c853] text-[11px]">
+        <div v-if="result && !generating" class="px-4 py-1.5 bg-accent/10 border-t border-accent/20 text-accent text-[11px]">
           {{ $t('ai.counts', { nodes: result.nodes.length, edges: result.edges.length }) }} · {{ $t('ai.nextStep') }}
         </div>
       </div>
 
-      <div class="p-3 border-t border-[#222]">
+      <div class="p-3 border-t border-line">
         <div class="flex gap-2">
           <label for="ai-query" class="sr-only">{{ $t('ai.inputLabel') }}</label>
           <input
@@ -63,12 +63,12 @@
             data-testid="ai-input"
             type="text"
             :placeholder="$t('ai.placeholder')"
-            class="flex-1 bg-[#222] border border-[#444] rounded-xl px-3 py-2 text-white text-xs font-mono outline-none focus:border-[#00c853] focus-visible:ring-2 focus-visible:ring-[#00c853]/60 transition-colors min-w-0"
+            class="flex-1 bg-raised border border-line rounded-xl px-3 py-2 text-ink text-xs font-mono outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 transition-colors min-w-0"
             @keydown.enter="doGenerate"
             :disabled="generating"
           />
           <button
-            class="bg-[#00c853] hover:bg-[#00e676] text-black font-bold px-3 py-2 rounded-xl transition-colors disabled:opacity-40 flex items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00c853]"
+            class="bg-primary hover:opacity-90 text-onprimary font-bold px-3 py-2 rounded-xl transition-colors disabled:opacity-40 flex items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             :disabled="generating || !query.trim()"
             data-testid="ai-send"
             @click="doGenerate"

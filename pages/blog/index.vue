@@ -1,25 +1,25 @@
 <template>
-  <div class="min-h-screen bg-[#0a0a0a]">
+  <div class="min-h-screen bg-sky">
     <Header />
 
     <main class="max-w-4xl mx-auto px-6 pt-24 pb-24">
-      <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">{{ $t('blog.title') }}</h1>
-      <p class="text-[#888] text-lg mb-12">{{ $t('blog.tagline') }}</p>
+      <h1 class="text-4xl md:text-5xl font-bold text-ink mb-4">{{ $t('blog.title') }}</h1>
+      <p class="text-mute text-lg mb-12">{{ $t('blog.tagline') }}</p>
 
       <div class="space-y-8">
-        <article v-for="post in posts" :key="post.slug" class="bg-[#111] border border-[#222] rounded-2xl p-8 hover:border-[#00c853]/30 transition-all">
-          <div class="flex items-center gap-3 text-xs text-[#888] mb-3">
+        <article v-for="post in posts" :key="post.slug" class="bg-panel border border-line rounded-2xl p-8 hover:border-accent/30 transition-all">
+          <div class="flex items-center gap-3 text-xs text-mute mb-3">
             <span>{{ formatBlogDate(post.date, locale) }}</span>
-            <span class="w-1 h-1 rounded-full bg-[#555]" />
-            <span class="text-[#00c853]">{{ $t(`blog.categories.${post.category}`) }}</span>
+            <span class="w-1 h-1 rounded-full bg-line" />
+            <span class="text-accent">{{ $t(`blog.categories.${post.category}`) }}</span>
           </div>
-          <h2 class="text-2xl font-bold text-white mb-3">
-            <NuxtLink :to="`/blog/${post.slug}`" class="hover:text-[#00c853] transition-colors">
+          <h2 class="text-2xl font-bold text-ink mb-3">
+            <NuxtLink :to="`/blog/${post.slug}`" class="hover:text-accent transition-colors">
               {{ $t(`blog.posts.${post.slug}.title`) }}
             </NuxtLink>
           </h2>
-          <p class="text-[#ccc] leading-relaxed mb-4">{{ $t(`blog.posts.${post.slug}.excerpt`) }}</p>
-          <NuxtLink :to="`/blog/${post.slug}`" class="text-[#00c853] text-sm font-medium hover:underline">
+          <p class="text-soft leading-relaxed mb-4">{{ $t(`blog.posts.${post.slug}.excerpt`) }}</p>
+          <NuxtLink :to="`/blog/${post.slug}`" class="text-accent text-sm font-medium hover:underline">
             {{ $t('blog.readMore') }}
           </NuxtLink>
         </article>

@@ -1,13 +1,13 @@
 <template>
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center gap-1 flex-wrap">
-      <div class="flex items-center gap-0.5 bg-[#161616] rounded-md p-0.5" role="group" :aria-label="$t('chart.range')">
+      <div class="flex items-center gap-0.5 bg-raised rounded-md p-0.5" role="group" :aria-label="$t('chart.range')">
         <button
           v-for="h in HORIZONS"
           :key="h"
           type="button"
           class="nodrag rounded font-medium transition-colors"
-          :class="[btnSize, h === horizon ? 'bg-[#2a2a2a] text-white' : 'text-[#999] hover:text-white']"
+          :class="[btnSize, h === horizon ? 'bg-line text-ink' : 'text-mute hover:text-ink']"
           :aria-pressed="h === horizon"
           @click="setHorizon(h)"
         >{{ h === 'ALL' ? $t('chart.all') : h }}</button>
@@ -16,14 +16,14 @@
       <button
         type="button"
         class="nodrag rounded font-medium transition-colors"
-        :class="[btnSize, logScale ? 'bg-[#2a2a2a] text-white' : 'text-[#999] hover:text-white']"
+        :class="[btnSize, logScale ? 'bg-line text-ink' : 'text-mute hover:text-ink']"
         :title="$t('chart.logTitle')"
         :aria-pressed="logScale"
         @click="logScale = !logScale"
       >{{ $t('chart.log') }}</button>
       <button
         type="button"
-        class="nodrag rounded font-medium text-[#999] hover:text-white"
+        class="nodrag rounded font-medium text-mute hover:text-ink"
         :class="btnSize"
         :title="$t('chart.resetTitle')"
         data-testid="chart-reset"
@@ -35,7 +35,7 @@
     <div class="relative flex-none" :style="{ height }">
       <div
         ref="container"
-        class="nodrag nowheel nopan absolute inset-0 rounded-md overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2979ff]"
+        class="nodrag nowheel nopan absolute inset-0 rounded-md overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         tabindex="0"
         role="group"
         aria-roledescription="chart"
@@ -45,19 +45,19 @@
         @keydown="onKey"
       />
       <div
-        class="pointer-events-none absolute top-1 left-1.5 z-10 flex flex-col gap-0.5 leading-tight max-w-[80%] bg-[#0c0c0c]/75 rounded px-1 py-0.5 font-mono tabular-nums"
+        class="pointer-events-none absolute top-1 left-1.5 z-10 flex flex-col gap-0.5 leading-tight max-w-[80%] bg-panel/75 rounded px-1 py-0.5 font-mono tabular-nums"
         :class="size === 'node' ? 'text-[10px]' : 'text-[11px] sm:text-xs'"
         data-testid="chart-legend"
       >
-        <span v-if="legend.date" class="text-[#aaa]" aria-hidden="true">{{ legend.date }}<span v-if="legend.change" class="ml-1.5" :class="legend.dir > 0 ? 'text-[#00e676]' : legend.dir < 0 ? 'text-[#ff6e6e]' : 'text-[#ccc]'">{{ legend.dir > 0 ? '▲' : legend.dir < 0 ? '▼' : '■' }} {{ legend.change }}</span></span>
-        <span v-if="legend.ohlc" class="text-[#ccc]" aria-hidden="true">{{ legend.ohlc }}</span>
+        <span v-if="legend.date" class="text-mute" aria-hidden="true">{{ legend.date }}<span v-if="legend.change" class="ml-1.5" :class="legend.dir > 0 ? 'text-up' : legend.dir < 0 ? 'text-down' : 'text-soft'">{{ legend.dir > 0 ? '▲' : legend.dir < 0 ? '▼' : '■' }} {{ legend.change }}</span></span>
+        <span v-if="legend.ohlc" class="text-soft" aria-hidden="true">{{ legend.ohlc }}</span>
         <div v-if="legend.rows.length" class="flex flex-col gap-0.5" role="group" :aria-label="$t('chart.seriesLegend')">
           <button
             v-for="row in legend.rows"
             :key="row.key"
             type="button"
             class="nodrag flex items-center gap-1 min-w-0 text-left font-sans"
-            :class="[toggleable ? 'pointer-events-auto cursor-pointer hover:bg-white/5 rounded -mx-0.5 px-0.5' : 'cursor-default', hidden.has(row.key) ? 'opacity-45' : '']"
+            :class="[toggleable ? 'pointer-events-auto cursor-pointer hover:bg-ink/5 rounded -mx-0.5 px-0.5' : 'cursor-default', hidden.has(row.key) ? 'opacity-45' : '']"
             :disabled="!toggleable"
             :aria-pressed="toggleable ? !hidden.has(row.key) : undefined"
             :title="toggleable ? $t('chart.toggle', { label: row.label }) : undefined"
@@ -65,8 +65,8 @@
             @click="toggle(row.key)"
           >
             <span class="w-2.5 flex-shrink-0 rounded-sm" :class="row.dashed ? 'h-0 border-t border-dashed' : 'h-0.5'" :style="row.dashed ? { borderColor: row.color } : { backgroundColor: row.color }" />
-            <span class="text-[#bbb] truncate" :class="hidden.has(row.key) ? 'line-through' : ''">{{ row.label }}</span>
-            <span class="font-mono text-white">{{ row.value }}</span>
+            <span class="text-soft truncate" :class="hidden.has(row.key) ? 'line-through' : ''">{{ row.label }}</span>
+            <span class="font-mono text-ink">{{ row.value }}</span>
           </button>
         </div>
       </div>
@@ -113,6 +113,7 @@ const props = withDefaults(defineProps<{
 }>(), { candles: null, height: '220px', initialHorizon: '1Y', ariaLabel: undefined, currency: null, size: 'node' })
 
 const { t, locale } = useI18n()
+const { theme, color } = useTheme()
 const uid = useId()
 const localeTag = computed(() => intlLocale(locale.value))
 function formatValue(v: any, unit?: string): string {
@@ -217,17 +218,18 @@ function build() {
   chart = createChart(el, {
     autoSize: true,
     layout: {
-      background: { type: ColorType.Solid, color: '#0c0c0c' },
-      textColor: '#9a9a9a',
+      background: { type: ColorType.Solid, color: color('panel') },
+      textColor: color('mute'),
+      fontFamily: "'Red Hat Text', system-ui, sans-serif",
       fontSize: props.size === 'node' ? 10 : 12,
       attributionLogo: false,
-      panes: { separatorColor: '#262626', enableResize: true },
+      panes: { separatorColor: color('line'), enableResize: true },
     },
     localization: { locale: localeTag.value },
-    grid: { vertLines: { color: '#171717' }, horzLines: { color: '#1c1c1c' } },
+    grid: { vertLines: { color: color('grid-fine') }, horzLines: { color: color('grid-bold') } },
     crosshair: { mode: CrosshairMode.Normal },
-    rightPriceScale: { borderColor: '#262626', mode: logScale.value ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal },
-    timeScale: { borderColor: '#262626', rightOffset: 3, fixLeftEdge: true },
+    rightPriceScale: { borderColor: color('line'), mode: logScale.value ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal },
+    timeScale: { borderColor: color('line'), rightOffset: 3, fixLeftEdge: true },
     // In a scrolling page the wheel scrolls the page; nodes and the expanded view zoom with it.
     // Vertical swipes always scroll the page; horizontal drags pan.
     handleScroll: { mouseWheel: !inPage, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
@@ -242,8 +244,8 @@ function build() {
   if (candleData.length) {
     // Hollow up candles and filled down candles: direction reads without color.
     candleSeries = chart.addSeries(CandlestickSeries, {
-      upColor: 'rgba(0,0,0,0)', downColor: '#ff5252', borderUpColor: '#00c853', borderDownColor: '#ff5252',
-      wickUpColor: '#00c853', wickDownColor: '#ff5252', priceFormat: priceFormat('price'),
+      upColor: 'rgba(0,0,0,0)', downColor: color('down'), borderUpColor: color('up'), borderDownColor: color('down'),
+      wickUpColor: color('up'), wickDownColor: color('down'), priceFormat: priceFormat('price'),
       priceLineVisible: true, lastValueVisible: true,
     })
     candleSeries.setData(candleData.map(c => ({ ...c, time: c.time as UTCTimestamp })))
@@ -370,7 +372,7 @@ function destroy() {
 watch(logScale, v => {
   chart?.priceScale('right', 0).applyOptions({ mode: v ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal })
 })
-watch(() => [props.lines, props.candles, props.currency, locale.value], () => nextTick(build), { deep: false })
+watch(() => [props.lines, props.candles, props.currency, locale.value, theme.value], () => nextTick(build), { deep: false })
 
 onMounted(() => nextTick(build))
 onBeforeUnmount(destroy)

@@ -12,11 +12,11 @@ const { toasts, remove } = useToast()
         :key="t.id"
         role="alert"
         aria-live="assertive"
-        class="pointer-events-auto px-4 py-2.5 rounded-lg text-sm font-medium shadow-2xl backdrop-blur-xl border animate-slide-up whitespace-nowrap"
+        class="pointer-events-auto px-4 py-2.5 rounded-2xl text-sm font-bold shadow-2xl border animate-slide-up max-w-[90vw]"
         :class="{
-          'bg-[#00c853]/15 text-[#00c853] border-[#00c853]/30': t.type === 'success',
-          'bg-[#ff1744]/15 text-[#ff1744] border-[#ff1744]/30': t.type === 'error',
-          'bg-[#2979ff]/15 text-[#2979ff] border-[#2979ff]/30': t.type === 'info',
+          'bg-panel text-up border-up/40': t.type === 'success',
+          'bg-panel text-down border-down/40': t.type === 'error',
+          'bg-panel text-ink border-line': t.type === 'info',
         }"
       >
         <div class="flex items-center gap-2">

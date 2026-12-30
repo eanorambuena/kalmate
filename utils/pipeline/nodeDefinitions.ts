@@ -28,9 +28,10 @@ export const currencies = [
   { code: 'SGD', name: 'Singapore Dollar' },
 ]
 
-const INPUT = '#2979ff'
-const PROCESS = '#00c853'
-const OUTPUT = '#ff69b4'
+// CSS variables from assets/css/main.css, so nodes follow the day and night themes.
+const INPUT = 'var(--node-input)'
+const PROCESS = 'var(--node-process)'
+const OUTPUT = 'var(--node-output)'
 
 export const nodeDefinitions: NodeDefinition[] = [
   // ---- Inputs ----

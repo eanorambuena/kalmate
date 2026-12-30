@@ -134,7 +134,7 @@ export function withConnection<E extends GraphEdge>(edges: E[], conn: Connection
       target: c.target,
       sourceHandle: c.sourceHandle,
       targetHandle: c.targetHandle,
-      style: { stroke: '#555', strokeWidth: 2 },
+      style: { stroke: 'rgb(var(--c-mute))', strokeWidth: 2 },
     },
   ]
 }
