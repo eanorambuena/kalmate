@@ -34,6 +34,7 @@ import seo from './en/seo.ts'
 import account from './en/account.ts'
 import billing from './en/billing.ts'
 import help from './en/help.ts'
+import tremor from './en/tremor.ts'
 
 export default {
   common,
@@ -71,4 +72,5 @@ export default {
   account,
   billing,
   help,
+  tremor,
 }

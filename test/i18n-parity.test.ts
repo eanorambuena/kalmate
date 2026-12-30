@@ -26,7 +26,7 @@ const ALLOWED_WORDS = new Set([
   'kalmate', 'kalman', 'pipeline', 'pro', 'fintual', 'buda', 'github', 'groq', 'yahoo', 'finance',
   'sma', 'ema', 'rsi', 'macd', 'z-score', 'p/e', 'p/b', 's&p', '500', 'nasdaq', 'ipsa', 'utm', 'rss', 'api',
   'clp', 'usd', 'uf', 'forex', 'crypto', 'bitcoin', 'ethereum', 'solana', 'dow', 'jones', 'nikkei', '225', 'usdt/usd',
-  'blog', 'terminal', 'tutorial', 'ticker', 'cookies', 'google', 'adsense',
+  'normal', 'blog', 'terminal', 'tutorial', 'ticker', 'cookies', 'google', 'adsense',
 ])
 
 /** Keys where the Spanish word is the normal word too (cognates / loan words). Keep short and justified. */
