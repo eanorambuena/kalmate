@@ -1,6 +1,5 @@
 export default {
   "sharesCount": "{n} acción | {n} acciones",
-  "lastMonths": "Últimos 3 meses",
   "bought": "{shares} a {price}",
   "positions": "Posiciones",
   "historyNote": "Dibujo: lo que habrían valido estas mismas posiciones cada día de los últimos 3 meses.",
@@ -15,9 +14,7 @@ export default {
   "add": "Agregar posición",
   "summary": "Resumen del portafolio",
   "total": "Valor total",
-  "return": "Rentabilidad",
   "shares": "Cantidad",
-  "sharesU": "Cantidad",
   "avgPrice": "Precio promedio",
   "avg": "Compra",
   "pnl": "Ganancia o pérdida",

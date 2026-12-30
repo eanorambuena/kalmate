@@ -1,6 +1,5 @@
 export default {
   "sharesCount": "{n} share | {n} shares",
-  "lastMonths": "Last 3 months",
   "bought": "{shares} at {price}",
   "positions": "Positions",
   "historyNote": "Drawing: what these same positions would have been worth on each of the last 3 months' days.",
@@ -15,9 +14,7 @@ export default {
   "add": "Add position",
   "summary": "Portfolio summary",
   "total": "Total Value",
-  "return": "Return",
   "shares": "Shares",
-  "sharesU": "Shares",
   "avgPrice": "Average price",
   "avg": "Bought at",
   "pnl": "Gain or loss",

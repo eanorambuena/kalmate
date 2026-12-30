@@ -3,8 +3,6 @@ export default {
   "mainNav": "Main navigation",
   "closeMenu": "Close menu",
   "openMenu": "Open menu",
-  "sponsorAria": "Sponsor Kalmate on GitHub",
-  "live": "On",
   "more": "More",
   "mobileNav": "Mobile navigation",
   "openSearch": "Search for an instrument",

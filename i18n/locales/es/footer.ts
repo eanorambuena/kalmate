@@ -16,7 +16,6 @@ export default {
   "license": "Código abierto bajo licencia MIT.",
   "budaLabel": "Dona con Buda (cripto en Chile)",
   "fintualLabel": "Apoya Kalmate con el referido de Fintual",
-  "fintualMark": "F",
   "fintual": {
     "builtBy": "Este sitio fue creado por {name}.",
     "body": "Si quieres apoyarme con este referido, cuando Fintual te pregunte si alguien te lo recomendó, solo di que me conoces. Me ayuda a seguir creando herramientas gratuitas como esta.",

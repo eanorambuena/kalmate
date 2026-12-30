@@ -1,5 +1,4 @@
 export default {
-  "feature": "Pro feature",
   "tagline": "Forecasting, a higher AI quota and unlimited saved pipelines",
   "once": "Per month. Cancel anytime.",
   "activate": "See Pro plans",
@@ -17,6 +16,5 @@ export default {
   "price": "USD 9.99",
   "methods": "Pay with PayPal (monthly, cancel anytime) or Flow in Chile (CLP 9,990 for 30 days, no renewal).",
   "trial": "New accounts get 14 days of Pro free. No card needed.",
-  "later": "Not now",
   "disclaimer": "Analysis tools only. Not investment advice."
 }
