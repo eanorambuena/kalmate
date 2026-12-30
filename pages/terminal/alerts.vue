@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { canonicalUrl } from '../../utils/seo'
+import { SAMPLE } from '../../utils/landingSample'
+import { Bell } from '@lucide/vue'
 
-const canonical = canonicalUrl('/terminal/alerts')
+definePageMeta({ bleed: true })
+usePageSeo('alerts', { canonical: canonicalUrl('/terminal/alerts') })
 
-usePageSeo('alerts', { canonical })
+const { formatPrice } = useCurrency()
+/** The example shown before signing in: Apple about to cross a round number. */
+const LEVEL = 350
+const applePrice = SAMPLE.prices[SAMPLE.prices.length - 1]!
 
 const { user, ready } = useAccount()
 const { startPolling, isPolling, refreshKey } = useAlerts()
@@ -29,28 +35,26 @@ watch(user, (current) => {
 </script>
 
 <template>
-  <div class="text-xs text-soft mb-3 flex items-center gap-2">
-    <h1 class="font-sans font-normal text-xs">{{ $t('nav.alerts') }}</h1>
-    <span class="text-mute text-[10px] flex items-center gap-1" role="status">
-      <span :class="isPolling ? 'text-up' : 'text-mute'" class="text-xs" aria-hidden="true">●</span>
-      {{ isPolling ? $t('alerts.on') : $t('alerts.off') }}
-    </span>
-  </div>
-  <p class="text-xs text-soft mb-2 max-w-3xl" data-testid="alerts-tab-note">{{ $t('alerts.tabNote') }}</p>
-  <div v-if="user" class="mb-3 flex flex-wrap items-center gap-2 text-xs" data-testid="alerts-notifications">
-    <button
-      v-if="permission === 'default'"
-      type="button"
-      class="rounded-md border border-line px-3 py-1.5 text-soft hover:border-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-      data-testid="alerts-enable-notifications"
-      @click="enableNotifications"
-    >
-      🔔 {{ $t('alerts.enableNotifications') }}
-    </button>
-    <span v-else-if="permission === 'granted'" class="text-up" role="status">{{ $t('alerts.notificationsOn') }}</span>
-    <span v-else-if="permission === 'denied'" class="text-soft" role="status">{{ $t('alerts.notificationsBlocked') }}</span>
-  </div>
-  <HelpHint topic="alerts" />
-  <AlertForm v-if="user" :refresh-key="refreshKey" />
-  <SignInPrompt v-else-if="ready" :title="$t('account.promptAlertsTitle')" />
+  <AlertForm v-if="user" :refresh-key="refreshKey">
+    <template #status>
+      <p class="mt-1 max-w-[60ch] text-base leading-relaxed text-soft" data-testid="alerts-tab-note">
+        <span role="status" class="mr-1 inline-flex items-center gap-1.5 font-bold text-ink"><span class="h-2.5 w-2.5 rounded-full" :class="isPolling ? 'bg-up' : 'bg-mute'" aria-hidden="true" />{{ isPolling ? $t('alerts.on') : $t('alerts.off') }}.</span>
+        {{ $t('alerts.tabNote') }}
+      </p>
+      <div class="mt-1 text-base" data-testid="alerts-notifications">
+        <button v-if="permission === 'default'" type="button" class="btn-line mt-2 min-h-[2.75rem]" data-testid="alerts-enable-notifications" @click="enableNotifications">
+          <Bell class="h-5 w-5" aria-hidden="true" />{{ $t('alerts.enableNotifications') }}
+        </button>
+        <span v-else-if="permission === 'granted'" class="font-semibold text-up" role="status">{{ $t('alerts.notificationsOn') }}</span>
+        <span v-else-if="permission === 'denied'" class="text-soft" role="status">{{ $t('alerts.notificationsBlocked') }}</span>
+      </div>
+    </template>
+  </AlertForm>
+  <SignedOutHero v-else-if="ready" :title="$t('alerts.heroTitle')" :intro="$t('alerts.tabNote')" :prompt="$t('account.promptAlertsTitle')" :level="LEVEL">
+    <template #example>
+      <p class="mt-1 text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-ink xl:text-5xl">{{ $t('alerts.exampleAlert', { target: formatPrice(LEVEL, 'USD') }) }}</p>
+      <p class="mt-0.5 text-base text-soft xl:text-lg">{{ $t('alerts.now', { price: formatPrice(applePrice, 'USD'), gap: formatPrice(LEVEL - applePrice, 'USD') }) }}</p>
+    </template>
+    <template #level>{{ $t('alerts.yourLevel', { target: formatPrice(LEVEL, 'USD', 0) }) }}</template>
+  </SignedOutHero>
 </template>

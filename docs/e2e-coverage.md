@@ -109,13 +109,14 @@ English UI text, because the suite runs in English.
 
 | Flow | Owning spec | What the test proves |
 | --- | --- | --- |
-| `portfolio.empty` | `e2e/portfolio.spec.ts` | with no holdings the table invites adding one |
+| `portfolio.empty` | `e2e/portfolio.spec.ts` | with no holdings the page invites adding one |
 | `portfolio.summary` | `e2e/portfolio.spec.ts` | holdings show live price, P&L per row and the portfolio summary |
 | `portfolio.add` | `e2e/portfolio.spec.ts` | filling the form adds a position through the API |
 | `portfolio.validation` | `e2e/portfolio.spec.ts` | submitting an incomplete form shows an error and sends nothing |
 | `portfolio.remove` | `e2e/portfolio.spec.ts` | deleting a position asks to confirm, then removes it |
 | `portfolio.example` | `e2e/portfolio.spec.ts` | the empty state explains an example and can fill it into the form |
 | `portfolio.symbol-suggest` | `e2e/portfolio.spec.ts` | typing a symbol suggests matches that fill the field |
+| `portfolio.signed-out` | `e2e/portfolio.spec.ts` | without an account the page shows an example and links to sign in |
 
 ### Alerts
 
@@ -126,6 +127,8 @@ English UI text, because the suite runs in English.
 | `alerts.notifications` | `e2e/alerts.spec.ts` | the page says alerts run only while the tab is open and offers browser notifications |
 | `alerts.delete` | `e2e/alerts.spec.ts` | deleting an alert asks to confirm, then removes it |
 | `alerts.rearm` | `e2e/alerts.spec.ts` | a triggered alert can be re-armed |
+| `alerts.nearest` | `e2e/alerts.spec.ts` | the alert closest to its level leads the page, with how far the price still is |
+| `alerts.signed-out` | `e2e/alerts.spec.ts` | without an account the page explains alerts with an example and links to sign in |
 
 ### Accounts
 

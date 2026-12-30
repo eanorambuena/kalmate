@@ -4,13 +4,13 @@ const base = { createdAt: '2026-01-01T00:00:00Z', triggered: false }
 
 test('alerts.create: filling the form creates an alert', async ({ page, api }) => {
   await open(page, '/terminal/alerts')
-  await expect(page.getByText('No alerts yet. Create one above to get notified when a price crosses your level.')).toBeVisible()
+  await expect(page.getByText('No alerts yet. Create one to get notified when a price crosses your level.')).toBeVisible()
   await page.locator('#alert-symbol').fill('AAPL')
-  await page.getByRole('form').getByRole('combobox').selectOption('below')
-  await page.getByPlaceholder('Target price').fill('150')
+  await page.locator('#alert-type').selectOption('below')
+  await page.locator('#alert-target').fill('150')
   await page.getByRole('button', { name: 'Create', exact: true }).click()
   await expect(page.getByText('Alert created')).toBeVisible()
-  await expect(page.getByText('< $150.00')).toBeVisible()
+  await expect(page.getByText('below $150.00', { exact: true })).toBeVisible()
   expect(api.alerts).toMatchObject([{ symbol: 'AAPL', type: 'below', targetPrice: 150 }])
 })
 
@@ -24,11 +24,11 @@ test('alerts.validation: an incomplete form shows an error and creates nothing',
 test('alerts.delete: deleting an alert asks to confirm, then removes it', async ({ page, api }) => {
   api.alerts.push({ ...base, id: 'a-seed-1', symbol: 'AAPL', type: 'above', targetPrice: 200 })
   await open(page, '/terminal/alerts')
-  await expect(page.getByText('> $200.00')).toBeVisible()
+  await expect(page.getByTestId('alert-row')).toBeVisible()
   await page.getByTitle('Delete').click()
-  await page.getByRole('button', { name: 'DEL' }).click()
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
   await expect(page.getByText('Alert deleted')).toBeVisible()
-  await expect(page.getByText('> $200.00')).toHaveCount(0)
+  await expect(page.getByTestId('alert-row')).toHaveCount(0)
   expect(api.alerts).toEqual([])
 })
 
@@ -54,4 +54,22 @@ test('alerts.notifications: the page says alerts run only while the tab is open 
   await expect(page.getByTestId('alerts-tab-note')).toContainText('only while this tab is open')
   await page.getByTestId('alerts-enable-notifications').click()
   await expect(page.getByText('Browser notifications are on.')).toBeVisible()
+})
+
+test('alerts.nearest: the alert closest to its level leads the page, with how far the price still is', async ({ page, api }) => {
+  api.alerts.push(
+    { ...base, id: 'a-1', symbol: 'MSFT', type: 'above', targetPrice: 9000 },
+    { ...base, id: 'a-2', symbol: 'AAPL', type: 'above', targetPrice: 300 },
+  )
+  await open(page, '/terminal/alerts')
+  await expect(page.getByTestId('alert-nearest')).toContainText('AAPL above $300.00')
+  await expect(page.getByTestId('alert-nearest')).toContainText('to go')
+  await expect(page.getByRole('img', { name: /AAPL over the last 3 months and your level of \$300.00/ })).toBeVisible()
+})
+
+test('alerts.signed-out: without an account the page explains alerts with an example and links to sign in', async ({ page, api }) => {
+  api.user = null
+  await open(page, '/terminal/alerts')
+  await expect(page.getByTestId('sign-in-prompt')).toContainText('Apple above $350.00')
+  await expect(page.getByRole('link', { name: 'Sign in or create an account' })).toHaveAttribute('href', '/login?next=/terminal/alerts')
 })

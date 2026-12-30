@@ -1,6 +1,9 @@
 <script setup lang="ts">
 const { t, locale } = useI18n()
 import { fmtPrice } from '~/utils/format'
+import { localTrendFilter } from '~/utils/kalman'
+import { SIZE } from '~/utils/mountain'
+import { X } from '@lucide/vue'
 import { inferCurrency } from '~/utils/yahoo'
 import type { AlertCondition } from '../utils/types'
 import { useToast } from '../composables/useToast'
@@ -17,11 +20,8 @@ const currentPrice = ref<number | null>(null)
 const currentCurrency = ref<string | null>(null)
 const loadingPrice = ref(false)
 const deletingId = ref<string | null>(null)
-const searchResults = ref<any[]>([])
-const searching = ref(false)
-const showSearch = ref(false)
 const loading = ref(true)
-let searchTimer: ReturnType<typeof setTimeout>
+const loadFailed = ref(false)
 
 async function fetchCurrentPrice() {
   if (!symbol.value) {
@@ -48,36 +48,16 @@ async function fetchCurrentPrice() {
 let priceTimer: ReturnType<typeof setTimeout>
 watch(symbol, () => {
   clearTimeout(priceTimer)
-  clearTimeout(searchTimer)
-  if (!symbol.value) { currentPrice.value = null; searchResults.value = []; showSearch.value = false; return }
+  if (!symbol.value) { currentPrice.value = null; return }
   priceTimer = setTimeout(fetchCurrentPrice, 500)
-  searching.value = true
-  searchTimer = setTimeout(async () => {
-    try {
-      const data = await $fetch(`/api/search?q=${encodeURIComponent(symbol.value)}`)
-      searchResults.value = (data as any[]).slice(0, 8)
-      showSearch.value = true
-    } catch (e) {
-      console.error(e)
-      searchResults.value = []
-      showSearch.value = true
-    } finally {
-      searching.value = false
-    }
-  }, 300)
 })
-
-function selectSearchResult(sym: string) {
-  symbol.value = sym
-  searchResults.value = []
-  showSearch.value = false
-}
 
 async function fetchAlerts() {
   try {
     const data = await $fetch('/api/alerts')
     alerts.value = data as AlertCondition[]
-  } catch { /* ignore */ }
+    loadFailed.value = false
+  } catch { loadFailed.value = true }
   finally { loading.value = false }
 }
 
@@ -152,132 +132,121 @@ watch(() => props.refreshKey, () => {
   if (loading.value) return
   fetchAlerts()
 })
+
+// ---- How far each alert is from its level ----
+
+const symbols = computed(() => [...new Set(alerts.value.map(a => a.symbol))])
+const closes = useCloses(symbols)
+const prices = ref<Record<string, number>>({})
+
+/** Prices refresh with every check, so the distance shown is as fresh as the check itself. */
+async function fetchPrices() {
+  if (!symbols.value.length) return
+  try {
+    const data = await $fetch('/api/quote', { query: { symbols: symbols.value.join(',') } })
+    prices.value = Object.fromEntries((Array.isArray(data) ? data : [data]).map((q: any) => [q.symbol, q.regularMarketPrice]))
+  } catch { /* the list still shows each level */ }
+}
+watch(alerts, fetchPrices)
+
+const money = (value: number, sym: string) => fmtPrice(value, locale.value, inferCurrency(sym) ?? 'USD')
+
+const rows = computed(() => alerts.value.map((a) => {
+  const price = prices.value[a.symbol]
+  const history = closes.value[a.symbol]
+  const known = typeof price === 'number'
+  return {
+    ...a,
+    rule: t('alerts.rule', { condition: t(`alerts.${a.type}`).toLocaleLowerCase(locale.value), target: money(a.targetPrice, a.symbol) }),
+    price: known ? money(price, a.symbol) : null,
+    crossed: known && (a.type === 'above' ? price >= a.targetPrice : price <= a.targetPrice),
+    gap: known ? money(Math.abs(a.targetPrice - price), a.symbol) : null,
+    /** Distance to the level as a share of the price, to find the nearest. */
+    share: known ? Math.abs(a.targetPrice / price - 1) : Infinity,
+    prices: history,
+    trend: history ? localTrendFilter(history).smoothed : null,
+  }
+}))
+const nearest = computed(() => [...rows.value].filter(r => !r.triggered && r.prices).sort((a, b) => a.share - b.share)[0] ?? null)
 </script>
 
 <template>
-  <div>
-    <div class="bg-panel border border-line rounded-xl p-4 mb-4 card-hover">
-      <h2 class="text-xs text-soft mb-3 tracking-wider font-sans" id="create-alert-label">{{ $t('alerts.create') }}</h2>
-      <div class="flex flex-wrap gap-2 items-center" role="form" aria-labelledby="create-alert-label">
-        <div class="relative">
-          <label for="alert-symbol" class="sr-only">{{ $t('table.symbol') }}</label>
-          <input
-            id="alert-symbol"
-            v-model="symbol"
-            :placeholder="$t('table.symbol')"
-            class="bg-raised border border-line rounded-lg px-3 py-1.5 text-sm w-24 text-ink uppercase placeholder-mute focus:border-accent focus:outline-none transition-colors font-sans"
-          />
-          <div class="mt-1">
-            <div v-if="loadingPrice" class="text-mute text-[10px] animate-pulse">{{ $t('alerts.loadingPrice') }}</div>
-            <div v-else-if="currentPrice" class="text-accent text-[10px] font-mono">{{ fmtPrice(currentPrice, locale, currentCurrency) }}</div>
-          </div>
-          <div
-            v-if="showSearch && symbol.length > 0"
-            class="absolute top-full left-0 mt-8 bg-raised border border-line rounded-lg shadow-xl z-50 min-w-[240px] overflow-hidden"
-          >
-            <div v-if="searching" class="text-center text-soft py-2 text-xs">{{ $t('search.searching') }}</div>
-            <button
-              v-for="r in searchResults"
-              :key="r.symbol"
-              type="button"
-              class="w-full text-left px-3 py-2 hover:bg-line border-b border-line last:border-0 transition-colors"
-              @mousedown="selectSearchResult(r.symbol)"
-            >
-              <span class="text-accent font-mono text-sm">{{ r.symbol }}</span>
-              <span class="text-soft text-xs ml-2 font-sans">{{ r.exchange }}</span>
-              <div v-if="r.shortname || r.longname" class="text-soft text-xs truncate font-sans">{{ r.shortname || r.longname }}</div>
-            </button>
-          </div>
+  <div class="bg-earth">
+    <div class="paper">
+      <section class="mx-auto max-w-[90rem] px-5 pb-4 pt-1 xl:px-12 xl:pt-4">
+        <h1 class="text-2xl font-extrabold tracking-[-0.02em] text-ink xl:text-[1.75rem]">{{ $t('alerts.title') }}</h1>
+        <slot name="status" />
+        <div v-if="nearest" class="mt-4 xl:mt-6" data-testid="alert-nearest">
+          <p class="text-[0.9375rem] text-soft">{{ $t('alerts.nearest') }}</p>
+          <p class="text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-4xl xl:text-5xl">{{ nearest.symbol }} {{ nearest.rule }}</p>
+          <p class="mt-1 text-base text-soft xl:text-lg">{{ nearest.crossed ? $t('alerts.nowCrossed', { price: nearest.price }) : $t('alerts.now', { price: nearest.price, gap: nearest.gap }) }}</p>
         </div>
-        <label for="alert-type" class="sr-only">{{ $t('alerts.condition') }}</label>
-        <select
-          id="alert-type"
-          v-model="type"
-          class="bg-raised border border-line rounded-lg px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none transition-colors font-sans"
-        >
-          <option value="above">{{ $t('alerts.above') }}</option>
-          <option value="below">{{ $t('alerts.below') }}</option>
-        </select>
-        <label for="alert-target" class="sr-only">{{ $t('alerts.target') }}</label>
-        <input
-          id="alert-target"
-          v-model="targetPrice"
-          inputmode="decimal"
-          min="0"
-          :placeholder="$t('alerts.target')"
-          type="number"
-          step="0.01"
-          class="bg-raised border border-line rounded-lg px-3 py-1.5 text-sm w-24 text-ink placeholder-mute focus:border-accent focus:outline-none transition-colors font-sans"
-        />
-        <button
-          class="bg-warn text-onprimary px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-warn hover:shadow-lg hover:shadow-warn/20 active:scale-95 transition-all duration-200 font-sans"
-          @click="addAlert"
-        >
-          {{ $t('alerts.createBtn') }}
-        </button>
-      </div>
+      </section>
+      <MountainChart v-if="nearest" class="h-52 sm:h-64 xl:h-80" :prices="nearest.prices!" :trend="nearest.trend!" :level="nearest.targetPrice" :label="$t('alerts.chartAria', { symbol: nearest.symbol, target: money(nearest.targetPrice, nearest.symbol) })" :ground="0.7" :top="0.14" :base="0.24">
+        <template #default="{ mountain }">
+          <span class="absolute left-5 -translate-y-full rounded-t-lg bg-up px-3 py-1 text-[0.9375rem] font-bold text-sky xl:left-12" :style="{ top: `${(mountain.levelY ?? 0) / SIZE * 100}%` }">{{ $t('alerts.yourLevel', { target: money(nearest.targetPrice, nearest.symbol) }) }}</span>
+        </template>
+      </MountainChart>
     </div>
 
-    <div class="space-y-2">
-      <div v-if="loading" class="space-y-2">
-        <div v-for="i in 3" :key="i" class="bg-panel border border-line rounded-xl p-4">
-          <div class="flex items-center gap-3">
-            <div class="skeleton h-4 w-16" />
-            <div class="skeleton h-4 w-24" />
-            <div class="skeleton h-4 w-16 ml-auto" />
+    <div class="relative rounded-t-[1.75rem] bg-panel px-5 pb-12 pt-6 xl:px-12 xl:pb-16 xl:pt-8" :class="nearest ? '-mt-6' : 'min-h-[60dvh]'">
+      <div class="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 xl:grid-cols-[24rem_1fr]">
+        <section>
+          <h2 id="create-alert-label" class="text-xl font-extrabold text-ink">{{ $t('alerts.create') }}</h2>
+          <form class="mt-3 grid grid-cols-2 gap-3" aria-labelledby="create-alert-label" novalidate @submit.prevent="addAlert">
+            <SymbolField id="alert-symbol" v-model="symbol" class="col-span-2" />
+            <div>
+              <label for="alert-type" class="mb-1 block text-[0.9375rem] text-soft">{{ $t('alerts.condition') }}</label>
+              <select id="alert-type" v-model="type" class="field">
+                <option value="above">{{ $t('alerts.above') }}</option>
+                <option value="below">{{ $t('alerts.below') }}</option>
+              </select>
+            </div>
+            <div>
+              <label for="alert-target" class="mb-1 block text-[0.9375rem] text-soft">{{ $t('alerts.target') }}</label>
+              <input id="alert-target" v-model="targetPrice" type="number" inputmode="decimal" min="0" step="0.01" class="field">
+            </div>
+            <button type="submit" class="btn-primary col-span-2">{{ $t('alerts.createBtn') }}</button>
+          </form>
+          <p class="mt-2 min-h-[1.375rem] text-sm text-mute" role="status">
+            <template v-if="loadingPrice">{{ $t('alerts.loadingPrice') }}</template>
+            <template v-else-if="currentPrice">{{ symbol.toUpperCase() }}: {{ $t('alerts.currentAt', { price: fmtPrice(currentPrice, locale, currentCurrency) }) }}</template>
+          </p>
+          <HelpHint topic="alerts" />
+        </section>
+
+        <section class="min-w-0" aria-labelledby="alerts-label">
+          <h2 id="alerts-label" class="pb-2 text-xl font-extrabold text-ink">{{ $t('alerts.list') }}</h2>
+          <div v-if="loading" role="status" :aria-label="$t('common.loading')">
+            <div v-for="i in 3" :key="i" class="flex h-16 items-center justify-between gap-6 border-t border-line"><div class="skeleton h-5 w-28" /><div class="skeleton h-5 w-24" /></div>
           </div>
-        </div>
-      </div>
-      <div v-else-if="alerts.length === 0" class="text-center text-mute py-12 text-sm bg-panel border border-line rounded-xl">
-        {{ $t('alerts.empty') }}
-      </div>
-      <div
-        v-for="a in alerts"
-        :key="a.id"
-        class="bg-panel border rounded-xl p-4 flex items-center justify-between transition-all duration-200 card-hover"
-        :class="a.triggered ? 'border-warn' : 'border-line'"
-      >
-        <div class="flex items-center gap-3">
-          <span class="text-accent font-mono font-bold">{{ a.symbol }}</span>
-          <span
-            class="text-sm font-mono font-medium"
-            :class="a.type === 'above' ? 'text-up' : 'text-down'"
-          >
-            {{ a.type === 'above' ? '>' : '<' }} {{ fmtPrice(a.targetPrice, locale, inferCurrency(a.symbol) ?? 'USD') }}
-          </span>
-          <span
-            v-if="a.triggered"
-            class="text-warn text-[10px] font-bold animate-pulse px-2 py-0.5 rounded-full bg-warn/10 font-sans"
-          >{{ $t('alerts.triggered') }}</span>
-        </div>
-        <div class="flex gap-1">
-          <div v-if="a.triggered" class="flex gap-1">
-            <button
-              class="text-accent font-bold text-xs px-2 py-1 rounded hover:bg-accent/10 transition-colors font-sans"
-              @click="rearmAlert(a.id)"
-              :title="$t('alerts.rearmTitle')"
-            >{{ $t('alerts.rearm') }}</button>
-            <button
-              class="text-mute hover:text-down text-xs transition-colors px-1"
-              type="button"
-              @click="deleteAlert(a.id)"
-              :title="$t('common.delete')"
-              :aria-label="`${$t('common.delete')} ${a.symbol}`"
-            >✕</button>
-          </div>
-          <template v-else>
-            <button
-              v-if="deletingId !== a.id"
-              class="text-mute hover:text-down text-xs transition-colors px-1"
-              @click="confirmDelete(a.id)"
-              :title="$t('common.delete')"
-            >✕</button>
-            <span v-else class="flex gap-1 text-xs">
-              <button class="text-down font-bold px-1.5 hover:text-down transition-colors font-sans" @click="deleteAlert(a.id)">{{ $t('common.del') }}</button>
-              <button class="text-mute hover:text-soft px-1.5 transition-colors font-sans" :aria-label="$t('common.cancel')" @click="cancelDelete">&times;</button>
-            </span>
-          </template>
-        </div>
+          <p v-else-if="loadFailed" role="alert" class="text-base text-soft">
+            {{ $t('alerts.loadFailed') }}
+            <button type="button" class="min-h-[2.75rem] font-bold text-accent underline underline-offset-4" @click="loading = true; fetchAlerts()">{{ $t('common.retry') }}</button>
+          </p>
+          <p v-else-if="alerts.length === 0" class="max-w-prose text-base leading-relaxed text-soft">{{ $t('alerts.empty') }}</p>
+          <ul v-else>
+            <li v-for="a in rows" :key="a.id" class="flex min-h-[4rem] items-center gap-3 border-t border-line py-1.5" data-testid="alert-row">
+              <div class="min-w-0 flex-1">
+                <p class="flex flex-wrap items-center gap-x-2 text-[1.0625rem] text-ink">
+                  <NuxtLink :to="`/terminal/stock/${a.symbol}`" class="font-bold underline-offset-4 hover:underline">{{ a.symbol }}</NuxtLink>
+                  <span class="tabular-nums">{{ a.rule }}</span>
+                  <span v-if="a.triggered" class="rounded-md bg-down px-2 py-0.5 text-[0.8125rem] font-bold leading-tight text-sky">{{ $t('alerts.triggered') }}</span>
+                </p>
+                <p v-if="a.price" class="text-[0.9375rem] tabular-nums text-mute">{{ $t('alerts.currentAt', { price: a.price }) }}<template v-if="!a.crossed && !a.triggered">, {{ $t('alerts.gapShort', { gap: a.gap }) }}</template></p>
+              </div>
+              <MountainChart v-if="a.prices && !a.triggered" class="hidden h-10 w-32 flex-none overflow-hidden rounded-lg bg-raised sm:block lg:w-48" :prices="a.prices" :trend="a.trend!" :level="a.targetPrice" mini />
+              <template v-if="deletingId === a.id">
+                <button type="button" class="min-h-[2.75rem] px-1 text-[0.9375rem] font-bold text-down" @click="deleteAlert(a.id)">{{ $t('common.del') }}</button>
+                <button type="button" class="min-h-[2.75rem] px-1 text-[0.9375rem] font-semibold text-soft" @click="cancelDelete">{{ $t('common.cancel') }}</button>
+              </template>
+              <template v-else>
+                <button v-if="a.triggered" type="button" class="btn-line min-h-[2.75rem] flex-none px-4" :title="$t('alerts.rearmTitle')" @click="rearmAlert(a.id)">{{ $t('alerts.rearm') }}</button>
+                <button type="button" class="icon-btn text-mute hover:text-down" :title="$t('common.delete')" :aria-label="$t('alerts.deleteOne', { symbol: a.symbol })" @click="a.triggered ? deleteAlert(a.id) : confirmDelete(a.id)"><X class="h-5 w-5" aria-hidden="true" /></button>
+              </template>
+            </li>
+          </ul>
+        </section>
       </div>
     </div>
   </div>

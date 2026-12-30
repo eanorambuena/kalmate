@@ -1,4 +1,18 @@
 export default {
+  "deleteOne": "Delete the alert for {symbol}",
+  "currentAt": "{price} today",
+  "gapShort": "{gap} to go",
+  "loadFailed": "Your alerts could not be loaded.",
+  "chartAria": "{symbol} over the last 3 months and your level of {target}",
+  "list": "Alerts",
+  "nearest": "The one closest to its level",
+  "rule": "{condition} {target}",
+  "yourLevel": "Your level: {target}",
+  "nowCrossed": "Today it is at {price} and has already crossed your level.",
+  "now": "Today it is at {price}. {gap} to go.",
+  "exampleAlert": "Apple above {target}",
+  "heroTitle": "We tell you when it crosses your level",
+  "title": "Your alerts",
   "off": "Off",
   "on": "Checking every 30 s",
   "tabNote": "Alerts are checked only while this tab is open. Close it and nothing is checked until you come back.",
@@ -21,7 +35,7 @@ export default {
   "rearmed": "Alert re-armed",
   "rearmFail": "Couldn't re-arm the alert. Try again.",
   "createBtn": "Create",
-  "empty": "No alerts yet. Create one above to get notified when a price crosses your level.",
+  "empty": "No alerts yet. Create one to get notified when a price crosses your level.",
   "notification": {
     "title": "Alert triggered",
     "body": "{symbol} {op} {target}, now {price}"

@@ -1,4 +1,18 @@
 export default {
+  "deleteOne": "Eliminar alerta de {symbol}",
+  "currentAt": "hoy {price}",
+  "gapShort": "faltan {gap}",
+  "loadFailed": "No se pudieron cargar tus alertas.",
+  "chartAria": "{symbol} en los últimos 3 meses y tu nivel de {target}",
+  "list": "Alertas",
+  "nearest": "La más cercana a su nivel",
+  "rule": "{condition} {target}",
+  "yourLevel": "Tu nivel: {target}",
+  "nowCrossed": "Hoy está en {price} y ya cruzó tu nivel.",
+  "now": "Hoy está en {price}. Le faltan {gap}.",
+  "exampleAlert": "Apple sobre {target}",
+  "heroTitle": "Te avisamos cuando cruce tu nivel",
+  "title": "Tus alertas",
   "off": "Apagada",
   "on": "Revisando cada 30 s",
   "tabNote": "Las alertas solo se revisan mientras esta pestaña está abierta. Si la cierras, no se revisa nada hasta que vuelvas.",
@@ -21,7 +35,7 @@ export default {
   "rearmed": "Alerta reactivada",
   "rearmFail": "No se pudo reactivar la alerta. Inténtalo de nuevo.",
   "createBtn": "Crear",
-  "empty": "Aún no tienes alertas. Crea una arriba y te avisaremos cuando el precio cruce tu nivel.",
+  "empty": "Aún no tienes alertas. Crea una y te avisaremos cuando el precio cruce tu nivel.",
   "notification": {
     "title": "Alerta activada",
     "body": "{symbol} {op} {target}, ahora {price}"
