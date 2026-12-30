@@ -139,6 +139,8 @@ export async function getHistory(
     const open = quote.open?.[i], high = quote.high?.[i], low = quote.low?.[i], close = quote.close?.[i]
     // A bar with any missing OHLC value would draw a wick to 0, so it is dropped.
     if (!ok(open) || !ok(high) || !ok(low) || !ok(close) || close <= 0) return
+    // Yahoo sends some currency days whose close sits outside that day's own range (CLP, 2-3% off): a bad tick.
+    if (symbol.endsWith('=X') && (close < low * 0.9999 || close > high * 1.0001)) return
     const volume = quote.volume?.[i]
     bars.push({ timestamp: t, open, high, low, close, volume: ok(volume) ? volume : 0 })
   })

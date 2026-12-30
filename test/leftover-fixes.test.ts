@@ -138,3 +138,17 @@ describe('pipelineQueryFromRaw', () => {
     assert.equal(pipelineQueryFromRaw(new TextEncoder().encode('{"query":"kalman on AAPL"}')), 'kalman on AAPL')
   })
 })
+
+describe('getHistory on currency pairs', () => {
+  it('skips a day whose close falls outside its own range', async () => {
+    const original = globalThis.fetch
+    const quote = { open: [995, 989], high: [995, 990], low: [988, 983], close: [959, 989], volume: [0, 0] }
+    globalThis.fetch = (async () => new Response(JSON.stringify({ chart: { result: [{ timestamp: [1, 2], indicators: { quote: [quote] } }] } }))) as typeof fetch
+    try {
+      assert.deepEqual((await getHistory('USDCLP=X')).map(b => b.close), [989])
+      assert.equal((await getHistory('X')).length, 2)
+    } finally {
+      globalThis.fetch = original
+    }
+  })
+})
