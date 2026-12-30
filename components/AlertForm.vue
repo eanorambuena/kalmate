@@ -182,14 +182,14 @@ const nearest = computed(() => [...rows.value].filter(r => !r.triggered && r.pri
           <p class="mt-1 text-base text-soft xl:text-lg">{{ nearest.crossed ? $t('alerts.nowCrossed', { price: nearest.price }) : $t('alerts.now', { price: nearest.price, gap: nearest.gap }) }}</p>
         </div>
       </section>
-      <MountainChart v-if="nearest" class="h-52 sm:h-64 xl:h-80" :prices="nearest.prices!" :trend="nearest.trend!" :level="nearest.targetPrice" :label="$t('alerts.chartAria', { symbol: nearest.symbol, target: money(nearest.targetPrice, nearest.symbol) })" :ground="0.7" :top="0.14" :base="0.24">
+      <MountainChart v-if="nearest" class="h-52 sm:h-64 xl:h-80" :prices="nearest.prices!" :trend="nearest.trend!" :level="nearest.targetPrice" :label="$t('alerts.chartAria', { symbol: nearest.symbol, target: money(nearest.targetPrice, nearest.symbol) })" :ground="0.74" :top="0.14" :base="0.16">
         <template #default="{ mountain }">
           <span class="absolute left-5 -translate-y-full rounded-t-lg bg-up px-3 py-1 text-[0.9375rem] font-bold text-sky xl:left-12" :style="{ top: `${(mountain.levelY ?? 0) / SIZE * 100}%` }">{{ $t('alerts.yourLevel', { target: money(nearest.targetPrice, nearest.symbol) }) }}</span>
         </template>
       </MountainChart>
     </div>
 
-    <div class="relative rounded-t-[1.75rem] bg-panel px-5 pb-12 pt-6 xl:px-12 xl:pb-16 xl:pt-8" :class="nearest ? '-mt-6' : 'min-h-[60dvh]'">
+    <div class="relative rounded-t-[1.75rem] bg-panel px-5 pb-12 pt-6 xl:px-12 xl:pb-16 xl:pt-8" :class="!nearest && 'min-h-[60dvh]'">
       <div class="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 xl:grid-cols-[24rem_1fr]">
         <section>
           <h2 id="create-alert-label" class="text-xl font-extrabold text-ink">{{ $t('alerts.create') }}</h2>
