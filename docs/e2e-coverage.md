@@ -40,6 +40,13 @@ chromium` where they are missing. Traces are off.
 Selectors: billing specs use roles and `data-testid` only, so translations cannot break them. Other specs use the
 English UI text, because the suite runs in English.
 
+### Theme
+
+| Flow | Owning spec | What the test proves |
+| --- | --- | --- |
+| `theme.toggle` | `e2e/theme.spec.ts` | the button switches between night and day and the choice survives a reload |
+| `theme.system` | `e2e/theme.spec.ts` | without a choice the page follows the system setting |
+
 ### Market overview
 
 | Flow | Owning spec | What the test proves |

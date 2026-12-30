@@ -5,12 +5,12 @@ test('nav.desktop: the header links navigate between the terminal sections and m
   await open(page, '/terminal')
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
   const stops: Array<[string, RegExp]> = [
-    ['PORTFOLIO', /\/terminal\/portfolio$/],
-    ['SCREENER', /\/terminal\/screener$/],
-    ['ALERTS', /\/terminal\/alerts$/],
-    ['PIPELINE', /\/terminal\/pipeline$/],
-    ['PRICING', /\/terminal\/pricing$/],
-    ['MARKET', /\/terminal$/],
+    ['Portfolio', /\/terminal\/portfolio$/],
+    ['Screener', /\/terminal\/screener$/],
+    ['Alerts', /\/terminal\/alerts$/],
+    ['Pipeline', /\/terminal\/pipeline$/],
+    ['Pricing', /\/terminal\/pricing$/],
+    ['Market', /\/terminal$/],
   ]
   for (const [name, url] of stops) {
     await nav.getByRole('link', { name: new RegExp(`^${name}`) }).click()
@@ -19,7 +19,7 @@ test('nav.desktop: the header links navigate between the terminal sections and m
   }
 })
 
-test('nav.home-link: the KALMATE logo returns to the landing page', async ({ page }) => {
+test('nav.home-link: the logo returns to the landing page', async ({ page }) => {
   await open(page, '/terminal/screener')
   await page.getByRole('link', { name: 'Kalmate home' }).click()
   await expect(page).toHaveURL(/\/$/)
@@ -56,9 +56,11 @@ test('nav.mobile-tabs: at 390px the bottom tab bar navigates and the desktop nav
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeHidden()
   const tabs = page.getByRole('navigation', { name: 'Mobile navigation' })
   await expect(tabs).toBeVisible()
-  await tabs.getByRole('link', { name: /PORTFOLIO/ }).click()
+  await tabs.getByRole('link', { name: /Portfolio/ }).click()
   await expect(page).toHaveURL(/\/terminal\/portfolio$/)
-  await expect(tabs.getByRole('link', { name: /PORTFOLIO/ })).toHaveAttribute('aria-current', 'page')
+  await expect(tabs.getByRole('link', { name: /Portfolio/ })).toHaveAttribute('aria-current', 'page')
+  // Market is only active on its own page and on stock pages.
+  await expect(tabs.getByRole('link', { name: /Market/ })).not.toHaveAttribute('aria-current', 'page')
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 })
@@ -68,14 +70,14 @@ test('nav.mobile-menu: the hamburger opens a slide-out dialog with every link (c
   await open(page, '/terminal')
   await page.getByTestId('menu-toggle').click()
   const panel = page.getByRole('dialog', { name: 'Mobile navigation' })
-  await expect(panel.getByRole('link')).toHaveCount(9)
-  await expect(panel.getByRole('link', { name: /MARKET/ })).toHaveAttribute('aria-current', 'page')
+  await expect(panel.getByRole('navigation').getByRole('link')).toHaveCount(9)
+  await expect(panel.getByRole('link', { name: /Market/ })).toHaveAttribute('aria-current', 'page')
   await expect(panel.getByRole('button', { name: 'Close menu' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(panel).toHaveCount(0)
   await page.getByTestId('menu-toggle').click()
   await expect(panel.locator('select')).toBeVisible()
-  await panel.getByRole('link', { name: /ABOUT/ }).click()
+  await panel.getByRole('link', { name: /About/ }).click()
   await expect(page).toHaveURL(/\/about$/)
 })
 

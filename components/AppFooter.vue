@@ -1,78 +1,46 @@
 <template>
-  <footer class="py-16 px-6 border-t border-line bg-sky">
-    <div class="max-w-6xl mx-auto">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 text-center md:text-left">
-        <div>
-          <div class="text-accent font-bold text-lg tracking-wider">{{ brand }}</div>
-          <p class="text-mute text-sm mt-3 leading-relaxed">
-            {{ $t('footer.tagline') }}
-          </p>
-          <p class="text-mute text-xs leading-relaxed mt-3">{{ $t('footer.notAdvice') }}</p>
-          <a :href="`mailto:${email}`" class="inline-block text-mute text-xs mt-3 hover:text-ink transition-colors">
+  <footer class="bg-earth px-5 pb-28 pt-12 text-cream xl:px-12 xl:pb-10">
+    <div class="mx-auto max-w-[84rem]">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div class="col-span-2 md:col-span-1">
+          <div class="font-display text-2xl font-black leading-none tracking-[-0.03em]">{{ brand }}</div>
+          <p class="mt-3 max-w-sm text-base text-dust">{{ $t('footer.tagline') }}</p>
+          <p class="mt-3 max-w-sm text-sm text-dust">{{ $t('footer.notAdvice') }}</p>
+          <a :href="`mailto:${email}`" class="mt-2 inline-flex min-h-[2.75rem] items-center break-all text-sm text-dust underline-offset-4 hover:text-cream hover:underline">
             {{ email }}
           </a>
         </div>
 
-        <div>
-          <h2 class="text-ink text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.links') }}</h2>
-          <ul class="space-y-2.5">
-            <li><NuxtLink to="/terminal" class="text-mute text-sm hover:text-ink transition-colors">{{ $t('footer.terminal') }}</NuxtLink></li>
-            <li><NuxtLink to="/terminal/pipeline" class="text-mute text-sm hover:text-ink transition-colors">{{ $t('footer.pipeline') }}</NuxtLink></li>
-            <li><NuxtLink to="/about" class="text-mute text-sm hover:text-ink transition-colors">{{ $t('footer.about') }}</NuxtLink></li>
-            <li><NuxtLink to="/contact" class="text-mute text-sm hover:text-ink transition-colors">{{ $t('footer.contact') }}</NuxtLink></li>
-            <li><NuxtLink to="/blog" class="text-mute text-sm hover:text-ink transition-colors">{{ $t('footer.blog') }}</NuxtLink></li>
-          </ul>
-        </div>
-
-        <div>
-          <h2 class="text-ink text-xs font-bold tracking-widest uppercase mb-4">{{ $t('footer.legal') }}</h2>
-          <ul class="space-y-2.5">
-            <li><NuxtLink to="/privacy" class="text-mute text-sm hover:text-ink transition-colors">{{ $t('footer.privacy') }}</NuxtLink></li>
-            <li><NuxtLink to="/terms" class="text-mute text-sm hover:text-ink transition-colors">{{ $t('footer.terms') }}</NuxtLink></li>
-            <li><NuxtLink to="/disclaimer" class="text-mute text-sm hover:text-ink transition-colors">{{ $t('footer.disclaimer') }}</NuxtLink></li>
+        <div v-for="group in groups" :key="group.title">
+          <h2 class="text-base font-bold">{{ $t(group.title) }}</h2>
+          <ul class="mt-2">
+            <li v-for="link in group.links" :key="link.to">
+              <NuxtLink :to="link.to" class="inline-flex min-h-[2.5rem] items-center text-[0.9375rem] text-dust underline-offset-4 hover:text-cream hover:underline">{{ $t(link.label) }}</NuxtLink>
+            </li>
           </ul>
         </div>
       </div>
 
       <AdBanner />
 
-      <div class="mt-10 pt-8 border-t border-line">
-        <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-mute">
-          <span>{{ $t('footer.data') }}</span>
-          <span>{{ $t('footer.deploy') }}</span>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
-          <a
-            v-if="m.githubSponsors.enabled"
-            :href="m.githubSponsors.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 text-accent border border-accent/20 rounded-lg text-xs font-medium hover:bg-accent/20 transition-all"
-          >
-            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="m8 14.25-.345.666a.75.75 0 0 0 .69 0l-.345-.666Zm0 0 .345.666a.75.75 0 0 1-.69 0L8 14.25ZM4.268 2.47a3.72 3.72 0 0 0-3.31 1.34c-1.27 1.7-1 4.04.64 5.78l.02.02.02.02L8 14.25l6.37-4.62.02-.02.02-.02c1.64-1.74 1.91-4.08.64-5.78a3.72 3.72 0 0 0-3.31-1.34 4.9 4.9 0 0 0-3.3 1.73L8 4.69l-.44-.49a4.9 4.9 0 0 0-3.3-1.73h.02Z"/></svg>
+      <div class="mt-10 border-t border-earth-seam pt-6">
+        <div class="flex flex-wrap gap-2.5">
+          <a v-if="m.githubSponsors.enabled" :href="m.githubSponsors.url" target="_blank" rel="noopener noreferrer" :class="supportClass">
+            <Heart class="h-4 w-4 flex-none" aria-hidden="true" />
             {{ $t('common.sponsor') }}
           </a>
-          <a
-            v-if="m.buda.enabled"
-            :href="m.buda.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 text-accent border border-accent/20 rounded-lg text-xs font-medium hover:bg-accent/20 transition-all"
-          >
+          <a v-if="m.buda.enabled" :href="m.buda.url" target="_blank" rel="noopener noreferrer" :class="supportClass">
             {{ $t('footer.budaLabel') }}
           </a>
-          <button
-            v-if="m.fintual.enabled"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 text-accent border border-accent/20 rounded-lg text-xs font-medium hover:bg-accent/20 transition-all cursor-pointer"
-            @click="showFintualModal = true"
-          >
+          <button v-if="m.fintual.enabled" type="button" :class="supportClass" @click="showFintualModal = true">
             {{ $t('footer.fintualLabel') }}
           </button>
         </div>
 
-        <div class="mt-8 text-center text-[10px] text-mute">
-          &copy; {{ year }} {{ brandName }}. {{ $t('footer.license') }}
+        <div class="mt-6 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-dust">
+          <span>&copy; {{ year }} {{ brandName }}. {{ $t('footer.license') }}</span>
+          <span>{{ $t('footer.data') }}</span>
+          <span>{{ $t('footer.deploy') }}</span>
         </div>
       </div>
     </div>
@@ -80,7 +48,7 @@
 
   <Modal v-model="showFintualModal">
     <div class="bg-panel border border-line rounded-2xl p-8 max-w-md w-full shadow-2xl">
-      <button class="absolute top-4 right-4 text-soft hover:text-ink text-lg cursor-pointer" @click="showFintualModal = false">✕</button>
+      <button type="button" class="absolute right-2 top-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-lg text-ink hover:bg-ink/5" :aria-label="$t('common.close')" @click="showFintualModal = false">✕</button>
       <div class="text-center">
         <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-4 bg-accent/10 text-accent">{{ $t('footer.fintualMark') }}</div>
         <h3 class="text-ink font-bold text-lg mb-3">{{ $t('footer.fintualLabel') }}</h3>
@@ -94,7 +62,7 @@
           :href="m.fintual.url"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-onprimary rounded-xl text-sm font-bold hover:opacity-90 transition-all no-underline"
+          class="btn-primary"
           @click="showFintualModal = false"
         >
           {{ $t('footer.fintual.go', { name: 'Fintual' }) }}
@@ -106,13 +74,36 @@
 
 <script setup lang="ts">
 import { CONTACT_EMAIL } from '~/utils/constants'
+import { Heart } from '@lucide/vue'
 import Modal from './Modal.vue'
 import { monetization as m } from '../utils/monetization'
 
 const showFintualModal = ref(false)
-const brand = 'KALMATE⌘'
+const brand = 'kalmate'
 const brandName = 'Kalmate'
 const email = CONTACT_EMAIL
 const author = 'Emmanuel Norambuena'
 const year = new Date().getFullYear()
+const supportClass = 'inline-flex min-h-[2.75rem] items-center gap-2 rounded-xl border border-[#A3694A] px-4 text-left text-sm font-semibold text-cream transition-colors hover:bg-cream/10'
+
+const groups = [
+  {
+    title: 'footer.links',
+    links: [
+      { to: '/terminal', label: 'footer.terminal' },
+      { to: '/terminal/pipeline', label: 'footer.pipeline' },
+      { to: '/about', label: 'footer.about' },
+      { to: '/contact', label: 'footer.contact' },
+      { to: '/blog', label: 'footer.blog' },
+    ],
+  },
+  {
+    title: 'footer.legal',
+    links: [
+      { to: '/privacy', label: 'footer.privacy' },
+      { to: '/terms', label: 'footer.terms' },
+      { to: '/disclaimer', label: 'footer.disclaimer' },
+    ],
+  },
+]
 </script>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Search } from '@lucide/vue'
+
 interface SearchResult {
   symbol: string
   shortname?: string
@@ -112,7 +114,8 @@ function selectSymbol(symbol: string) {
 </script>
 
 <template>
-  <div class="relative w-full max-w-md">
+  <div class="relative w-full">
+    <Search class="pointer-events-none absolute left-3.5 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-mute" aria-hidden="true" />
     <input
       v-model="query"
       type="text"
@@ -123,7 +126,7 @@ function selectSymbol(symbol: string) {
       aria-autocomplete="list"
       :aria-controls="listboxId"
       :aria-activedescendant="activeId"
-      class="w-full bg-raised border border-line rounded px-3 py-1.5 text-sm text-ink placeholder-mute focus:outline-none focus:border-accent font-sans"
+      class="h-11 w-full rounded-xl border border-line bg-panel pl-10 pr-3 text-base text-ink placeholder-mute focus:border-accent focus:outline-none xl:text-[0.9375rem]"
       @focus="onFocus"
       @blur="onBlur"
       @keydown="onKeydown"
@@ -133,7 +136,7 @@ function selectSymbol(symbol: string) {
       :id="listboxId"
       role="listbox"
       :aria-label="$t('search.results')"
-      class="absolute top-full left-0 right-0 mt-1 bg-raised border border-line rounded shadow-xl z-50 max-h-80 overflow-y-auto"
+      class="absolute top-full left-0 right-0 mt-1.5 rounded-2xl border border-line bg-panel shadow-xl z-50 max-h-80 xl:left-auto xl:w-80 overflow-y-auto"
     >
       <div v-if="searching" class="text-center text-soft py-3 text-xs" aria-live="polite">
         {{ $t('search.searching') }}
@@ -148,13 +151,13 @@ function selectSymbol(symbol: string) {
         role="option"
         :aria-selected="i === activeIndex"
         :aria-label="$t('search.resultAria', { symbol: r.symbol, name: r.shortname || r.longname || '', exchange: r.exchange || '' })"
-        class="w-full text-left px-3 py-2 cursor-pointer border-b border-line last:border-0"
-        :class="i === activeIndex ? 'bg-line ring-1 ring-inset ring-accent' : 'hover:bg-line'"
+        class="w-full text-left px-4 py-2.5 cursor-pointer border-b border-line last:border-0"
+        :class="i === activeIndex ? 'bg-raised' : 'hover:bg-raised'"
         @mousedown.prevent="selectSymbol(r.symbol)"
         @mousemove="activeIndex = i"
       >
         <div class="flex items-center justify-between">
-          <span class="text-accent font-mono text-sm">{{ r.symbol }}</span>
+          <span class="text-ink font-bold">{{ r.symbol }}</span>
           <span class="text-soft text-xs font-sans">{{ r.exchange }}</span>
         </div>
         <div v-if="r.shortname || r.longname" class="text-soft text-xs truncate font-sans">
