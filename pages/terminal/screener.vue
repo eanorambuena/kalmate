@@ -10,7 +10,6 @@ const route = useRoute()
 const router = useRouter()
 
 const canonical = canonicalUrl('/terminal/screener')
-definePageMeta({ bleed: true })
 usePageSeo('screener', { canonical })
 
 interface QuoteItem {

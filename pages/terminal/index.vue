@@ -5,7 +5,6 @@ import { useQuotePoller } from '~/composables/useQuotePoller'
 
 const canonical = canonicalUrl('/terminal')
 
-definePageMeta({ bleed: true })
 usePageSeo('terminal', { canonical })
 
 const { categories, pending, error, refresh } = useQuotePoller(ALL_MARKETS, 60_000)

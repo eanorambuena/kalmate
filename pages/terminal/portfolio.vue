@@ -3,7 +3,6 @@ import { canonicalUrl } from '../../utils/seo'
 import { SAMPLE } from '../../utils/landingSample'
 import { tremorOf } from '../../utils/tremor'
 
-definePageMeta({ bleed: true })
 usePageSeo('portfolio', { canonical: canonicalUrl('/terminal/portfolio') })
 
 const { user, ready } = useAccount()

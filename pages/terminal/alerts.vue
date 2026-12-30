@@ -3,7 +3,6 @@ import { canonicalUrl } from '../../utils/seo'
 import { SAMPLE } from '../../utils/landingSample'
 import { Bell } from '@lucide/vue'
 
-definePageMeta({ bleed: true })
 usePageSeo('alerts', { canonical: canonicalUrl('/terminal/alerts') })
 
 const { formatPrice } = useCurrency()

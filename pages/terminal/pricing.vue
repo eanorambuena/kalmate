@@ -24,7 +24,6 @@ const price = computed(() => inChile.value ? priceClp.value : priceUsd.value)
 
 const priceFree = computed(() => fmtCurrencyCode(0, locale.value, inChile.value ? 'CLP' : 'USD', 0))
 
-definePageMeta({ bleed: true })
 usePageSeo('pricing', { canonical: canonicalUrl(PRICING_PATH) })
 
 // The plan comes from the server through useAccount. Nothing here reads or writes a local plan.

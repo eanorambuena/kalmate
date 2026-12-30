@@ -3,8 +3,6 @@ import { canonicalUrl } from '../../utils/seo'
 import PipelineEditor from '../../components/pipeline/PipelineEditor.vue'
 import PipelineTutorial from '../../components/pipeline/PipelineTutorial.vue'
 
-definePageMeta({ bleed: true })
-
 const canonical = canonicalUrl('/terminal/pipeline')
 
 const nt = useNodeText()

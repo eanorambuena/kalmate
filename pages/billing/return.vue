@@ -7,7 +7,6 @@ const MAX_MS = 60000
 const { t } = useI18n()
 const account = useAccount()
 
-definePageMeta({ bleed: true })
 useHead({
   title: () => `${t('billing.returnTitle')} | Kalmate`,
   meta: [{ name: 'robots', content: 'noindex' }],

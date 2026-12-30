@@ -2,7 +2,6 @@
 // Where the payment provider sends the buyer when they back out of checkout. Nothing is changed here.
 const { t } = useI18n()
 
-definePageMeta({ bleed: true })
 useHead({
   title: () => `${t('billing.cancelTitle')} | Kalmate`,
   meta: [{ name: 'robots', content: 'noindex' }],

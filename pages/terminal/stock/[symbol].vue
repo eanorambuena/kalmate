@@ -12,7 +12,6 @@ const route = useRoute()
 /** Reactive: navigating from one stock to another (e.g. via search) reuses this page instance. */
 const symbol = computed(() => String(route.params.symbol ?? ''))
 const validSymbol = computed(() => isValidSymbol(symbol.value))
-definePageMeta({ bleed: true })
 usePageSeo('stock', {
   params: { symbol: symbol.value.toUpperCase() },
   breadcrumbs: [{ name: 'seo.breadcrumbs.terminal', path: '/terminal' }, { name: symbol.value.toUpperCase(), path: `/terminal/stock/${encodeURIComponent(symbol.value)}` }],

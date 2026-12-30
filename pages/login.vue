@@ -9,7 +9,6 @@ const route = useRoute()
 const { user, refresh, logout } = useAccount()
 const engineError = useEngineError()
 
-definePageMeta({ bleed: true })
 usePageSeo('login', { noindex: true })
 const view = sampleView('login', 63)
 
