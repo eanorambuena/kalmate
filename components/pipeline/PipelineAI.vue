@@ -1,94 +1,65 @@
 <template>
-  <div v-if="open" data-testid="ai-panel" class="fixed z-30 pointer-events-none" :style="panelPos"
-       role="dialog" aria-modal="false" :aria-label="$t('ai.title')" @keydown.esc.stop="close">
-    <div class="w-[min(24rem,calc(100vw-1rem))] max-h-[calc(100dvh-6rem)] bg-panel border border-line rounded-2xl shadow-2xl pointer-events-auto flex flex-col overflow-hidden transition-shadow duration-200 hover:shadow-[0_0_30px_rgba(0,200,83,0.1)]"
-         ref="panelRef">
-      <div
-        class="flex items-center justify-between px-4 py-2.5 border-b border-line cursor-grab active:cursor-grabbing select-none"
-        @mousedown="startDrag"
-      >
-        <span class="text-xs font-bold text-accent uppercase tracking-wider">{{ $t('ai.title') }}</span>
-        <button class="text-mute hover:text-ink text-lg leading-none px-1.5 py-0.5 rounded-lg hover:bg-raised transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" @click="close" :title="$t('common.close')" :aria-label="$t('common.close')"><span aria-hidden="true">✕</span></button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-0" ref="messagesRef">
-        <div v-if="!conversation.length" class="text-mute text-xs text-center mt-6 leading-relaxed">
-          <p>{{ $t('ai.intro') }}</p>
-          <p class="mt-2 text-mute">{{ $t('ai.tryOne') }}</p>
-          <div class="mt-2 flex flex-wrap justify-center gap-2">
-            <button v-for="ex in examples" :key="ex" type="button" data-testid="ai-example"
-                    class="text-left text-[11px] text-soft bg-raised border border-line rounded-full px-3 py-1.5 min-h-[32px] hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                    :disabled="generating" @click="useExample(ex)">{{ ex }}</button>
-          </div>
-          <p class="mt-3 text-[10px] text-mute">{{ $t('ai.disclaimer') }}</p>
-        </div>
-        <div v-for="(msg, i) in conversation" :key="i" class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
-          <div class="text-xs max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed break-words" :class="msg.role === 'user' ? 'bg-accent/20 text-ink' : 'bg-raised text-soft'">
-            {{ msg.content }}
-          </div>
-        </div>
-        <div v-if="generating" class="flex justify-start">
-          <div class="bg-raised rounded-2xl px-3.5 py-2 text-mute text-xs animate-pulse motion-reduce:animate-none">{{ $t('ai.generating') }}</div>
-        </div>
-      </div>
-
-      <div role="status" aria-live="polite">
-        <div v-if="error" class="px-4 py-1.5 bg-down/10 border-t border-down/20 text-down text-[11px]">
-          {{ error }}
-        </div>
-        <div v-if="quotaReached" data-testid="ai-quota-reached" class="px-4 py-1.5 bg-accent/10 border-t border-accent/20 text-accent text-[11px] leading-snug">
-          <template v-if="isPro">{{ $t('ai.quotaPro') }}</template>
-          <template v-else>
-            {{ $t('ai.quotaFree', { free: limits.free, pro: limits.pro }) }}
-            <NuxtLink to="/terminal/pricing" data-testid="ai-quota-pricing" class="underline underline-offset-2 font-bold text-ink hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">{{ $t('ai.seePlans') }}</NuxtLink>
-          </template>
-        </div>
-        <div v-if="rateLimitLeft > 0" data-testid="ai-rate-limited" class="px-4 py-1.5 bg-warn/10 border-t border-warn/20 text-warn text-[11px] leading-snug">
-          {{ $t('ai.rateLimitedFallback', { seconds: rateLimitLeft }) }}
-        </div>
-        <div v-if="result && !generating" class="px-4 py-1.5 bg-accent/10 border-t border-accent/20 text-accent text-[11px]">
-          {{ $t('ai.counts', { nodes: result.nodes.length, edges: result.edges.length }) }} · {{ $t('ai.nextStep') }}
-        </div>
-      </div>
-
-      <div class="p-3 border-t border-line">
-        <div class="flex gap-2">
-          <label for="ai-query" class="sr-only">{{ $t('ai.inputLabel') }}</label>
-          <input
-            id="ai-query"
-            ref="inputRef"
-            v-model="query"
-            maxlength="2000"
-            autocomplete="off"
-            data-testid="ai-input"
-            type="text"
-            :placeholder="$t('ai.placeholder')"
-            class="flex-1 bg-raised border border-line rounded-xl px-3 py-2 text-ink text-xs font-mono outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 transition-colors min-w-0"
-            @keydown.enter="doGenerate"
-            :disabled="generating"
-          />
-          <button
-            class="bg-primary hover:opacity-90 text-onprimary font-bold px-3 py-2 rounded-xl transition-colors disabled:opacity-40 flex items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            :disabled="generating || !query.trim()"
-            data-testid="ai-send"
-            @click="doGenerate"
-            :title="$t('ai.generate')"
-            :aria-label="$t('ai.generate')"
-            :aria-busy="generating"
-          >
-            <Sparkles class="w-4 h-4" v-if="!generating" aria-hidden="true" />
-            <span v-else class="animate-pulse motion-reduce:animate-none text-[10px]" aria-hidden="true">...</span>
-          </button>
-        </div>
-      </div>
+  <div v-if="open" class="fixed inset-0 z-[55] bg-deep/60 md:hidden" aria-hidden="true" @click="close" />
+  <div
+    v-if="open"
+    data-testid="ai-panel"
+    class="fixed inset-x-0 bottom-0 z-[56] flex max-h-[80dvh] flex-col rounded-t-[1.75rem] bg-panel md:inset-x-auto md:bottom-auto md:right-8 md:top-[9rem] md:max-h-[calc(100dvh-10rem)] md:w-[26rem] md:rounded-[1.5rem] md:border md:border-line md:shadow-xl xl:right-12"
+    role="dialog"
+    aria-modal="false"
+    :aria-label="$t('ai.title')"
+    @keydown.esc.stop="close"
+  >
+    <div class="flex items-center justify-between pl-5 pr-3 pt-3">
+      <h2 class="text-xl font-extrabold text-ink">{{ $t('ai.title') }}</h2>
+      <button type="button" class="icon-btn" :title="$t('common.close')" :aria-label="$t('common.close')" @click="close"><X class="h-5 w-5" aria-hidden="true" /></button>
     </div>
+
+    <div ref="messagesRef" class="min-h-0 flex-1 space-y-2 overflow-y-auto px-5 py-2">
+      <template v-if="!conversation.length">
+        <p class="text-base text-soft">{{ $t('ai.intro') }}</p>
+        <ul class="divide-y divide-line">
+          <li v-for="ex in examples" :key="ex">
+            <button type="button" data-testid="ai-example" class="flex min-h-[3rem] w-full items-center gap-3 text-left text-base font-semibold text-ink hover:text-accent" :disabled="generating" @click="useExample(ex)">
+              <Sparkles class="h-4 w-4 flex-none text-accent" aria-hidden="true" />{{ ex }}
+            </button>
+          </li>
+        </ul>
+      </template>
+      <div v-for="(msg, i) in conversation" :key="i" class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
+        <p class="max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-snug" :class="msg.role === 'user' ? 'bg-primary text-onprimary' : 'bg-raised text-ink'">{{ msg.content }}</p>
+      </div>
+      <p v-if="generating" class="w-max animate-pulse rounded-2xl bg-raised px-4 py-2.5 text-[0.9375rem] text-soft motion-reduce:animate-none">{{ $t('ai.generating') }}</p>
+    </div>
+
+    <div role="status" aria-live="polite" class="space-y-1 px-5 text-sm">
+      <p v-if="error && !conversation.length" class="text-down">{{ error }}</p>
+      <p v-if="quotaReached" data-testid="ai-quota-reached" class="text-soft">
+        <template v-if="isPro">{{ $t('ai.quotaPro') }}</template>
+        <template v-else>
+          {{ $t('ai.quotaFree', { free: limits.free, pro: limits.pro }) }}
+          <NuxtLink to="/terminal/pricing" data-testid="ai-quota-pricing" class="font-bold text-accent underline underline-offset-2">{{ $t('ai.seePlans') }}</NuxtLink>
+        </template>
+      </p>
+      <p v-if="rateLimitLeft > 0" data-testid="ai-rate-limited" class="text-warn">{{ $t('ai.rateLimitedFallback', { seconds: rateLimitLeft }) }}</p>
+    </div>
+
+    <form class="px-5 pb-4 pt-2" @submit.prevent="doGenerate">
+      <div class="flex gap-2">
+        <label for="ai-query" class="sr-only">{{ $t('ai.inputLabel') }}</label>
+        <input id="ai-query" ref="inputRef" v-model="query" maxlength="2000" autocomplete="off" data-testid="ai-input" type="text" :placeholder="$t('ai.placeholder')" class="field h-12 min-w-0 flex-1" :disabled="generating">
+        <button type="submit" class="btn-primary w-12 flex-none px-0" :disabled="generating || !query.trim()" data-testid="ai-send" :title="$t('ai.generate')" :aria-label="$t('ai.generate')" :aria-busy="generating">
+          <ArrowUp class="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+      <p class="mt-2 text-[0.8125rem] text-mute">{{ $t('ai.disclaimer') }}</p>
+    </form>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onUnmounted } from 'vue'
 import { useAIPipeline } from '~/composables/useAIPipeline'
-import { Sparkles } from '@lucide/vue'
+import { ArrowUp, Sparkles, X } from '@lucide/vue'
 import { usePlan } from '~/composables/usePlan'
 import { PLAN_LIMITS } from '~/utils/billing/plans'
 
@@ -111,10 +82,8 @@ const open = ref(props.modelValue)
 const query = ref('')
 const generating = ref(false)
 const error = ref('')
-const result = ref<{ nodes: any[]; edges: any[] } | null>(null)
 const conversation = ref<Array<{ role: string; content: string }>>([])
 const messagesRef = ref<HTMLElement | null>(null)
-const panelRef = ref<HTMLElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
 const examples = computed(() => [t('ai.example1'), t('ai.example2'), t('ai.example3')])
 
@@ -135,52 +104,12 @@ function useExample(ex: string) {
   doGenerate()
 }
 
-/** Sidebar palette width (w-52) plus gutter. On md+ the panel must not cover the palette. */
-const SIDEBAR_CLEARANCE = 216
-const posX = ref(SIDEBAR_CLEARANCE + 16)
-const posY = ref(80)
-const dragging = ref(false)
-const dragOffset = { x: 0, y: 0 }
-
 watch(() => props.modelValue, (v) => { open.value = v })
 // Move focus into the panel when it opens so keyboard users can type right away.
 watch(open, (v) => { if (v) nextTick(() => inputRef.value?.focus()) }, { immediate: true })
 watch(open, (v) => { emit('update:modelValue', v) })
 
-function startDrag(e: MouseEvent) {
-  const panel = panelRef.value
-  if (!panel) return
-  const rect = panel.getBoundingClientRect()
-  dragOffset.x = e.clientX - rect.left
-  dragOffset.y = e.clientY - rect.top
-  dragging.value = true
-  document.addEventListener('mousemove', onDrag)
-  document.addEventListener('mouseup', stopDrag)
-}
-
-function onDrag(e: MouseEvent) {
-  if (!dragging.value) return
-  const onDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches
-  posX.value = Math.max(onDesktop ? SIDEBAR_CLEARANCE : 8, e.clientX - dragOffset.x)
-  posY.value = Math.max(8, e.clientY - dragOffset.y)
-}
-
-function stopDrag() {
-  dragging.value = false
-  document.removeEventListener('mousemove', onDrag)
-  document.removeEventListener('mouseup', stopDrag)
-}
-
-onUnmounted(() => {
-  stopDrag()
-  clearInterval(rateTimer)
-})
-
-const panelPos = computed(() => ({
-  // Phones: pin to the left gutter so the panel never runs off screen.
-  left: (typeof window !== 'undefined' && window.innerWidth < 768 ? 8 : posX.value) + 'px',
-  top: posY.value + 'px',
-}))
+onUnmounted(() => clearInterval(rateTimer))
 
 async function doGenerate() {
   if (!query.value.trim()) return
@@ -189,7 +118,6 @@ async function doGenerate() {
   query.value = ''
   generating.value = true
   error.value = ''
-  result.value = null
   nextTick(() => scrollBottom())
   const plan = await generate(q)
   quotaReached.value = 'quotaReached' in plan
@@ -197,7 +125,6 @@ async function doGenerate() {
     error.value = engineError(plan)
     conversation.value.push({ role: 'assistant', content: error.value })
   } else {
-    result.value = plan
     if (plan.rateLimitedSec) startRateLimit(plan.rateLimitedSec)
     const summary = t('ai.ready', { nodes: plan.nodes.length, edges: plan.edges.length })
     conversation.value.push({ role: 'assistant', content: summary })

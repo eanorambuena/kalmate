@@ -1,206 +1,63 @@
 <template>
-  <div class="h-[calc(100vh-120px)] w-full relative flex">
-    <!-- Sidebar -->
-    <div
-      class="w-52 flex-shrink-0 bg-panel border-r border-line overflow-y-auto z-20 flex-col md:flex md:static absolute inset-y-0 left-0"
-      :class="showNodes ? 'flex' : 'hidden'"
-    >
-      <div class="p-2 space-y-3">
-        <div class="relative">
-          <Search class="w-3 h-3 text-mute absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            v-model="query"
-            data-testid="node-search"
-            type="search"
-            :placeholder="$t('editor.search')"
-            :aria-label="$t('editor.search')"
-            class="w-full bg-raised border border-line rounded pl-6 pr-2 py-1.5 text-[10px] text-ink placeholder:text-mute outline-none focus:border-accent"
-          />
+  <div class="relative flex h-[calc(100dvh-8.25rem-env(safe-area-inset-bottom))] w-full overflow-hidden xl:h-[calc(100dvh-4.5rem)]">
+    <PipelinePicker v-model:open="showNodes" :allowed="nodeAllowed" @add="addNode" @locked="showProModal = true" />
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <div class="relative z-20 flex items-start gap-1 px-5 pb-2 pt-1 md:pb-3 md:pl-8 md:pt-3 xl:pr-12">
+        <div class="mr-auto min-w-0">
+          <h1 class="md:truncate text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-ink md:text-[2.25rem]" data-testid="pipeline-title">{{ nodes.length ? title : $t('editor.emptyTitle') }}</h1>
+          <div v-if="nodes.length" class="flex flex-wrap items-center gap-x-3 text-[0.9375rem] text-soft">
+            <button type="button" role="switch" class="flex min-h-[2rem] items-center gap-2 text-left" :aria-checked="autorun" data-testid="autorun" @click="autorun = !autorun">
+              <span class="flex h-[1.125rem] w-8 flex-none items-center rounded-full p-0.5 transition-colors" :class="autorun ? 'bg-primary' : 'bg-mute'" aria-hidden="true">
+                <span class="h-3.5 w-3.5 rounded-full bg-panel transition-transform" :class="autorun && 'translate-x-3.5'" />
+              </span>
+              {{ $t(autorun ? 'editor.autoOn' : 'editor.autoOff') }}
+            </button>
+            <button v-if="!autorun || autorunStatus === 'paused'" type="button" class="flex min-h-[2rem] items-center gap-1.5 font-bold text-accent disabled:opacity-50" :disabled="running" data-testid="run" @click="runPipeline({ manual: true })">
+              <Play class="h-4 w-4" aria-hidden="true" />{{ $t('editor.run') }}
+            </button>
+            <span v-if="autorunStatus" role="status" data-testid="autorun-status">
+              {{ autorunStatus === 'retrying' ? $t('editor.autorunRetrying', { seconds: autorunSeconds }) : $t('editor.autorunPaused') }}
+            </span>
+            <span class="hidden md:inline" role="status" aria-live="polite">{{ running ? $t('editor.running') : lastRunAt ? $t('editor.updated', { time: lastRunLabel }) : '' }}</span>
+            <span v-if="errorCount > 0" data-testid="error-count" :data-count="errorCount" class="font-semibold text-down">{{ $t('editor.errors', { n: errorCount }, errorCount) }}</span>
+          </div>
         </div>
 
-        <div v-for="g in groups" :key="g.key">
-          <div class="flex items-center gap-1 px-1 mb-1 text-[10px] font-mono uppercase tracking-wider text-mute">
-            <Lock v-if="g.pro && !isProView" class="w-2.5 h-2.5" />
-            <span>{{ g.title }}</span>
-          </div>
-          <div class="space-y-0.5">
-            <button
-              v-for="n in g.items" :key="n.type"
-              :data-testid="`node-${n.type}`"
-              :data-locked="isLocked(n) ? 'true' : undefined"
-              type="button"
-              class="w-full px-2.5 py-1.5 rounded text-[10px] font-bold text-left transition-colors flex items-center gap-2"
-              :style="buttonStyle(n)"
-              :aria-disabled="isLocked(n) ? 'true' : undefined"
-              @click="isLocked(n) ? (showProModal = true) : (addNode(n.type), showNodes = false)"
-              @mouseenter="showTip(n, $event)"
-              @mouseleave="hideTip"
-              @focus="showTip(n, $event)"
-              @blur="hideTip"
-            >
-              <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :style="{ background: isLocked(n) ? 'rgb(var(--c-mute))' : n.color }" />
-              {{ nt.label(n.type) }}
+        <div class="hidden flex-none items-center md:flex">
+          <button v-for="tool in tools" :key="tool.id" type="button" class="icon-btn" :class="tool.active && 'icon-btn-on'" 
+            :title="tool.label" :aria-label="tool.label" :data-testid="tool.id" @click="tool.run">
+            <component :is="tool.icon" class="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
+          </button>
+        </div>
+        <button type="button" class="icon-btn" :class="showSaver && 'icon-btn-on'" :title="$t('editor.saveLoad')" :aria-label="$t('editor.saveLoad')" :aria-pressed="showSaver" data-testid="saver-toggle" @click="showSaver = !showSaver">
+          <Folder class="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
+        </button>
+        <div class="relative md:hidden" @keydown.esc="showMore = false">
+          <button type="button" class="icon-btn" :title="$t('editor.more')" :aria-label="$t('editor.more')" :aria-expanded="showMore" data-testid="more-tools" @click="showMore = !showMore">
+            <Ellipsis class="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
+          </button>
+          <div v-if="showMore" class="absolute right-0 top-full z-30 w-60 overflow-hidden rounded-2xl border border-line bg-panel py-1 shadow-xl">
+            <button v-for="tool in tools" :key="tool.id" type="button" class="flex min-h-[3rem] w-full items-center gap-3 px-4 text-left text-base font-semibold text-ink hover:bg-raised" @click="showMore = false; tool.run()">
+              <component :is="tool.icon" class="h-5 w-5 flex-none" aria-hidden="true" />{{ tool.label }}
             </button>
           </div>
         </div>
-
-        <p v-if="groups.length === 0" class="px-1 text-[10px] text-mute">{{ $t('editor.noMatch', { query }) }}</p>
-      </div>
-    </div>
-
-    <div class="flex-1 relative">
-      <!-- Toolbar -->
-      <div class="absolute top-2 right-2 left-2 md:left-auto z-10 flex flex-wrap justify-end items-center gap-1.5 bg-panel/80 backdrop-blur-sm border border-line rounded-lg px-2 py-1.5">
-        <span
-          v-if="nodes.length > 0"
-          class="px-1.5 text-[10px] font-mono whitespace-nowrap"
-          role="status"
-          aria-live="polite"
-        >
-          <span v-if="running" class="text-accent">{{ $t('editor.running') }}</span>
-          <span v-else-if="lastRunAt" class="text-mute">{{ $t('editor.updated', { time: lastRunLabel }) }}</span>
-          <span v-if="errorCount > 0" data-testid="error-count" :data-count="errorCount" class="ml-1.5 text-down">{{ $t('editor.errors', { n: errorCount }, errorCount) }}</span>
-        </span>
-
-        <div v-if="nodes.length > 0" class="w-px h-4 bg-line mx-0.5" />
-
-        <button
-          type="button"
-          class="md:hidden px-2 py-1 rounded text-[10px] font-bold bg-raised text-soft hover:text-ink"
-          :aria-expanded="showNodes"
-          data-testid="nodes-toggle"
-          @click.stop="showNodes = !showNodes"
-        >
-          {{ $t('editor.nodesBtn') }}
+        <button v-if="wide" type="button" class="btn-primary ml-2 flex-none" data-testid="ai-toggle" :aria-expanded="showAI" @click="showAI = !showAI">
+          <Sparkles class="h-5 w-5" aria-hidden="true" />{{ $t('editor.generate') }}
         </button>
-        <button
-          class="px-2 py-1 rounded text-[10px] font-bold transition-all"
-          :class="eraserMode ? 'bg-down/15 text-down border border-down/40' : 'bg-raised text-soft hover:text-ink border border-transparent'"
-          :aria-pressed="eraserMode"
-          :title="$t('editor.eraser')"
-          :aria-label="$t('editor.eraser')"
-          @click="eraserMode = !eraserMode"
-        >
-          <Trash2 class="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
-        <button
-          v-if="nodes.length > 1"
-          type="button"
-          class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
-          :class="showConnect ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-raised text-soft border border-transparent hover:text-ink'"
-          :aria-expanded="showConnect"
-          aria-controls="keyboard-connect"
-          :title="$t('editor.connectTitle')"
-          data-testid="connect-toggle"
-          @click="toggleConnect"
-        >
-          <Link2 class="w-3 h-3 inline -mt-px" aria-hidden="true" /> {{ $t('editor.connect') }}
-        </button>
-        <button
-          class="px-2 py-1 bg-raised text-soft text-[10px] font-bold rounded hover:text-ink transition-colors border border-transparent"
-          data-testid="clear-all"
-          @click="confirmClear"
-        >
-          {{ $t('editor.clearAll') }}
-        </button>
-        <button
-          type="button"
-          class="px-2 py-1 bg-raised text-soft text-[10px] font-bold rounded hover:text-ink transition-colors border border-transparent"
-          :title="$t('editor.tutorial')"
-          :aria-label="$t('editor.tutorial')"
-          @click="$emit('help')"
-        >
-          <span aria-hidden="true">?</span>
-        </button>
-
-        <div class="w-px h-4 bg-line mx-0.5" />
-
-        <button
-          class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
-          :class="autorun ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-raised text-soft border border-transparent hover:text-ink'"
-          :aria-pressed="autorun"
-          data-testid="autorun"
-          @click="autorun = !autorun"
-        >
-          <component :is="autorun ? Pause : Play" class="w-3 h-3 inline -mt-px" />
-          {{ $t('editor.auto') }}
-        </button>
-        <span v-if="autorunStatus" class="text-[10px] text-soft" role="status" data-testid="autorun-status">
-          {{ autorunStatus === 'retrying' ? $t('editor.autorunRetrying', { seconds: autorunSeconds }) : $t('editor.autorunPaused') }}
-        </span>
-        <button
-          class="px-3 py-1 rounded text-[10px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          :class="autorun ? 'bg-raised text-soft' : 'bg-primary text-onprimary hover:opacity-90'"
-          :disabled="nodes.length === 0 || running || autorun"
-          data-testid="run"
-          @click="runPipeline({ manual: true })"
-        >
-          <Play class="w-3 h-3 inline -mt-px" /> {{ $t('editor.run') }}
-        </button>
-
-        <div class="w-px h-4 bg-line mx-0.5" />
-
-        <button
-          class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
-          :class="showAI ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-raised text-soft border border-transparent hover:text-ink'"
-          :title="$t('editor.generateTitle')"
-          data-testid="ai-toggle"
-          @click="showAI = !showAI"
-        >
-          <Sparkles class="w-3.5 h-3.5 inline -mt-px" />
-          <span class="ml-1">{{ $t('editor.generate') }}</span>
-        </button>
-        <button
-          class="px-2 py-1 rounded text-[10px] font-bold transition-colors"
-          :class="showSaver ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-raised text-soft border border-transparent hover:text-ink'"
-          :title="$t('editor.saveLoad')"
-          :aria-label="$t('editor.saveLoad')"
-          :aria-pressed="showSaver"
-          data-testid="saver-toggle"
-          @click="showSaver = !showSaver"
-        >
-          <Folder class="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
+        <PipelineConnect v-if="showConnect && nodes.length > 1" class="absolute left-5 right-5 top-full z-30 md:left-auto md:right-8 md:w-96" :nodes="nodes" :connect="connect" @close="closeConnect" />
+        <PipelineSaver v-if="showSaver" class="absolute left-5 right-5 top-full z-30 md:left-auto md:right-8 md:w-96" :can-use-node="nodeAllowed" :max-saved="limitsFor(plan).savedPipelines" @load="onPipelineLoad" @locked="showLocked" @close="showSaver = false" />
       </div>
 
-      <form
-        v-if="showConnect && nodes.length > 1"
-        id="keyboard-connect"
-        class="absolute top-14 right-2 left-2 md:left-auto md:w-80 z-20 bg-panel border border-line rounded-lg p-3 space-y-2 shadow-xl"
-        :aria-label="$t('editor.connectTitle')"
-        data-testid="connect-panel"
-        @submit.prevent="connectFromPanel"
-        @keydown.esc="closeConnect"
-      >
-        <label class="block text-[10px] text-soft">
-          {{ $t('editor.connectFrom') }}
-          <select
-            ref="connectFromEl"
-            v-model="connectFrom"
-            data-testid="connect-from"
-            class="mt-1 w-full bg-raised border border-line rounded px-2 py-1.5 text-[11px] text-ink outline-none focus:border-accent"
-          >
-            <option v-for="p in ports.outputs" :key="portKey(p)" :value="portKey(p)">{{ portText(p, 'out') }}</option>
-          </select>
-        </label>
-        <label class="block text-[10px] text-soft">
-          {{ $t('editor.connectTo') }}
-          <select
-            v-model="connectTo"
-            data-testid="connect-to"
-            class="mt-1 w-full bg-raised border border-line rounded px-2 py-1.5 text-[11px] text-ink outline-none focus:border-accent"
-          >
-            <option v-for="p in ports.inputs" :key="portKey(p)" :value="portKey(p)">{{ portText(p, 'in') }}</option>
-          </select>
-        </label>
-        <p v-if="connectMessage" class="text-[10px]" :class="connectOk ? 'text-up' : 'text-down'" role="status" data-testid="connect-message">{{ connectMessage }}</p>
-        <div class="flex justify-end gap-2">
-          <button type="button" class="px-3 py-1.5 text-[11px] text-soft hover:text-ink" @click="closeConnect">{{ $t('common.close') }}</button>
-          <button type="submit" data-testid="connect-submit" class="px-3 py-1.5 text-[11px] font-bold rounded bg-primary text-onprimary">{{ $t('editor.connect') }}</button>
-        </div>
-      </form>
+      <div v-if="nodes.length === 0" class="min-h-0 flex-1 overflow-y-auto px-5 pb-4 md:px-8 md:pt-[4vh]" @click="showSaver = false">
+        <PipelineStart :allowed="templateAllowed" @choose="applyTemplate" />
+      </div>
+      <div v-else-if="!onCanvas" class="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
+        <PipelineSteps :nodes="nodes" :edges="edges" @receive="receive" @remove="removeNode" />
+      </div>
 
-      <div ref="flowContainer" class="w-full h-full" :class="{ 'eraser-active': eraserMode }" @click="onCanvasClick">
+      <div v-if="onCanvas" v-show="nodes.length" class="min-h-0 flex-1" :class="{ 'eraser-active': eraserMode }" @click="onCanvasClick">
         <VueFlow
           v-model:nodes="nodes"
           v-model:edges="edges"
@@ -209,157 +66,72 @@
           :is-valid-connection="isValidConnection"
           fit-view-on-init
           :min-zoom="0.15"
+          :max-zoom="1.5"
           :node-types="nodeTypes"
+          :edge-types="edgeTypes"
           :nodes-draggable="interactive"
           :nodes-connectable="interactive"
           :elements-selectable="interactive"
           @connect="onConnect"
         >
-          <Background :gap="20" pattern-color="rgb(var(--c-line))" />
+          <Background id="fine" variant="lines" :gap="24" :line-width="1" color="rgb(var(--c-grid-fine))" />
+          <Background id="bold" variant="lines" :gap="120" :line-width="1" color="rgb(var(--c-grid-bold))" />
           <Panel position="bottom-right" class="vue-flow__controls" data-testid="canvas-controls">
-            <button type="button" class="vue-flow__controls-button vue-flow__controls-zoomin" :aria-label="$t('editor.zoomIn')" :title="$t('editor.zoomIn')" @click="zoomIn()">
-              <span aria-hidden="true">+</span>
+            <button v-for="c in controls" :key="c.name" type="button" class="vue-flow__controls-button" :class="`vue-flow__controls-${c.name}`" :aria-label="c.label" :title="c.label" :aria-pressed="c.pressed" @click="c.run()">
+              <component :is="c.icon" class="h-5 w-5" aria-hidden="true" />
             </button>
-            <button type="button" class="vue-flow__controls-button vue-flow__controls-zoomout" :aria-label="$t('editor.zoomOut')" :title="$t('editor.zoomOut')" @click="zoomOut()">
-              <span aria-hidden="true">−</span>
-            </button>
-            <button type="button" class="vue-flow__controls-button vue-flow__controls-fitview" :aria-label="$t('editor.fitView')" :title="$t('editor.fitView')" @click="fitView({ padding: 0.15 })">
-              <span aria-hidden="true">⤢</span>
-            </button>
-            <button
-              type="button"
-              class="vue-flow__controls-button vue-flow__controls-interactive"
-              :aria-label="interactive ? $t('editor.lockCanvas') : $t('editor.unlockCanvas')"
-              :aria-pressed="!interactive"
-              :title="interactive ? $t('editor.lockCanvas') : $t('editor.unlockCanvas')"
-              @click="interactive = !interactive"
-            >
-              <span aria-hidden="true">{{ interactive ? '🔓' : '🔒' }}</span>
-            </button>
+          </Panel>
+          <Panel position="bottom-left" class="hidden max-w-[70%] lg:block">
+            <p class="text-sm text-soft">{{ $t('editor.connectHint') }}</p>
           </Panel>
         </VueFlow>
       </div>
 
-      <!-- Empty state: starter templates -->
-      <div
-        v-if="nodes.length === 0"
-        class="absolute inset-0 z-[5] flex items-center justify-center px-4 pb-4 pt-28 md:pt-16 pointer-events-none"
-      >
-        <div class="pointer-events-auto w-full max-w-md max-h-full overflow-y-auto bg-panel border border-line rounded-2xl p-5 shadow-xl" role="region" :aria-label="$t('editor.emptyTitle')" data-testid="empty-state">
-          <h1 class="text-ink text-base font-bold mb-1">{{ $t('editor.emptyTitle') }}</h1>
-          <p class="text-soft text-[11px] mb-4 leading-relaxed">{{ $t('editor.emptyIntro') }}</p>
-          <button
-            type="button"
-            class="w-full mb-4 flex items-center justify-center gap-2 bg-primary hover:opacity-90 text-onprimary text-[11px] font-bold rounded-lg py-2.5 transition-colors"
-            @click.stop="showAI = true"
-          >
-            <Sparkles class="w-3.5 h-3.5" /> {{ $t('editor.describe') }}
-          </button>
-          <h2 class="text-ink text-sm font-bold mb-1">{{ $t('editor.orTemplate') }}</h2>
-          <p class="text-mute text-[10px] mb-4 leading-relaxed">{{ $t('editor.templateHint') }}</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              v-for="tpl in templates"
-              :key="tpl.id"
-              type="button"
-              class="text-left bg-raised hover:bg-raised border border-line hover:border-accent/50 rounded-lg p-3 transition-colors"
-              :data-testid="`template-${tpl.id}`"
-              :data-locked="!templateAllowed(tpl.id) ? 'true' : undefined"
-              @click="applyTemplate(tpl)"
-            >
-              <span class="flex items-center gap-1.5 text-[11px] font-bold text-ink">
-                {{ tplText(tpl, 'name') }}
-                <Lock v-if="!templateAllowed(tpl.id)" class="w-2.5 h-2.5 text-accent" :aria-label="$t('editor.pro')" />
-                <span v-if="tpl.pro" class="ml-auto text-[8px] font-bold text-accent bg-accent/10 px-1 rounded">{{ $t('pro.badge') }}</span>
-              </span>
-              <span class="block text-[10px] text-mute leading-snug mt-1">{{ tplText(tpl, 'description') }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="absolute bottom-3 left-3 z-10 hidden lg:flex items-center gap-2 text-[10px] text-soft font-mono bg-panel/80 border border-line rounded-lg px-3 py-1.5">
-        <MousePointer2 class="w-3 h-3 text-accent flex-shrink-0" aria-hidden="true" />
-        <span>{{ $t('editor.connectHint') }}</span>
+      <div v-if="!wide" class="flex flex-none gap-2.5 px-5 pb-3 pt-2">
+        <button type="button" class="btn-line flex-none" :aria-expanded="showNodes" data-testid="nodes-toggle" @click.stop="showNodes = !showNodes">
+          <Plus class="h-5 w-5" aria-hidden="true" />{{ $t('editor.nodeBtn') }}
+        </button>
+        <button type="button" class="btn-primary flex-1" data-testid="ai-toggle" :aria-expanded="showAI" @click="showAI = !showAI">
+          <Sparkles class="h-5 w-5" aria-hidden="true" />{{ $t('editor.generate') }}
+        </button>
       </div>
     </div>
 
     <ProModal v-model="showProModal" />
+    <PipelineAI v-model="showAI" @apply="requestPlan" />
 
-    <div
-      v-if="lockedNotice.length && showProModal"
-      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] bg-raised border border-accent/40 text-[11px] text-soft rounded-lg px-3 py-2"
-      role="status"
-    >
+    <div v-if="lockedNotice.length && showProModal" class="fixed bottom-4 left-1/2 z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-earth px-4 py-3 text-[0.9375rem] text-cream" role="status">
       {{ $t('editor.proNotice', { nodes: lockedNotice.join(', ') }) }}
     </div>
 
-    <div v-if="pendingPlan" class="fixed inset-0 z-[70] bg-deep/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="plan-mode-title">
-      <div class="w-full max-w-sm bg-panel border border-line rounded-2xl p-5">
-        <h2 id="plan-mode-title" class="text-ink text-sm font-bold mb-1">{{ $t('editor.hasNodes') }}</h2>
-        <p class="text-mute text-[11px] mb-4">{{ $t('editor.replaceHint') }}</p>
-        <div class="flex flex-wrap gap-2 justify-end">
-          <button type="button" data-testid="plan-cancel" class="px-3 py-1.5 text-[11px] text-soft hover:text-ink" @click="pendingPlan = null">{{ $t('common.cancel') }}</button>
-          <button type="button" data-testid="plan-add" class="px-3 py-1.5 text-[11px] font-bold rounded bg-raised text-ink border border-line" @click="choosePlanMode('add')">{{ $t('editor.addNext') }}</button>
-          <button type="button" data-testid="plan-replace" class="px-3 py-1.5 text-[11px] font-bold rounded bg-primary text-onprimary" @click="choosePlanMode('replace')">{{ $t('editor.replace') }}</button>
+    <div v-if="pendingPlan" class="fixed inset-0 z-[70] flex items-end justify-center bg-deep/60 p-4 md:items-center" role="dialog" aria-modal="true" aria-labelledby="plan-mode-title">
+      <div class="w-full max-w-md rounded-[1.5rem] bg-panel p-5 md:p-6">
+        <h2 id="plan-mode-title" class="text-xl font-extrabold text-ink">{{ $t('editor.hasNodes') }}</h2>
+        <p class="mt-1 text-base text-soft">{{ $t('editor.replaceHint') }}</p>
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <button type="button" data-testid="plan-add" class="btn-line" @click="choosePlanMode('add')">{{ $t('editor.addNext') }}</button>
+          <button type="button" data-testid="plan-replace" class="btn-primary" @click="choosePlanMode('replace')">{{ $t('editor.replace') }}</button>
+          <button type="button" data-testid="plan-cancel" class="col-span-2 min-h-[2.75rem] text-base font-semibold text-soft hover:text-ink" @click="pendingPlan = null">{{ $t('common.cancel') }}</button>
         </div>
       </div>
     </div>
 
-    <div v-if="undoGraph" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-raised border border-line rounded-lg px-3 py-2 text-[11px] text-soft" role="status">
+    <div v-if="undoGraph" class="fixed bottom-[9.5rem] left-1/2 z-[54] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-2xl bg-earth py-1 pl-4 pr-1 text-[0.9375rem] text-cream md:bottom-24 xl:bottom-6" role="status">
       {{ $t('editor.replaced') }}
-      <button type="button" data-testid="undo-replace" class="font-bold text-accent hover:underline" @click="undoReplace">{{ $t('editor.undo') }}</button>
-      <button type="button" class="text-mute hover:text-ink" :aria-label="$t('editor.dismiss')" @click="undoGraph = null">×</button>
+      <button type="button" data-testid="undo-replace" class="min-h-[2.75rem] px-3 font-bold text-glow hover:underline" @click="undoReplace">{{ $t('editor.undo') }}</button>
+      <button type="button" class="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-earth-3" :aria-label="$t('editor.dismiss')" @click="undoGraph = null"><X class="h-5 w-5" aria-hidden="true" /></button>
     </div>
-    <PipelineAI v-model="showAI" @apply="requestPlan" />
-    <PipelineSaver v-if="showSaver" :can-use-node="nodeAllowed" :max-saved="limitsFor(plan).savedPipelines" @load="onPipelineLoad" @locked="showLocked" @close="showSaver = false" />
-
-    <Teleport to="body">
-      <div
-        v-if="tip && tip.def"
-        class="fixed z-[100] w-64 pointer-events-none"
-        :style="{ left: tip.x + 'px', top: tip.y + 'px' }"
-        role="tooltip"
-      >
-        <div class="bg-raised border border-line rounded-lg p-3 shadow-xl">
-          <p class="text-ink font-bold text-[11px] mb-1" :style="{ color: tip.def.color }">{{ nt.label(tip.def.type) }}</p>
-          <p class="text-soft text-[10px] leading-relaxed mb-2">{{ nt.description(tip.def.type) }}</p>
-
-          <div v-if="tip.def.inputs.length > 0" class="mb-1.5">
-            <p class="text-[9px] uppercase tracking-wider text-mute mb-1">{{ $t('editor.inputs') }}</p>
-            <div class="space-y-1">
-              <div v-for="inp in tip.def.inputs" :key="inp.id" class="flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
-                <span class="text-[10px] text-soft">{{ nt.input(tip.def.type, inp.id, inp.label) }}</span>
-                <span class="text-[9px] text-mute font-mono ml-auto">{{ portType(inp.type) }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="tip.def.outputs.length > 0">
-            <p class="text-[9px] uppercase tracking-wider text-mute mb-1">{{ $t('editor.outputs') }}</p>
-            <div class="space-y-1">
-              <div v-for="out in tip.def.outputs" :key="out.id" class="flex items-center gap-1.5">
-                <span class="text-[10px] text-soft">{{ nt.output(tip.def.type, out.id, out.label) }}</span>
-                <span class="text-[9px] text-mute font-mono ml-auto">{{ portType(out.type) }}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
 const { t, te, locale } = useI18n()
 const nt = useNodeText()
-import { VueFlow, Panel, useVueFlow, type NodeTypesObject } from '@vue-flow/core'
-import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
+import { VueFlow, Panel, useVueFlow, type EdgeTypesObject, type NodeTypesObject } from '@vue-flow/core'
+import { type Component, computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
+import { Background } from '@vue-flow/background'
 import { layoutPlan, LAYOUT_COLUMN_GAP } from '../../utils/pipeline/layout'
 import { limitsFor, pipelineNodeTypes } from '../../utils/billing/plans'
-import { Background } from '@vue-flow/background'
 import { nodeDefinitions } from '../../utils/pipeline/nodeDefinitions'
 import type { NodeDefinition } from '../../utils/pipeline/types'
 import { loadEntitlements, runOnServer, type RemoteRun } from '../../utils/pipeline/remote'
@@ -368,21 +140,25 @@ import { migratePipeline } from '../../utils/pipeline/migrate'
 import {
   connectionAllowed,
   graphSignature,
+  type Connection,
   stripEdges,
   stripResults,
   withConnection,
 } from '../../utils/pipeline/graph'
-import { templates, type PipelineTemplate } from '../../utils/pipeline/templates'
+import type { PipelineTemplate } from '../../utils/pipeline/templates'
 import CustomNode from './nodes/CustomNode.vue'
 import ChartNode from './nodes/ChartNode.vue'
-import CandleNode from './nodes/CandleNode.vue'
+import SignalEdge from './SignalEdge.vue'
+import PipelinePicker from './PipelinePicker.vue'
+import PipelineConnect from './PipelineConnect.vue'
+import PipelineStart from './PipelineStart.vue'
+import PipelineSteps from './PipelineSteps.vue'
 import ProModal from './ProModal.vue'
 import PipelineAI from './PipelineAI.vue'
 import { snapshotGraph, type GraphSnapshot } from '../../utils/pipeline/snapshot'
 import { intlLocale } from '../../utils/format'
 import PipelineSaver from './PipelineSaver.vue'
-import { Trash2, Play, Pause, MousePointer2, Sparkles, Folder, Lock, Search, Link2 } from '@lucide/vue'
-import { listPorts, portKey, type PortRef } from '../../utils/pipeline/ports'
+import { CircleHelp, Ellipsis, Eraser, Folder, Link2, List, Lock, LockOpen, Maximize, Minus, Play, Plus, Sparkles, Trash2, Workflow, X } from '@lucide/vue'
 
 const STORAGE_KEY = 'kalmate-pipeline'
 const AUTO_RUN_DELAY_MS = 1500
@@ -390,9 +166,9 @@ const AUTO_RETRY_MAX_S = 60
 const SAVE_DELAY_MS = 300
 
 // Vue Flow types node components as NodeProps-typed; these SFCs take the same props at runtime.
-const nodeTypes = markRaw({ custom: CustomNode, chart: ChartNode, candle: CandleNode }) as unknown as NodeTypesObject
-const flowContainer = ref<HTMLElement | null>(null)
-const { screenToFlowCoordinate, zoomIn, zoomOut } = useVueFlow()
+const nodeTypes = markRaw({ custom: CustomNode, chart: ChartNode, candle: ChartNode }) as unknown as NodeTypesObject
+const edgeTypes = markRaw({ default: SignalEdge }) as unknown as EdgeTypesObject
+const { fitView, zoomIn, zoomOut } = useVueFlow()
 const interactive = ref(true)
 
 const emit = defineEmits<{ help: [] }>()
@@ -404,12 +180,11 @@ const autorun = ref(true)
 /** Auto-run's rate-limit state, shown quietly next to the Auto button. '' when there is nothing to say. */
 const autorunStatus = ref<'' | 'retrying' | 'paused'>('')
 const autorunSeconds = ref(0)
-const { plan, isPro, canUseNode, canUseTemplate } = usePlan()
+const { plan, canUseNode, canUseTemplate } = usePlan()
 // What the server allows this session to run. The client plan only stands in until that answers
 // (or if it cannot be reached); the server enforces the same rule on every run either way.
 const serverPlan = ref<string | null>(null)
 const serverAllowed = ref<{ nodes: Set<string>; templates: Set<string> } | null>(null)
-const isProView = computed(() => (serverPlan.value ? serverPlan.value === 'pro' : isPro.value))
 const nodeAllowed = (type: string) => (serverAllowed.value ? serverAllowed.value.nodes.has(type) : canUseNode(type))
 const templateAllowed = (id: string) => (serverAllowed.value ? serverAllowed.value.templates.has(id) : canUseTemplate(id))
 const lockedFor = (types: Iterable<string>) => [...new Set(types)].filter(type => !nodeAllowed(type))
@@ -426,57 +201,86 @@ const showProModal = ref(false)
 const showNodes = ref(false)
 const showAI = ref(false)
 const showSaver = ref(false)
-const query = ref('')
 const lastRunAt = ref<Date | null>(null)
-const tip = ref<{ def: any; x: number; y: number } | null>(null)
 let nodeCounter = 0
 
-// ---- Sidebar ----
+// ---- Layout ----
 
-const matchesQuery = (def: NodeDefinition) => {
-  const q = query.value.trim().toLowerCase()
-  return !q || def.label.toLowerCase().includes(q) || nt.label(def.type).toLowerCase().includes(q)
+const wide = ref(true)
+/** Phones start with the list; the canvas is one tap away for whoever wants to arrange it by hand. */
+const canvasOnPhone = ref(false)
+const onCanvas = computed(() => wide.value || canvasOnPhone.value)
+const showMore = ref(false)
+let wideQuery: MediaQueryList | null = null
+const syncWide = () => { wide.value = wideQuery?.matches ?? true }
+
+onMounted(() => {
+  wideQuery = window.matchMedia('(min-width: 768px)')
+  wideQuery.addEventListener('change', syncWide)
+  syncWide()
+})
+onBeforeUnmount(() => wideQuery?.removeEventListener('change', syncWide))
+
+/** Shows the whole graph. The list needs no framing, so this does nothing there. */
+function frame(duration = 0) {
+  if (onCanvas.value) fitView({ padding: 0.12, maxZoom: 1.1, duration })
 }
 
-const portType = (type: string) => (te(`editor.portTypes.${type}`) ? t(`editor.portTypes.${type}`) : type)
-const tplText = (tpl: PipelineTemplate, field: 'name' | 'description') => {
-  const key = `editor.templates.${tpl.id}.${field}`
-  return te(key) ? t(key) : tpl[field]
-}
-
-const groups = computed(() => {
-  const of = (category: NodeDefinition['category']) =>
-    nodeDefinitions.filter(d => d.category === category && !d.pro && matchesQuery(d))
-  return [
-    { key: 'input', title: t('editor.groups.input'), pro: false, items: of('input') },
-    { key: 'process', title: t('editor.groups.process'), pro: false, items: of('process') },
-    { key: 'output', title: t('editor.groups.output'), pro: false, items: of('output') },
-    { key: 'pro', title: t('editor.groups.pro'), pro: true, items: nodeDefinitions.filter(d => d.pro && matchesQuery(d)) },
-  ].filter(g => g.items.length > 0)
+interface Tool { id: string; label: string; icon: Component; active: boolean; run: () => void }
+/** Less used actions: icons on wide screens, a menu on phones. */
+const tools = computed<Tool[]>(() => {
+  const list: (Tool | false)[] = [
+    nodes.value.length > 1 && { id: 'connect-toggle', label: t('editor.connectTitle'), icon: Link2, active: showConnect.value, run: toggleConnect },
+    onCanvas.value && nodes.value.length > 0 && { id: 'eraser', label: t('editor.eraser'), icon: Eraser, active: eraserMode.value, run: () => { eraserMode.value = !eraserMode.value } },
+    !wide.value && nodes.value.length > 0 && {
+      id: 'view-toggle',
+      label: t(canvasOnPhone.value ? 'editor.asList' : 'editor.asCanvas'),
+      icon: canvasOnPhone.value ? List : Workflow,
+      active: false,
+      run: () => { canvasOnPhone.value = !canvasOnPhone.value },
+    },
+    nodes.value.length > 0 && { id: 'clear-all', label: t('editor.clearAll'), icon: Trash2, active: false, run: confirmClear },
+    { id: 'tutorial-open', label: t('editor.tutorial'), icon: CircleHelp, active: false, run: () => emit('help') },
+  ]
+  return list.filter((tool): tool is Tool => tool !== false)
 })
 
-const isLocked = (def: NodeDefinition) => !nodeAllowed(def.type)
+const controls = computed(() => [
+  { name: 'zoomin', label: t('editor.zoomIn'), icon: Plus, run: () => zoomIn() },
+  { name: 'zoomout', label: t('editor.zoomOut'), icon: Minus, run: () => zoomOut() },
+  { name: 'fitview', label: t('editor.fitView'), icon: Maximize, run: () => frame() },
+  {
+    name: 'interactive',
+    label: t(interactive.value ? 'editor.lockCanvas' : 'editor.unlockCanvas'),
+    icon: interactive.value ? LockOpen : Lock,
+    pressed: !interactive.value,
+    run: () => { interactive.value = !interactive.value },
+  },
+])
 
-function buttonStyle(def: NodeDefinition) {
-  if (isLocked(def)) return { background: 'transparent', color: 'rgb(var(--c-mute))', border: '1px dashed rgb(var(--c-line))' }
-  return { background: `color-mix(in srgb, ${def.color} 9%, transparent)`, color: def.color, border: `1px solid color-mix(in srgb, ${def.color} 25%, transparent)` }
-}
+// ---- Title ----
 
-function showTip(node: any, event: MouseEvent | FocusEvent) {
-  const e = event as MouseEvent
-  const x = Math.min(e.clientX + 12, window.innerWidth - 280)
-  const y = Math.min(e.clientY + 12, window.innerHeight - 200)
-  tip.value = { def: node, x: Math.max(8, x), y: Math.max(8, y) }
-}
-
-function hideTip() {
-  tip.value = null
-}
+/** Name of what is open: a template's id, a saved pipeline's name, or nothing yet. */
+const source = ref<{ template?: string; name?: string }>({})
+const title = computed(() => {
+  const key = `editor.templates.${source.value.template}.name`
+  if (source.value.template && te(key)) return t(key)
+  return source.value.name || t('editor.untitled')
+})
 
 // ---- Nodes and connections ----
 
 function nodeTypeFor(type: string) {
   return type === 'chartOutput' ? 'chart' : type === 'candleChart' ? 'candle' : 'custom'
+}
+
+/** "Price Feed", then "Price Feed 2" and so on: a number only when the canvas already has one of its kind. */
+function defaultLabel(def: NodeDefinition, others: any[]): string {
+  const used = new Set(others.map(n => n.data?.label))
+  if (!used.has(def.label)) return def.label
+  let n = 2
+  while (used.has(`${def.label} ${n}`)) n++
+  return `${def.label} ${n}`
 }
 
 function makeNode(def: NodeDefinition, id: string, position: { x: number; y: number }, data: Record<string, any>) {
@@ -486,8 +290,8 @@ function makeNode(def: NodeDefinition, id: string, position: { x: number; y: num
     position,
     zIndex: 10,
     // Screen readers announce this when Tab reaches the node; arrow keys then move it (Vue Flow keyboard a11y).
-    ariaLabel: t('editor.nodeAria', { name: nt.displayLabel(data.label ?? `${def.label} ${nodeCounter}`) }),
-    data: { ...data, type: def.type, pro: def.pro, label: data.label ?? `${def.label} ${nodeCounter}` },
+    ariaLabel: t('editor.nodeAria', { name: nt.displayLabel(data.label) }),
+    data: { ...data, type: def.type, pro: def.pro, label: data.label },
   }
 }
 
@@ -496,39 +300,37 @@ function addNode(type: string) {
   const def = nodeDefinitions.find(n => n.type === type)
   if (!def) return
   nodeCounter++
-  let x = 250
-  let y = 200
-  if (flowContainer.value) {
-    const rect = flowContainer.value.getBoundingClientRect()
-    const center = screenToFlowCoordinate({ x: rect.width / 2, y: rect.height / 2 })
-    x = center.x - 100
-    y = center.y - 100
-  }
-  // Move down past any node already occupying this spot so handles stay reachable
-  const h = (t: string) => NODE_HEIGHT[nodeTypeFor(t)] ?? 200
-  let moved = true
-  while (moved) {
-    moved = false
-    for (const n of nodes.value) {
-      const nh = h(n.data?.type ?? n.type ?? '')
-      if (Math.abs(n.position.x - x) < 240 && y < n.position.y + nh + 20 && n.position.y < y + h(type) + 20) {
-        y = n.position.y + nh + 30
-        moved = true
-      }
-    }
-  }
-  nodes.value = [...nodes.value, makeNode(def, `${type}-${nodeCounter}`, { x, y }, structuredClone(def.defaultData))]
+  // Data flows to the right, so a new node goes one column after the last one.
+  const last = nodes.value.reduce<any>((far, n) => (!far || n.position.x > far.position.x ? n : far), null)
+  const position = last ? { x: last.position.x + (last.type === 'custom' ? LAYOUT_COLUMN_GAP : LAYOUT_COLUMN_GAP + 200), y: last.position.y } : { x: 80, y: 80 }
+  nodes.value = [...nodes.value, makeNode(def, `${type}-${nodeCounter}`, position, { ...structuredClone(def.defaultData), label: defaultLabel(def, nodes.value) })]
+  setTimeout(() => frame(200), 50)
 }
 
 function isValidConnection(conn: any) {
   return connectionAllowed(conn, nodes.value, edges.value)
 }
 
-function onConnect(connection: any) {
+/** Adds a connection when both ports accept it. */
+function connect(connection: Connection): boolean {
   undoGraph.value = null // edits after a Replace make Undo unsafe
-  if (!connectionAllowed(connection, nodes.value, edges.value)) return
+  if (!connectionAllowed(connection, nodes.value, edges.value)) return false
   edges.value = withConnection(edges.value, connection)
   syncPortfolioInputs()
+  return true
+}
+const onConnect = (connection: any) => { connect(connection) }
+
+/** The phone list chose where an input gets its data from. An empty source disconnects it. */
+function receive(target: string, targetHandle: string, from: string) {
+  const [origin, sourceHandle] = from.split('::')
+  if (origin) connect({ source: origin, sourceHandle, target, targetHandle })
+  else edges.value = edges.value.filter(e => !(e.target === target && e.targetHandle === targetHandle))
+}
+
+function removeNode(id: string) {
+  nodes.value = nodes.value.filter(n => n.id !== id)
+  edges.value = edges.value.filter(e => e.source !== id && e.target !== id)
 }
 
 /**
@@ -579,10 +381,7 @@ function onCanvasClick(e: MouseEvent) {
   const nodeEl = findInPath(e, 'vue-flow__node')
   if (nodeEl) {
     const nodeId = nodeEl.getAttribute('data-id')
-    if (nodeId) {
-      nodes.value = nodes.value.filter(n => n.id !== nodeId)
-      edges.value = edges.value.filter(e => e.source !== nodeId && e.target !== nodeId)
-    }
+    if (nodeId) removeNode(nodeId)
   }
 }
 
@@ -749,6 +548,7 @@ function saveState() {
       edges: stripEdges(edges.value),
       counter: nodeCounter,
       autorun: autorun.value,
+      source: source.value,
     }))
   } catch (e) {
     // Quota or private-mode errors must not break the editor.
@@ -767,6 +567,8 @@ function scheduleSave() {
 watch([nodes, edges], scheduleSave, { deep: true })
 watch(edges, syncPortfolioInputs)
 
+const textOrNothing = (v: unknown) => (typeof v === 'string' ? v.slice(0, 80) : undefined)
+
 /** Replaces the canvas with a saved pipeline, migrated to the current node set. */
 function loadGraph(saved: any) {
   const m = migratePipeline(saved)
@@ -779,6 +581,7 @@ function loadGraph(saved: any) {
   edges.value = m.edges
   nodeCounter = m.counter
   autorun.value = m.autorun
+  source.value = { template: textOrNothing(saved?.source?.template), name: textOrNothing(saved?.source?.name) }
   syncPortfolioInputs()
 }
 
@@ -822,6 +625,7 @@ function confirmClear() {
   if (confirm(t('editor.clearConfirm'))) {
     nodes.value = []
     edges.value = []
+    source.value = {}
   }
 }
 
@@ -868,19 +672,19 @@ function onGlobalKeydown(e: KeyboardEvent) {
 
 type PlanNode = { type: string; data?: Record<string, any>; position?: { x: number; y: number } }
 type PlanEdge = { source: number; target: number; sourceHandle: string; targetHandle: string }
+type Plan = { nodes: PlanNode[]; edges: PlanEdge[]; template?: string }
 
 // Rendered heights measured on production (chart 404px, tallest custom node 249px), plus margin.
 const NODE_HEIGHT: Record<string, number> = { chart: 420, candle: 440, custom: 260 }
-const pendingPlan = ref<{ nodes: PlanNode[]; edges: PlanEdge[] } | null>(null)
+const pendingPlan = ref<Plan | null>(null)
 const undoGraph = ref<{ nodes: any[]; edges: any[] } | null>(null)
 const lockedNotice = ref<string[]>([])
 const UNDO_WINDOW_MS = 10_000
 let undoTimer: ReturnType<typeof setTimeout> | null = null
 watch(showProModal, v => { if (!v) lockedNotice.value = [] })
-const { fitView } = useVueFlow()
 
 /** Entry point for AI plans and templates: gates Pro nodes, then asks Replace or Add. */
-function requestPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }) {
+function requestPlan(plan: Plan) {
   const locked = lockedFor(plan.nodes.map(n => n.type))
   if (locked.length) return showLocked(locked)
   if (nodes.value.length === 0) return applyPlan(plan, 'add')
@@ -900,10 +704,10 @@ function undoReplace() {
   undoGraph.value = null
   syncPortfolioInputs()
   scheduleRun(300)
-  nextTick(() => fitView({ padding: 0.15 }))
+  nextTick(() => frame())
 }
 
-function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replace' | 'add' = 'add') {
+function applyPlan(plan: Plan, mode: 'replace' | 'add' = 'add') {
   if (mode === 'replace') {
     undoGraph.value = snapshotGraph(toRaw(nodes.value), toRaw(edges.value))
     nodes.value = []
@@ -913,6 +717,7 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
   } else {
     undoGraph.value = null
   }
+  if (nodes.value.length === 0) source.value = { template: plan.template }
   const idMap = new Map<number, string>()
   const newNodes: any[] = []
   const existingMaxX = nodes.value.length
@@ -928,7 +733,11 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
     nodeCounter++
     const id = `${spec.type}-${nodeCounter}`
     idMap.set(i, id)
-    newNodes.push(makeNode(def, id, positions[i]!, { ...structuredClone(def.defaultData), ...(spec.data ?? {}) }))
+    newNodes.push(makeNode(def, id, positions[i]!, {
+      ...structuredClone(def.defaultData),
+      label: defaultLabel(def, [...nodes.value, ...newNodes]),
+      ...(spec.data ?? {}),
+    }))
   })
 
   const allNodes = [...nodes.value, ...newNodes]
@@ -945,32 +754,16 @@ function applyPlan(plan: { nodes: PlanNode[]; edges: PlanEdge[] }, mode: 'replac
   edges.value = nextEdges
   syncPortfolioInputs()
   scheduleRun(300)
-  setTimeout(() => fitView({ padding: 0.15, duration: 300 }), 50)
+  setTimeout(() => frame(300), 50)
 }
 
 // ---- Keyboard connecting: pick an output and an input instead of dragging ----
 const showConnect = ref(false)
-const connectFrom = ref('')
-const connectTo = ref('')
-const connectMessage = ref('')
-const connectOk = ref(false)
-const connectFromEl = ref<HTMLSelectElement | null>(null)
-const ports = computed(() => listPorts(nodes.value as any[], nodeDefinitions))
-
-function portText(p: PortRef, dir: 'in' | 'out') {
-  const port = dir === 'out' ? nt.output(p.type, p.portId, p.portLabel) : nt.input(p.type, p.portId, p.portLabel)
-  return `${nt.displayLabel(p.label)} · ${port}`
-}
 
 function toggleConnect() {
   if (showConnect.value) return closeConnect()
+  showSaver.value = false
   showConnect.value = true
-  connectMessage.value = ''
-  const firstOut = ports.value.outputs[0]
-  connectFrom.value = firstOut ? portKey(firstOut) : ''
-  const firstIn = ports.value.inputs.find(p => p.nodeId !== firstOut?.nodeId) ?? ports.value.inputs[0]
-  connectTo.value = firstIn ? portKey(firstIn) : ''
-  nextTick(() => connectFromEl.value?.focus())
 }
 
 function closeConnect() {
@@ -978,27 +771,12 @@ function closeConnect() {
   nextTick(() => (document.querySelector('[data-testid="connect-toggle"]') as HTMLElement | null)?.focus())
 }
 
-function connectFromPanel() {
-  const [source, sourceHandle] = connectFrom.value.split('::')
-  const [target, targetHandle] = connectTo.value.split('::')
-  if (!source || !target) return
-  const conn = { source, target, sourceHandle: sourceHandle ?? null, targetHandle: targetHandle ?? null }
-  if (!connectionAllowed(conn, nodes.value, edges.value)) {
-    connectOk.value = false
-    connectMessage.value = t('editor.connectInvalid')
-    return
-  }
-  onConnect(conn)
-  connectOk.value = true
-  connectMessage.value = t('editor.connectDone')
-}
-
-function applyTemplate(t: PipelineTemplate) {
-  if (!templateAllowed(t.id)) {
+function applyTemplate(template: PipelineTemplate) {
+  if (!templateAllowed(template.id)) {
     showProModal.value = true
     return
   }
-  requestPlan(t.plan)
+  requestPlan({ ...template.plan, template: template.id })
 }
 </script>
 
@@ -1008,7 +786,7 @@ function applyTemplate(t: PipelineTemplate) {
 @import '@vue-flow/controls/dist/style.css';
 
 .vue-flow {
-  background: rgb(var(--c-sky));
+  background-color: rgb(var(--c-sky));
 }
 .vue-flow__node {
   cursor: grab;
@@ -1017,35 +795,62 @@ function applyTemplate(t: PipelineTemplate) {
   cursor: grabbing;
 }
 /* Keyboard users see which node has focus (Tab to reach it, arrow keys to move it). */
-.vue-flow__node:focus-visible {
+.vue-flow__node:focus-visible,
+.vue-flow__node.selected {
   outline: 2px solid rgb(var(--c-ridge));
   outline-offset: 3px;
-  border-radius: 10px;
+  border-radius: 1.125rem;
 }
-.vue-flow__edge-path {
-  stroke: rgb(var(--c-mute)) !important;
-  stroke-width: 2 !important;
-}
+/* Wires are copper, like the ridge line; what travels on them is drawn by SignalEdge. */
+.vue-flow__edge-path,
 .vue-flow__connection-path {
   stroke: rgb(var(--c-ridge)) !important;
-  stroke-width: 2 !important;
+  stroke-width: 2.5 !important;
+  stroke-linejoin: round;
+}
+.vue-flow__edge.selected .vue-flow__edge-path {
+  stroke-width: 4 !important;
+}
+.vue-flow__handle.port {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2.5px solid rgb(var(--c-ridge));
+  background: rgb(var(--c-panel));
+}
+.vue-flow__handle.port:hover,
+.vue-flow__handle.connecting {
+  background: rgb(var(--c-ridge));
+}
+.vue-flow__controls {
+  overflow: hidden;
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 0.875rem;
+  box-shadow: none;
 }
 .vue-flow__controls-button {
-  background: rgb(var(--c-panel)) !important;
-  border-color: rgb(var(--c-line)) !important;
-  color: rgb(var(--c-ink)) !important;
-  fill: rgb(var(--c-ink)) !important;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: rgb(var(--c-panel));
+  color: rgb(var(--c-ink));
+}
+.vue-flow__controls-button svg {
+  max-width: none;
+  max-height: none;
+  fill: none;
 }
 .vue-flow__controls-button:hover {
-  background: rgb(var(--c-raised)) !important;
+  background: rgb(var(--c-raised));
 }
 .eraser-active,
 .eraser-active .vue-flow__pane {
-  cursor: not-allowed !important;
+  cursor: not-allowed;
 }
 .eraser-active .vue-flow__edge,
 .eraser-active .vue-flow__node {
-  cursor: pointer !important;
+  cursor: pointer;
 }
 .eraser-active .vue-flow__edge-path {
   pointer-events: stroke;

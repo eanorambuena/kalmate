@@ -30,5 +30,11 @@ export default {
   "seriesN": "Series {n}",
   "overlayN": "Overlay {n}",
   "candleAria": "{label}: candlestick chart",
-  "chartAria": "{label}: {n} series"
+  "chartAria": "{label}: {n} series",
+  "price": "Price",
+  "trend": "Trend",
+  "rename": "Rename",
+  "asLines": "Show as lines",
+  "asMountain": "Show as a mountain",
+  "mountainAria": "{price} and {trend}: the trend is the mountain and below ground is each day's move. Use the arrow keys to walk through the days."
 }

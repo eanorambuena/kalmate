@@ -4,20 +4,20 @@ export default {
   "dialog": "Pipeline editor tutorial",
   "stepOf": "Step {n} of {total}",
   "welcome": {
-    "title": "Welcome to Pipeline Builder",
-    "text": "Build charts of descriptive indicators by connecting nodes, without code. The quickest start: pick a template or describe a pipeline to the AI, and it runs on its own."
+    "title": "Welcome to the pipeline editor",
+    "text": "Build charts by joining nodes, without code. The quickest start: pick a template or describe what you want to the AI. It runs on its own."
   },
   "add": {
-    "title": "Add Nodes",
-    "text": "Pick a node in the sidebar (on phones, open it with the Nodes button) to add it to the canvas. Each node has inputs (blue) on the left and outputs (green) on the right."
+    "title": "Add nodes",
+    "text": "Pick a node from the brown list on the left. On a phone, tap Node. Each node takes data in on its left and gives a result on its right."
   },
   "connect": {
-    "title": "Connect Nodes",
-    "text": "Drag from an output (green) to an input (blue). With a keyboard, use the Connect button in the toolbar: choose an output and an input, then press Connect. Tab moves between nodes, Enter selects one and the arrow keys move it."
+    "title": "Connect nodes",
+    "text": "Drag from an output to an input. On a phone, open a step and choose where its data comes from. You can also connect without dragging: open Connect two nodes and pick both ends."
   },
   "run": {
-    "title": "See the Results",
-    "text": "With Auto on, the pipeline runs whenever you change it; otherwise press Run. Results appear on each node. Kalmate shows descriptive data, not investment advice."
+    "title": "See the results",
+    "text": "Everything runs again when you change something, and each node shows its result. Kalmate shows descriptive data, not investment advice."
   },
   "skip": "Skip tutorial",
   "back": "Back"

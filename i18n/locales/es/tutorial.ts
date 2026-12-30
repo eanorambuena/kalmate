@@ -5,19 +5,19 @@ export default {
   "stepOf": "Paso {n} de {total}",
   "welcome": {
     "title": "Bienvenido al editor de pipelines",
-    "text": "Arma gráficos de indicadores descriptivos conectando nodos, sin programar. Lo más rápido: elige una plantilla o describe un pipeline a la IA, y se ejecuta solo."
+    "text": "Arma gráficos uniendo nodos, sin programar. Lo más rápido: elige una plantilla o describe a la IA lo que quieres. Se ejecuta solo."
   },
   "add": {
-    "title": "Agregar nodos",
-    "text": "Elige un nodo en la barra lateral (en el teléfono, ábrela con el botón Nodos) para agregarlo al lienzo. Cada nodo tiene entradas (azul) a la izquierda y salidas (verde) a la derecha."
+    "title": "Agrega nodos",
+    "text": "Elige un nodo de la lista café de la izquierda. En el celular, toca Nodo. Cada nodo recibe datos por su izquierda y entrega un resultado por su derecha."
   },
   "connect": {
-    "title": "Conectar nodos",
-    "text": "Arrastra desde una salida (verde) a una entrada (azul). Con el teclado, usa el botón Conectar de la barra: elige una salida y una entrada y presiona Conectar. Tab recorre los nodos, Enter selecciona uno y las flechas lo mueven."
+    "title": "Conecta nodos",
+    "text": "Arrastra desde una salida hasta una entrada. En el celular, abre un paso y elige de dónde vienen sus datos. También puedes conectar sin arrastrar: abre Conectar dos nodos y elige ambos extremos."
   },
   "run": {
-    "title": "Ver los resultados",
-    "text": "Con Auto activado, el pipeline se ejecuta cada vez que lo cambias; si no, presiona Ejecutar. Los resultados aparecen en cada nodo. Kalmate muestra datos descriptivos, no asesoría de inversión."
+    "title": "Mira los resultados",
+    "text": "Todo se vuelve a ejecutar cuando cambias algo, y cada nodo muestra su resultado. Kalmate muestra datos descriptivos, no asesoría de inversión."
   },
   "skip": "Saltar tutorial",
   "back": "Atrás"

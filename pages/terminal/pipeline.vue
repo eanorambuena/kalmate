@@ -3,6 +3,8 @@ import { canonicalUrl } from '../../utils/seo'
 import PipelineEditor from '../../components/pipeline/PipelineEditor.vue'
 import PipelineTutorial from '../../components/pipeline/PipelineTutorial.vue'
 
+definePageMeta({ bleed: true })
+
 const canonical = canonicalUrl('/terminal/pipeline')
 
 const nt = useNodeText()
@@ -17,16 +19,6 @@ function showTutorial() {
 }
 </script>
 
-<style>
-/* Full-bleed only while the editor is mounted: this is global CSS and would otherwise strip the layout
-   gutter from every other page once the pipeline chunk has loaded. */
-main#main-content:has(> .pipeline-page) {
-  max-width: none !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-</style>
-
 <template>
   <ClientOnly>
     <div class="pipeline-page">
@@ -34,17 +26,13 @@ main#main-content:has(> .pipeline-page) {
       <PipelineTutorial :key="tutorialKey" />
     </div>
     <template #fallback>
-      <div class="max-w-3xl mx-auto px-6 py-24 text-center">
-        <h1 class="text-3xl font-bold text-ink mb-4">{{ $t('pipeline.fallback.title') }}</h1>
-        <p class="text-soft mb-6">{{ $t('pipeline.fallback.body') }}</p>
-        <div class="flex flex-wrap justify-center gap-2 text-sm text-mute">
-          <span class="bg-panel px-3 py-1 rounded">{{ nt.label('symbolInput') }}</span>
-          <span class="text-mute">→</span>
-          <span class="bg-panel px-3 py-1 rounded">{{ nt.label('kalmanFilter') }}</span>
-          <span class="text-mute">→</span>
-          <span class="bg-panel px-3 py-1 rounded">{{ nt.label('chartOutput') }}</span>
-        </div>
-        <p class="text-mute text-xs mt-6">{{ $t('pipeline.fallback.loading') }}</p>
+      <div class="mx-auto max-w-3xl px-5 py-16 md:py-24">
+        <h1 class="text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-ink md:text-[2.5rem]">{{ $t('pipeline.fallback.title') }}</h1>
+        <p class="mt-3 text-lg leading-relaxed text-soft">{{ $t('pipeline.fallback.body') }}</p>
+        <ol class="mt-6 flex flex-wrap gap-2 font-semibold text-ink">
+          <li v-for="type in ['symbolInput', 'priceFeed', 'kalmanFilter', 'chartOutput']" :key="type" class="card px-4 py-2">{{ nt.label(type) }}</li>
+        </ol>
+        <p class="mt-6 text-sm text-mute">{{ $t('pipeline.fallback.loading') }}</p>
       </div>
     </template>
   </ClientOnly>

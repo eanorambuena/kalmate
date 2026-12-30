@@ -30,5 +30,11 @@ export default {
   "seriesN": "Serie {n}",
   "overlayN": "Superposición {n}",
   "candleAria": "{label}: gráfico de velas",
-  "chartAria": "{label}: {n} series"
+  "chartAria": "{label}: {n} series",
+  "price": "Precio",
+  "trend": "Tendencia",
+  "rename": "Cambiar nombre",
+  "asLines": "Ver como líneas",
+  "asMountain": "Ver como montaña",
+  "mountainAria": "{price} y {trend}: la tendencia es la montaña y bajo tierra está el movimiento de cada día. Usa las flechas para recorrer los días."
 }

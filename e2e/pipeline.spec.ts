@@ -58,15 +58,42 @@ test('pipeline.add-node-sidebar: clicking a node in the desktop sidebar adds it 
   await expect(page.getByTestId('template-price-and-trend')).toHaveCount(0)
 })
 
-test('pipeline.add-node-drawer: on a phone the Nodes button opens a drawer that closes after adding', async ({ page }) => {
+test('pipeline.add-node-drawer: on a phone the Node button opens a sheet that closes after adding', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, '/terminal/pipeline')
   await expect(page.getByTestId('node-symbolInput')).toBeHidden()
   await page.getByTestId('nodes-toggle').click()
   await expect(page.getByTestId('node-symbolInput')).toBeVisible()
   await page.getByTestId('node-symbolInput').click()
-  await expect(nodes(page)).toHaveCount(1)
+  await expect(page.getByTestId('pipeline-step')).toHaveCount(1)
   await expect(page.getByTestId('node-symbolInput')).toBeHidden()
+})
+
+test('pipeline.phone-list: a phone shows the pipeline as a list in data order, where sources can be changed, and can switch to the diagram', async ({ page, api }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/terminal/pipeline')
+  await page.getByTestId('template-price-and-trend').click()
+  const steps = page.getByTestId('pipeline-step')
+  await expect(steps).toHaveCount(4)
+  expect(await steps.evaluateAll(els => els.map(el => (el as HTMLElement).dataset.type))).toEqual(['symbolInput', 'priceFeed', 'kalmanFilter', 'chartOutput'])
+  await expect(page.getByTestId('pipeline-title')).toHaveText('Price and trend')
+  // The page itself does not scroll: only the list does.
+  await expect(page.locator('[data-type="chartOutput"] canvas').first()).toBeAttached()
+  expect(await page.getByTestId('pipeline-steps').evaluate(el => el.parentElement!.scrollHeight > el.parentElement!.clientHeight)).toBe(true)
+
+  await steps.first().getByRole('textbox').fill('MSFT')
+  await expect.poll(() => api.callsTo('/api/pipeline/run').at(-1)?.body.nodes.find((n: { type: string }) => n.type === 'symbolInput').data.symbol).toBe('MSFT')
+
+  const kalman = page.locator('[data-testid="pipeline-step"][data-type="kalmanFilter"]')
+  await kalman.getByRole('button', { name: /Kalman Filter/ }).click()
+  await expect(kalman.getByLabel(/comes from/)).toHaveValue(/^priceFeed-\d+::priceSeries$/)
+  await kalman.getByLabel(/comes from/).selectOption('')
+  await expect.poll(() => api.callsTo('/api/pipeline/run').at(-1)?.body.edges.length).toBe(3)
+
+  await page.getByTestId('more-tools').click()
+  await page.getByRole('button', { name: 'Show as a diagram' }).click()
+  await expect(nodes(page)).toHaveCount(4)
+  await expect(edges(page)).toHaveCount(3)
 })
 
 test('pipeline.connect: dragging from an output handle to an input handle creates an edge', async ({ page }) => {
@@ -376,7 +403,7 @@ test('pipeline.undo: Ctrl+Z restores a node removed with Backspace', async ({ pa
   await open(page, '/terminal/pipeline')
   await page.getByTestId('node-symbolInput').click()
   await expect(nodes(page)).toHaveCount(1)
-  await nodes(page).first().click()
+  await nodes(page).first().click({ position: { x: 20, y: 10 } })
   await page.keyboard.press('Backspace')
   await expect(nodes(page)).toHaveCount(0)
   await page.keyboard.press('Control+z')
@@ -392,6 +419,7 @@ test('pipeline.i18n-legend: in Spanish the chart legend names the rebased output
 
 test('pipeline.canvas-controls: zoom, fit, lock and tutorial buttons have accessible names', async ({ page }) => {
   await open(page, '/terminal/pipeline')
+  await loadTemplate(page, 'price-and-trend')
   await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Zoom out' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Fit view' })).toBeVisible()

@@ -147,7 +147,8 @@ Portfolio and alerts are per account. The mock starts signed in as `e2e-user`; t
 | `pipeline.tutorial` | `e2e/pipeline.spec.ts` | first visit shows the tutorial, which walks through its steps and stays dismissed |
 | `pipeline.search-nodes` | `e2e/pipeline.spec.ts` | the sidebar search filters the node list |
 | `pipeline.add-node-sidebar` | `e2e/pipeline.spec.ts` | clicking a node in the desktop sidebar adds it to the canvas |
-| `pipeline.add-node-drawer` | `e2e/pipeline.spec.ts` | on a phone the Nodes button opens a drawer that closes after adding |
+| `pipeline.add-node-drawer` | `e2e/pipeline.spec.ts` | on a phone the Node button opens a sheet that closes after adding |
+| `pipeline.phone-list` | `e2e/pipeline.spec.ts` | a phone shows the pipeline as a list in data order, where sources can be changed, and can switch to the diagram |
 | `pipeline.connect` | `e2e/pipeline.spec.ts` | dragging from an output handle to an input handle creates an edge |
 | `pipeline.keyboard-connect` | `e2e/pipeline.spec.ts` | nodes are named for screen readers and the Connect panel links ports without a mouse |
 | `pipeline.template-load` | `e2e/pipeline.spec.ts` | a template builds its nodes and connections |

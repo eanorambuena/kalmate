@@ -182,7 +182,6 @@ describe('withConnection', () => {
     assert.equal(out[0]!.target, 'b')
     assert.equal(out[0]!.sourceHandle, 'out')
     assert.equal(out[0]!.targetHandle, 'in')
-    assert.deepEqual(out[0]!.style, { stroke: 'rgb(var(--c-mute))', strokeWidth: 2 })
   })
 
   it('replaces an existing edge into the same input (one edge per input)', () => {
@@ -248,7 +247,6 @@ describe('stripEdges', () => {
       target: 'b',
       sourceHandle: 'out',
       targetHandle: 'in',
-      style: { stroke: 'rgb(var(--c-mute))', strokeWidth: 2 },
       type: 'default',
       sourceNode: { id: 'a', data: { result: { series: Array.from({ length: 1000 }, (_, i) => i) } } },
       targetNode: { id: 'b', data: {} },

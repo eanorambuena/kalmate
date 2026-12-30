@@ -69,9 +69,8 @@ test('i18n.page-sweep: landing, market, pricing and pipeline render translated t
       }],
       ['/terminal/pipeline', async (p) => {
         await expect(p.getByTestId('page-main')).toHaveAttribute('aria-label', messages.layout.label.pipeline)
-        await expect(p.getByTestId('autorun')).toContainText(messages.editor.auto)
-        await expect(p.getByTestId('run')).toContainText(messages.editor.run)
-        await expect(p.getByTestId('clear-all')).toContainText(messages.editor.clearAll)
+        await expect(p.getByTestId('ai-toggle')).toContainText(messages.editor.generate)
+        await expect(p.getByTestId('empty-state')).toContainText(messages.editor.emptyIntro)
       }],
     ]
     for (const [path, assertPage] of checks) {

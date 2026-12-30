@@ -1,68 +1,46 @@
 <template>
-  <div class="absolute inset-0 z-20 pointer-events-none">
-    <div class="absolute top-3 left-3 w-72 bg-panel border border-line rounded-xl p-3 pointer-events-auto shadow-2xl">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-[10px] font-bold text-accent uppercase tracking-wider">{{ $t('saver.title') }}</span>
-        <button class="text-soft hover:text-ink text-[9px]" :aria-label="$t('common.close')" @click="$emit('close')">✕</button>
-      </div>
-
-      <div class="flex gap-1 mb-2">
-        <input
-          v-model="newName"
-          data-testid="saver-name"
-          type="text"
-          :placeholder="$t('saver.name')"
-          class="flex-1 bg-raised border border-line rounded px-2 py-1 text-ink text-[10px] font-mono outline-none focus:border-accent"
-          @keydown.enter="saveCurrent"
-        />
-        <button data-testid="saver-save" class="bg-primary hover:opacity-90 text-onprimary text-[10px] font-bold px-2 py-1 rounded-lg transition-colors disabled:opacity-40" :disabled="!newName.trim()" @click="saveCurrent">
-          {{ $t('saver.save') }}
-        </button>
-      </div>
-
-      <p v-if="maxSaved !== null" data-testid="saver-count" class="text-[9px] text-mute mb-1">{{ $t('saver.count', { used: savedPipelines.length, max: maxSaved }) }}</p>
-      <p v-if="limitReached" role="alert" data-testid="saver-limit" class="text-[10px] text-accent bg-accent/10 border border-accent/20 rounded px-2 py-1 mb-2 leading-snug">
-        {{ $t('saver.limit', { max: maxSaved }) }}
-        <NuxtLink to="/terminal/pricing" data-testid="saver-limit-pricing" class="underline underline-offset-2 font-bold text-ink hover:text-accent">{{ $t('saver.seePlans') }}</NuxtLink>
-      </p>
-
-      <div v-if="savedPipelines.length === 0" class="text-mute text-[10px] text-center py-4">
-        {{ $t('saver.none') }}
-      </div>
-
-      <div v-for="p in savedPipelines" :key="p.name" class="flex items-center gap-1 py-1.5 border-b border-line last:border-0 group">
-        <div v-if="editing === p.name" class="flex-1 flex gap-1">
-          <input
-            v-model="renameValue"
-            data-testid="saver-rename-input"
-            class="flex-1 bg-raised border border-line rounded px-1.5 py-0.5 text-ink text-[10px] font-mono outline-none"
-            @keydown.enter="doRename(p.name)"
-            @keydown.escape="editing = ''"
-          />
-          <button data-testid="saver-rename-ok" class="text-accent text-[9px]" @click="doRename(p.name)">{{ $t('saver.ok') }}</button>
-        </div>
-        <template v-else>
-          <button data-testid="saver-load" class="flex-1 text-left text-[10px] text-soft hover:text-ink truncate" @click="loadPipeline(p.name)">
-            {{ p.name }}
-          </button>
-          <button data-testid="saver-rename" class="text-mute hover:text-accent text-[11px] px-1 py-0.5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity" @click="startRename(p.name)" :title="$t('saver.rename')" :aria-label="$t('saver.renameItem', { name: p.name })">✎</button>
-          <button data-testid="saver-download" class="text-mute hover:text-accent text-[11px] px-1 py-0.5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity" @click="downloadPipeline(p.name)" :title="$t('saver.download')" :aria-label="$t('saver.downloadItem', { name: p.name })">↓</button>
-          <button data-testid="saver-delete" class="text-mute hover:text-down text-[11px] px-1 py-0.5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity" @click="deletePipeline(p.name)" :title="$t('common.delete')" :aria-label="$t('saver.deleteItem', { name: p.name })">✕</button>
-        </template>
-      </div>
-
-      <div class="mt-2 pt-2 border-t border-line flex gap-1">
-        <button data-testid="saver-import" class="flex-1 text-[9px] text-soft hover:text-ink py-1 rounded bg-raised hover:bg-raised transition-colors" @click="importPipeline">
-          {{ $t('saver.import') }}
-        </button>
-        <input ref="fileInput" data-testid="saver-file" type="file" accept=".json" class="hidden" @change="onFileSelected" />
-      </div>
-      <p v-if="importError" role="alert" data-testid="saver-import-error" class="text-down text-[9px] mt-1">{{ $t(`saver.${importError}`) }}</p>
+  <section class="flex max-h-[calc(100dvh-14rem)] flex-col rounded-2xl border border-line bg-panel shadow-xl" :aria-label="$t('saver.title')" @keydown.esc.stop="emit('close')">
+    <div class="flex items-center justify-between pl-4 pr-2 pt-2">
+      <h2 class="text-lg font-extrabold text-ink">{{ $t('saver.title') }}</h2>
+      <button type="button" class="icon-btn" :aria-label="$t('common.close')" @click="emit('close')"><X class="h-5 w-5" aria-hidden="true" /></button>
     </div>
-  </div>
+
+    <form class="flex gap-2 px-4 pt-1" @submit.prevent="saveCurrent">
+      <input v-model="newName" data-testid="saver-name" type="text" :placeholder="$t('saver.name')" :aria-label="$t('saver.name')" class="field min-w-0 flex-1">
+      <button type="submit" data-testid="saver-save" class="btn-primary min-h-[2.75rem] flex-none" :disabled="!newName.trim()">{{ $t('saver.save') }}</button>
+    </form>
+    <p v-if="limitReached" role="alert" data-testid="saver-limit" class="mx-4 mt-2 text-sm text-soft">
+      {{ $t('saver.limit', { max: maxSaved }) }}
+      <NuxtLink to="/terminal/pricing" data-testid="saver-limit-pricing" class="font-bold text-accent underline underline-offset-2">{{ $t('saver.seePlans') }}</NuxtLink>
+    </p>
+
+    <p v-if="savedPipelines.length === 0" class="px-4 pt-3 text-base text-mute">{{ $t('saver.none') }}</p>
+    <ul v-else class="mt-2 min-h-0 flex-1 overflow-y-auto pl-4 pr-1.5">
+      <li v-for="p in savedPipelines" :key="p.name" class="flex min-h-[3rem] items-center border-t border-line">
+        <form v-if="editing === p.name" class="flex flex-1 items-center gap-2 py-1.5 pr-2.5" @submit.prevent="doRename(p.name)">
+          <input v-model="renameValue" data-testid="saver-rename-input" class="field min-w-0 flex-1" :aria-label="$t('saver.renameItem', { name: p.name })" @keydown.escape.stop="editing = ''">
+          <button type="submit" data-testid="saver-rename-ok" class="btn-line min-h-[2.75rem] flex-none px-4">{{ $t('saver.ok') }}</button>
+        </form>
+        <template v-else>
+          <button type="button" data-testid="saver-load" class="min-h-[2.75rem] min-w-0 flex-1 truncate text-left text-base font-semibold text-ink hover:text-accent" @click="loadPipeline(p.name)">{{ p.name }}</button>
+          <button type="button" data-testid="saver-rename" class="icon-btn text-mute hover:text-ink" :title="$t('saver.rename')" :aria-label="$t('saver.renameItem', { name: p.name })" @click="startRename(p.name)"><Pencil class="h-[1.125rem] w-[1.125rem]" aria-hidden="true" /></button>
+          <button type="button" data-testid="saver-download" class="icon-btn text-mute hover:text-ink" :title="$t('saver.download')" :aria-label="$t('saver.downloadItem', { name: p.name })" @click="downloadPipeline(p.name)"><Download class="h-[1.125rem] w-[1.125rem]" aria-hidden="true" /></button>
+          <button type="button" data-testid="saver-delete" class="icon-btn text-mute hover:text-down" :title="$t('common.delete')" :aria-label="$t('saver.deleteItem', { name: p.name })" @click="deletePipeline(p.name)"><Trash2 class="h-[1.125rem] w-[1.125rem]" aria-hidden="true" /></button>
+        </template>
+      </li>
+    </ul>
+
+    <div class="flex items-center justify-between gap-3 px-4 py-2 text-sm text-mute">
+      <button type="button" data-testid="saver-import" class="flex min-h-[2.75rem] items-center gap-2 text-[0.9375rem] font-semibold text-ink hover:text-accent" @click="importPipeline"><Upload class="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />{{ $t('saver.import') }}</button>
+      <span v-if="maxSaved !== null" data-testid="saver-count">{{ $t('saver.count', { used: savedPipelines.length, max: maxSaved }) }}</span>
+      <input ref="fileInput" data-testid="saver-file" type="file" accept=".json" class="hidden" @change="onFileSelected">
+    </div>
+    <p v-if="importError" role="alert" data-testid="saver-import-error" class="px-4 pb-3 text-sm text-down">{{ $t(`saver.${importError}`) }}</p>
+  </section>
 </template>
 
 <script setup lang="ts">
+import { Download, Pencil, Trash2, Upload, X } from '@lucide/vue'
 import { ref, computed, onMounted } from 'vue'
 import { pipelineNodeTypes } from '../../utils/billing/plans'
 
@@ -155,7 +133,7 @@ function loadPipeline(name: string) {
     const locked = lockedIn(data)
     if (locked.length) return emit('locked', locked)
     localStorage.setItem(ACTIVE_KEY, p.data)
-    emit('load', data)
+    emit('load', { ...data, source: { name } })
   } catch {}
 }
 

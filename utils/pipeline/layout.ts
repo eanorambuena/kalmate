@@ -1,12 +1,14 @@
 /**
  * Layered auto-layout for plan graphs: each node goes in the column of its
  * longest path from a source, and nodes in a column stack with room for
- * their estimated height, so they never overlap.
+ * their estimated height, so they never overlap. A column that a longer wire
+ * jumps over starts lower, so the wire passes above its nodes, not behind them.
  */
 export interface LayoutEdge { source: number; target: number }
 
-export const LAYOUT_COLUMN_GAP = 360
+export const LAYOUT_COLUMN_GAP = 350
 export const LAYOUT_ROW_GAP = 40
+const PASSING_WIRE = 170
 
 export function layoutPlan(
   count: number,
@@ -28,6 +30,9 @@ export function layoutPlan(
     if (!changed) break
   }
   const columnY = new Map<number, number>()
+  for (const e of valid) {
+    for (let d = depth[e.source] + 1; d < depth[e.target]; d++) columnY.set(d, origin.y + PASSING_WIRE)
+  }
   return depth.map((d, i) => {
     const y = columnY.get(d) ?? origin.y
     columnY.set(d, y + heightOf(i) + LAYOUT_ROW_GAP)

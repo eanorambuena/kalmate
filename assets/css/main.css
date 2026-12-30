@@ -164,6 +164,10 @@ body {
   .btn-line { @apply btn border-2 border-mute text-ink; }
   .btn-earth { @apply btn bg-cream text-deep; }
   .btn-earth-line { @apply btn border-2 border-[#C08D70] text-cream; }
+  .icon-btn { @apply flex h-11 w-11 flex-none items-center justify-center rounded-xl text-ink transition-colors hover:bg-ink/5; }
+  .icon-btn-on, .icon-btn-on:hover { @apply bg-primary text-onprimary; }
+  .field { @apply block h-11 w-full rounded-xl border-2 border-line bg-sky px-3 text-base font-semibold text-ink outline-none transition-colors placeholder:font-normal placeholder:text-mute focus:border-accent; }
+  .node-card { @apply relative cursor-grab rounded-[1.125rem] border border-line bg-panel p-4 active:cursor-grabbing; }
   .card { @apply rounded-2xl border border-line bg-panel; }
 }
 

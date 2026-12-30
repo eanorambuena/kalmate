@@ -46,7 +46,7 @@
       />
       <div
         class="pointer-events-none absolute top-1 left-1.5 z-10 flex flex-col gap-0.5 leading-tight max-w-[80%] bg-panel/75 rounded px-1 py-0.5 font-mono tabular-nums"
-        :class="size === 'node' ? 'text-[10px]' : 'text-[11px] sm:text-xs'"
+        :class="size === 'node' ? 'text-[0.8125rem]' : 'text-sm'"
         data-testid="chart-legend"
       >
         <span v-if="legend.date" class="text-mute" aria-hidden="true">{{ legend.date }}<span v-if="legend.change" class="ml-1.5" :class="legend.dir > 0 ? 'text-up' : legend.dir < 0 ? 'text-down' : 'text-soft'">{{ legend.dir > 0 ? '▲' : legend.dir < 0 ? '▼' : '■' }} {{ legend.change }}</span></span>
@@ -130,7 +130,7 @@ function axisValue(v: number, unit: string): string {
 const container = ref<HTMLDivElement>()
 const horizon = ref<string>(props.initialHorizon)
 const logScale = ref(false)
-const btnSize = computed(() => props.size === 'node' ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1.5 sm:py-1 text-xs')
+const btnSize = computed(() => props.size === 'node' ? 'px-1.5 py-1 text-[0.8125rem]' : 'px-2.5 py-1.5 text-sm')
 /** Keys of the series the user has hidden from the legend. */
 const hidden = ref(new Set<string>())
 const toggleable = computed(() => props.lines.length > 1)

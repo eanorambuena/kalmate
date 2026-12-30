@@ -26,6 +26,7 @@ export default <Config>{
         soft: token('soft'),
         mute: token('mute'),
         accent: token('accent'),
+        ridge: token('ridge'),
         primary: token('primary'),
         onprimary: token('onprimary'),
         up: token('up'),
