@@ -10,10 +10,10 @@ export default {
     },
     "account": {
       "h": "2. What we store if you create an account",
-      "p1": "An account is optional. We do not ask for your real name or your email to create it. On our server we store:",
+      "p1": "An account is optional. You create it with a username and password, or with Google. We do not ask for your real name and we do not store your email address. On our server we store:",
       "login": {
         "b": "Your sign-in",
-        "t": "your username, the date you created the account, and your password, scrambled so that nobody can read it, including us."
+        "t": "your username, the date you created the account, and your password, scrambled so that nobody can read it, including us. If you use Google, we store the identifier Google gives your account. If you create the account with Google there is no password, and your username is taken from the first part of your email address."
       },
       "portfolio": {
         "b": "Your portfolio and alerts",
@@ -51,6 +51,10 @@ export default {
         "b": "Preferences",
         "t": "cookies that remember your language and your day or night theme for one year."
       },
+      "google": {
+        "b": "Sign in with Google",
+        "t": "the sign-in page loads Google's button, so Google receives your IP address and may use its own cookies. A cookie that lasts 15 minutes protects the sign-in."
+      },
       "pipelines": {
         "b": "Your pipelines",
         "t": "they are saved only in your browser. When you run one, we send it to the server to compute the result and do not store it."
@@ -82,7 +86,7 @@ export default {
         "t": "process Pro plan payments."
       },
       "google": {
-        "t": "shows the ads."
+        "t": "shows the ads and, if you choose to sign in with Google, confirms who you are."
       },
       "p2": "These companies may process data outside your country, for example in the United States, under their own policies. We do not sell your account data, your portfolio or your alerts.",
       "p3": "Prices and news come from Yahoo Finance, and other data from the SEC and mindicador.cl. Our server requests them without telling them who you are."
