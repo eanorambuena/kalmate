@@ -1,11 +1,11 @@
 export default {
-  "market": "MERCADO",
-  "portfolio": "PORTAFOLIO",
-  "screener": "BUSCADOR",
-  "alerts": "ALERTAS",
-  "pipeline": "PIPELINE",
-  "pricing": "PRECIOS",
-  "about": "ACERCA DE",
-  "contact": "CONTACTO",
-  "blog": "BLOG"
+  "market": "Mercado",
+  "portfolio": "Portafolio",
+  "screener": "Buscador",
+  "alerts": "Alertas",
+  "pipeline": "Pipeline",
+  "pricing": "Precios",
+  "about": "Acerca de",
+  "contact": "Contacto",
+  "blog": "Blog"
 }

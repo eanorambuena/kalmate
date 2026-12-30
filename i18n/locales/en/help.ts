@@ -38,7 +38,7 @@ export default {
     "summary": "What is this page for?",
     "body": "Keep track of the stocks you already own in one place. Add each holding with the number of shares and the price you paid, and Kalmate shows its current value and your gain or loss. Nothing is bought or sold here: it is a tracker only, and your broker is not connected.",
     "terms": [
-      { "term": "AVG $", "def": "The average price you paid per share. If you bought at different prices, enter the average." },
+      { "term": "Avg", "def": "The average price you paid per share. If you bought at different prices, enter the average." },
       { "term": "P&L", "def": "Profit and loss: current value minus what you paid. It is \"unrealized\" until you actually sell." }
     ]
   },

@@ -3,7 +3,7 @@ import { test, expect, open } from './support/fixtures'
 test('landing.sections: the landing page shows the hero, features, plans, FAQ and blog teasers', async ({ page }) => {
   await open(page, '/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByTestId('landing-kicker')).toHaveText('MARKET DATA AND ANALYSIS PIPELINES')
+  await expect(page.getByTestId('landing-kicker')).toHaveText('Market data and analysis pipelines')
   await expect(page.getByTestId('landing-reassurance')).toBeVisible()
   await expect(page.getByText('It is not investment advice').first()).toBeVisible()
   await expect(page.getByRole('heading', { level: 3, name: 'Market Dashboard' })).toBeVisible()

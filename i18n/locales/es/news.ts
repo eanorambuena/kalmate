@@ -1,5 +1,5 @@
 export default {
-  "title": "NOTICIAS DE MERCADO",
+  "title": "Noticias de mercado",
   "none": "No hay noticias disponibles",
   "aria": "Noticias financieras",
   "itemAria": "{title} - por {publisher}",

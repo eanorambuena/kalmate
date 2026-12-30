@@ -1,5 +1,5 @@
 export default {
-  "kicker": "DATOS DE MERCADO Y PIPELINES DE ANÁLISIS",
+  "kicker": "Datos de mercado y pipelines de análisis",
   "gain": "Ve tus inversiones, su tendencia y qué las movió en un solo lugar, explicado en lenguaje simple y sin planillas.",
   "subtitle": "Una terminal de mercados gratuita para acciones, divisas, bonos, materias primas y cripto. Crea pipelines visuales de análisis con filtros de Kalman e indicadores, y guarda tu portafolio y alertas en tu cuenta.",
   "cta": {
@@ -10,14 +10,14 @@ export default {
     "workspace": "Ir a tu portafolio",
     "sample": "Ver una acción de ejemplo →"
   },
-  "featuresKicker": "FUNCIONES",
+  "featuresKicker": "Funciones",
   "featuresTitle": "Herramientas profesionales, costo cero",
   "featuresSub": "Todo lo que necesitas para seguir y analizar los mercados financieros, de uso gratuito.",
-  "blogKicker": "LO ÚLTIMO DEL BLOG",
+  "blogKicker": "Lo último del blog",
   "blogTitle": "Análisis de mercado y tutoriales",
   "blogSub": "Artículos a fondo sobre terminales financieras, indicadores técnicos y estrategias de portafolio.",
-  "viewAll": "VER TODOS LOS ARTÍCULOS →",
-  "pricingKicker": "PLANES",
+  "viewAll": "Ver todos los artículos →",
+  "pricingKicker": "Planes",
   "pricingTitle": "Gratis para empezar. Pro cuando necesites más.",
   "pricingSub": "La terminal y los nodos básicos de pipeline son gratis y sin límite de tiempo. Pro agrega el nodo Pronóstico, más generaciones con IA y pipelines guardados ilimitados.",
   "seePricing": "Comparar planes en detalle",

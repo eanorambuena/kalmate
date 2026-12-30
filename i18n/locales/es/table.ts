@@ -1,9 +1,9 @@
 export default {
-  "symbol": "SÍMBOLO",
-  "name": "NOMBRE",
-  "changePct": "VAR. %",
-  "price": "PRECIO",
-  "change": "VAR.",
-  "volume": "VOLUMEN",
-  "mktCap": "CAP. BURS."
+  "symbol": "Símbolo",
+  "name": "Nombre",
+  "changePct": "Var. %",
+  "price": "Precio",
+  "change": "Var.",
+  "volume": "Volumen",
+  "mktCap": "Cap. burs."
 }

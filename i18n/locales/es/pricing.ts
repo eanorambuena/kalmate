@@ -10,7 +10,7 @@ export default {
   "perDay": "{n} / día",
   "unlimited": "Ilimitados",
   "comparison": "Comparación de funciones",
-  "free": "GRATIS",
+  "free": "Gratis",
   "current": "Plan actual",
   "loading": "Cargando tu plan…",
   "getPro": "Obtener Pro",

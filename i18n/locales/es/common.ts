@@ -5,7 +5,7 @@ export default {
   "updating": "Actualizando",
   "loading": "Cargando datos",
   "noData": "No hay datos disponibles",
-  "del": "BORRAR",
+  "del": "Borrar",
   "delete": "Eliminar",
   "deleteFail": "No se pudo eliminar. Inténtalo de nuevo.",
   "cancel": "Cancelar",
@@ -20,7 +20,7 @@ export default {
   "errorDetail": "Ocurrió un error inesperado. Inténtalo de nuevo o vuelve a la terminal.",
   "quotesFailed": "No se pudieron cargar las cotizaciones. Revisa tu conexión e inténtalo de nuevo.",
   "shortcuts": {
-    "title": "ATAJOS DE TECLADO",
+    "title": "Atajos de teclado",
     "market": "Mercado",
     "portfolio": "Portafolio",
     "alerts": "Alertas",

@@ -38,7 +38,7 @@ export default {
     "summary": "¿Para qué sirve esta página?",
     "body": "Sigue en un solo lugar las acciones que ya tienes. Agrega cada posición con la cantidad de acciones y el precio que pagaste, y Kalmate muestra su valor actual y tu ganancia o pérdida. Aquí no se compra ni se vende nada: es solo un registro y tu corredora no está conectada.",
     "terms": [
-      { "term": "PROM. $", "def": "El precio promedio que pagaste por acción. Si compraste a distintos precios, ingresa el promedio." },
+      { "term": "Prom.", "def": "El precio promedio que pagaste por acción. Si compraste a distintos precios, ingresa el promedio." },
       { "term": "G/P", "def": "Ganancia o pérdida: valor actual menos lo que pagaste. Es \"no realizada\" hasta que efectivamente vendas." }
     ]
   },

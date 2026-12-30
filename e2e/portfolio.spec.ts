@@ -24,7 +24,7 @@ test('portfolio.add: filling the form adds a position through the API', async ({
   await page.locator('#pos-symbol').fill('nvda')
   await page.locator('#pos-shares').fill('3')
   await page.locator('#pos-price').fill('120.5')
-  await page.getByRole('button', { name: 'ADD' }).click()
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(page.getByText('NVDA added')).toBeVisible()
   await expect(page.getByRole('row', { name: /NVDA/ })).toBeVisible()
   expect(api.portfolio).toMatchObject([{ symbol: 'NVDA', shares: 3, avgPrice: 120.5 }])
@@ -33,7 +33,7 @@ test('portfolio.add: filling the form adds a position through the API', async ({
 test('portfolio.validation: submitting an incomplete form shows an error and sends nothing', async ({ page, api }) => {
   await open(page, '/terminal/portfolio')
   await page.locator('#pos-symbol').fill('AAPL')
-  await page.getByRole('button', { name: 'ADD' }).click()
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(page.getByText('Fill in all fields')).toBeVisible()
   expect(api.callsTo('/api/portfolio').filter(c => c.method === 'POST')).toHaveLength(0)
 })

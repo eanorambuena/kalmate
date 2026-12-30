@@ -5,7 +5,7 @@ export default {
   "updating": "Updating",
   "loading": "Loading data",
   "noData": "No data available",
-  "del": "DEL",
+  "del": "Delete",
   "delete": "Delete",
   "deleteFail": "Couldn't delete. Try again.",
   "cancel": "Cancel",
@@ -20,7 +20,7 @@ export default {
   "errorDetail": "An unexpected error occurred. Try again, or go back to the terminal.",
   "quotesFailed": "Couldn't load quotes. Check your connection and try again.",
   "shortcuts": {
-    "title": "KEYBOARD SHORTCUTS",
+    "title": "Keyboard shortcuts",
     "market": "Market",
     "portfolio": "Portfolio",
     "alerts": "Alerts",

@@ -19,8 +19,8 @@ const EN = flatten(en)
 
 /** Values that legitimately read the same in every language: brands, tickers, acronyms, technical terms. */
 const SAME_EVERYWHERE = new Set([
-  'Kalman', 'Kalmate', 'Pipeline', 'pipeline', 'SMA', 'EMA', 'RSI', 'Z-Score', 'FOREX', 'CRYPTO', 'USDT/USD',
-  'BITCOIN', 'ETHEREUM', 'SOLANA', 'DOW JONES', 'NIKKEI 225', 'S&P 500', 'NASDAQ', 'P/E', 'P/B', 'CLP', 'USD', 'UF',
+  'Kalman', 'Kalmate', 'Pipeline', 'pipeline', 'SMA', 'EMA', 'RSI', 'Z-Score', 'Forex', 'Crypto', 'USDT/USD',
+  'Bitcoin', 'Ethereum', 'Solana', 'Dow Jones', 'Nikkei 225', 'S&P 500', 'Nasdaq', 'P/E', 'P/B', 'CLP', 'USD', 'UF',
   'Pro', 'PRO', 'Fintual', 'Buda', 'GitHub', 'Groq', 'Yahoo Finance', 'IPSA', 'UTM', 'RSS', 'API',
 ])
 

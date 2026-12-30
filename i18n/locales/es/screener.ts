@@ -5,7 +5,7 @@ export default {
     "volume": "acciones transadas hoy",
     "mktCap": "valor total de la empresa"
   },
-  "run": "BUSCAR",
+  "run": "Buscar",
   "reset": "Restablecer filtros",
   "loading": "Cargando resultados del buscador",
   "intro": "Filtra acciones listadas por nombre o tema, rango de precio y orden. Elige un preset para empezar o define tus propios filtros. La URL guarda tus filtros, así que puedes compartir o guardar la búsqueda.",

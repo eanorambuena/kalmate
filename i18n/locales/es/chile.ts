@@ -1,5 +1,5 @@
 export default {
-  "title": "INDICADORES ECONÓMICOS DE CHILE",
+  "title": "Indicadores económicos de Chile",
   "loadFailed": "No se pudieron cargar los indicadores chilenos desde mindicador.cl.",
   "source": "Fuente: {source}",
   "none": "No hay indicadores disponibles",

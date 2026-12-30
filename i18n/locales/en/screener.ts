@@ -1,5 +1,5 @@
 export default {
-  "run": "SCREEN",
+  "run": "Screen",
   "hint": {
     "change": "vs. last close",
     "changePct": "today, in %",

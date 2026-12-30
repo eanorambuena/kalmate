@@ -4,7 +4,11 @@ export default {
   "closeMenu": "Cerrar menú",
   "openMenu": "Abrir menú",
   "sponsorAria": "Patrocina Kalmate en GitHub",
-  "live": "ACTIVO",
+  "live": "Activo",
   "more": "Más",
-  "mobileNav": "Navegación móvil"
+  "mobileNav": "Navegación móvil",
+  "openSearch": "Buscar un instrumento",
+  "closeSearch": "Cerrar búsqueda",
+  "toDay": "Ver de día",
+  "toNight": "Ver de noche"
 }

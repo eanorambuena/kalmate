@@ -3,16 +3,16 @@ import { test, expect, open } from './support/fixtures'
 
 test('market.overview: indices, category tables, Chile indicators and news render from quotes', async ({ page, api }) => {
   await open(page, '/terminal')
-  await expect(page.getByText('MARKET INDICES')).toBeVisible()
+  await expect(page.getByText('Market indices')).toBeVisible()
   await expect(page.getByRole('link', { name: /^S&P 500:/ })).toBeVisible()
-  for (const title of ['EQUITIES', 'FOREX', 'BONDS', 'COMMODITIES', 'CRYPTO']) {
+  for (const title of ['Equities', 'Forex', 'Bonds', 'Commodities', 'Crypto']) {
     await expect(page.getByText(title, { exact: true }).first()).toBeVisible()
   }
-  await expect(page.getByRole('table', { name: /EQUITIES quotes/ })).toBeVisible()
+  await expect(page.getByRole('table', { name: /Equities quotes/ })).toBeVisible()
   // Yields, index levels and FX rates are not amounts in the user's currency.
-  const bondPrice = page.getByRole('table', { name: /BONDS quotes/ }).locator('tbody tr').first().getByRole('cell').nth(2)
+  const bondPrice = page.getByRole('table', { name: /Bonds quotes/ }).locator('tbody tr').first().getByRole('cell').nth(2)
   await expect(bondPrice).toHaveText(/^\d[\d.,]*%$/)
-  const fxPrice = page.getByRole('table', { name: /FOREX quotes/ }).locator('tbody tr').first().getByRole('cell').nth(2)
+  const fxPrice = page.getByRole('table', { name: /Forex quotes/ }).locator('tbody tr').first().getByRole('cell').nth(2)
   await expect(fxPrice).toHaveText(/^\d[\d.,]*$/)
   await expect(page.getByText('Markets close higher on test earnings')).toBeVisible()
   await expect(page.getByText('Unit of account (UF)')).toBeVisible()

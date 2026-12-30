@@ -1,5 +1,5 @@
 export default {
-  "kicker": "MARKET DATA AND ANALYSIS PIPELINES",
+  "kicker": "Market data and analysis pipelines",
   "gain": "See your investments, their trend and what moved them in one place, explained in plain language, without spreadsheets.",
   "subtitle": "A free market terminal for equities, forex, bonds, commodities and crypto. Build visual analysis pipelines with Kalman filters and indicators, and save your portfolio and alerts to your account.",
   "cta": {
@@ -10,14 +10,14 @@ export default {
     "workspace": "Go to your portfolio",
     "sample": "View a sample stock →"
   },
-  "featuresKicker": "FEATURES",
+  "featuresKicker": "Features",
   "featuresTitle": "Professional Tools, Zero Cost",
   "featuresSub": "Everything you need to follow and analyze financial markets, free to use.",
-  "blogKicker": "LATEST FROM BLOG",
+  "blogKicker": "Latest from the blog",
   "blogTitle": "Market Insights & Tutorials",
   "blogSub": "Deep dives into financial terminals, technical indicators, and portfolio strategies.",
-  "viewAll": "VIEW ALL POSTS →",
-  "pricingKicker": "PLANS",
+  "viewAll": "View all posts →",
+  "pricingKicker": "Plans",
   "pricingTitle": "Free to start. Pro when you need more.",
   "pricingSub": "The terminal and the basic pipeline nodes are free with no time limit. Pro adds the Forecast node, more AI generations and unlimited saved pipelines.",
   "seePricing": "Compare plans in detail",

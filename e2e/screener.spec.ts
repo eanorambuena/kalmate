@@ -24,7 +24,7 @@ test('screener.filters: custom price range, sort and order are sent when pressin
   await page.locator('#scr-max').fill('250')
   await page.locator('#scr-sort').selectOption('regularMarketPrice')
   await page.locator('#scr-dir').selectOption('asc')
-  await page.getByRole('button', { name: 'SCREEN' }).click()
+  await page.getByRole('button', { name: 'Screen', exact: true }).click()
   await expect.poll(() => api.callsTo('/api/screener').length).toBe(2)
   expect(api.callsTo('/api/screener')[1]!.query).toMatchObject({
     q: 'banks', minPrice: '10', maxPrice: '250', sortBy: 'regularMarketPrice', sortDir: 'asc',
@@ -62,7 +62,7 @@ test('screener.url-reset: removing a chip and resetting clear the filter from th
 
 test('screener.sort: clicking a column header sorts the request and sets aria-sort', async ({ page, api }) => {
   await open(page, '/terminal/screener')
-  const price = page.getByRole('columnheader', { name: 'PRICE' })
+  const price = page.getByRole('columnheader', { name: 'Price' })
   await expect(price).toHaveAttribute('aria-sort', 'none')
   await price.getByRole('button').click()
   await expect(price).toHaveAttribute('aria-sort', 'descending')

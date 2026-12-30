@@ -4,9 +4,9 @@ export const DEFAULT_WATCHLIST = [
 
 export const MAJOR_INDICES = [
   { symbol: '^GSPC', name: 'S&P 500' },
-  { symbol: '^IXIC', name: 'NASDAQ' },
-  { symbol: '^DJI', name: 'DOW JONES' },
-  { symbol: '^N225', name: 'NIKKEI 225' },
+  { symbol: '^IXIC', name: 'Nasdaq' },
+  { symbol: '^DJI', name: 'Dow Jones' },
+  { symbol: '^N225', name: 'Nikkei 225' },
 ]
 
 export const FOREX_PAIRS = [
@@ -16,24 +16,24 @@ export const FOREX_PAIRS = [
 ]
 
 export const BONDS = [
-  { symbol: '^TNX', name: 'US 10Y' },
-  { symbol: '^TYX', name: 'US 30Y' },
-  { symbol: '^FVX', name: 'US 5Y' },
-  { symbol: '^IRX', name: 'US 3M' },
+  { symbol: '^TNX', name: 'US 10-year' },
+  { symbol: '^TYX', name: 'US 30-year' },
+  { symbol: '^FVX', name: 'US 5-year' },
+  { symbol: '^IRX', name: 'US 3-month' },
 ]
 
 export const COMMODITIES = [
-  { symbol: 'GC=F', name: 'GOLD' },
-  { symbol: 'SI=F', name: 'SILVER' },
-  { symbol: 'CL=F', name: 'CRUDE OIL' },
-  { symbol: 'NG=F', name: 'NATURAL GAS' },
-  { symbol: 'HG=F', name: 'COPPER' },
+  { symbol: 'GC=F', name: 'Gold' },
+  { symbol: 'SI=F', name: 'Silver' },
+  { symbol: 'CL=F', name: 'Crude oil' },
+  { symbol: 'NG=F', name: 'Natural gas' },
+  { symbol: 'HG=F', name: 'Copper' },
 ]
 
 export const CRYPTO = [
-  { symbol: 'BTC-USD', name: 'BITCOIN' },
-  { symbol: 'ETH-USD', name: 'ETHEREUM' },
-  { symbol: 'SOL-USD', name: 'SOLANA' },
+  { symbol: 'BTC-USD', name: 'Bitcoin' },
+  { symbol: 'ETH-USD', name: 'Ethereum' },
+  { symbol: 'SOL-USD', name: 'Solana' },
   { symbol: 'USDT-USD', name: 'USDT/USD' },
 ]
 

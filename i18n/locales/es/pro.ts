@@ -1,5 +1,5 @@
 export default {
-  "feature": "FUNCIÓN PRO",
+  "feature": "Función Pro",
   "tagline": "Pronósticos, más cuota de IA y pipelines guardados ilimitados",
   "once": "Al mes. Cancela cuando quieras.",
   "activate": "Ver planes Pro",
