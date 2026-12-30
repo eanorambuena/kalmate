@@ -29,7 +29,7 @@ export default {
   "googleLinked": "También puedes entrar con Google.",
   "benefits": {
     "free": "Plan gratis sin límite de tiempo",
-    "noEmail": "Solo usuario y contraseña. Sin email ni tarjeta",
+    "noEmail": "Usuario y contraseña, o Google. Sin tarjeta",
     "trial": "Las cuentas nuevas reciben 14 días de Pro gratis",
     "sync": "Portafolio y alertas guardados en tu cuenta"
   },

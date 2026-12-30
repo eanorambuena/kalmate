@@ -4,6 +4,9 @@ compatibility_date = "2024-11-01"
 pages_build_output_dir = ".output/public"
 
 [vars]
+# Public OAuth client id for "Sign in with Google" (no secret is used). https://kalmate.pages.dev is an
+# authorized JavaScript origin of this client.
+GOOGLE_CLIENT_ID = "1065049528134-tssig5cg5cfeb90qat97eenhqd4kgifj.apps.googleusercontent.com"
 # GROQ_API_KEY set in Cloudflare Dashboard (Settings > Environment Variables)
 
 # Production storage. The ids are not secrets; keeping them here means a deploy never drops the bindings,

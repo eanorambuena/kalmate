@@ -29,7 +29,7 @@ export default {
   "googleLinked": "You can also sign in with Google.",
   "benefits": {
     "free": "Free plan with no time limit",
-    "noEmail": "Only a username and password. No email or card",
+    "noEmail": "Username and password, or Google. No card needed",
     "trial": "New accounts get 14 days of Pro free",
     "sync": "Portfolio and alerts saved to your account"
   },
