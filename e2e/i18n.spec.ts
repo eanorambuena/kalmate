@@ -56,7 +56,7 @@ test('i18n.page-sweep: landing, market, pricing and pipeline render translated t
     await page.context().addCookies([{ name: 'kalmate-locale', value: code, url: baseURL! }])
     const checks: Array<[string, (p: typeof page) => Promise<void>]> = [
       ['/', async (p) => {
-        await expect(p.getByTestId('landing-kicker')).toHaveText(messages.landing.kicker)
+        await expect(p.getByTestId('landing-gain')).toHaveText(messages.landing.gain)
         // The title is one inline-block span per word, so compare without spaces.
         expect(((await p.getByTestId('landing-title').textContent()) ?? '').replace(/\s+/g, '')).toBe(messages.landing.title.replace(/\s+/g, ''))
       }],

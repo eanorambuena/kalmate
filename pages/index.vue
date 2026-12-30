@@ -2,7 +2,12 @@
 const { t, locale } = useI18n()
 definePageMeta({ layout: 'landing' })
 
+import type { Component } from 'vue'
+import { Bell, Briefcase, ChartCandlestick, Check, ListFilter, MountainSnow, Newspaper, Plus, Workflow } from '@lucide/vue'
 import { canonicalUrl } from '../utils/seo'
+import { fmtDate, fmtFixed, fmtSigned } from '../utils/format'
+import { SAMPLE } from '../utils/landingSample'
+import { bigMoves, tremorLevel } from '../utils/tremor'
 import { blogPosts as allPosts, formatBlogDate, sortPostsByDateDesc } from '../utils/blog'
 
 const canonical = canonicalUrl('/')
@@ -34,19 +39,21 @@ usePageSeo('index', {
   ],
 })
 
-const { el: featuresEl, visible: featuresVisible } = useScrollReveal(0.1, 100)
-const { el: blogEl, visible: blogVisible } = useScrollReveal(0.3, 100)
-
-const features = [
-  { icon: '<svg class="w-6 h-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="5" cy="6" r="2" stroke-width="1.5"/><circle cx="5" cy="18" r="2" stroke-width="1.5"/><circle cx="19" cy="12" r="2" stroke-width="1.5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 6h4a2 2 0 012 2v2a2 2 0 002 2h2M7 18h4a2 2 0 002-2v-2a2 2 0 012-2"/></svg>', key: 'pipeline' },
-  { icon: '<svg class="w-6 h-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>', key: 'market' },
-  { icon: '<svg class="w-6 h-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>', key: 'portfolio' },
-  { icon: '<svg class="w-6 h-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>', key: 'alerts' },
-  { icon: '<svg class="w-6 h-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>', key: 'screener' },
-  { icon: '<svg class="w-6 h-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>', key: 'charts' },
-  { icon: '<svg class="w-6 h-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>', key: 'news' },
+const features: { key: string; icon: Component }[] = [
+  { key: 'pipeline', icon: Workflow },
+  { key: 'market', icon: MountainSnow },
+  { key: 'portfolio', icon: Briefcase },
+  { key: 'alerts', icon: Bell },
+  { key: 'screener', icon: ListFilter },
+  { key: 'charts', icon: ChartCandlestick },
+  { key: 'news', icon: Newspaper },
 ]
 
+// The hero draws a real year: how rare a big day was, and which one was the biggest.
+const year = bigMoves(SAMPLE.prices)
+const biggestDay = year.worstIndex + 1
+const EXAMPLE_RATIO = 1.9
+const heroDate = (iso: string) => fmtDate(`${iso}T12:00:00Z`, locale.value)
 
 // Landing teaser: the four posts below, in this order; every visible string comes from the `blog` namespace.
 const LANDING_SLUGS = ['what-is-a-financial-terminal', 'understanding-market-indicators', 'build-diversified-portfolio', 'first-pipeline-tutorial']
@@ -68,186 +75,182 @@ const titleWords = computed(() => t('landing.title').split(' '))
     <Header />
 
     <main class="focus:outline-none">
-    <section class="min-h-[90vh] py-24 flex items-center relative overflow-hidden">
-      <div class="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-accent/5" />
-      <div class="max-w-6xl mx-auto px-6 relative z-10">
-        <div class="max-w-3xl">
-          <div data-testid="landing-kicker" class="text-accent text-sm font-mono tracking-widest mb-6 animate-fade-in-down">{{ $t('landing.kicker') }}</div>
-          <h1 data-testid="landing-title" class="text-4xl sm:text-5xl md:text-7xl font-bold text-ink leading-tight mb-6">
+      <!-- Sky: the promise. Mountain: the trend. Below ground: the daily noise and the way in. -->
+      <section class="paper relative flex min-h-[calc(100svh-3.75rem)] flex-col xl:min-h-[calc(100svh-4.5rem)]">
+        <div class="relative z-10 px-5 pt-3 xl:absolute xl:left-0 xl:top-0 xl:px-12 xl:pt-8">
+          <h1 data-testid="landing-title" class="max-w-[14ch] font-display text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl xl:text-[5rem]">
             <template v-for="(word, i) in titleWords" :key="i">
-              <span
-                class="inline-block animate-word-stagger"
-                :class="{ 'bg-clip-text text-transparent bg-gradient-to-r from-accent to-accent': i >= titleWords.length - 3 }"
-                :style="{ animationDelay: `${i * 0.1}s` }"
-              >{{ word }}</span>{{ i < titleWords.length - 1 ? ' ' : '' }}
+              <span class="word inline-block" :style="{ animationDelay: `${i * 0.06}s` }">{{ word }}</span>{{ i < titleWords.length - 1 ? ' ' : '' }}
             </template>
           </h1>
-          <p data-testid="landing-gain" class="text-ink text-lg md:text-xl font-semibold leading-relaxed mb-3 max-w-xl animate-fade-in-up" style="animation-delay: 0.4s">
+          <p data-testid="landing-gain" class="mt-3 max-w-[27rem] text-pretty text-base font-medium text-ink sm:text-lg xl:mt-5 xl:text-xl">
             {{ $t('landing.gain') }}
           </p>
-          <p class="text-soft text-base md:text-lg leading-relaxed mb-8 max-w-xl animate-fade-in-up" style="animation-delay: 0.5s">
-            {{ $t('landing.subtitle') }}
-          </p>
-          <div class="animate-fade-in-up flex flex-col items-start gap-4" style="animation-delay: 0.7s">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
-              <NuxtLink
-                :to="primaryTo"
-                data-testid="landing-primary-cta"
-                class="inline-flex justify-center items-center gap-2 bg-primary text-onprimary font-bold px-8 py-3.5 rounded-lg hover:opacity-90 transition-colors text-sm tracking-wide whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-              >
-                {{ primaryLabel }}
-              </NuxtLink>
-              <a href="/terminal" class="inline-flex justify-center items-center gap-2 text-soft hover:text-ink underline underline-offset-4 decoration-mute px-2 py-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-mute rounded">
-                {{ $t('landing.cta.terminal') }}
-              </a>
-            </div>
-            <ul class="flex flex-col sm:flex-row sm:flex-wrap gap-x-5 gap-y-1.5 text-xs text-soft" data-testid="landing-reassurance">
-              <li v-for="k in ['free', 'noCard', 'trial']" :key="k" class="flex items-center gap-1.5">
-                <span class="text-up" aria-hidden="true">✓</span>{{ $t(`landing.reassure.${k}`) }}
-              </li>
-            </ul>
-            <p class="text-xs text-mute max-w-xl">
-              {{ $t('landing.heroDisclaimer') }}
-              <NuxtLink to="/disclaimer" class="underline underline-offset-2 hover:text-soft">{{ $t('landing.disclaimerLink') }}</NuxtLink>
-            </p>
-            <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono tracking-wider">
-              <a href="/terminal/pipeline" class="text-soft hover:text-ink">{{ $t('landing.cta.pipelines') }}</a>
-              <a href="/terminal/stock/AAPL" class="text-soft hover:text-ink">{{ $t('landing.cta.sample') }}</a>
-            </div>
-          </div>
         </div>
-      </div>
-      <div class="absolute right-0 top-1/2 -translate-y-1/2 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none animate-pulse-slow" />
-    </section>
 
-    <section id="features" class="py-32 px-6" ref="featuresEl">
-      <div class="max-w-6xl mx-auto">
-        <div class="text-center mb-20" :class="featuresVisible ? 'animate-fade-in-up' : 'opacity-0'">
-          <p class="text-accent text-sm font-mono tracking-widest mb-4">{{ $t('landing.featuresKicker') }}</p>
-          <h2 class="text-4xl md:text-5xl font-bold text-ink">{{ $t('landing.featuresTitle') }}</h2>
-          <p class="text-soft mt-4 max-w-lg mx-auto">{{ $t('landing.featuresSub') }}</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div v-for="(f, i) in features" :key="f.key"
-            class="bg-panel border border-line rounded-2xl p-8 hover:border-accent/30 transition-all duration-300"
-            :class="featuresVisible ? 'animate-fade-in-up' : 'opacity-0'"
-            :style="{ animationDelay: `${0.1 + i * 0.1}s` }"
-          >
-            <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-5" v-html="f.icon" />
-            <h3 class="text-ink font-bold text-lg mb-3">{{ $t(`landing.features.${f.key}.title`) }}</h3>
-            <p class="text-soft text-sm leading-relaxed">{{ $t(`landing.features.${f.key}.desc`) }}</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="plans" class="py-24 px-6" data-testid="landing-plans">
-      <div class="max-w-4xl mx-auto">
-        <div class="text-center mb-10">
-          <p class="text-accent text-sm font-mono tracking-widest mb-4">{{ $t('landing.pricingKicker') }}</p>
-          <h2 class="text-3xl md:text-4xl font-bold text-ink mb-4">{{ $t('landing.pricingTitle') }}</h2>
-          <p class="text-soft max-w-xl mx-auto">{{ $t('landing.pricingSub') }}</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div v-for="plan in (['free', 'pro'] as const)" :key="plan"
-            class="bg-panel border rounded-2xl p-6 sm:p-8"
-            :class="plan === 'pro' ? 'border-accent/40' : 'border-line'"
-            :data-testid="`landing-plan-${plan}`"
-          >
-            <h3 class="text-ink font-bold text-lg">{{ $t(`landing.plans.${plan}.name`) }}</h3>
-            <p class="mt-2 mb-1 text-3xl font-bold text-ink">{{ $t(`landing.plans.${plan}.price`) }}</p>
-            <p class="text-xs text-mute mb-5">{{ $t(`landing.plans.${plan}.note`) }}</p>
-            <ul class="space-y-2 text-sm text-soft">
-              <li v-for="n in 3" :key="n" class="flex gap-2">
-                <span :class="plan === 'pro' ? 'text-accent' : 'text-up'" aria-hidden="true">✓</span>
-                {{ $t(`landing.plans.${plan}.f${n}`) }}
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <NuxtLink
-            :to="plansTo"
-            class="inline-flex justify-center w-full sm:w-auto items-center gap-2 bg-primary text-onprimary px-8 py-3.5 rounded-lg hover:opacity-90 transition-colors text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-            data-testid="landing-get-pro"
-          >
-            {{ $t('landing.getPro') }}
-          </NuxtLink>
-          <NuxtLink
-            to="/terminal/pricing"
-            class="inline-flex items-center gap-2 text-soft hover:text-ink underline underline-offset-4 decoration-mute px-2 py-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-mute rounded"
-            data-testid="landing-see-pricing"
-          >
-            {{ $t('landing.seePricing') }}
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq" class="py-24 px-6" data-testid="landing-faq">
-      <div class="max-w-3xl mx-auto">
-        <h2 class="text-3xl md:text-4xl font-bold text-ink text-center mb-10">{{ $t('landing.faqTitle') }}</h2>
-        <div class="space-y-3">
-          <details v-for="q in faqKeys" :key="q" class="group bg-panel border border-line rounded-xl px-5 py-4 open:border-line">
-            <summary class="cursor-pointer list-none flex justify-between items-center gap-4 text-ink font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
-              {{ $t(`landing.faq.${q}.q`) }}
-              <span class="text-accent transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-            </summary>
-            <p class="mt-3 text-sm text-soft leading-relaxed">{{ $t(`landing.faq.${q}.a`) }}</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section id="blog" class="py-32 px-6" ref="blogEl">
-      <div class="max-w-6xl mx-auto">
-        <div class="text-center mb-20" :class="blogVisible ? 'animate-fade-in-up' : 'opacity-0'">
-          <p class="text-accent text-sm font-mono tracking-widest mb-4">{{ $t('landing.blogKicker') }}</p>
-          <h2 class="text-4xl md:text-5xl font-bold text-ink">{{ $t('landing.blogTitle') }}</h2>
-          <p class="text-soft mt-4 max-w-lg mx-auto">{{ $t('landing.blogSub') }}</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <article v-for="(post, i) in blogPosts" :key="post.slug"
-            class="relative bg-panel border border-line rounded-2xl p-8 hover:border-accent/30 transition-all duration-300"
-            :style="{ animationDelay: `${0.1 + i * 0.1}s` }"
-          >
-            <div class="flex items-center gap-3 text-xs text-mute mb-3">
-              <span>{{ formatBlogDate(post.date, locale) }}</span>
-              <span class="w-1 h-1 rounded-full bg-line" />
-              <span class="text-accent">{{ $t(`blog.categories.${post.category}`) }}</span>
-            </div>
-            <h3 class="text-xl font-bold text-ink mb-3">
-              <a :href="`/blog/${post.slug}`" class="hover:text-accent transition-colors after:absolute after:inset-0 after:content-['']">
-                {{ $t(`blog.posts.${post.slug}.title`) }}
-              </a>
-            </h3>
-            <p class="text-soft text-sm leading-relaxed mb-4">{{ $t(`blog.posts.${post.slug}.excerpt`) }}</p>
-            <span class="text-accent text-sm font-medium" aria-hidden="true">
-              {{ $t('landing.readMore') }}
-            </span>
-          </article>
-        </div>
-        <div class="text-center mt-12">
-          <a href="/blog" class="inline-flex items-center gap-2 border border-line text-soft px-8 py-3.5 rounded-lg hover:border-mute transition-colors text-sm">
-            {{ $t('landing.viewAll') }}
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="py-24 px-6 border-t border-line" data-testid="landing-final-cta">
-      <div class="max-w-2xl mx-auto text-center">
-        <h2 class="text-3xl md:text-4xl font-bold text-ink mb-4">{{ $t('landing.finalTitle') }}</h2>
-        <p class="text-soft mb-8">{{ $t('landing.finalSub') }}</p>
-        <NuxtLink
-          :to="primaryTo"
-          class="inline-flex justify-center w-full sm:w-auto items-center gap-2 bg-primary text-onprimary font-bold px-8 py-3.5 rounded-lg hover:opacity-90 transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        <MountainChart
+          class="min-h-[17rem] flex-1 xl:mt-28 xl:min-h-[28rem]"
+          :prices="SAMPLE.prices"
+          :marks="[biggestDay]"
+          :label="$t('landing.hero.chartAria')"
+          :ground="0.73"
+          far
         >
-          {{ primaryLabel }}
-        </NuxtLink>
-        <p class="mt-4 text-xs text-mute">{{ $t('landing.heroDisclaimer') }}</p>
-      </div>
-    </section>
+          <template #default="{ mountain }">
+            <span class="absolute bottom-[31%] left-5 text-sm font-bold text-cream xl:left-auto xl:right-12 xl:text-base">{{ $t('landing.hero.mountain') }}</span>
+            <span
+              class="absolute -translate-y-1/2 whitespace-nowrap pl-3.5 text-sm font-bold text-glow xl:text-base"
+              :style="{ left: `${mountain.points[biggestDay]!.x * 100}%`, top: `${mountain.points[biggestDay]!.moveY! * 100}%` }"
+            >{{ $t('landing.hero.tremor', { move: fmtSigned(year.worst, locale, 2) }) }}</span>
+          </template>
+        </MountainChart>
+
+        <div class="flex-none bg-earth px-5 pb-7 pt-4 text-cream xl:grid xl:grid-cols-[auto_minmax(0,1fr)] xl:gap-14 xl:px-12 xl:pb-9">
+          <div class="flex flex-col gap-3 xl:order-1">
+            <div class="flex flex-col gap-2.5 sm:flex-row">
+              <NuxtLink :to="primaryTo" data-testid="landing-primary-cta" class="btn-earth">{{ primaryLabel }}</NuxtLink>
+              <a href="/terminal" class="btn-earth-line">{{ $t('landing.cta.terminal') }}</a>
+            </div>
+            <ul class="flex flex-col gap-x-5 gap-y-1 text-[0.9375rem] sm:flex-row sm:flex-wrap xl:max-w-[34rem]" data-testid="landing-reassurance">
+              <li v-for="k in ['free', 'noCard', 'trial']" :key="k" class="flex items-center gap-2">
+                <Check class="h-4 w-4 flex-none" :stroke-width="3" aria-hidden="true" />{{ $t(`landing.reassure.${k}`) }}
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 max-w-[46rem] xl:order-2 xl:mt-0">
+            <p class="text-base font-bold">{{ $t('landing.hero.fact', { count: year.count, days: year.days }) }}</p>
+            <p class="mt-1 text-sm text-dust">
+              {{ $t('landing.hero.dates', { from: heroDate(SAMPLE.from), to: heroDate(SAMPLE.to) }) }}
+              {{ $t('landing.heroDisclaimer') }}
+              <NuxtLink to="/disclaimer" class="underline underline-offset-2 hover:text-cream">{{ $t('landing.disclaimerLink') }}</NuxtLink>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-5 py-16 xl:px-12 xl:py-28">
+        <div class="mx-auto max-w-[84rem]">
+          <h2 class="max-w-[16ch] text-4xl font-extrabold leading-[1.05] text-ink xl:text-6xl">{{ $t('landing.read.title') }}</h2>
+          <p class="mt-4 max-w-[40rem] text-base text-soft xl:text-lg">{{ $t('landing.subtitle') }}</p>
+          <div class="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-14">
+            <div>
+              <div class="h-48 overflow-hidden rounded-3xl bg-raised xl:h-64">
+                <MountainChart class="h-[150%]" :prices="SAMPLE.prices.slice(-126)" :ground="0.76" :top="0.1" />
+              </div>
+              <h3 class="mt-5 text-2xl font-extrabold text-ink">{{ $t('landing.read.mountainTitle') }}</h3>
+              <p class="mt-2 text-pretty text-base text-soft">{{ $t('landing.read.mountainDesc') }}</p>
+            </div>
+            <div>
+              <div class="flex h-48 flex-col justify-center rounded-3xl bg-earth px-6 text-cream xl:h-64 xl:px-10">
+                <p class="mb-5 font-display text-3xl font-extrabold xl:text-4xl">{{ $t('tremor.timesUsual', { times: fmtFixed(EXAMPLE_RATIO, locale, 1) }) }}</p>
+                <TremorScale :ratio="EXAMPLE_RATIO" :level="tremorLevel(EXAMPLE_RATIO)" />
+              </div>
+              <h3 class="mt-5 text-2xl font-extrabold text-ink">{{ $t('landing.read.tremorTitle') }}</h3>
+              <p class="mt-2 text-pretty text-base text-soft">{{ $t('landing.read.tremorDesc') }}</p>
+            </div>
+          </div>
+          <div class="mt-9 flex flex-col gap-2.5 sm:flex-row">
+            <a href="/terminal/stock/AAPL" class="btn-primary">{{ $t('landing.cta.sample') }}</a>
+            <a href="/terminal/pipeline" class="btn-line">{{ $t('landing.cta.pipelines') }}</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="bg-panel px-5 py-16 xl:px-12 xl:py-24">
+        <div class="mx-auto grid max-w-[84rem] gap-x-16 gap-y-8 lg:grid-cols-[22rem_minmax(0,1fr)]">
+          <div>
+            <h2 class="text-3xl font-extrabold leading-[1.08] text-ink xl:text-[2.75rem]">{{ $t('landing.featuresTitle') }}</h2>
+            <p class="mt-3 text-base text-soft">{{ $t('landing.featuresSub') }}</p>
+          </div>
+          <ul class="grid gap-x-12 sm:grid-cols-2">
+            <li v-for="f in features" :key="f.key" class="flex gap-4 border-t border-line py-6">
+              <component :is="f.icon" class="mt-0.5 h-6 w-6 flex-none text-accent" :stroke-width="1.8" aria-hidden="true" />
+              <div>
+                <h3 class="text-lg font-bold text-ink">{{ $t(`landing.features.${f.key}.title`) }}</h3>
+                <p class="mt-1 text-pretty text-[0.9375rem] text-soft">{{ $t(`landing.features.${f.key}.desc`) }}</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="plans" class="px-5 py-16 xl:px-12 xl:py-24" data-testid="landing-plans">
+        <div class="mx-auto max-w-[68rem]">
+          <h2 class="max-w-[20ch] text-3xl font-extrabold leading-[1.08] text-ink xl:text-[2.75rem]">{{ $t('landing.pricingTitle') }}</h2>
+          <p class="mt-3 max-w-[42rem] text-base text-soft">{{ $t('landing.pricingSub') }}</p>
+          <div class="mt-8 grid gap-4 md:grid-cols-2">
+            <div
+              v-for="plan in (['free', 'pro'] as const)" :key="plan"
+              class="flex flex-col overflow-hidden rounded-3xl"
+              :class="plan === 'pro' ? 'bg-earth text-cream' : 'border border-line bg-panel text-ink'"
+              :data-testid="`landing-plan-${plan}`"
+            >
+              <MountainChart v-if="plan === 'pro'" class="h-28 bg-raised" :prices="SAMPLE.prices" :ground="0.86" :top="0.12" :right="0" mini />
+              <div class="flex flex-1 flex-col p-6" :class="plan === 'pro' ? 'pt-4' : ''">
+                <h3 class="text-lg font-bold">{{ $t(`landing.plans.${plan}.name`) }}</h3>
+                <p class="mt-1 font-display text-4xl font-extrabold tracking-[-0.02em]">{{ $t(`landing.plans.${plan}.price`) }}</p>
+                <p class="mt-1 text-[0.9375rem]" :class="plan === 'pro' ? 'text-dust' : 'text-mute'">{{ $t(`landing.plans.${plan}.note`) }}</p>
+                <ul class="mt-5 space-y-2.5 text-[0.9375rem]">
+                  <li v-for="n in 3" :key="n" class="flex gap-3">
+                    <Check class="mt-0.5 h-[1.125rem] w-[1.125rem] flex-none" :class="plan === 'pro' ? 'text-glow' : 'text-up'" :stroke-width="3" aria-hidden="true" />
+                    {{ $t(`landing.plans.${plan}.f${n}`) }}
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
+            <NuxtLink :to="plansTo" class="btn-primary" data-testid="landing-get-pro">{{ $t('landing.getPro') }}</NuxtLink>
+            <NuxtLink to="/terminal/pricing" class="btn-line" data-testid="landing-see-pricing">{{ $t('landing.seePricing') }}</NuxtLink>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="bg-panel px-5 py-16 xl:px-12 xl:py-24" data-testid="landing-faq">
+        <div class="mx-auto grid max-w-[84rem] gap-x-16 gap-y-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+          <h2 class="text-3xl font-extrabold leading-[1.08] text-ink xl:text-[2.75rem]">{{ $t('landing.faqTitle') }}</h2>
+          <div class="border-b border-line">
+            <details v-for="q in faqKeys" :key="q" class="group border-t border-line">
+              <summary class="flex min-h-[3.75rem] cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-bold text-ink">
+                {{ $t(`landing.faq.${q}.q`) }}
+                <Plus class="h-5 w-5 flex-none text-accent transition-transform group-open:rotate-45" aria-hidden="true" />
+              </summary>
+              <p class="max-w-[46rem] pb-5 text-pretty text-base text-soft">{{ $t(`landing.faq.${q}.a`) }}</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="blog" class="px-5 py-16 xl:px-12 xl:py-24">
+        <div class="mx-auto max-w-[84rem]">
+          <h2 class="text-3xl font-extrabold leading-[1.08] text-ink xl:text-[2.75rem]">{{ $t('landing.blogTitle') }}</h2>
+          <p class="mt-3 max-w-[42rem] text-base text-soft">{{ $t('landing.blogSub') }}</p>
+          <div class="mt-8 grid gap-x-14 lg:grid-cols-2">
+            <article v-for="post in blogPosts" :key="post.slug" class="group relative border-t border-line py-6">
+              <p class="text-sm text-mute">{{ formatBlogDate(post.date, locale) }} · {{ $t(`blog.categories.${post.category}`) }}</p>
+              <h3 class="mt-1.5 text-xl font-extrabold text-ink">
+                <a :href="`/blog/${post.slug}`" class="underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">
+                  {{ $t(`blog.posts.${post.slug}.title`) }}
+                </a>
+              </h3>
+              <p class="mt-1.5 text-pretty text-[0.9375rem] text-soft">{{ $t(`blog.posts.${post.slug}.excerpt`) }}</p>
+            </article>
+          </div>
+          <a href="/blog" class="btn-line mt-4">{{ $t('landing.viewAll') }}</a>
+        </div>
+      </section>
+
+      <section data-testid="landing-final-cta">
+        <MountainChart class="h-40 xl:h-64" :prices="SAMPLE.prices" :ground="0.98" :top="0.06" :base="0.35" :right="0" mini />
+        <div class="bg-earth px-5 pb-12 pt-8 text-cream xl:px-12 xl:pb-16">
+          <div class="mx-auto max-w-[84rem]">
+            <h2 class="max-w-[18ch] text-4xl font-extrabold leading-[1.05] xl:text-6xl">{{ $t('landing.finalTitle') }}</h2>
+            <p class="mt-3 max-w-[40rem] text-lg text-dust">{{ $t('landing.finalSub') }}</p>
+            <NuxtLink :to="primaryTo" class="btn-earth mt-6">{{ primaryLabel }}</NuxtLink>
+            <p class="mt-5 text-sm text-dust">{{ $t('landing.heroDisclaimer') }}</p>
+          </div>
+        </div>
+      </section>
     </main>
 
     <AppFooter />
@@ -255,32 +258,11 @@ const titleWords = computed(() => t('landing.title').split(' '))
 </template>
 
 <style scoped>
-@keyframes word-stagger {
-  from { opacity: 0; filter: blur(4px); transform: translateY(10px); }
-  to { opacity: 1; filter: blur(0px); transform: translateY(0); }
+@keyframes settle {
+  from { opacity: 0; transform: translateY(0.35em); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes fade-in-down {
-  from { opacity: 0; transform: translateY(-10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes pulse-slow {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 0.6; }
-}
-.animate-word-stagger {
-  animation: word-stagger 0.35s ease-out both;
-}
-.animate-fade-in-up {
-  animation: fade-in-up 0.7s ease-out both;
-}
-.animate-fade-in-down {
-  animation: fade-in-down 0.7s ease-out both;
-}
-.animate-pulse-slow {
-  animation: pulse-slow 4s ease-in-out infinite;
+.word {
+  animation: settle 0.45s ease-out both;
 }
 </style>

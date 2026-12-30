@@ -1,5 +1,4 @@
 export default {
-  "kicker": "Datos de mercado y pipelines de análisis",
   "gain": "Ve tus inversiones, su tendencia y qué las movió en un solo lugar, explicado en lenguaje simple y sin planillas.",
   "subtitle": "Una terminal de mercados gratuita para acciones, divisas, bonos, materias primas y cripto. Crea pipelines visuales de análisis con filtros de Kalman e indicadores, y guarda tu portafolio y alertas en tu cuenta.",
   "cta": {
@@ -10,14 +9,11 @@ export default {
     "workspace": "Ir a tu portafolio",
     "sample": "Ver una acción de ejemplo →"
   },
-  "featuresKicker": "Funciones",
-  "featuresTitle": "Herramientas profesionales, costo cero",
-  "featuresSub": "Todo lo que necesitas para seguir y analizar los mercados financieros, de uso gratuito.",
-  "blogKicker": "Lo último del blog",
+  "featuresTitle": "Todo para seguir tus inversiones",
+  "featuresSub": "Gratis, en español y en el mismo lugar.",
   "blogTitle": "Análisis de mercado y tutoriales",
   "blogSub": "Artículos a fondo sobre terminales financieras, indicadores técnicos y estrategias de portafolio.",
   "viewAll": "Ver todos los artículos →",
-  "pricingKicker": "Planes",
   "pricingTitle": "Gratis para empezar. Pro cuando necesites más.",
   "pricingSub": "La terminal y los nodos básicos de pipeline son gratis y sin límite de tiempo. Pro agrega el nodo Pronóstico, más generaciones con IA y pipelines guardados ilimitados.",
   "seePricing": "Comparar planes en detalle",
@@ -52,7 +48,7 @@ export default {
       "desc": "Mantente informado con noticias integradas por instrumento. Las historias que mueven el mercado, donde las necesitas."
     }
   },
-  "title": "Inteligencia financiera al alcance de tu mano",
+  "title": "Mira la montaña, no el temblor.",
   "readMore": "Leer más →",
   "reassure": {
     "free": "Plan gratis, sin límite de tiempo",
@@ -107,5 +103,20 @@ export default {
     }
   },
   "finalTitle": "Empieza a analizar en menos de un minuto",
-  "finalSub": "Crea una cuenta gratis para guardar tu portafolio y alertas, y prueba Pro gratis por 14 días."
+  "finalSub": "Crea una cuenta gratis para guardar tu portafolio y alertas, y prueba Pro gratis por 14 días.",
+  "hero": {
+    "mountain": "La montaña: la tendencia de Apple",
+    "tremor": "Un temblor: {move} %",
+    "fact": "Apple, un año. Solo {count} de {days} días se movió más del doble de lo habitual.",
+    "chartAria": "Un año de Apple: la tendencia es una montaña, el precio la recorre y bajo tierra un sismógrafo dibuja el movimiento de cada día.",
+    "dates": "Cierres diarios del {from} al {to}, datos de Yahoo Finance."
+  },
+  "read": {
+    "title": "Dos preguntas, un solo dibujo",
+    "mountainTitle": "¿Hacia dónde va?",
+    "mountainDesc": "La montaña es la tendencia: un filtro de Kalman le quita el ruido diario al precio. La línea es el precio, y ves si hoy va por encima o por debajo de su tendencia.",
+    "tremorTitle": "¿Lo de hoy es raro?",
+    "tremorDesc": "Bajo tierra, un sismógrafo dibuja cuánto se movió cada día. La escala compara el movimiento de hoy con el habitual del último mes, así sabes si hay algo que mirar.",
+    "example": "Ejemplo: un día que se mueve {times} veces lo habitual."
+  }
 }

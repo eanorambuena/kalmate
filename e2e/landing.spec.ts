@@ -3,8 +3,9 @@ import { test, expect, open } from './support/fixtures'
 test('landing.sections: the landing page shows the hero, features, plans, FAQ and blog teasers', async ({ page }) => {
   await open(page, '/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByTestId('landing-kicker')).toHaveText('Market data and analysis pipelines')
   await expect(page.getByTestId('landing-reassurance')).toBeVisible()
+  // The hero draws a real year of prices, described for assistive technology.
+  await expect(page.getByRole('img', { name: /One year of Apple/ })).toBeVisible()
   await expect(page.getByText('It is not investment advice').first()).toBeVisible()
   await expect(page.getByRole('heading', { level: 3, name: 'Market Dashboard' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 3, name: 'Visual Pipelines' })).toBeVisible()

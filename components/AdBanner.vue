@@ -82,7 +82,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255,255,255,0.02);
+  background: rgb(255 255 255 / 0.03);
   border-radius: 8px;
 }
 </style>

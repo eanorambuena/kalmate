@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-earth px-5 pb-28 pt-12 text-cream xl:px-12 xl:pb-10">
+  <footer class="bg-earth px-5 pt-12 text-cream xl:px-12 xl:pb-10" :class="route.path.startsWith('/terminal') ? 'pb-28' : 'pb-10'">
     <div class="mx-auto max-w-[84rem]">
       <div class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1fr]">
         <div class="col-span-2 md:col-span-1">
@@ -78,6 +78,7 @@ import { Heart } from '@lucide/vue'
 import Modal from './Modal.vue'
 import { monetization as m } from '../utils/monetization'
 
+const route = useRoute()
 const showFintualModal = ref(false)
 const brand = 'kalmate'
 const brandName = 'Kalmate'

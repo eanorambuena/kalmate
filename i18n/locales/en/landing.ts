@@ -1,5 +1,4 @@
 export default {
-  "kicker": "Market data and analysis pipelines",
   "gain": "See your investments, their trend and what moved them in one place, explained in plain language, without spreadsheets.",
   "subtitle": "A free market terminal for equities, forex, bonds, commodities and crypto. Build visual analysis pipelines with Kalman filters and indicators, and save your portfolio and alerts to your account.",
   "cta": {
@@ -10,14 +9,11 @@ export default {
     "workspace": "Go to your portfolio",
     "sample": "View a sample stock →"
   },
-  "featuresKicker": "Features",
-  "featuresTitle": "Professional Tools, Zero Cost",
-  "featuresSub": "Everything you need to follow and analyze financial markets, free to use.",
-  "blogKicker": "Latest from the blog",
+  "featuresTitle": "Everything to follow your investments",
+  "featuresSub": "Free, and all in one place.",
   "blogTitle": "Market Insights & Tutorials",
   "blogSub": "Deep dives into financial terminals, technical indicators, and portfolio strategies.",
   "viewAll": "View all posts →",
-  "pricingKicker": "Plans",
   "pricingTitle": "Free to start. Pro when you need more.",
   "pricingSub": "The terminal and the basic pipeline nodes are free with no time limit. Pro adds the Forecast node, more AI generations and unlimited saved pipelines.",
   "seePricing": "Compare plans in detail",
@@ -52,7 +48,7 @@ export default {
       "desc": "Stay informed with integrated news feed per instrument. Market-moving stories right where you need them."
     }
   },
-  "title": "Financial Intelligence at Your Fingertips",
+  "title": "Watch the mountain, not the tremor.",
   "readMore": "Read more →",
   "reassure": {
     "free": "Free plan, no time limit",
@@ -107,5 +103,20 @@ export default {
     }
   },
   "finalTitle": "Start analyzing in under a minute",
-  "finalSub": "Create a free account to save your portfolio and alerts, and try Pro free for 14 days."
+  "finalSub": "Create a free account to save your portfolio and alerts, and try Pro free for 14 days.",
+  "hero": {
+    "mountain": "The mountain: Apple's trend",
+    "tremor": "A tremor: {move}%",
+    "fact": "Apple, one year. It moved more than twice its usual on only {count} of {days} days.",
+    "chartAria": "One year of Apple: the trend is a mountain, the price runs over it, and below ground a seismograph draws each day's move.",
+    "dates": "Daily closes from {from} to {to}, data from Yahoo Finance."
+  },
+  "read": {
+    "title": "Two questions, one drawing",
+    "mountainTitle": "Where is it going?",
+    "mountainDesc": "The mountain is the trend: a Kalman filter takes the daily noise out of the price. The line is the price, so you can see whether today it is above or below its trend.",
+    "tremorTitle": "Is today unusual?",
+    "tremorDesc": "Below ground, a seismograph draws how much each day moved. The scale compares today's move with the usual one over the last month, so you know whether there is something to look at.",
+    "example": "Example: a day that moves {times} times the usual."
+  }
 }

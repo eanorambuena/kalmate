@@ -58,6 +58,18 @@
             <UserRound class="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
           </NuxtLink>
         </div>
+        <button
+          v-if="!inTerminal"
+          type="button"
+          class="flex h-11 w-11 items-center justify-center rounded-xl text-ink hover:bg-ink/5 xl:hidden"
+          :aria-label="$t('header.openMenu')"
+          :aria-expanded="mobileOpen"
+          aria-controls="mobile-drawer"
+          data-testid="menu-toggle"
+          @click="mobileOpen = true"
+        >
+          <Menu class="h-6 w-6" aria-hidden="true" />
+        </button>
       </div>
     </div>
     <div v-if="searchOpen" id="mobile-search" ref="mobileSearch" class="px-5 pb-3 xl:hidden">
@@ -66,7 +78,7 @@
   </header>
 
   <!-- Mobile bottom nav: the deepest layer of earth -->
-  <nav class="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 bg-deep px-1.5 pt-1.5 safe-area-bottom xl:hidden" :aria-label="$t('header.mobileNav')">
+  <nav v-if="inTerminal" class="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 bg-deep px-1.5 pt-1.5 safe-area-bottom xl:hidden" :aria-label="$t('header.mobileNav')">
     <NuxtLink
       v-for="link in primaryLinks" :key="link.to"
       :to="link.to"
@@ -78,7 +90,6 @@
       <span class="max-w-full truncate">{{ $t(link.label) }}</span>
     </NuxtLink>
     <button
-      ref="menuButton"
       type="button"
       class="flex min-h-[3.5rem] min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[0.8125rem] font-medium leading-none text-[#DDBBA5] transition-colors hover:text-cream"
       :aria-expanded="mobileOpen"
@@ -160,8 +171,9 @@ import { watchSessionRecheck } from '../utils/auth/sessionRecheck.ts'
 const route = useRoute()
 const mobileOpen = ref(false)
 const searchOpen = ref(false)
+// The bottom bar belongs to the terminal; the landing, blog and legal pages get a menu button instead.
+const inTerminal = computed(() => route.path.startsWith('/terminal'))
 const mobileSearch = ref<HTMLElement | null>(null)
-const menuButton = ref<HTMLButtonElement | null>(null)
 const drawerClose = ref<HTMLButtonElement | null>(null)
 
 // The drawer is a modal dialog: focus moves into it on open and back to the opener on close,
@@ -173,7 +185,7 @@ watch(mobileOpen, async (open) => {
     await nextTick()
     drawerClose.value?.focus()
   } else {
-    (drawerOpener ?? menuButton.value)?.focus?.()
+    drawerOpener?.focus?.()
   }
 })
 watch(() => route.path, () => {
